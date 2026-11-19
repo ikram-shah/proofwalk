@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+export PATH="${RS_TOOLS:-$HOME/.riserscribe-tools}/bin:$PATH"
+command -v gitleaks >/dev/null || { echo "pre-commit: gitleaks missing, run scripts/preflight.sh" >&2; exit 1; }
+gitleaks git --staged --redact --no-banner . || exit 1

@@ -1,0 +1,46 @@
+# secrets / real config (supplied by Ikram, never committed)
+google-services.json
+GoogleService-Info.plist
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+keystore.properties
+ios/Local.xcconfig
+*appcheck-debug-token*
+app_check_debug_token*
+local.properties
+# data
+data/raw/
+# autopilot state (README and ALLOWED_REMOTE are tracked)
+.autopilot/*
+!.autopilot/README.md
+!.autopilot/ALLOWED_REMOTE
+!.autopilot/notes/
+.autopilot/logs/
+# build outputs
+node_modules/
+dist/*.apk
+web/app/dist/
+web/core/dist/
+coverage/
+.gradle/
+build/
+android/**/build/
+.kotlin/
+ios/.build/
+ios/**/.build/
+ios/*.xcodeproj/
+DerivedData/
+*.xcarchive
+*.ipa
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+*.log
+.DS_Store
+.idea/
+*.iml
+.vscode/

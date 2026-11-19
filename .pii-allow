@@ -1,0 +1,7 @@
+noreply@anthropic\.com
+example\.(com|org)
+[0-9]{3}-555-[0-9]{4}
+@firebase/
+@types/
+@vitejs/
+@testing-library/
