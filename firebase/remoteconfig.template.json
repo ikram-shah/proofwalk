@@ -1,0 +1,70 @@
+{
+  "parameters": {
+    "prompt_version": {
+      "defaultValue": {
+        "value": "p1"
+      },
+      "description": "Prompt template version",
+      "valueType": "STRING"
+    },
+    "rule_pack_version": {
+      "defaultValue": {
+        "value": "fl.v1"
+      },
+      "description": "Rule pack version",
+      "valueType": "STRING"
+    },
+    "model_routine": {
+      "defaultValue": {
+        "value": "gemini-3.5-flash-lite"
+      },
+      "description": "Cloud model for routine structuring fallback",
+      "valueType": "STRING"
+    },
+    "model_review": {
+      "defaultValue": {
+        "value": "gemini-3.8-flash"
+      },
+      "description": "Cloud model for second opinion and close check",
+      "valueType": "STRING"
+    },
+    "max_findings": {
+      "defaultValue": {
+        "value": "3"
+      },
+      "description": "Max findings per capture",
+      "valueType": "NUMBER"
+    },
+    "max_output_tokens": {
+      "defaultValue": {
+        "value": "256"
+      },
+      "description": "On-device output token cap",
+      "valueType": "NUMBER"
+    },
+    "enable_close_check": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "description": "Feature flag: close check",
+      "valueType": "BOOLEAN"
+    },
+    "enable_company_rules": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "description": "Feature flag: company rules",
+      "valueType": "BOOLEAN"
+    },
+    "show_nfpa72_teaser": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "description": "Show the NFPA 72 teaser once",
+      "valueType": "BOOLEAN"
+    }
+  },
+  "version": {
+    "description": "RiserScribe v1 defaults"
+  }
+}

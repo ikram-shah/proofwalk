@@ -1,1 +1,18 @@
-{"name":"@riserscribe/rules-tests","version":"1.0.0","private":true,"type":"module"}
+{
+  "name": "@riserscribe/rules-tests",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "cd .. && firebase emulators:exec --only firestore --project demo-riserscribe \"cd rules-tests && npx vitest run\"",
+    "test:run": "vitest run",
+    "seed:export": "cd .. && firebase emulators:exec --only firestore --project demo-riserscribe \"node seed/export.mjs\"",
+    "seed:verify": "cd .. && firebase emulators:exec --only firestore --project demo-riserscribe --import=seed/emulator-data \"node seed/verify-import.mjs\"",
+    "seed:web": "node -e \"const s=require('../seed/seed.json');require('fs').writeFileSync('../../web/app/public/seed.json',JSON.stringify({orgId:s.orgId,docs:s.docs},null,1)+'\\n')\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase": "^13.4.0",
+    "vitest": "^2.1.0"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "note": "Invented demo data. Every building, alias and finding here is fictional. Paths are Firestore document paths.",
+  "orgId": "demo-org",
+  "docs": {
+    "orgs/demo-org": { "name": "Demo Fire Protection", "open": true },
+    "orgs/demo-org/buildings/b7": { "alias": "Building 7, Harbor Commons", "systemType": "wet", "occupancy": "light", "sprinklered": "full", "jurisdiction": "FL", "risers": 1, "floors": 4, "routeOrder": 1 },
+    "orgs/demo-org/buildings/b7/history/h-2025-1": { "inspectionDate": "2025-11-12", "rule": "NC-ESC-01", "class": "noncritical", "component": "sprinkler_head", "location": "2nd floor east corridor", "text": "Two escutcheons missing on pendent sprinklers, 2nd floor east corridor.", "status": "open", "correctedAt": null },
+    "orgs/demo-org/buildings/b7/history/h-2025-2": { "inspectionDate": "2025-11-12", "rule": "IMP-CV-01", "class": "impairment", "component": "control_valve", "location": "riser room", "text": "Floor control valve, 3rd floor, found closed after tenant work; reopened and verified same day.", "status": "corrected", "correctedAt": "2025-11-12" },
+    "orgs/demo-org/buildings/b7/history/h-2025-3": { "inspectionDate": "2025-11-12", "rule": "OBS-5YR-01", "class": "observation", "component": "other", "location": "", "text": "Five-year internal pipe inspection not documented.", "status": "open", "correctedAt": null },
+    "orgs/demo-org/buildings/b3": { "alias": "Building 3, Bayview Annex", "systemType": "dry", "occupancy": "ordinary_1", "sprinklered": "full", "jurisdiction": "FL", "risers": 1, "floors": 2, "routeOrder": 2 },
+    "orgs/demo-org/buildings/b3/history/h-2025-4": { "inspectionDate": "2025-10-02", "rule": "NC-GAU-01", "class": "noncritical", "component": "gauge", "location": "dry valve room", "text": "Air gauge past replacement date.", "status": "corrected", "correctedAt": "2025-10-30" },
+    "orgs/demo-org/buildings/b12": { "alias": "Building 12, Palm Court Garage", "systemType": "dry", "occupancy": "ordinary_1", "sprinklered": "partial", "jurisdiction": "FL", "risers": 2, "floors": 3, "routeOrder": 3 },
+    "orgs/demo-org/companyRules/cr-seed-1": { "component": "fdc", "pattern": "fdc caps missing but swivels turn", "correctedClass": "noncritical", "ruleId": "NC-FDC-01", "reason": "Usable connection; caps alone are noncritical for us.", "author": "seed-senior", "createdAt": "2026-01-15T00:00:00.000Z" }
+  }
+}

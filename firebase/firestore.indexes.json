@@ -1,0 +1,7 @@
+{
+  "indexes": [
+    { "collectionGroup": "findings", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "finalClass", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "ASCENDING" } ] },
+    { "collectionGroup": "jobs", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "ASCENDING" } ] }
+  ],
+  "fieldOverrides": []
+}

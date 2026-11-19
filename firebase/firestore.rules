@@ -1,0 +1,62 @@
+rules_version = '2';
+// RiserScribe Firestore rules. Default deny. Anonymous Auth for the demo.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function orgPath(orgId) { return /databases/$(database)/documents/orgs/$(orgId); }
+    function memberPath(orgId) { return /databases/$(database)/documents/orgs/$(orgId)/members/$(request.auth.uid); }
+    function isMember(orgId) { return signedIn() && exists(memberPath(orgId)); }
+    function isSenior(orgId) { return isMember(orgId) && get(memberPath(orgId)).data.role == 'senior'; }
+    function orgOpen(orgId) { return get(orgPath(orgId)).data.open == true; }
+
+    match /orgs/{orgId} {
+      allow get: if isMember(orgId) || (signedIn() && resource.data.open == true);
+      allow list, write: if false;
+
+      match /members/{uid} {
+        allow read: if isMember(orgId);
+        // Join an open (demo) org as yourself only.
+        allow create: if signedIn() && request.auth.uid == uid && orgOpen(orgId)
+          && request.resource.data.keys().hasOnly(['role', 'joinedAt'])
+          && request.resource.data.role in ['tech', 'senior'];
+        // Demo role toggle: only your own doc, only the role field, only in an open org.
+        allow update: if signedIn() && request.auth.uid == uid && orgOpen(orgId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
+          && request.resource.data.role in ['tech', 'senior'];
+        allow delete: if false;
+      }
+
+      match /buildings/{bId} {
+        allow read, write: if isMember(orgId);
+        // Prior-year history is seeded only (emulator import / admin). Never written by clients.
+        match /history/{hId} {
+          allow read: if isMember(orgId);
+          allow write: if false;
+        }
+      }
+
+      match /inspections/{iId} {
+        allow read, write: if isMember(orgId);
+        match /findings/{fId} {
+          allow read, delete: if isMember(orgId);
+          // rev must increase by exactly 1 on every update (staleness check for cloud proposals).
+          allow create: if isMember(orgId) && request.resource.data.rev == 0;
+          allow update: if isMember(orgId) && request.resource.data.rev == resource.data.rev + 1;
+          match /proposals/{pId} { allow read, write: if isMember(orgId); }
+        }
+        match /jobs/{jobId} {
+          allow read, delete: if isMember(orgId);
+          // Cloud jobs carry masked text only; must be created unapproved with a baseRev.
+          allow create: if isMember(orgId) && request.resource.data.approved == false
+            && request.resource.data.maskedPayload is string && request.resource.data.baseRev is int;
+          allow update: if isMember(orgId);
+        }
+      }
+
+      match /companyRules/{rId} {
+        allow read: if isMember(orgId);
+        allow create, update, delete: if isSenior(orgId);
+      }
+    }
+  }
+}
