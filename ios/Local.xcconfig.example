@@ -1,0 +1,2 @@
+// Copy to ios/Local.xcconfig (gitignored) and set your Apple team ID.
+DEVELOPMENT_TEAM = ABCDE12345

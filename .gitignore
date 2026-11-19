@@ -8,6 +8,7 @@ GoogleService-Info.plist
 *.jks
 keystore.properties
 ios/Local.xcconfig
+ios/build/
 *appcheck-debug-token*
 app_check_debug_token*
 local.properties
