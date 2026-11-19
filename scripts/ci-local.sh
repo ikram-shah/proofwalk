@@ -17,6 +17,7 @@ run "ts tests+golden" npm test --silent
 if [ -f web/app/package.json ] && grep -q '"build"' web/app/package.json; then run "web build" npm -w web/app run -s build; else skip "web build" "not yet"; fi
 if [ -f web/app/package.json ] && grep -q '"lint"' web/app/package.json; then run "web lint" npm -w web/app run -s lint; fi
 if [ -f firebase/rules-tests/package.json ] && grep -q '"test"' firebase/rules-tests/package.json; then run "rules tests" npm -w firebase/rules-tests test --silent; else skip "rules tests" "not yet"; fi
+if [ -d web/app/dist ] && grep -q "\"smoke\"" web/app/package.json; then run "web smoke (playwright, mock)" npm -w web/app run -s smoke; fi
 if [ -f eval/runner/package.json ] && grep -q '"smoke"' eval/runner/package.json; then run "eval smoke" npm -w eval/runner run -s smoke; else skip "eval smoke" "not yet"; fi
 if [ -x android/gradlew ]; then run "android test+assemble" bash -c "cd android && ./gradlew --no-daemon -q :core:test :app:testDebugUnitTest :app:assembleDebug"; else skip "android" "not yet"; fi
 if command -v swift >/dev/null && [ -f ios/RiserCore/Package.swift ]; then run "swift test" bash -c "cd ios/RiserCore && swift test"; else skip "swift test" "no toolchain or package"; fi
