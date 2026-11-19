@@ -1,0 +1,16 @@
+# macOS build. Manual only: macOS runner minutes cost 10x on private repos. Never run by the build session.
+name: ios
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: scripts/spec-sync.sh
+      - run: cd ios/RiserCore && swift test
+      - run: cd ios && xcodegen generate
+      - run: cd ios && xcodebuild -project RiserScribe.xcodeproj -scheme RiserScribe -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
