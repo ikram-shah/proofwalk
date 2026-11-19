@@ -43,11 +43,11 @@ export function buildStructurePrompt(note: string, ctx: ContextHeader, company: 
   const keptCompany = comp.slice(0, budget.companyKept);
   const keptExamples = examples.slice(0, budget.fewshotKept);
   const text = structureTpl
-    .replace("{{RULES}}", keptRules.map(compactRuleLine).join("\n"))
-    .replace("{{COMPANY_RULES}}", keptCompany.length ? "COMPANY RULES (a senior tech set these; follow them):\n" + keptCompany.map(companyRuleLine).join("\n") : "")
-    .replace("{{FEWSHOT}}", keptExamples.map(exampleText).join("\n"))
-    .replace("{{CONTEXT}}", ctxText)
-    .replace("{{NOTE}}", note);
+    .replace("{{RULES}}", () => keptRules.map(compactRuleLine).join("\n"))
+    .replace("{{COMPANY_RULES}}", () => keptCompany.length ? "COMPANY RULES (a senior tech set these; follow them):\n" + keptCompany.map(companyRuleLine).join("\n") : "")
+    .replace("{{FEWSHOT}}", () => keptExamples.map(exampleText).join("\n"))
+    .replace("{{CONTEXT}}", () => ctxText)
+    .replace("{{NOTE}}", () => note);
   return { text, budget, matched, guard: gr, ruleIds: keptRules.map((r) => r.id), fewshotIds: keptExamples.map((e) => e.id), companyIds: keptCompany.map((r) => r.id), promptVersion: SPEC.promptVersion };
 }
 

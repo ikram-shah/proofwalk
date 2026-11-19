@@ -44,3 +44,5 @@ ui-debug.log
 .idea/
 *.iml
 .vscode/
+android/local.properties
+android/.gradle/
