@@ -2,7 +2,9 @@
 name: ci
 on:
   push:
+    branches-ignore: [autopilot]   # the build session's backup branch never triggers CI
   pull_request:
+    branches-ignore: [autopilot]
 permissions:
   contents: read
 jobs:
