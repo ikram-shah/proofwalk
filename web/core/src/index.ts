@@ -13,6 +13,7 @@ export * from "./components";
 export * from "./prompt";
 export * from "./parse";
 export * from "./capture";
+export * from "./review";
 export * from "./sha256";
 export * from "./providers/types";
 export * from "./providers/mock";

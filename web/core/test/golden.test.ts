@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import { guard, mask, confidence, estimateTokens, planBudget, deadlines, escalate, countdown, toCsv, notice, parseFindings, applyGuard, chooseFollowUp, splitNote, type DraftFinding } from "../src";
+import { guard, mask, confidence, estimateTokens, planBudget, deadlines, escalate, countdown, toCsv, notice, parseFindings, applyGuard, chooseFollowUp, splitNote, proposalsFrom, acceptProposal, greenTagAllowed, parseReview, type DraftFinding } from "../src";
 
 const dir = path.resolve(__dirname, "../../../spec/golden");
 const load = (a: string) => JSON.parse(fs.readFileSync(path.join(dir, `${a}.json`), "utf8")).cases as any[];
@@ -21,6 +21,9 @@ const runners: Record<string, (c: any) => unknown> = {
   applyGuard: (c) => applyGuard(c.input.findings, guard(c.input.note)).map((x) => ({ finding: x.f, guardState: x.span ? x.span.state : "NONE", raised: x.raised, injected: x.injected })),
   followUp: (c) => chooseFollowUp(c.input.findings as DraftFinding[]),
   splitNote: (c) => ({ parts: splitNote(c.input.note, c.input.maxTokens) }),
+  review: (c) => c.fn === "proposals" ? proposalsFrom(c.input.doc, c.input.findings, c.input.baseRevs)
+    : c.fn === "accept" ? acceptProposal({ ...c.input.state, deadlines: deadlines(c.input.state.cls, "FL", c.input.state.foundAt) }, c.input.proposal, c.input.now)
+    : c.fn === "green" ? { allowed: greenTagAllowed(c.input.history, c.input.currentClasses) } : parseReview(c.input.raw),
 };
 
 for (const [area, run] of Object.entries(runners)) {

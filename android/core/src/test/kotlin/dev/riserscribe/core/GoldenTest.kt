@@ -57,12 +57,49 @@ class GoldenTest {
             "followUp" -> capture.chooseFollowUp(i["findings"]!!.jsonArray.map { val o = it.jsonObject; Capture.FollowUpInput(o.str("guardState"), o.str("loc"), o.str("finalClass"), o.strOrNull("ask")) }).let { f ->
                 if (f == null) JsonNull else buildJsonObject { put("findingIndex", f.findingIndex); put("kind", f.kind); put("question", f.question); put("chips", JsonArray(f.chips.map(::JsonPrimitive))) } }
             "splitNote" -> buildJsonObject { put("parts", JsonArray(capture.prompts.splitNote(i.str("note"), i["maxTokens"]!!.jsonPrimitive.int).map(::JsonPrimitive))) }
+            "review" -> reviewCase(c)
             else -> error("unknown area $area")
         }
     }
 
+    private val review = Review(spec)
+    private fun escJson(e: Escalation) = buildJsonObject { put("from", e.from); put("to", e.to); put("at", e.at); put("by", e.by) }
+    private fun proposalJson(p: Proposal) = buildJsonObject {
+        put("findingId", p.findingId); put("stale", p.stale); put("cite", js(p.cite)); put("reason", p.reason); put("type", p.type); put("from", js(p.from)); put("to", js(p.to))
+        put("escalation", p.escalation); put("adviceOnly", p.adviceOnly); put("label", p.label)
+    }
+    private fun proposalOf(o: JsonObject) = Proposal(o.str("findingId"), o.str("type"), o.strOrNull("from"), o.strOrNull("to"), o["escalation"]!!.jsonPrimitive.boolean, o["adviceOnly"]!!.jsonPrimitive.boolean, o["stale"]!!.jsonPrimitive.boolean, o.strOrNull("cite"), o.str("reason"), o.str("label"))
+    private fun historyOf(o: JsonObject) = HistoryItem(o.str("id"), o.str("inspectionDate"), o.str("rule"), o.str("class"), o.str("component"), o.str("location"), o.str("text"), o.str("status"))
+    private fun reviewCase(c: JsonObject): JsonElement {
+        val i = c["input"]!!.jsonObject
+        return when (c.str("fn")) {
+            "proposals" -> {
+                val doc = review.parse(i["doc"].toString()).doc!!
+                val f = i["findings"]!!.jsonObject.mapValues { (_, v) -> val o = v.jsonObject; FindingRef(o["rev"]!!.jsonPrimitive.int, o.str("cls"), o.str("rule")) }
+                JsonArray(review.proposals(doc, f, i["baseRevs"]!!.jsonObject.mapValues { it.value.jsonPrimitive.int }).map(::proposalJson))
+            }
+            "accept" -> {
+                val s = i["state"]!!.jsonObject
+                val st = FindingState(s.str("cls"), s.str("rule"), s["rev"]!!.jsonPrimitive.int, s.str("foundAt"), s.strOrNull("repeatOf"), emptyList(), dl.compute(s.str("cls"), "FL", s.str("foundAt")))
+                val r = review.accept(st, proposalOf(i["proposal"]!!.jsonObject), i.str("now"))
+                buildJsonObject {
+                    put("ok", r.ok)
+                    put("state", buildJsonObject { put("cls", r.state.cls); put("rule", r.state.rule); put("rev", r.state.rev); put("foundAt", r.state.foundAt); put("repeatOf", js(r.state.repeatOf)); put("escalations", JsonArray(r.state.escalations.map(::escJson))); put("deadlines", deadlinesJson(r.state.deadlines)) })
+                    r.reason?.let { put("reason", it) }
+                }
+            }
+            "green" -> buildJsonObject { put("allowed", review.greenTagAllowed(i["history"]!!.jsonArray.map { historyOf(it.jsonObject) }, i["currentClasses"]!!.strings())) }
+            else -> review.parse(i.str("raw")).let { r -> buildJsonObject {
+                put("ok", r.ok)
+                put("doc", r.doc?.let { d -> buildJsonObject { put("kind", d.kind); put("summary", d.summary); put("greenTagAllowed", d.greenTagAllowed?.let { JsonPrimitive(it) } ?: JsonNull)
+                    put("items", JsonArray(d.items.map { x -> buildJsonObject { put("findingId", x.findingId); put("action", x.action); put("proposedClass", js(x.proposedClass)); put("proposedRule", js(x.proposedRule)); put("repeatOf", js(x.repeatOf)); put("duplicateOf", js(x.duplicateOf)); put("cite", js(x.cite)); put("reason", x.reason) } })) } } ?: JsonNull)
+                put("errors", JsonArray(r.errors.map(::JsonPrimitive)))
+            } }
+        }
+    }
+
     @Test fun allGoldenVectors() {
-        val areas = listOf("guard", "mask", "confidence", "tokens", "budget", "deadlines", "csv", "notice", "parse", "applyGuard", "followUp", "splitNote")
+        val areas = listOf("guard", "mask", "confidence", "tokens", "budget", "deadlines", "csv", "notice", "parse", "applyGuard", "followUp", "splitNote", "review")
         val failures = ArrayList<String>(); var n = 0
         for (a in areas) for (c in cases(a)) {
             n++

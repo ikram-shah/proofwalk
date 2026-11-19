@@ -1,0 +1,18 @@
+{
+  "version": "1",
+  "checks": ["schemaValid", "ruleVerified", "noAmbiguity", "notJurisdictionSensitive", "guardNotAmbiguous"],
+  "ambiguity": {
+    "chars": ["?"],
+    "words": ["maybe", "might", "looks like", "not sure", "possibly", "unclear"],
+    "prefixes": ["approx"],
+    "algorithm": "Lowercase the span. Fail if it contains any char. Tokenize like the guard (split on [^a-z0-9']+). Fail if any word phrase matches a contiguous token sequence, or any token starts with a prefix."
+  },
+  "rules": [
+    "ruleVerified: rule ID is in the rule pack AND (rule.class == finalClass OR guardRaised).",
+    "notJurisdictionSensitive: rule ID is in the rule pack AND rule.jurisdictionSensitive is false.",
+    "label NEEDS_CALL if schemaValid is false, or guard state is AMBIGUOUS, or 2+ checks fail.",
+    "else label CHECK if exactly 1 check fails, or finalClass is critical or impairment.",
+    "else READY.",
+    "secondOpinion queued if label != READY, or finalClass is critical or impairment, or rule is jurisdiction-sensitive."
+  ]
+}

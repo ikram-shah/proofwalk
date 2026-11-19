@@ -2,7 +2,7 @@
 // Run: npx vite-node web/core/scripts/freeze-golden.ts   (fails if any hand expectation disagrees)
 import fs from "node:fs";
 import path from "node:path";
-import { guard, mask, confidence, estimateTokens, planBudget, deadlines, escalate, countdown, toCsv, notice, parseFindings, applyGuard, chooseFollowUp, splitNote, type Cls, type DraftFinding } from "../src";
+import { guard, mask, confidence, estimateTokens, planBudget, deadlines, escalate, countdown, toCsv, notice, parseFindings, applyGuard, chooseFollowUp, splitNote, proposalsFrom, acceptProposal, greenTagAllowed, parseReview, type Cls, type DraftFinding } from "../src";
 
 const dir = path.resolve(__dirname, "../../../spec/golden");
 const inp = JSON.parse(fs.readFileSync(path.join(dir, "inputs.json"), "utf8"));
@@ -33,6 +33,14 @@ write("applyGuard", inp.applyGuard.map(([id, note, f]: [string, string, any]) =>
 write("followUp", inp.followUp.map(([id, fs_]: [string, any]) => ({ id, input: { findings: fs_ }, expected: chooseFollowUp(fs_ as DraftFinding[]) })));
 write("splitNote", inp.splitNote.map(([id, note, max]: [string, string, number]) => ({ id, input: { note, maxTokens: max }, expected: { parts: splitNote(note, max) } })));
 
+const T = (x: any) => JSON.parse(JSON.stringify(x));
+const acceptIn = (s0: any) => ({ ...s0, deadlines: deadlines(s0.cls, "FL", s0.foundAt) });
+write("review", [
+  ...inp.review.proposals.map(([id, doc, f, b]: any) => ({ id, fn: "proposals", input: { doc, findings: f, baseRevs: b }, expected: T(proposalsFrom(doc, f, b)) })),
+  ...inp.review.accept.map(([id, s0, p]: any) => { const r = acceptProposal(acceptIn(s0), p, "2026-03-25T09:00:00.000Z"); if (r.ok && r.state.deadlines.owner && acceptIn(s0).deadlines.owner && Date.parse(r.state.deadlines.owner.dueAt) > Date.parse(acceptIn(s0).deadlines.owner.dueAt)) mismatches.push(id + ": clock extended"); return { id, fn: "accept", input: { state: s0, proposal: p, now: "2026-03-25T09:00:00.000Z" }, expected: T(r) }; }),
+  ...inp.review.green.map(([id, h, c]: any) => ({ id, fn: "green", input: { history: h, currentClasses: c }, expected: { allowed: greenTagAllowed(h, c) } })),
+  ...inp.review.parse.map(([id, raw]: any) => ({ id, fn: "parse", input: { raw }, expected: T(parseReview(raw)) })),
+]);
 const n = fs.readdirSync(dir).filter((f) => f.endsWith(".json") && f !== "inputs.json").reduce((s, f) => s + JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")).cases.length, 0);
 if (mismatches.length) { console.error("HAND EXPECTATION MISMATCHES:\n" + mismatches.join("\n")); process.exit(1); }
 console.log(`golden: ${n} vectors frozen`);

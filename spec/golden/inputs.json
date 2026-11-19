@@ -1589,5 +1589,324 @@
    "no punctuation at all",
    2
   ]
- ]
+ ],
+ "review": {
+  "proposals": [
+   [
+    "RV01",
+    {
+     "kind": "CLOSE_CHECK",
+     "summary": "s",
+     "greenTagAllowed": false,
+     "items": [
+      {
+       "findingId": "f1",
+       "action": "CHANGE_CLASS",
+       "proposedClass": "critical",
+       "reason": "spray blocked",
+       "cite": "CR-OBS-01"
+      },
+      {
+       "findingId": "f2",
+       "action": "CHANGE_CLASS",
+       "proposedClass": "noncritical",
+       "reason": "looks minor"
+      },
+      {
+       "findingId": "f3",
+       "action": "FLAG_REPEAT",
+       "repeatOf": "h-2025-1",
+       "reason": "same corridor last year",
+       "cite": "69A-46.041(4)(a)"
+      },
+      {
+       "findingId": "f4",
+       "action": "CHANGE_CLASS",
+       "proposedClass": "impairment",
+       "reason": "valve"
+      },
+      {
+       "findingId": "f1",
+       "action": "CHANGE_RULE",
+       "proposedRule": "XX-NOPE-01",
+       "reason": "bad id"
+      },
+      {
+       "findingId": "f2",
+       "action": "CONFIRM",
+       "reason": "ok"
+      },
+      {
+       "findingId": "f5",
+       "action": "CHANGE_RULE",
+       "proposedRule": "CR-HD-01",
+       "reason": "painted"
+      },
+      {
+       "findingId": "f6",
+       "action": "FLAG_DUPLICATE",
+       "duplicateOf": "f3",
+       "reason": "same heads"
+      },
+      {
+       "findingId": "zz",
+       "action": "CHANGE_CLASS",
+       "proposedClass": "critical",
+       "reason": "unknown finding"
+      }
+     ]
+    },
+    {
+     "f1": {
+      "rev": 1,
+      "cls": "noncritical",
+      "rule": "NC-CLR-01"
+     },
+     "f2": {
+      "rev": 0,
+      "cls": "critical",
+      "rule": "CR-HD-01"
+     },
+     "f3": {
+      "rev": 0,
+      "cls": "noncritical",
+      "rule": "NC-ESC-01"
+     },
+     "f4": {
+      "rev": 2,
+      "cls": "critical",
+      "rule": "CR-TS-01"
+     },
+     "f5": {
+      "rev": 0,
+      "cls": "noncritical",
+      "rule": "NC-SPR-01"
+     },
+     "f6": {
+      "rev": 0,
+      "cls": "noncritical",
+      "rule": "NC-ESC-01"
+     }
+    },
+    {
+     "f1": 1,
+     "f2": 0,
+     "f3": 0,
+     "f4": 1,
+     "f5": 0,
+     "f6": 0
+    }
+   ]
+  ],
+  "accept": [
+   [
+    "RV02",
+    {
+     "cls": "noncritical",
+     "rule": "NC-ESC-01",
+     "rev": 0,
+     "foundAt": "2026-03-24T14:00:00.000Z",
+     "repeatOf": null,
+     "escalations": []
+    },
+    {
+     "findingId": "f1",
+     "type": "CLASS",
+     "from": "noncritical",
+     "to": "critical",
+     "escalation": true,
+     "adviceOnly": false,
+     "stale": false,
+     "cite": null,
+     "reason": "r",
+     "label": "Escalated by cloud review"
+    }
+   ],
+   [
+    "RV03",
+    {
+     "cls": "noncritical",
+     "rule": "NC-ESC-01",
+     "rev": 0,
+     "foundAt": "2026-03-24T14:00:00.000Z",
+     "repeatOf": null,
+     "escalations": []
+    },
+    {
+     "findingId": "f1",
+     "type": "CLASS",
+     "from": "noncritical",
+     "to": "critical",
+     "escalation": true,
+     "adviceOnly": false,
+     "stale": true,
+     "cite": null,
+     "reason": "r",
+     "label": "Escalated by cloud review"
+    }
+   ],
+   [
+    "RV04",
+    {
+     "cls": "critical",
+     "rule": "CR-HD-01",
+     "rev": 0,
+     "foundAt": "2026-03-24T14:00:00.000Z",
+     "repeatOf": null,
+     "escalations": []
+    },
+    {
+     "findingId": "f1",
+     "type": "CLASS",
+     "from": "critical",
+     "to": "noncritical",
+     "escalation": false,
+     "adviceOnly": true,
+     "stale": false,
+     "cite": null,
+     "reason": "r",
+     "label": "Cloud suggests a lower class (advice only)"
+    }
+   ],
+   [
+    "RV05",
+    {
+     "cls": "critical",
+     "rule": "CR-TS-01",
+     "rev": 3,
+     "foundAt": "2026-03-24T14:00:00.000Z",
+     "repeatOf": null,
+     "escalations": []
+    },
+    {
+     "findingId": "f1",
+     "type": "CLASS",
+     "from": "critical",
+     "to": "impairment",
+     "escalation": true,
+     "adviceOnly": false,
+     "stale": false,
+     "cite": null,
+     "reason": "r",
+     "label": "Escalated by cloud review"
+    }
+   ],
+   [
+    "RV06",
+    {
+     "cls": "noncritical",
+     "rule": "NC-ESC-01",
+     "rev": 0,
+     "foundAt": "2026-03-24T14:00:00.000Z",
+     "repeatOf": null,
+     "escalations": []
+    },
+    {
+     "findingId": "f1",
+     "type": "REPEAT",
+     "from": null,
+     "to": "h-2025-1",
+     "escalation": false,
+     "adviceOnly": false,
+     "stale": false,
+     "cite": null,
+     "reason": "r",
+     "label": "Repeat from prior inspection"
+    }
+   ],
+   [
+    "RV07",
+    {
+     "cls": "noncritical",
+     "rule": "NC-SPR-01",
+     "rev": 0,
+     "foundAt": "2026-03-24T14:00:00.000Z",
+     "repeatOf": null,
+     "escalations": []
+    },
+    {
+     "findingId": "f1",
+     "type": "RULE",
+     "from": "NC-SPR-01",
+     "to": "CR-HD-01",
+     "escalation": true,
+     "adviceOnly": false,
+     "stale": false,
+     "cite": null,
+     "reason": "r",
+     "label": "Rule line suggested by cloud review"
+    }
+   ]
+  ],
+  "green": [
+   [
+    "RV08",
+    [
+     {
+      "id": "h1",
+      "inspectionDate": "2025-11-12",
+      "rule": "NC-ESC-01",
+      "class": "noncritical",
+      "component": "sprinkler_head",
+      "location": "",
+      "text": "",
+      "status": "open"
+     }
+    ],
+    [
+     "observation"
+    ]
+   ],
+   [
+    "RV09",
+    [
+     {
+      "id": "h1",
+      "inspectionDate": "2025-11-12",
+      "rule": "NC-ESC-01",
+      "class": "noncritical",
+      "component": "sprinkler_head",
+      "location": "",
+      "text": "",
+      "status": "corrected"
+     },
+     {
+      "id": "h3",
+      "inspectionDate": "2025-11-12",
+      "rule": "OBS-5YR-01",
+      "class": "observation",
+      "component": "other",
+      "location": "",
+      "text": "",
+      "status": "open"
+     }
+    ],
+    [
+     "observation"
+    ]
+   ],
+   [
+    "RV10",
+    [],
+    [
+     "noncritical",
+     "observation"
+    ]
+   ]
+  ],
+  "parse": [
+   [
+    "RV11",
+    "Here you go: {\"kind\":\"SECOND_OPINION\",\"summary\":\"fine\",\"items\":[{\"findingId\":\"f1\",\"action\":\"CONFIRM\",\"reason\":\"matches NC-ESC-01\"},{\"findingId\":\"f1\",\"action\":\"DELETE_ALL\",\"reason\":\"x\"}]}"
+   ],
+   [
+    "RV12",
+    "{\"kind\":\"OTHER\",\"items\":[]}"
+   ],
+   [
+    "RV13",
+    "nope"
+   ]
+  ]
+ }
 }
