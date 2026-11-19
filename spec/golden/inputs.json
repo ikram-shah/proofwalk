@@ -300,6 +300,36 @@
    "G60",
    "the OS’Y valve closed",
    "ACTIVE"
+  ],
+  [
+   "G61",
+   "jockey pump off, main pump in auto",
+   "NONE"
+  ],
+  [
+   "G62",
+   "pump breaker tripped",
+   "ACTIVE"
+  ],
+  [
+   "G63",
+   "tamper wires cut",
+   "ACTIVE"
+  ],
+  [
+   "G64",
+   "water supply turned off at street",
+   "ACTIVE"
+  ],
+  [
+   "G65",
+   "aux drain closed, PIV shut",
+   "ACTIVE"
+  ],
+  [
+   "G66",
+   "control valve closed for main drain test",
+   "RESTORED_OR_TEST"
   ]
  ],
  "mask": [

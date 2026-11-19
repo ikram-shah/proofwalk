@@ -945,6 +945,106 @@
      }
     ]
    }
+  },
+  {
+   "id": "G61",
+   "input": {
+    "note": "jockey pump off, main pump in auto"
+   },
+   "expected": {
+    "state": "NONE",
+    "spans": []
+   }
+  },
+  {
+   "id": "G62",
+   "input": {
+    "note": "pump breaker tripped"
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "ACTIVE",
+      "subject": "pump",
+      "trigger": "breaker tripped",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G63",
+   "input": {
+    "note": "tamper wires cut"
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "ACTIVE",
+      "subject": "tamper",
+      "trigger": "wires cut",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G64",
+   "input": {
+    "note": "water supply turned off at street"
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "ACTIVE",
+      "subject": "water supply",
+      "trigger": "turned off",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G65",
+   "input": {
+    "note": "aux drain closed, PIV shut"
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "ACTIVE",
+      "subject": "piv",
+      "trigger": "shut",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G66",
+   "input": {
+    "note": "control valve closed for main drain test"
+   },
+   "expected": {
+    "state": "RESTORED_OR_TEST",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "RESTORED_OR_TEST",
+      "subject": "control valve",
+      "trigger": "closed",
+      "qualifier": "for test"
+     }
+    ]
+   }
   }
  ]
 }

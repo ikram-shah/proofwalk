@@ -4,11 +4,11 @@
     "1. Lowercase the note. Apply preReplace pairs in order (literal substring replace).",
     "2. Split into sentences on any of the characters in sentenceSplit. Keep sentence index from 0, counting empty sentences.",
     "3. Tokenize each sentence: split on regex [^a-z0-9']+, strip leading and trailing apostrophes from each token, drop empty tokens. Replace each token found in tokenMap by its expansion split on spaces.",
-    "4. Remove exception phrases: repeatedly find the earliest occurrence of any exception phrase (ties: longest phrase) and delete those tokens. Exceptions are things that are normally closed or off.",
+    "4. Exceptions: repeatedly find the earliest occurrence of any exception phrase (ties: longest) and replace its tokens with the single placeholder token '<exc>'. Exceptions are things that are normally closed or off. The placeholder is a subject of category 'exception' for step 8 binding; a state bound to it is ignored. For qualifier matching (step 8) use the token list with exception tokens deleted instead of replaced.",
     "5. Phrase match = contiguous token sequence equal to the phrase split on spaces. Matches are ordered by start index, ties by longer phrase first.",
     "6. A state or qualifier match at token i is negated if token i-1 is in negators, or token i-1 is in negationSkip and token i-2 is in negators, or tokens i-2,i-1 equal 'no longer'.",
     "7. If any nearMiss phrase matches and any subject (any category) matches: sentence state AMBIGUOUS; subject = earliest subject match; trigger = earliest nearMiss match.",
-    "8. Else for each category in categoryOrder, for each non-negated state match of that category in order: find the nearest subject match of ANY category (distance = tokens between the two spans, 0 if adjacent; ties go to the subject before the state, then the earlier subject). If that subject belongs to this category, the category fires with subject = that subject and trigger = that state. The first firing decides. If a non-negated qualifier from qualifiers.generic or qualifiers[category] matches anywhere in the sentence: RESTORED_OR_TEST with qualifier = earliest such match; else ACTIVE.",
+    "8. Else for each category in categoryOrder, for each non-negated state match of that category in order: find the nearest subject match of ANY category or '<exc>' placeholder (distance = tokens between the two spans, 0 if adjacent; ties go to the subject before the state, then the earlier subject). If that subject belongs to this category, the category fires with subject = that subject and trigger = that state. The first firing decides. If a non-negated qualifier from qualifiers.generic or qualifiers[category] matches in the deleted-exceptions token list: RESTORED_OR_TEST with qualifier = earliest such match; else ACTIVE.",
     "9. Else NONE (sentence is not reported).",
     "10. Note state = most severe sentence state by severity. spans = reported sentences in order: {sentence, state, subject, trigger, qualifier|null}."
   ],
@@ -158,10 +158,12 @@
     ],
     "system": [
       "sprinkler system",
+      "water supply",
       "system",
       "riser",
       "wet system",
-      "dry system"
+      "dry system",
+      "water"
     ],
     "supervisory": [
       "tamper switch",
@@ -191,6 +193,9 @@
       "shut down",
       "shut off",
       "turned off",
+      "breaker tripped",
+      "breaker off",
+      "no power",
       "disabled",
       "off",
       "impaired"
@@ -199,6 +204,7 @@
       "out of service",
       "shut down",
       "shut off",
+      "turned off",
       "no water",
       "drained",
       "impaired",
@@ -207,7 +213,9 @@
     "supervisory": [
       "bypassed",
       "bypass",
-      "disabled"
+      "disabled",
+      "wires cut",
+      "disconnected"
     ]
   },
   "qualifiers": {

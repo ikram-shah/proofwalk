@@ -5,16 +5,25 @@ import { findPhrases, preNormalize, splitSentences, tokens, type PhraseMatch } f
 export interface GuardSpan { sentence: number; state: GuardState; subject: string; trigger: string; qualifier: string | null }
 export interface GuardResult { state: GuardState; spans: GuardSpan[] }
 
-type Cat = "valve" | "pump" | "system" | "supervisory";
+type Cat = "valve" | "pump" | "system" | "supervisory" | "exception";
 const SEV = GUARD.severity as Record<GuardState, number>;
 
-function removeExceptions(toks: string[]): string[] {
-  let t = toks.slice();
+export const EXC = "<exc>";
+/** Exceptions become a placeholder subject (bind) and are deleted for qualifier matching (plain). */
+function removeExceptions(toks: string[]): { bind: string[]; plain: string[] } {
+  let bind = toks.slice();
+  let plain = toks.slice();
   for (;;) {
-    const m = findPhrases(t, GUARD.exceptions);
-    if (m.length === 0) return t;
-    t = t.slice(0, m[0].start).concat(t.slice(m[0].start + m[0].len));
+    const m = findPhrases(bind, GUARD.exceptions);
+    if (m.length === 0) break;
+    bind = bind.slice(0, m[0].start).concat([EXC], bind.slice(m[0].start + m[0].len));
   }
+  for (;;) {
+    const m = findPhrases(plain, GUARD.exceptions);
+    if (m.length === 0) break;
+    plain = plain.slice(0, m[0].start).concat(plain.slice(m[0].start + m[0].len));
+  }
+  return { bind, plain };
 }
 
 function isNegated(toks: string[], i: number): boolean {
@@ -43,8 +52,9 @@ function nearestSubject(subs: { m: PhraseMatch; cat: Cat }[], st: PhraseMatch): 
 }
 
 export function guardSentence(sentence: string, index: number): GuardSpan | null {
-  const toks = removeExceptions(tokens(sentence));
+  const { bind: toks, plain } = removeExceptions(tokens(sentence));
   const cats = GUARD.categoryOrder as Cat[];
+  const excSubjects = findPhrases(toks, [EXC]).map((m) => ({ m, cat: "exception" as Cat }));
   const subjects = GUARD.subjects as Record<Cat, string[]>;
   const states = GUARD.states as Record<Cat, string[]>;
   const quals = GUARD.qualifiers as Record<string, string[]>;
@@ -59,12 +69,13 @@ export function guardSentence(sentence: string, index: number): GuardSpan | null
   const allSubjects: { m: PhraseMatch; cat: Cat }[] = [];
   for (const c of cats) for (const m of findPhrases(toks, subjects[c])) allSubjects.push({ m, cat: c });
   if (allSubjects.length === 0) return null;
+  allSubjects.push(...excSubjects);
   for (const c of cats) {
     for (const st of findPhrases(toks, states[c])) {
       if (isNegated(toks, st.start)) continue;
       const near = nearestSubject(allSubjects, st);
       if (near.cat !== c) continue;
-      const q = firstNonNegated(toks, findPhrases(toks, [...quals.generic, ...(quals[c] ?? [])]));
+      const q = firstNonNegated(plain, findPhrases(plain, [...quals.generic, ...(quals[c] ?? [])]));
       return { sentence: index, state: q ? "RESTORED_OR_TEST" : "ACTIVE", subject: near.m.phrase, trigger: st.phrase, qualifier: q ? q.phrase : null };
     }
   }
