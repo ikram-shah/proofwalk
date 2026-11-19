@@ -11,12 +11,15 @@ import type { InferenceMode, InferenceProvider, InferenceResult, ReviewKind } fr
 export function mockStructure(note: string): { f: Finding[] } {
   const f: Finding[] = [];
   const raw = note.split(/[.;!?\n]/);
+  const lower = note.toLowerCase();
+  const techRestored = lower.includes("tech answer: restored") || lower.includes("tech answer: closed for test");
   splitSentences(preNormalize(note), GUARD.sentenceSplit).forEach((s, i) => {
     if (f.length >= SPEC.maxFindings) return;
     const norm = tokens(s).join(" ");
     if (!norm) return;
     const g = guardSentence(s, i);
     let ruleId: string | undefined;
+    if (g && g.state === "AMBIGUOUS" && techRestored) return;
     if (g && (g.state === "ACTIVE" || g.state === "AMBIGUOUS")) ruleId = (COMPONENTS.guardCategoryToRule as Record<string, string>)[spanCategory(g.subject)];
     else if (g && g.state === "RESTORED_OR_TEST") return;
     else ruleId = MOCK.rules.find((r) => r.all.every((re) => new RegExp(re).test(norm)))?.rule;

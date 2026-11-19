@@ -21,3 +21,9 @@ for t in "${targets[@]}"; do
   echo "$src_hash" > "$t/SPEC_HASH"
   echo "synced $t"
 done
+# Seed data and eval notes ride along with the spec (same files as web and emulator).
+for d in android/app/src/main/assets ios/RiserScribe/Resources; do
+  [ -d "$(dirname "$d")" ] || continue
+  mkdir -p "$d/eval"; cp web/app/public/seed.json "$d/seed.json"; cp eval/notes/notes.jsonl "$d/eval/notes.jsonl"
+  if ls eval/fixtures/*.json >/dev/null 2>&1; then node -e 'const fs=require("fs");const a=[];for(const f of fs.readdirSync("eval/fixtures"))if(f.endsWith(".json"))a.push(...JSON.parse(fs.readFileSync("eval/fixtures/"+f)));fs.writeFileSync(process.argv[1],JSON.stringify(a))' "$d/fixtures.json"; fi
+done

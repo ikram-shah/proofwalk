@@ -76,7 +76,8 @@ class Capture(private val spec: Spec) {
     private fun follow(d: List<DraftFinding>) = chooseFollowUp(d.map { FollowUpInput(it.guardState, it.loc, it.finalClass, it.ask) })
 
     suspend fun run(note0: String, ctx: ContextHeader, provider: InferenceProvider, company: List<CompanyRule> = emptyList(), techAnswer: TechGuardAnswer? = null, followUpAnswer: String? = null, mode: InferenceMode = InferenceMode.PREFER_ON_DEVICE): CaptureResult {
-        val note = if (followUpAnswer != null) "$note0\nTech answer: $followUpAnswer" else note0
+        val answer = techAnswer?.chip ?: followUpAnswer
+        val note = if (answer != null) "$note0\nTech answer: $answer" else note0
         val g = applyTechAnswer(guard.run(note0), techAnswer)
         val prompt = prompts.build(note, ctx, company, g)
         if (prompt.budget.status != "OK") {

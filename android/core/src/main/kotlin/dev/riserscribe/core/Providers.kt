@@ -50,11 +50,14 @@ class MockProvider(private val spec: Spec) : InferenceProvider {
     fun structureNote(note: String): JsonObject {
         val f = ArrayList<JsonObject>()
         val raw = note.split(Regex("[.;!?\\n]"))
+        val lower = note.lowercase()
+        val techRestored = lower.contains("tech answer: restored") || lower.contains("tech answer: closed for test")
         Text.splitSentences(text.preNormalize(note), spec.guard.s("sentenceSplit")).forEachIndexed { i, s ->
             if (f.size >= spec.maxFindings) return@forEachIndexed
             val norm = text.tokens(s).joinToString(" ")
             if (norm.isEmpty()) return@forEachIndexed
             val g = guard.sentence(s, i)
+            if (g != null && g.state == "AMBIGUOUS" && techRestored) return@forEachIndexed
             val ruleId = when {
                 g != null && (g.state == "ACTIVE" || g.state == "AMBIGUOUS") -> catToRule[guard.categoryOf(g.subject)]
                 g != null && g.state == "RESTORED_OR_TEST" -> return@forEachIndexed

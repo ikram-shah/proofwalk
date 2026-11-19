@@ -73,7 +73,8 @@ export function finalize(note: string, parsedOk: boolean, findings: Finding[], g
 
 /** Full capture loop (section 5.2): guard pre-pass, budgeted prompt, inference, parse, guard post-pass, confidence, follow-up. */
 export async function capture(opts: { note: string; context: ContextHeader; provider: InferenceProvider; company?: CompanyRule[]; techAnswer?: TechGuardAnswer | null; followUpAnswer?: string | null; mode?: InferenceMode }): Promise<CaptureResult> {
-  const note = opts.followUpAnswer ? `${opts.note}\nTech answer: ${opts.followUpAnswer}` : opts.note;
+  const answer = opts.techAnswer ? GUARD_CHIPS[opts.techAnswer] : opts.followUpAnswer;
+  const note = answer ? `${opts.note}\nTech answer: ${answer}` : opts.note;
   const g = applyTechAnswer(runGuard(opts.note), opts.techAnswer ?? null);
   const prompt = buildStructurePrompt(note, opts.context, opts.company ?? [], g);
   if (prompt.budget.status !== "OK") {
