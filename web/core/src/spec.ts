@@ -1,0 +1,30 @@
+// Single source of truth: the JSON files in /spec. Every platform loads the same files.
+import spec from "../../../spec/spec.json";
+import guard from "../../../spec/guard.json";
+import mask from "../../../spec/mask.json";
+import confidence from "../../../spec/confidence.json";
+import budget from "../../../spec/budget.json";
+import deadlines from "../../../spec/deadlines.json";
+import rulepack from "../../../spec/rulepack.fl.v1.json";
+import fewshot from "../../../spec/fewshot.json";
+import notices from "../../../spec/notice_templates.json";
+import rcDefaults from "../../../spec/remoteconfig.defaults.json";
+import schemaOnDevice from "../../../spec/schema.ondevice.json";
+import schemaReview from "../../../spec/schema.review.json";
+import components from "../../../spec/components.json";
+import mock from "../../../spec/mock.json";
+
+export const SPEC = spec;
+export const GUARD = guard;
+export const MASK = mask;
+export const CONFIDENCE = confidence;
+export const BUDGET = budget;
+export const DEADLINES = deadlines;
+export const RULEPACK = rulepack;
+export const FEWSHOT = fewshot;
+export const NOTICES = notices;
+export const RC_DEFAULTS = rcDefaults;
+export const SCHEMA_ONDEVICE = schemaOnDevice;
+export const SCHEMA_REVIEW = schemaReview;
+export const COMPONENTS = components;
+export const MOCK = mock;

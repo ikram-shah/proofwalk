@@ -1,0 +1,44 @@
+{
+ "area": "splitNote",
+ "version": "1",
+ "cases": [
+  {
+   "id": "S01",
+   "input": {
+    "note": "one. two. three.",
+    "maxTokens": 400
+   },
+   "expected": {
+    "parts": [
+     "one. two. three."
+    ]
+   }
+  },
+  {
+   "id": "S02",
+   "input": {
+    "note": "aaaaaa. bbbbbb. cccccc.",
+    "maxTokens": 4
+   },
+   "expected": {
+    "parts": [
+     "aaaaaa.",
+     "bbbbbb.",
+     "cccccc."
+    ]
+   }
+  },
+  {
+   "id": "S03",
+   "input": {
+    "note": "no punctuation at all",
+    "maxTokens": 2
+   },
+   "expected": {
+    "parts": [
+     "no punctuation at all"
+    ]
+   }
+  }
+ ]
+}

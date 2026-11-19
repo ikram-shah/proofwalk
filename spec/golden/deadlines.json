@@ -1,0 +1,436 @@
+{
+ "area": "deadlines",
+ "version": "1",
+ "cases": [
+  {
+   "id": "D01",
+   "fn": "deadlines",
+   "input": {
+    "cls": "impairment",
+    "jurisdiction": "FL",
+    "foundAt": "2026-03-24T14:00:00.000Z",
+    "correctedAt": null
+   },
+   "expected": {
+    "supported": true,
+    "class": "impairment",
+    "tag": "RED",
+    "owner": {
+     "dueAt": "2026-03-25T14:00:00.000Z",
+     "text": "Notify owner immediately (within 24 hours)"
+    },
+    "ahj": {
+     "dueAt": "2026-03-27T14:00:00.000Z",
+     "text": "AHJ notification deadline if uncorrected: 72h",
+     "status": "REQUIRED_IF_UNCORRECTED"
+    },
+    "cite": "69A-46.041(4)(c)"
+   }
+  },
+  {
+   "id": "D02",
+   "fn": "deadlines",
+   "input": {
+    "cls": "critical",
+    "jurisdiction": "FL",
+    "foundAt": "2026-03-24T14:00:00.000Z",
+    "correctedAt": null
+   },
+   "expected": {
+    "supported": true,
+    "class": "critical",
+    "tag": "RED",
+    "owner": {
+     "dueAt": "2026-03-25T14:00:00.000Z",
+     "text": "Notify owner within 24 hours"
+    },
+    "ahj": {
+     "dueAt": "2026-04-23T14:00:00.000Z",
+     "text": "Notify AHJ if not corrected within 30 days",
+     "status": "REQUIRED_IF_UNCORRECTED"
+    },
+    "cite": "69A-46.041(4)(c)"
+   }
+  },
+  {
+   "id": "D03",
+   "fn": "deadlines",
+   "input": {
+    "cls": "noncritical",
+    "jurisdiction": "FL",
+    "foundAt": "2026-03-24T14:00:00.000Z",
+    "correctedAt": null
+   },
+   "expected": {
+    "supported": true,
+    "class": "noncritical",
+    "tag": "YELLOW",
+    "owner": {
+     "dueAt": "2026-04-23T14:00:00.000Z",
+     "text": "Owner gets the report within 30 days"
+    },
+    "ahj": {
+     "dueAt": "2026-06-22T14:00:00.000Z",
+     "text": "Notify AHJ if corrections not contracted within 90 days",
+     "status": "REQUIRED_IF_UNCORRECTED"
+    },
+    "cite": "69A-46.041(4)(b)"
+   }
+  },
+  {
+   "id": "D04",
+   "fn": "deadlines",
+   "input": {
+    "cls": "observation",
+    "jurisdiction": "FL",
+    "foundAt": "2026-03-24T14:00:00.000Z",
+    "correctedAt": null
+   },
+   "expected": {
+    "supported": true,
+    "class": "observation",
+    "tag": "NONE",
+    "owner": null,
+    "ahj": null,
+    "cite": null
+   }
+  },
+  {
+   "id": "D05",
+   "fn": "deadlines",
+   "input": {
+    "cls": "impairment",
+    "jurisdiction": "FL",
+    "foundAt": "2026-03-24T14:00:00.000Z",
+    "correctedAt": "2026-03-25T10:00:00.000Z"
+   },
+   "expected": {
+    "supported": true,
+    "class": "impairment",
+    "tag": "RED",
+    "owner": {
+     "dueAt": "2026-03-25T14:00:00.000Z",
+     "text": "Notify owner immediately (within 24 hours)"
+    },
+    "ahj": {
+     "dueAt": "2026-03-27T14:00:00.000Z",
+     "text": "AHJ notification deadline if uncorrected: 72h",
+     "status": "NOT_REQUIRED"
+    },
+    "cite": "69A-46.041(4)(c)"
+   }
+  },
+  {
+   "id": "D06",
+   "fn": "deadlines",
+   "input": {
+    "cls": "impairment",
+    "jurisdiction": "FL",
+    "foundAt": "2026-03-24T14:00:00.000Z",
+    "correctedAt": "2026-03-28T10:00:00.000Z"
+   },
+   "expected": {
+    "supported": true,
+    "class": "impairment",
+    "tag": "RED",
+    "owner": {
+     "dueAt": "2026-03-25T14:00:00.000Z",
+     "text": "Notify owner immediately (within 24 hours)"
+    },
+    "ahj": {
+     "dueAt": "2026-03-27T14:00:00.000Z",
+     "text": "AHJ notification deadline if uncorrected: 72h",
+     "status": "REQUIRED_IF_UNCORRECTED"
+    },
+    "cite": "69A-46.041(4)(c)"
+   }
+  },
+  {
+   "id": "D07",
+   "fn": "deadlines",
+   "input": {
+    "cls": "noncritical",
+    "jurisdiction": "FL",
+    "foundAt": "2026-12-15T09:30:00.000Z",
+    "correctedAt": "2027-03-15T09:30:00.000Z"
+   },
+   "expected": {
+    "supported": true,
+    "class": "noncritical",
+    "tag": "YELLOW",
+    "owner": {
+     "dueAt": "2027-01-14T09:30:00.000Z",
+     "text": "Owner gets the report within 30 days"
+    },
+    "ahj": {
+     "dueAt": "2027-03-15T09:30:00.000Z",
+     "text": "Notify AHJ if corrections not contracted within 90 days",
+     "status": "NOT_REQUIRED"
+    },
+    "cite": "69A-46.041(4)(b)"
+   }
+  },
+  {
+   "id": "D08",
+   "fn": "deadlines",
+   "input": {
+    "cls": "critical",
+    "jurisdiction": "TX",
+    "foundAt": "2026-03-24T14:00:00.000Z",
+    "correctedAt": null
+   },
+   "expected": {
+    "supported": false,
+    "class": "critical",
+    "tag": "RED",
+    "owner": null,
+    "ahj": null,
+    "cite": null
+   }
+  },
+  {
+   "id": "D09",
+   "fn": "deadlines",
+   "input": {
+    "cls": "critical",
+    "jurisdiction": "FL",
+    "foundAt": "2028-02-28T23:00:00.000Z",
+    "correctedAt": null
+   },
+   "expected": {
+    "supported": true,
+    "class": "critical",
+    "tag": "RED",
+    "owner": {
+     "dueAt": "2028-02-29T23:00:00.000Z",
+     "text": "Notify owner within 24 hours"
+    },
+    "ahj": {
+     "dueAt": "2028-03-29T23:00:00.000Z",
+     "text": "Notify AHJ if not corrected within 30 days",
+     "status": "REQUIRED_IF_UNCORRECTED"
+    },
+    "cite": "69A-46.041(4)(c)"
+   }
+  },
+  {
+   "id": "D10",
+   "fn": "deadlines",
+   "input": {
+    "cls": "noncritical",
+    "jurisdiction": "FL",
+    "foundAt": "2026-11-01T05:00:00.000Z",
+    "correctedAt": null
+   },
+   "expected": {
+    "supported": true,
+    "class": "noncritical",
+    "tag": "YELLOW",
+    "owner": {
+     "dueAt": "2026-12-01T05:00:00.000Z",
+     "text": "Owner gets the report within 30 days"
+    },
+    "ahj": {
+     "dueAt": "2027-01-30T05:00:00.000Z",
+     "text": "Notify AHJ if corrections not contracted within 90 days",
+     "status": "REQUIRED_IF_UNCORRECTED"
+    },
+    "cite": "69A-46.041(4)(b)"
+   }
+  },
+  {
+   "id": "E01",
+   "fn": "escalate",
+   "input": {
+    "from": "noncritical",
+    "to": "critical",
+    "jurisdiction": "FL",
+    "foundAt": "2026-03-24T14:00:00.000Z"
+   },
+   "expected": {
+    "supported": true,
+    "class": "critical",
+    "tag": "RED",
+    "owner": {
+     "dueAt": "2026-03-25T14:00:00.000Z",
+     "text": "Notify owner within 24 hours"
+    },
+    "ahj": {
+     "dueAt": "2026-04-23T14:00:00.000Z",
+     "text": "Notify AHJ if not corrected within 30 days",
+     "status": "REQUIRED_IF_UNCORRECTED"
+    },
+    "cite": "69A-46.041(4)(c)"
+   }
+  },
+  {
+   "id": "E02",
+   "fn": "escalate",
+   "input": {
+    "from": "noncritical",
+    "to": "impairment",
+    "jurisdiction": "FL",
+    "foundAt": "2026-03-24T14:00:00.000Z"
+   },
+   "expected": {
+    "supported": true,
+    "class": "impairment",
+    "tag": "RED",
+    "owner": {
+     "dueAt": "2026-03-25T14:00:00.000Z",
+     "text": "Notify owner immediately (within 24 hours)"
+    },
+    "ahj": {
+     "dueAt": "2026-03-27T14:00:00.000Z",
+     "text": "AHJ notification deadline if uncorrected: 72h",
+     "status": "REQUIRED_IF_UNCORRECTED"
+    },
+    "cite": "69A-46.041(4)(c)"
+   }
+  },
+  {
+   "id": "E03",
+   "fn": "escalate",
+   "input": {
+    "from": "critical",
+    "to": "noncritical",
+    "jurisdiction": "FL",
+    "foundAt": "2026-03-24T14:00:00.000Z"
+   },
+   "expected": {
+    "supported": true,
+    "class": "critical",
+    "tag": "RED",
+    "owner": {
+     "dueAt": "2026-03-25T14:00:00.000Z",
+     "text": "Notify owner within 24 hours"
+    },
+    "ahj": {
+     "dueAt": "2026-04-23T14:00:00.000Z",
+     "text": "Notify AHJ if not corrected within 30 days",
+     "status": "REQUIRED_IF_UNCORRECTED"
+    },
+    "cite": "69A-46.041(4)(c)"
+   }
+  },
+  {
+   "id": "E04",
+   "fn": "escalate",
+   "input": {
+    "from": "impairment",
+    "to": "critical",
+    "jurisdiction": "FL",
+    "foundAt": "2026-03-24T14:00:00.000Z"
+   },
+   "expected": {
+    "supported": true,
+    "class": "impairment",
+    "tag": "RED",
+    "owner": {
+     "dueAt": "2026-03-25T14:00:00.000Z",
+     "text": "Notify owner immediately (within 24 hours)"
+    },
+    "ahj": {
+     "dueAt": "2026-03-27T14:00:00.000Z",
+     "text": "AHJ notification deadline if uncorrected: 72h",
+     "status": "REQUIRED_IF_UNCORRECTED"
+    },
+    "cite": "69A-46.041(4)(c)"
+   }
+  },
+  {
+   "id": "E05",
+   "fn": "escalate",
+   "input": {
+    "from": "observation",
+    "to": "noncritical",
+    "jurisdiction": "FL",
+    "foundAt": "2026-03-24T14:00:00.000Z"
+   },
+   "expected": {
+    "supported": true,
+    "class": "noncritical",
+    "tag": "YELLOW",
+    "owner": {
+     "dueAt": "2026-04-23T14:00:00.000Z",
+     "text": "Owner gets the report within 30 days"
+    },
+    "ahj": {
+     "dueAt": "2026-06-22T14:00:00.000Z",
+     "text": "Notify AHJ if corrections not contracted within 90 days",
+     "status": "REQUIRED_IF_UNCORRECTED"
+    },
+    "cite": "69A-46.041(4)(b)"
+   }
+  },
+  {
+   "id": "E06",
+   "fn": "escalate",
+   "input": {
+    "from": "critical",
+    "to": "impairment",
+    "jurisdiction": "FL",
+    "foundAt": "2026-03-24T14:00:00.000Z"
+   },
+   "expected": {
+    "supported": true,
+    "class": "impairment",
+    "tag": "RED",
+    "owner": {
+     "dueAt": "2026-03-25T14:00:00.000Z",
+     "text": "Notify owner within 24 hours"
+    },
+    "ahj": {
+     "dueAt": "2026-03-27T14:00:00.000Z",
+     "text": "AHJ notification deadline if uncorrected: 72h",
+     "status": "REQUIRED_IF_UNCORRECTED"
+    },
+    "cite": "69A-46.041(4)(c)"
+   }
+  },
+  {
+   "id": "K01",
+   "fn": "countdown",
+   "input": {
+    "dueAt": "2026-03-27T14:00:00.000Z",
+    "now": "2026-03-24T14:00:00.000Z"
+   },
+   "expected": {
+    "text": "72:00:00"
+   }
+  },
+  {
+   "id": "K02",
+   "fn": "countdown",
+   "input": {
+    "dueAt": "2026-03-27T14:00:00.000Z",
+    "now": "2026-03-24T14:00:01.000Z"
+   },
+   "expected": {
+    "text": "71:59:59"
+   }
+  },
+  {
+   "id": "K03",
+   "fn": "countdown",
+   "input": {
+    "dueAt": "2026-03-27T14:00:00.000Z",
+    "now": "2026-03-28T14:00:00.000Z"
+   },
+   "expected": {
+    "text": "00:00:00"
+   }
+  },
+  {
+   "id": "K04",
+   "fn": "countdown",
+   "input": {
+    "dueAt": "2026-03-24T15:01:05.000Z",
+    "now": "2026-03-24T14:00:00.000Z"
+   },
+   "expected": {
+    "text": "01:01:05"
+   }
+  }
+ ]
+}

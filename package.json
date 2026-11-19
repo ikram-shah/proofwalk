@@ -1,0 +1,17 @@
+{
+  "name": "riserscribe",
+  "private": true,
+  "license": "Apache-2.0",
+  "workspaces": ["web/core", "web/app", "firebase/rules-tests", "eval/runner"],
+  "scripts": {
+    "test": "npm -w web/core test",
+    "coverage": "npm -w web/core run coverage",
+    "typecheck": "npm -w web/core run typecheck",
+    "spec:check": "node scripts/spec-check.mjs",
+    "eval": "npm -w eval/runner run eval --",
+    "eval:table": "npm -w eval/runner run table",
+    "eval:cloud": "npm -w eval/runner run eval -- --provider firebase --all-models",
+    "fixtures:record": "npm -w eval/runner run record"
+  },
+  "engines": { "node": ">=22" }
+}

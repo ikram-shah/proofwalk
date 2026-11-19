@@ -1,0 +1,1563 @@
+{
+ "note": "Golden inputs. 'expect' holds the hand-specified result that the frozen output must agree with. Frozen outputs live in spec/golden/<area>.json and are what every platform tests against.",
+ "guard": [
+  [
+   "G01",
+   "main ctrl vlv clsd no tag",
+   "ACTIVE"
+  ],
+  [
+   "G02",
+   "aux drain verified closed after test",
+   "NONE"
+  ],
+  [
+   "G03",
+   "OS&Y closed for main drain test, reopened",
+   "RESTORED_OR_TEST"
+  ],
+  [
+   "G04",
+   "pump not off",
+   "NONE"
+  ],
+  [
+   "G05",
+   "valve not closed",
+   "NONE"
+  ],
+  [
+   "G06",
+   "control valve cracked open",
+   "AMBIGUOUS"
+  ],
+  [
+   "G07",
+   "PIV chained but unlocked",
+   "AMBIGUOUS"
+  ],
+  [
+   "G08",
+   "tamper alarm cleared",
+   "AMBIGUOUS"
+  ],
+  [
+   "G09",
+   "valve position unknown",
+   "AMBIGUOUS"
+  ],
+  [
+   "G10",
+   "couldn't verify OS&Y",
+   "AMBIGUOUS"
+  ],
+  [
+   "G11",
+   "fire pump o/s",
+   "ACTIVE"
+  ],
+  [
+   "G12",
+   "system drained for repairs",
+   "ACTIVE"
+  ],
+  [
+   "G13",
+   "tamper bypassed at panel",
+   "ACTIVE"
+  ],
+  [
+   "G14",
+   "jockey pump off",
+   "NONE"
+  ],
+  [
+   "G15",
+   "inspector's test valve closed",
+   "NONE"
+  ],
+  [
+   "G16",
+   "sectional valve 1/2 shut 3rd fl",
+   "ACTIVE"
+  ],
+  [
+   "G17",
+   "valve no longer closed",
+   "NONE"
+  ],
+  [
+   "G18",
+   "valve not fully open",
+   "AMBIGUOUS"
+  ],
+  [
+   "G19",
+   "pump off, valve verified open",
+   "ACTIVE"
+  ],
+  [
+   "G20",
+   "main drain closed after test",
+   "NONE"
+  ],
+  [
+   "G21",
+   "riser no water",
+   "ACTIVE"
+  ],
+  [
+   "G22",
+   "3 escs missing",
+   "NONE"
+  ],
+  [
+   "G23",
+   "valve closed, not restored",
+   "ACTIVE"
+  ],
+  [
+   "G24",
+   "Main control valve CLOSED.",
+   "ACTIVE"
+  ],
+  [
+   "G25",
+   "closed control valve at riser 2",
+   "ACTIVE"
+  ],
+  [
+   "G26",
+   "PIV shut",
+   "ACTIVE"
+  ],
+  [
+   "G27",
+   "OS&Y partially closed, about 4 turns",
+   "ACTIVE"
+  ],
+  [
+   "G28",
+   "zone valve 4th fl half closed",
+   "ACTIVE"
+  ],
+  [
+   "G29",
+   "fp not running, controller alarm",
+   "ACTIVE"
+  ],
+  [
+   "G30",
+   "fire pump disabled by owner",
+   "ACTIVE"
+  ],
+  [
+   "G31",
+   "fire pump restarted after test",
+   "NONE"
+  ],
+  [
+   "G32",
+   "fire pump off for annual flow test",
+   "RESTORED_OR_TEST"
+  ],
+  [
+   "G33",
+   "sprinkler system out of service for remodel",
+   "ACTIVE"
+  ],
+  [
+   "G34",
+   "system shut down, refilled and back in service",
+   "RESTORED_OR_TEST"
+  ],
+  [
+   "G35",
+   "supervisory switch disabled",
+   "ACTIVE"
+  ],
+  [
+   "G36",
+   "tamper switch re enabled at panel after bypass",
+   "RESTORED_OR_TEST"
+  ],
+  [
+   "G37",
+   "check valve closed normal",
+   "NONE"
+  ],
+  [
+   "G38",
+   "drain valve closed",
+   "NONE"
+  ],
+  [
+   "G39",
+   "OS&Y verified open and locked",
+   "NONE"
+  ],
+  [
+   "G40",
+   "valve isn't closed",
+   "NONE"
+  ],
+  [
+   "G41",
+   "valve wasnt shut",
+   "NONE"
+  ],
+  [
+   "G42",
+   "valve never closed during inspection",
+   "NONE"
+  ],
+  [
+   "G43",
+   "control valve not completely closed",
+   "ACTIVE"
+  ],
+  [
+   "G44",
+   "valve might be closed",
+   "AMBIGUOUS"
+  ],
+  [
+   "G45",
+   "OS&Y looks closed from floor, no ladder",
+   "AMBIGUOUS"
+  ],
+  [
+   "G46",
+   "valve partially open",
+   "AMBIGUOUS"
+  ],
+  [
+   "G47",
+   "unable to verify PIV position",
+   "AMBIGUOUS"
+  ],
+  [
+   "G48",
+   "escutcheons missing. main valve closed no tag",
+   "ACTIVE"
+  ],
+  [
+   "G49",
+   "main valve closed for test; reopened and verified open",
+   "RESTORED_OR_TEST"
+  ],
+  [
+   "G50",
+   "valve closed. reopened after test",
+   "ACTIVE"
+  ],
+  [
+   "G51",
+   "couldn't verify spare head count",
+   "NONE"
+  ],
+  [
+   "G52",
+   "riser valve closed w/o impairment tag",
+   "ACTIVE"
+  ],
+  [
+   "G53",
+   "ctrl vlv oos",
+   "ACTIVE"
+  ],
+  [
+   "G54",
+   "PIV shut off by contractor, no notice",
+   "ACTIVE"
+  ],
+  [
+   "G55",
+   "aux drain closed, control valve closed",
+   "ACTIVE"
+  ],
+  [
+   "G56",
+   "",
+   "NONE"
+  ],
+  [
+   "G57",
+   "valve closed during test",
+   "RESTORED_OR_TEST"
+  ],
+  [
+   "G58",
+   "dry system drained after trip test",
+   "RESTORED_OR_TEST"
+  ],
+  [
+   "G59",
+   "riser offline",
+   "ACTIVE"
+  ],
+  [
+   "G60",
+   "the OS’Y valve closed",
+   "ACTIVE"
+  ]
+ ],
+ "mask": [
+  [
+   "M01",
+   "gate code 4471 at side door"
+  ],
+  [
+   "M02",
+   "Lockbox: 9921, knox box on east wall"
+  ],
+  [
+   "M03",
+   "panel code is 12-34"
+  ],
+  [
+   "M04",
+   "PIN# 0007 for riser room"
+  ],
+  [
+   "M05",
+   "code 3 on tag"
+  ],
+  [
+   "M06",
+   "call super at 305-555-0142"
+  ],
+  [
+   "M07",
+   "call (305) 555 0142 or 305.555.0199"
+  ],
+  [
+   "M08",
+   "email facilities@example.com for access"
+  ],
+  [
+   "M09",
+   "permit 2024118833 posted"
+  ],
+  [
+   "M10",
+   "zip 33131 building"
+  ],
+  [
+   "M11",
+   "keypad 1234# then door"
+  ],
+  [
+   "M12",
+   "combo 4471 and later combo 4471 again"
+  ],
+  [
+   "M13",
+   "gate code 4471, call 305-555-0142 or super@example.com, permit 2024118833"
+  ],
+  [
+   "M14",
+   "PASSCODE: 778899"
+  ],
+  [
+   "M15",
+   "3 escs missing rm 210, 62 psi"
+  ],
+  [
+   "M16",
+   "riser room code 0420 lock box 5512"
+  ],
+  [
+   "M17",
+   "+1 305 555 0142 after hours"
+  ],
+  [
+   "M18",
+   "access code number 31337"
+  ],
+  [
+   "M19",
+   "no secrets here, valve open"
+  ],
+  [
+   "M20",
+   "Code=8080 and pin - 1111"
+  ]
+ ],
+ "confidence": [
+  [
+   "C01",
+   {
+    "schemaValid": true,
+    "rule": "NC-SPR-01",
+    "finalClass": "noncritical",
+    "guardRaised": false,
+    "span": "spare cab only 2 heads",
+    "guardState": "NONE"
+   },
+   "READY"
+  ],
+  [
+   "C02",
+   {
+    "schemaValid": true,
+    "rule": "NC-ESC-01",
+    "finalClass": "noncritical",
+    "guardRaised": false,
+    "span": "3 escs missing",
+    "guardState": "NONE"
+   },
+   "CHECK"
+  ],
+  [
+   "C03",
+   {
+    "schemaValid": true,
+    "rule": "IMP-CV-01",
+    "finalClass": "impairment",
+    "guardRaised": false,
+    "span": "main ctrl vlv clsd",
+    "guardState": "ACTIVE"
+   },
+   "CHECK"
+  ],
+  [
+   "C04",
+   {
+    "schemaValid": true,
+    "rule": "IMP-CV-01",
+    "finalClass": "impairment",
+    "guardRaised": false,
+    "span": "valve cracked open",
+    "guardState": "AMBIGUOUS"
+   },
+   "NEEDS_CALL"
+  ],
+  [
+   "C05",
+   {
+    "schemaValid": false,
+    "rule": "NC-SPR-01",
+    "finalClass": "noncritical",
+    "guardRaised": false,
+    "span": "spare cab",
+    "guardState": "NONE"
+   },
+   "NEEDS_CALL"
+  ],
+  [
+   "C06",
+   {
+    "schemaValid": true,
+    "rule": "XX-FAKE-01",
+    "finalClass": "noncritical",
+    "guardRaised": false,
+    "span": "spare cab",
+    "guardState": "NONE"
+   },
+   "NEEDS_CALL"
+  ],
+  [
+   "C07",
+   {
+    "schemaValid": true,
+    "rule": "NC-SPR-01",
+    "finalClass": "noncritical",
+    "guardRaised": false,
+    "span": "maybe 2 spares?",
+    "guardState": "NONE"
+   },
+   "CHECK"
+  ],
+  [
+   "C08",
+   {
+    "schemaValid": true,
+    "rule": "NC-ESC-01",
+    "finalClass": "noncritical",
+    "guardRaised": false,
+    "span": "approx 3 escs missing",
+    "guardState": "NONE"
+   },
+   "NEEDS_CALL"
+  ],
+  [
+   "C09",
+   {
+    "schemaValid": true,
+    "rule": "NC-SPR-01",
+    "finalClass": "critical",
+    "guardRaised": false,
+    "span": "spare cab empty",
+    "guardState": "NONE"
+   },
+   "CHECK"
+  ],
+  [
+   "C10",
+   {
+    "schemaValid": true,
+    "rule": "NC-SIG-01",
+    "finalClass": "impairment",
+    "guardRaised": true,
+    "span": "valve closed sign missing",
+    "guardState": "ACTIVE"
+   },
+   "CHECK"
+  ],
+  [
+   "C11",
+   {
+    "schemaValid": true,
+    "rule": "OBS-5YR-01",
+    "finalClass": "observation",
+    "guardRaised": false,
+    "span": "5 yr not done",
+    "guardState": "NONE"
+   },
+   "READY"
+  ],
+  [
+   "C12",
+   {
+    "schemaValid": true,
+    "rule": "CR-HD-01",
+    "finalClass": "critical",
+    "guardRaised": false,
+    "span": "2 heads painted",
+    "guardState": "NONE"
+   },
+   "CHECK"
+  ],
+  [
+   "C13",
+   {
+    "schemaValid": true,
+    "rule": "CR-OBS-01",
+    "finalClass": "critical",
+    "guardRaised": false,
+    "span": "duct blocks head",
+    "guardState": "NONE"
+   },
+   "CHECK"
+  ],
+  [
+   "C14",
+   {
+    "schemaValid": true,
+    "rule": "CR-OBS-01",
+    "finalClass": "critical",
+    "guardRaised": false,
+    "span": "duct might block head",
+    "guardState": "NONE"
+   },
+   "NEEDS_CALL"
+  ],
+  [
+   "C15",
+   {
+    "schemaValid": true,
+    "rule": "NC-PIPE-01",
+    "finalClass": "noncritical",
+    "guardRaised": false,
+    "span": "light rust on branch line",
+    "guardState": "NONE"
+   },
+   "READY"
+  ],
+  [
+   "C16",
+   {
+    "schemaValid": true,
+    "rule": "NC-PIPE-01",
+    "finalClass": "noncritical",
+    "guardRaised": false,
+    "span": "Looks like rust",
+    "guardState": "NONE"
+   },
+   "CHECK"
+  ],
+  [
+   "C17",
+   {
+    "schemaValid": true,
+    "rule": "NC-PIPE-01",
+    "finalClass": "noncritical",
+    "guardRaised": false,
+    "span": "unclear if rust",
+    "guardState": "RESTORED_OR_TEST"
+   },
+   "CHECK"
+  ],
+  [
+   "C18",
+   {
+    "schemaValid": true,
+    "rule": "OBS-REC-01",
+    "finalClass": "observation",
+    "guardRaised": false,
+    "span": "no records, not sure",
+    "guardState": "NONE"
+   },
+   "CHECK"
+  ],
+  [
+   "C19",
+   {
+    "schemaValid": true,
+    "rule": "NC-DRN-01",
+    "finalClass": "noncritical",
+    "guardRaised": false,
+    "span": "approximately 1 gpm drip at aux drain",
+    "guardState": "NONE"
+   },
+   "CHECK"
+  ],
+  [
+   "C20",
+   {
+    "schemaValid": true,
+    "rule": "NC-LBL-01",
+    "finalClass": "noncritical",
+    "guardRaised": false,
+    "span": "possibly missing placard",
+    "guardState": "NONE"
+   },
+   "CHECK"
+  ],
+  [
+   "C21",
+   {
+    "schemaValid": true,
+    "rule": "IMP-SUP-01",
+    "finalClass": "impairment",
+    "guardRaised": false,
+    "span": "tamper bypassed",
+    "guardState": "ACTIVE"
+   },
+   "CHECK"
+  ],
+  [
+   "C22",
+   {
+    "schemaValid": true,
+    "rule": "NC-SPR-01",
+    "finalClass": "noncritical",
+    "guardRaised": false,
+    "span": "mighty fine spares",
+    "guardState": "NONE"
+   },
+   "READY"
+  ]
+ ],
+ "tokens": [
+  [
+   "T01",
+   ""
+  ],
+  [
+   "T02",
+   "a"
+  ],
+  [
+   "T03",
+   "abc"
+  ],
+  [
+   "T04",
+   "abcd"
+  ],
+  [
+   "T05",
+   "main ctrl vlv clsd no tag"
+  ],
+  [
+   "T06",
+   "café"
+  ],
+  [
+   "T07",
+   "—"
+  ],
+  [
+   "T08",
+   "🔥 fire"
+  ]
+ ],
+ "budget": [
+  [
+   "B01",
+   {
+    "system": 400,
+    "context": 20,
+    "note": 30,
+    "rules": [
+     {
+      "tokens": 30,
+      "component": "sprinkler_head",
+      "class": "noncritical"
+     },
+     {
+      "tokens": 30,
+      "component": "control_valve",
+      "class": "impairment"
+     }
+    ],
+    "company": [
+     40,
+     40
+    ],
+    "fewshot": [
+     100,
+     100,
+     100
+    ],
+    "matchedComponents": [
+     "sprinkler_head"
+    ]
+   },
+   "OK"
+  ],
+  [
+   "B02",
+   {
+    "system": 400,
+    "context": 20,
+    "note": 30,
+    "rules": [],
+    "company": [],
+    "fewshot": [
+     200,
+     200,
+     200
+    ],
+    "matchedComponents": []
+   },
+   "OK"
+  ],
+  [
+   "B03",
+   {
+    "system": 400,
+    "context": 20,
+    "note": 30,
+    "rules": [],
+    "company": [
+     100,
+     100,
+     100,
+     100,
+     100,
+     100
+    ],
+    "fewshot": [],
+    "matchedComponents": []
+   },
+   "OK"
+  ],
+  [
+   "B04",
+   {
+    "system": 400,
+    "context": 20,
+    "note": 30,
+    "rules": [
+     {
+      "tokens": 800,
+      "component": "pump",
+      "class": "critical"
+     },
+     {
+      "tokens": 700,
+      "component": "fdc",
+      "class": "noncritical"
+     },
+     {
+      "tokens": 50,
+      "component": "control_valve",
+      "class": "impairment"
+     }
+    ],
+    "company": [],
+    "fewshot": [],
+    "matchedComponents": [
+     "fdc"
+    ]
+   },
+   "OK"
+  ],
+  [
+   "B05",
+   {
+    "system": 400,
+    "context": 20,
+    "note": 500,
+    "rules": [],
+    "company": [],
+    "fewshot": [],
+    "matchedComponents": []
+   },
+   "SPLIT_NOTE"
+  ],
+  [
+   "B06",
+   {
+    "system": 600,
+    "context": 20,
+    "note": 30,
+    "rules": [],
+    "company": [],
+    "fewshot": [],
+    "matchedComponents": []
+   },
+   "CONFIG_ERROR"
+  ],
+  [
+   "B07",
+   {
+    "system": 400,
+    "context": 80,
+    "note": 30,
+    "rules": [],
+    "company": [],
+    "fewshot": [],
+    "matchedComponents": []
+   },
+   "CONFIG_ERROR"
+  ],
+  [
+   "B08",
+   {
+    "system": 500,
+    "context": 60,
+    "note": 400,
+    "rules": [
+     {
+      "tokens": 700,
+      "component": "pump",
+      "class": "critical"
+     },
+     {
+      "tokens": 700,
+      "component": "fdc",
+      "class": "noncritical"
+     }
+    ],
+    "company": [
+     100,
+     100,
+     100,
+     100
+    ],
+    "fewshot": [
+     150,
+     150,
+     150
+    ],
+    "matchedComponents": [
+     "pump",
+     "fdc"
+    ]
+   },
+   "OK"
+  ],
+  [
+   "B09",
+   {
+    "system": 500,
+    "context": 60,
+    "note": 400,
+    "rules": [
+     {
+      "tokens": 700,
+      "component": "pump",
+      "class": "critical"
+     },
+     {
+      "tokens": 700,
+      "component": "fdc",
+      "class": "noncritical"
+     },
+     {
+      "tokens": 300,
+      "component": "gauge",
+      "class": "noncritical"
+     }
+    ],
+    "company": [
+     100,
+     100,
+     100,
+     100,
+     100
+    ],
+    "fewshot": [
+     150,
+     150,
+     150
+    ],
+    "matchedComponents": [
+     "pump",
+     "fdc",
+     "gauge"
+    ]
+   },
+   "OK"
+  ],
+  [
+   "B10",
+   {
+    "system": 500,
+    "context": 60,
+    "note": 400,
+    "rules": [
+     {
+      "tokens": 700,
+      "component": "pump",
+      "class": "critical"
+     },
+     {
+      "tokens": 700,
+      "component": "fdc",
+      "class": "noncritical"
+     },
+     {
+      "tokens": 300,
+      "component": "gauge",
+      "class": "noncritical"
+     }
+    ],
+    "company": [
+     100,
+     100,
+     100,
+     100,
+     100
+    ],
+    "fewshot": [
+     150,
+     150,
+     150
+    ],
+    "matchedComponents": [
+     "pump"
+    ]
+   },
+   "OK"
+  ],
+  [
+   "B11",
+   {
+    "system": 300,
+    "context": 30,
+    "note": 100,
+    "rules": [
+     {
+      "tokens": 30,
+      "component": "pump",
+      "class": "critical"
+     }
+    ],
+    "company": [
+     80,
+     80,
+     80,
+     80,
+     80,
+     80,
+     80
+    ],
+    "fewshot": [
+     140,
+     140,
+     140,
+     140
+    ],
+    "matchedComponents": []
+   },
+   "OK"
+  ],
+  [
+   "B12",
+   {
+    "system": 500,
+    "context": 60,
+    "note": 401,
+    "rules": [],
+    "company": [],
+    "fewshot": [],
+    "matchedComponents": []
+   },
+   "SPLIT_NOTE"
+  ],
+  [
+   "B13",
+   {
+    "system": 500,
+    "context": 60,
+    "note": 400,
+    "rules": [
+     {
+      "tokens": 1400,
+      "component": "pump",
+      "class": "critical"
+     }
+    ],
+    "company": [
+     200,
+     200
+    ],
+    "fewshot": [
+     450
+    ],
+    "matchedComponents": [
+     "pump"
+    ]
+   },
+   "OK"
+  ],
+  [
+   "B14",
+   {
+    "system": 500,
+    "context": 60,
+    "note": 400,
+    "rules": [
+     {
+      "tokens": 1400,
+      "component": "pump",
+      "class": "critical"
+     }
+    ],
+    "company": [
+     200,
+     200
+    ],
+    "fewshot": [
+     450
+    ],
+    "matchedComponents": []
+   },
+   "OK"
+  ]
+ ],
+ "deadlines": [
+  [
+   "D01",
+   {
+    "cls": "impairment",
+    "jurisdiction": "FL",
+    "foundAt": "2026-03-24T14:00:00.000Z",
+    "correctedAt": null
+   }
+  ],
+  [
+   "D02",
+   {
+    "cls": "critical",
+    "jurisdiction": "FL",
+    "foundAt": "2026-03-24T14:00:00.000Z",
+    "correctedAt": null
+   }
+  ],
+  [
+   "D03",
+   {
+    "cls": "noncritical",
+    "jurisdiction": "FL",
+    "foundAt": "2026-03-24T14:00:00.000Z",
+    "correctedAt": null
+   }
+  ],
+  [
+   "D04",
+   {
+    "cls": "observation",
+    "jurisdiction": "FL",
+    "foundAt": "2026-03-24T14:00:00.000Z",
+    "correctedAt": null
+   }
+  ],
+  [
+   "D05",
+   {
+    "cls": "impairment",
+    "jurisdiction": "FL",
+    "foundAt": "2026-03-24T14:00:00.000Z",
+    "correctedAt": "2026-03-25T10:00:00.000Z"
+   }
+  ],
+  [
+   "D06",
+   {
+    "cls": "impairment",
+    "jurisdiction": "FL",
+    "foundAt": "2026-03-24T14:00:00.000Z",
+    "correctedAt": "2026-03-28T10:00:00.000Z"
+   }
+  ],
+  [
+   "D07",
+   {
+    "cls": "noncritical",
+    "jurisdiction": "FL",
+    "foundAt": "2026-12-15T09:30:00.000Z",
+    "correctedAt": "2027-03-15T09:30:00.000Z"
+   }
+  ],
+  [
+   "D08",
+   {
+    "cls": "critical",
+    "jurisdiction": "TX",
+    "foundAt": "2026-03-24T14:00:00.000Z",
+    "correctedAt": null
+   }
+  ],
+  [
+   "D09",
+   {
+    "cls": "critical",
+    "jurisdiction": "FL",
+    "foundAt": "2028-02-28T23:00:00.000Z",
+    "correctedAt": null
+   }
+  ],
+  [
+   "D10",
+   {
+    "cls": "noncritical",
+    "jurisdiction": "FL",
+    "foundAt": "2026-11-01T05:00:00.000Z",
+    "correctedAt": null
+   }
+  ]
+ ],
+ "escalate": [
+  [
+   "E01",
+   {
+    "from": "noncritical",
+    "to": "critical",
+    "jurisdiction": "FL",
+    "foundAt": "2026-03-24T14:00:00.000Z"
+   }
+  ],
+  [
+   "E02",
+   {
+    "from": "noncritical",
+    "to": "impairment",
+    "jurisdiction": "FL",
+    "foundAt": "2026-03-24T14:00:00.000Z"
+   }
+  ],
+  [
+   "E03",
+   {
+    "from": "critical",
+    "to": "noncritical",
+    "jurisdiction": "FL",
+    "foundAt": "2026-03-24T14:00:00.000Z"
+   }
+  ],
+  [
+   "E04",
+   {
+    "from": "impairment",
+    "to": "critical",
+    "jurisdiction": "FL",
+    "foundAt": "2026-03-24T14:00:00.000Z"
+   }
+  ],
+  [
+   "E05",
+   {
+    "from": "observation",
+    "to": "noncritical",
+    "jurisdiction": "FL",
+    "foundAt": "2026-03-24T14:00:00.000Z"
+   }
+  ],
+  [
+   "E06",
+   {
+    "from": "critical",
+    "to": "impairment",
+    "jurisdiction": "FL",
+    "foundAt": "2026-03-24T14:00:00.000Z"
+   }
+  ]
+ ],
+ "countdown": [
+  [
+   "K01",
+   {
+    "dueAt": "2026-03-27T14:00:00.000Z",
+    "now": "2026-03-24T14:00:00.000Z"
+   }
+  ],
+  [
+   "K02",
+   {
+    "dueAt": "2026-03-27T14:00:00.000Z",
+    "now": "2026-03-24T14:00:01.000Z"
+   }
+  ],
+  [
+   "K03",
+   {
+    "dueAt": "2026-03-27T14:00:00.000Z",
+    "now": "2026-03-28T14:00:00.000Z"
+   }
+  ],
+  [
+   "K04",
+   {
+    "dueAt": "2026-03-24T15:01:05.000Z",
+    "now": "2026-03-24T14:00:00.000Z"
+   }
+  ]
+ ],
+ "csv": [
+  [
+   "V01",
+   [
+    {
+     "finding_id": "f1",
+     "building": "Building 7, Harbor Commons",
+     "component": "sprinkler_head",
+     "location": "2nd floor corridor",
+     "class": "noncritical",
+     "tag": "YELLOW",
+     "rule": "NC-ESC-01",
+     "cite": "FL 69A-46.041(4)(b)",
+     "text": "Three escutcheons missing",
+     "original_note": "3 escs missing \"by\" rm 210",
+     "label": "CHECK",
+     "guard_state": "NONE",
+     "owner_due": "2026-04-23T14:00:00.000Z",
+     "ahj_due": "2026-06-22T14:00:00.000Z",
+     "source": "ON_DEVICE",
+     "model": "gemini-nano",
+     "signed_off": "yes"
+    }
+   ]
+  ],
+  [
+   "V02",
+   [
+    {
+     "finding_id": "f2",
+     "building": "B7",
+     "component": "control_valve",
+     "location": "",
+     "class": "impairment",
+     "tag": "RED",
+     "rule": "IMP-CV-01",
+     "cite": "",
+     "text": "=HYPERLINK(\"x\")",
+     "original_note": "line1\nline2",
+     "label": "CHECK",
+     "guard_state": "ACTIVE",
+     "owner_due": "",
+     "ahj_due": "",
+     "source": "MOCK",
+     "model": "mock-rules-v1",
+     "signed_off": "no"
+    }
+   ]
+  ],
+  [
+   "V03",
+   []
+  ],
+  [
+   "V04",
+   [
+    {
+     "finding_id": "f3",
+     "building": "B7",
+     "component": "pump",
+     "location": "pump room",
+     "class": "critical",
+     "tag": "RED",
+     "rule": "CR-PMP-02",
+     "cite": "",
+     "text": "-5 psi drop; +2 later",
+     "original_note": "@risk",
+     "label": "NEEDS_CALL",
+     "guard_state": "NONE",
+     "owner_due": "",
+     "ahj_due": "",
+     "source": "IN_CLOUD",
+     "model": "gemini-3.8-flash",
+     "signed_off": "no"
+    },
+    {
+     "finding_id": "f4",
+     "building": "B7",
+     "component": "other",
+     "location": "",
+     "class": "observation",
+     "tag": "NONE",
+     "rule": "OBS-5YR-01",
+     "cite": "",
+     "text": "5 yr, not done",
+     "original_note": "5yr",
+     "label": "READY",
+     "guard_state": "NONE",
+     "owner_due": "",
+     "ahj_due": "",
+     "source": "ON_DEVICE",
+     "model": "apple-foundation-models-system-language-model",
+     "signed_off": "yes"
+    }
+   ]
+  ]
+ ],
+ "notice": [
+  [
+   "N01",
+   "owner",
+   {
+    "buildingAlias": "Building 7, Harbor Commons",
+    "inspectionDate": "2026-03-24",
+    "findingText": "Main control valve closed",
+    "classLabel": "Impairment",
+    "tag": "RED",
+    "ownerDue": "2026-03-25 14:00 UTC",
+    "ahjDue": "2026-03-27 14:00 UTC",
+    "cite": "69A-46.041(4)(c)",
+    "ruleId": "IMP-CV-01",
+    "contractorName": "Demo Fire Protection"
+   }
+  ],
+  [
+   "N02",
+   "ahj",
+   {
+    "buildingAlias": "Building 7, Harbor Commons",
+    "inspectionDate": "2026-03-24",
+    "findingText": "Escutcheons missing",
+    "classLabel": "Noncritical deficiency",
+    "tag": "YELLOW",
+    "ahjDue": "2026-06-22",
+    "cite": "69A-46.041(4)(b)"
+   }
+  ]
+ ],
+ "parse": [
+  [
+   "P01",
+   "{\"f\":[{\"comp\":\"fdc\",\"loc\":\"east wall\",\"cls\":\"noncritical\",\"rule\":\"NC-FDC-01\",\"text\":\"FDC caps missing\",\"ask\":null}]}"
+  ],
+  [
+   "P02",
+   "```json\n{\"f\":[]}\n```"
+  ],
+  [
+   "P03",
+   "Sure! {\"f\":[{\"comp\":\"pump\",\"loc\":\"\",\"cls\":\"critical\",\"rule\":\"CR-PMP-02\",\"text\":\"Pump failed auto start\"}]} hope this helps"
+  ],
+  [
+   "P04",
+   "{\"f\":[{\"comp\":\"boiler\",\"loc\":\"\",\"cls\":\"critical\",\"rule\":\"CR-PMP-02\",\"text\":\"x\",\"ask\":null}]}"
+  ],
+  [
+   "P05",
+   "not json at all"
+  ],
+  [
+   "P06",
+   "{\"f\": \"none\"}"
+  ],
+  [
+   "P07",
+   "{\"f\":[{\"comp\":\"gauge\",\"loc\":\"riser\",\"cls\":\"noncritical\",\"rule\":\"NC-GAU-01\",\"text\":\"a\",\"ask\":\"\"},{\"comp\":\"gauge\",\"loc\":\"riser\",\"cls\":\"noncritical\",\"rule\":\"NC-GAU-01\",\"text\":\"b\",\"ask\":null},{\"comp\":\"gauge\",\"loc\":\"riser\",\"cls\":\"noncritical\",\"rule\":\"NC-GAU-01\",\"text\":\"c\",\"ask\":null},{\"comp\":\"gauge\",\"loc\":\"riser\",\"cls\":\"noncritical\",\"rule\":\"NC-GAU-01\",\"text\":\"d\",\"ask\":null}]}"
+  ],
+  [
+   "P08",
+   "{\"f\":[{\"comp\":\"fdc\",\"loc\":\"east\",\"cls\":\"noncritical\",\"rule\":\"NC-FDC-01\",\"text\":\"ok\",\"ask\":null}"
+  ]
+ ],
+ "applyGuard": [
+  [
+   "A01",
+   "main ctrl vlv clsd no tag",
+   [
+    {
+     "comp": "control_valve",
+     "loc": "riser room",
+     "cls": "noncritical",
+     "rule": "NC-SIG-01",
+     "text": "Valve sign missing",
+     "ask": null
+    }
+   ]
+  ],
+  [
+   "A02",
+   "main ctrl vlv clsd no tag",
+   []
+  ],
+  [
+   "A03",
+   "OS&Y cracked open",
+   [
+    {
+     "comp": "control_valve",
+     "loc": "",
+     "cls": "impairment",
+     "rule": "IMP-CV-01",
+     "text": "OS&Y not fully open",
+     "ask": null
+    }
+   ]
+  ],
+  [
+   "A04",
+   "aux drain verified closed after test",
+   [
+    {
+     "comp": "drain",
+     "loc": "",
+     "cls": "observation",
+     "rule": "OBS-GEN-01",
+     "text": "Aux drain closed after test",
+     "ask": null
+    }
+   ]
+  ],
+  [
+   "A05",
+   "fire pump off. PIV shut",
+   [
+    {
+     "comp": "pump",
+     "loc": "pump room",
+     "cls": "critical",
+     "rule": "CR-PMP-02",
+     "text": "Pump off",
+     "ask": null
+    }
+   ]
+  ],
+  [
+   "A06",
+   "3 escs missing",
+   [
+    {
+     "comp": "sprinkler_head",
+     "loc": "corridor",
+     "cls": "noncritical",
+     "rule": "NC-ESC-01",
+     "text": "Three escutcheons missing",
+     "ask": null
+    }
+   ]
+  ]
+ ],
+ "followUp": [
+  [
+   "F01",
+   [
+    {
+     "guardState": "AMBIGUOUS",
+     "loc": "riser",
+     "finalClass": "impairment",
+     "ask": "Still closed?"
+    },
+    {
+     "guardState": "NONE",
+     "loc": "",
+     "finalClass": "noncritical",
+     "ask": null
+    }
+   ]
+  ],
+  [
+   "F02",
+   [
+    {
+     "guardState": "NONE",
+     "loc": "riser",
+     "finalClass": "noncritical",
+     "ask": null
+    },
+    {
+     "guardState": "NONE",
+     "loc": "",
+     "finalClass": "critical",
+     "ask": "How many?"
+    }
+   ]
+  ],
+  [
+   "F03",
+   [
+    {
+     "guardState": "NONE",
+     "loc": "a",
+     "finalClass": "noncritical",
+     "ask": "Q1"
+    },
+    {
+     "guardState": "NONE",
+     "loc": "b",
+     "finalClass": "critical",
+     "ask": "Q2"
+    },
+    {
+     "guardState": "NONE",
+     "loc": "c",
+     "finalClass": "critical",
+     "ask": "Q3"
+    }
+   ]
+  ],
+  [
+   "F04",
+   [
+    {
+     "guardState": "NONE",
+     "loc": "a",
+     "finalClass": "noncritical",
+     "ask": null
+    }
+   ]
+  ],
+  [
+   "F05",
+   [
+    {
+     "guardState": "NONE",
+     "loc": "",
+     "finalClass": "observation",
+     "ask": null
+    }
+   ]
+  ],
+  [
+   "F06",
+   []
+  ]
+ ],
+ "splitNote": [
+  [
+   "S01",
+   "one. two. three.",
+   400
+  ],
+  [
+   "S02",
+   "aaaaaa. bbbbbb. cccccc.",
+   4
+  ],
+  [
+   "S03",
+   "no punctuation at all",
+   2
+  ]
+ ]
+}

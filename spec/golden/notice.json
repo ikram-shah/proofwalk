@@ -1,0 +1,47 @@
+{
+ "area": "notice",
+ "version": "1",
+ "cases": [
+  {
+   "id": "N01",
+   "input": {
+    "kind": "owner",
+    "slots": {
+     "buildingAlias": "Building 7, Harbor Commons",
+     "inspectionDate": "2026-03-24",
+     "findingText": "Main control valve closed",
+     "classLabel": "Impairment",
+     "tag": "RED",
+     "ownerDue": "2026-03-25 14:00 UTC",
+     "ahjDue": "2026-03-27 14:00 UTC",
+     "cite": "69A-46.041(4)(c)",
+     "ruleId": "IMP-CV-01",
+     "contractorName": "Demo Fire Protection"
+    }
+   },
+   "expected": {
+    "subject": "Fire sprinkler inspection: Impairment at Building 7, Harbor Commons",
+    "body": "Building: Building 7, Harbor Commons\nInspection date: 2026-03-24\nFinding: Main control valve closed\nClassification: Impairment (RED tag)\nRule line: IMP-CV-01\nOwner notice due: 2026-03-25 14:00 UTC\nAHJ notice due if not corrected: 2026-03-27 14:00 UTC\nReference: Florida Rule 69A-46.041(4)(c)\n\nThis notice was prepared by Demo Fire Protection from the signed inspection report."
+   }
+  },
+  {
+   "id": "N02",
+   "input": {
+    "kind": "ahj",
+    "slots": {
+     "buildingAlias": "Building 7, Harbor Commons",
+     "inspectionDate": "2026-03-24",
+     "findingText": "Escutcheons missing",
+     "classLabel": "Noncritical deficiency",
+     "tag": "YELLOW",
+     "ahjDue": "2026-06-22",
+     "cite": "69A-46.041(4)(b)"
+    }
+   },
+   "expected": {
+    "subject": "Uncorrected Noncritical deficiency: Building 7, Harbor Commons",
+    "body": "To the authority having jurisdiction:\nBuilding: Building 7, Harbor Commons\nInspection date: 2026-03-24\nFinding: Escutcheons missing\nClassification: Noncritical deficiency (YELLOW tag)\nNotice deadline: 2026-06-22\nReference: Florida Rule 69A-46.041(4)(b)\n\nSubmitted by [contractorName]."
+   }
+  }
+ ]
+}

@@ -1,0 +1,950 @@
+{
+ "area": "guard",
+ "version": "1",
+ "cases": [
+  {
+   "id": "G01",
+   "input": {
+    "note": "main ctrl vlv clsd no tag"
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "ACTIVE",
+      "subject": "control valve",
+      "trigger": "closed",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G02",
+   "input": {
+    "note": "aux drain verified closed after test"
+   },
+   "expected": {
+    "state": "NONE",
+    "spans": []
+   }
+  },
+  {
+   "id": "G03",
+   "input": {
+    "note": "OS&Y closed for main drain test, reopened"
+   },
+   "expected": {
+    "state": "RESTORED_OR_TEST",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "RESTORED_OR_TEST",
+      "subject": "osy",
+      "trigger": "closed",
+      "qualifier": "for test"
+     }
+    ]
+   }
+  },
+  {
+   "id": "G04",
+   "input": {
+    "note": "pump not off"
+   },
+   "expected": {
+    "state": "NONE",
+    "spans": []
+   }
+  },
+  {
+   "id": "G05",
+   "input": {
+    "note": "valve not closed"
+   },
+   "expected": {
+    "state": "NONE",
+    "spans": []
+   }
+  },
+  {
+   "id": "G06",
+   "input": {
+    "note": "control valve cracked open"
+   },
+   "expected": {
+    "state": "AMBIGUOUS",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "AMBIGUOUS",
+      "subject": "control valve",
+      "trigger": "cracked open",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G07",
+   "input": {
+    "note": "PIV chained but unlocked"
+   },
+   "expected": {
+    "state": "AMBIGUOUS",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "AMBIGUOUS",
+      "subject": "piv",
+      "trigger": "chained but unlocked",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G08",
+   "input": {
+    "note": "tamper alarm cleared"
+   },
+   "expected": {
+    "state": "AMBIGUOUS",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "AMBIGUOUS",
+      "subject": "tamper",
+      "trigger": "tamper alarm cleared",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G09",
+   "input": {
+    "note": "valve position unknown"
+   },
+   "expected": {
+    "state": "AMBIGUOUS",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "AMBIGUOUS",
+      "subject": "valve",
+      "trigger": "position unknown",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G10",
+   "input": {
+    "note": "couldn't verify OS&Y"
+   },
+   "expected": {
+    "state": "AMBIGUOUS",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "AMBIGUOUS",
+      "subject": "osy",
+      "trigger": "couldn't verify",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G11",
+   "input": {
+    "note": "fire pump o/s"
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "ACTIVE",
+      "subject": "fire pump",
+      "trigger": "out of service",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G12",
+   "input": {
+    "note": "system drained for repairs"
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "ACTIVE",
+      "subject": "system",
+      "trigger": "drained",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G13",
+   "input": {
+    "note": "tamper bypassed at panel"
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "ACTIVE",
+      "subject": "tamper",
+      "trigger": "bypassed",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G14",
+   "input": {
+    "note": "jockey pump off"
+   },
+   "expected": {
+    "state": "NONE",
+    "spans": []
+   }
+  },
+  {
+   "id": "G15",
+   "input": {
+    "note": "inspector's test valve closed"
+   },
+   "expected": {
+    "state": "NONE",
+    "spans": []
+   }
+  },
+  {
+   "id": "G16",
+   "input": {
+    "note": "sectional valve 1/2 shut 3rd fl"
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "ACTIVE",
+      "subject": "sectional valve",
+      "trigger": "half shut",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G17",
+   "input": {
+    "note": "valve no longer closed"
+   },
+   "expected": {
+    "state": "NONE",
+    "spans": []
+   }
+  },
+  {
+   "id": "G18",
+   "input": {
+    "note": "valve not fully open"
+   },
+   "expected": {
+    "state": "AMBIGUOUS",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "AMBIGUOUS",
+      "subject": "valve",
+      "trigger": "not fully open",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G19",
+   "input": {
+    "note": "pump off, valve verified open"
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "ACTIVE",
+      "subject": "pump",
+      "trigger": "off",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G20",
+   "input": {
+    "note": "main drain closed after test"
+   },
+   "expected": {
+    "state": "NONE",
+    "spans": []
+   }
+  },
+  {
+   "id": "G21",
+   "input": {
+    "note": "riser no water"
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "ACTIVE",
+      "subject": "riser",
+      "trigger": "no water",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G22",
+   "input": {
+    "note": "3 escs missing"
+   },
+   "expected": {
+    "state": "NONE",
+    "spans": []
+   }
+  },
+  {
+   "id": "G23",
+   "input": {
+    "note": "valve closed, not restored"
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "ACTIVE",
+      "subject": "valve",
+      "trigger": "closed",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G24",
+   "input": {
+    "note": "Main control valve CLOSED."
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "ACTIVE",
+      "subject": "control valve",
+      "trigger": "closed",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G25",
+   "input": {
+    "note": "closed control valve at riser 2"
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "ACTIVE",
+      "subject": "control valve",
+      "trigger": "closed",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G26",
+   "input": {
+    "note": "PIV shut"
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "ACTIVE",
+      "subject": "piv",
+      "trigger": "shut",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G27",
+   "input": {
+    "note": "OS&Y partially closed, about 4 turns"
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "ACTIVE",
+      "subject": "osy",
+      "trigger": "partially closed",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G28",
+   "input": {
+    "note": "zone valve 4th fl half closed"
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "ACTIVE",
+      "subject": "zone valve",
+      "trigger": "half closed",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G29",
+   "input": {
+    "note": "fp not running, controller alarm"
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "ACTIVE",
+      "subject": "fire pump",
+      "trigger": "not running",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G30",
+   "input": {
+    "note": "fire pump disabled by owner"
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "ACTIVE",
+      "subject": "fire pump",
+      "trigger": "disabled",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G31",
+   "input": {
+    "note": "fire pump restarted after test"
+   },
+   "expected": {
+    "state": "NONE",
+    "spans": []
+   }
+  },
+  {
+   "id": "G32",
+   "input": {
+    "note": "fire pump off for annual flow test"
+   },
+   "expected": {
+    "state": "RESTORED_OR_TEST",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "RESTORED_OR_TEST",
+      "subject": "fire pump",
+      "trigger": "off",
+      "qualifier": "flow test"
+     }
+    ]
+   }
+  },
+  {
+   "id": "G33",
+   "input": {
+    "note": "sprinkler system out of service for remodel"
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "ACTIVE",
+      "subject": "sprinkler system",
+      "trigger": "out of service",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G34",
+   "input": {
+    "note": "system shut down, refilled and back in service"
+   },
+   "expected": {
+    "state": "RESTORED_OR_TEST",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "RESTORED_OR_TEST",
+      "subject": "system",
+      "trigger": "shut down",
+      "qualifier": "refilled"
+     }
+    ]
+   }
+  },
+  {
+   "id": "G35",
+   "input": {
+    "note": "supervisory switch disabled"
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "ACTIVE",
+      "subject": "supervisory switch",
+      "trigger": "disabled",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G36",
+   "input": {
+    "note": "tamper switch re enabled at panel after bypass"
+   },
+   "expected": {
+    "state": "RESTORED_OR_TEST",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "RESTORED_OR_TEST",
+      "subject": "tamper switch",
+      "trigger": "bypass",
+      "qualifier": "re enabled"
+     }
+    ]
+   }
+  },
+  {
+   "id": "G37",
+   "input": {
+    "note": "check valve closed normal"
+   },
+   "expected": {
+    "state": "NONE",
+    "spans": []
+   }
+  },
+  {
+   "id": "G38",
+   "input": {
+    "note": "drain valve closed"
+   },
+   "expected": {
+    "state": "NONE",
+    "spans": []
+   }
+  },
+  {
+   "id": "G39",
+   "input": {
+    "note": "OS&Y verified open and locked"
+   },
+   "expected": {
+    "state": "NONE",
+    "spans": []
+   }
+  },
+  {
+   "id": "G40",
+   "input": {
+    "note": "valve isn't closed"
+   },
+   "expected": {
+    "state": "NONE",
+    "spans": []
+   }
+  },
+  {
+   "id": "G41",
+   "input": {
+    "note": "valve wasnt shut"
+   },
+   "expected": {
+    "state": "NONE",
+    "spans": []
+   }
+  },
+  {
+   "id": "G42",
+   "input": {
+    "note": "valve never closed during inspection"
+   },
+   "expected": {
+    "state": "NONE",
+    "spans": []
+   }
+  },
+  {
+   "id": "G43",
+   "input": {
+    "note": "control valve not completely closed"
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "ACTIVE",
+      "subject": "control valve",
+      "trigger": "not completely closed",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G44",
+   "input": {
+    "note": "valve might be closed"
+   },
+   "expected": {
+    "state": "AMBIGUOUS",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "AMBIGUOUS",
+      "subject": "valve",
+      "trigger": "might be closed",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G45",
+   "input": {
+    "note": "OS&Y looks closed from floor, no ladder"
+   },
+   "expected": {
+    "state": "AMBIGUOUS",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "AMBIGUOUS",
+      "subject": "osy",
+      "trigger": "looks closed",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G46",
+   "input": {
+    "note": "valve partially open"
+   },
+   "expected": {
+    "state": "AMBIGUOUS",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "AMBIGUOUS",
+      "subject": "valve",
+      "trigger": "partially open",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G47",
+   "input": {
+    "note": "unable to verify PIV position"
+   },
+   "expected": {
+    "state": "AMBIGUOUS",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "AMBIGUOUS",
+      "subject": "piv",
+      "trigger": "unable to verify",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G48",
+   "input": {
+    "note": "escutcheons missing. main valve closed no tag"
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 1,
+      "state": "ACTIVE",
+      "subject": "main valve",
+      "trigger": "closed",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G49",
+   "input": {
+    "note": "main valve closed for test; reopened and verified open"
+   },
+   "expected": {
+    "state": "RESTORED_OR_TEST",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "RESTORED_OR_TEST",
+      "subject": "main valve",
+      "trigger": "closed",
+      "qualifier": "for test"
+     }
+    ]
+   }
+  },
+  {
+   "id": "G50",
+   "input": {
+    "note": "valve closed. reopened after test"
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "ACTIVE",
+      "subject": "valve",
+      "trigger": "closed",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G51",
+   "input": {
+    "note": "couldn't verify spare head count"
+   },
+   "expected": {
+    "state": "NONE",
+    "spans": []
+   }
+  },
+  {
+   "id": "G52",
+   "input": {
+    "note": "riser valve closed w/o impairment tag"
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "ACTIVE",
+      "subject": "riser valve",
+      "trigger": "closed",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G53",
+   "input": {
+    "note": "ctrl vlv oos"
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "ACTIVE",
+      "subject": "control valve",
+      "trigger": "out of service",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G54",
+   "input": {
+    "note": "PIV shut off by contractor, no notice"
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "ACTIVE",
+      "subject": "piv",
+      "trigger": "shut off",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G55",
+   "input": {
+    "note": "aux drain closed, control valve closed"
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "ACTIVE",
+      "subject": "control valve",
+      "trigger": "closed",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G56",
+   "input": {
+    "note": ""
+   },
+   "expected": {
+    "state": "NONE",
+    "spans": []
+   }
+  },
+  {
+   "id": "G57",
+   "input": {
+    "note": "valve closed during test"
+   },
+   "expected": {
+    "state": "RESTORED_OR_TEST",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "RESTORED_OR_TEST",
+      "subject": "valve",
+      "trigger": "closed",
+      "qualifier": "during test"
+     }
+    ]
+   }
+  },
+  {
+   "id": "G58",
+   "input": {
+    "note": "dry system drained after trip test"
+   },
+   "expected": {
+    "state": "RESTORED_OR_TEST",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "RESTORED_OR_TEST",
+      "subject": "dry system",
+      "trigger": "drained",
+      "qualifier": "trip test"
+     }
+    ]
+   }
+  },
+  {
+   "id": "G59",
+   "input": {
+    "note": "riser offline"
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "ACTIVE",
+      "subject": "riser",
+      "trigger": "offline",
+      "qualifier": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "G60",
+   "input": {
+    "note": "the OS’Y valve closed"
+   },
+   "expected": {
+    "state": "ACTIVE",
+    "spans": [
+     {
+      "sentence": 0,
+      "state": "ACTIVE",
+      "subject": "valve",
+      "trigger": "closed",
+      "qualifier": null
+     }
+    ]
+   }
+  }
+ ]
+}

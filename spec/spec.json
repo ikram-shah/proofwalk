@@ -17,6 +17,8 @@
     "fewshot": "fewshot.json",
     "noticeTemplates": "notice_templates.json",
     "remoteConfigDefaults": "remoteconfig.defaults.json",
+    "components": "components.json",
+    "mock": "mock.json",
     "prompts": {
       "structure": "prompts/structure.txt",
       "secondOpinion": "prompts/second_opinion.txt",

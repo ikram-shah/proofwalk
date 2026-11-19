@@ -1,0 +1,163 @@
+{
+ "area": "parse",
+ "version": "1",
+ "cases": [
+  {
+   "id": "P01",
+   "input": {
+    "raw": "{\"f\":[{\"comp\":\"fdc\",\"loc\":\"east wall\",\"cls\":\"noncritical\",\"rule\":\"NC-FDC-01\",\"text\":\"FDC caps missing\",\"ask\":null}]}"
+   },
+   "expected": {
+    "ok": true,
+    "doc": {
+     "f": [
+      {
+       "comp": "fdc",
+       "loc": "east wall",
+       "cls": "noncritical",
+       "rule": "NC-FDC-01",
+       "text": "FDC caps missing",
+       "ask": null
+      }
+     ]
+    },
+    "errors": []
+   }
+  },
+  {
+   "id": "P02",
+   "input": {
+    "raw": "```json\n{\"f\":[]}\n```"
+   },
+   "expected": {
+    "ok": true,
+    "doc": {
+     "f": []
+    },
+    "errors": []
+   }
+  },
+  {
+   "id": "P03",
+   "input": {
+    "raw": "Sure! {\"f\":[{\"comp\":\"pump\",\"loc\":\"\",\"cls\":\"critical\",\"rule\":\"CR-PMP-02\",\"text\":\"Pump failed auto start\"}]} hope this helps"
+   },
+   "expected": {
+    "ok": true,
+    "doc": {
+     "f": [
+      {
+       "comp": "pump",
+       "loc": "",
+       "cls": "critical",
+       "rule": "CR-PMP-02",
+       "text": "Pump failed auto start",
+       "ask": null
+      }
+     ]
+    },
+    "errors": []
+   }
+  },
+  {
+   "id": "P04",
+   "input": {
+    "raw": "{\"f\":[{\"comp\":\"boiler\",\"loc\":\"\",\"cls\":\"critical\",\"rule\":\"CR-PMP-02\",\"text\":\"x\",\"ask\":null}]}"
+   },
+   "expected": {
+    "ok": false,
+    "doc": {
+     "f": []
+    },
+    "errors": [
+     "f[0]: bad comp"
+    ]
+   }
+  },
+  {
+   "id": "P05",
+   "input": {
+    "raw": "not json at all"
+   },
+   "expected": {
+    "ok": false,
+    "doc": {
+     "f": []
+    },
+    "errors": [
+     "no JSON object"
+    ]
+   }
+  },
+  {
+   "id": "P06",
+   "input": {
+    "raw": "{\"f\": \"none\"}"
+   },
+   "expected": {
+    "ok": false,
+    "doc": {
+     "f": []
+    },
+    "errors": [
+     "missing f array"
+    ]
+   }
+  },
+  {
+   "id": "P07",
+   "input": {
+    "raw": "{\"f\":[{\"comp\":\"gauge\",\"loc\":\"riser\",\"cls\":\"noncritical\",\"rule\":\"NC-GAU-01\",\"text\":\"a\",\"ask\":\"\"},{\"comp\":\"gauge\",\"loc\":\"riser\",\"cls\":\"noncritical\",\"rule\":\"NC-GAU-01\",\"text\":\"b\",\"ask\":null},{\"comp\":\"gauge\",\"loc\":\"riser\",\"cls\":\"noncritical\",\"rule\":\"NC-GAU-01\",\"text\":\"c\",\"ask\":null},{\"comp\":\"gauge\",\"loc\":\"riser\",\"cls\":\"noncritical\",\"rule\":\"NC-GAU-01\",\"text\":\"d\",\"ask\":null}]}"
+   },
+   "expected": {
+    "ok": false,
+    "doc": {
+     "f": [
+      {
+       "comp": "gauge",
+       "loc": "riser",
+       "cls": "noncritical",
+       "rule": "NC-GAU-01",
+       "text": "a",
+       "ask": null
+      },
+      {
+       "comp": "gauge",
+       "loc": "riser",
+       "cls": "noncritical",
+       "rule": "NC-GAU-01",
+       "text": "b",
+       "ask": null
+      },
+      {
+       "comp": "gauge",
+       "loc": "riser",
+       "cls": "noncritical",
+       "rule": "NC-GAU-01",
+       "text": "c",
+       "ask": null
+      }
+     ]
+    },
+    "errors": [
+     "more than 3 findings; extra dropped"
+    ]
+   }
+  },
+  {
+   "id": "P08",
+   "input": {
+    "raw": "{\"f\":[{\"comp\":\"fdc\",\"loc\":\"east\",\"cls\":\"noncritical\",\"rule\":\"NC-FDC-01\",\"text\":\"ok\",\"ask\":null}"
+   },
+   "expected": {
+    "ok": false,
+    "doc": {
+     "f": []
+    },
+    "errors": [
+     "invalid JSON"
+    ]
+   }
+  }
+ ]
+}

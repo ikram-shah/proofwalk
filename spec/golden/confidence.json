@@ -1,0 +1,512 @@
+{
+ "area": "confidence",
+ "version": "1",
+ "cases": [
+  {
+   "id": "C01",
+   "input": {
+    "schemaValid": true,
+    "rule": "NC-SPR-01",
+    "finalClass": "noncritical",
+    "guardRaised": false,
+    "span": "spare cab only 2 heads",
+    "guardState": "NONE"
+   },
+   "expected": {
+    "checks": {
+     "schemaValid": true,
+     "ruleVerified": true,
+     "noAmbiguity": true,
+     "notJurisdictionSensitive": true,
+     "guardNotAmbiguous": true
+    },
+    "failed": 0,
+    "label": "READY",
+    "secondOpinion": false
+   }
+  },
+  {
+   "id": "C02",
+   "input": {
+    "schemaValid": true,
+    "rule": "NC-ESC-01",
+    "finalClass": "noncritical",
+    "guardRaised": false,
+    "span": "3 escs missing",
+    "guardState": "NONE"
+   },
+   "expected": {
+    "checks": {
+     "schemaValid": true,
+     "ruleVerified": true,
+     "noAmbiguity": true,
+     "notJurisdictionSensitive": false,
+     "guardNotAmbiguous": true
+    },
+    "failed": 1,
+    "label": "CHECK",
+    "secondOpinion": true
+   }
+  },
+  {
+   "id": "C03",
+   "input": {
+    "schemaValid": true,
+    "rule": "IMP-CV-01",
+    "finalClass": "impairment",
+    "guardRaised": false,
+    "span": "main ctrl vlv clsd",
+    "guardState": "ACTIVE"
+   },
+   "expected": {
+    "checks": {
+     "schemaValid": true,
+     "ruleVerified": true,
+     "noAmbiguity": true,
+     "notJurisdictionSensitive": true,
+     "guardNotAmbiguous": true
+    },
+    "failed": 0,
+    "label": "CHECK",
+    "secondOpinion": true
+   }
+  },
+  {
+   "id": "C04",
+   "input": {
+    "schemaValid": true,
+    "rule": "IMP-CV-01",
+    "finalClass": "impairment",
+    "guardRaised": false,
+    "span": "valve cracked open",
+    "guardState": "AMBIGUOUS"
+   },
+   "expected": {
+    "checks": {
+     "schemaValid": true,
+     "ruleVerified": true,
+     "noAmbiguity": true,
+     "notJurisdictionSensitive": true,
+     "guardNotAmbiguous": false
+    },
+    "failed": 1,
+    "label": "NEEDS_CALL",
+    "secondOpinion": true
+   }
+  },
+  {
+   "id": "C05",
+   "input": {
+    "schemaValid": false,
+    "rule": "NC-SPR-01",
+    "finalClass": "noncritical",
+    "guardRaised": false,
+    "span": "spare cab",
+    "guardState": "NONE"
+   },
+   "expected": {
+    "checks": {
+     "schemaValid": false,
+     "ruleVerified": true,
+     "noAmbiguity": true,
+     "notJurisdictionSensitive": true,
+     "guardNotAmbiguous": true
+    },
+    "failed": 1,
+    "label": "NEEDS_CALL",
+    "secondOpinion": true
+   }
+  },
+  {
+   "id": "C06",
+   "input": {
+    "schemaValid": true,
+    "rule": "XX-FAKE-01",
+    "finalClass": "noncritical",
+    "guardRaised": false,
+    "span": "spare cab",
+    "guardState": "NONE"
+   },
+   "expected": {
+    "checks": {
+     "schemaValid": true,
+     "ruleVerified": false,
+     "noAmbiguity": true,
+     "notJurisdictionSensitive": false,
+     "guardNotAmbiguous": true
+    },
+    "failed": 2,
+    "label": "NEEDS_CALL",
+    "secondOpinion": true
+   }
+  },
+  {
+   "id": "C07",
+   "input": {
+    "schemaValid": true,
+    "rule": "NC-SPR-01",
+    "finalClass": "noncritical",
+    "guardRaised": false,
+    "span": "maybe 2 spares?",
+    "guardState": "NONE"
+   },
+   "expected": {
+    "checks": {
+     "schemaValid": true,
+     "ruleVerified": true,
+     "noAmbiguity": false,
+     "notJurisdictionSensitive": true,
+     "guardNotAmbiguous": true
+    },
+    "failed": 1,
+    "label": "CHECK",
+    "secondOpinion": true
+   }
+  },
+  {
+   "id": "C08",
+   "input": {
+    "schemaValid": true,
+    "rule": "NC-ESC-01",
+    "finalClass": "noncritical",
+    "guardRaised": false,
+    "span": "approx 3 escs missing",
+    "guardState": "NONE"
+   },
+   "expected": {
+    "checks": {
+     "schemaValid": true,
+     "ruleVerified": true,
+     "noAmbiguity": false,
+     "notJurisdictionSensitive": false,
+     "guardNotAmbiguous": true
+    },
+    "failed": 2,
+    "label": "NEEDS_CALL",
+    "secondOpinion": true
+   }
+  },
+  {
+   "id": "C09",
+   "input": {
+    "schemaValid": true,
+    "rule": "NC-SPR-01",
+    "finalClass": "critical",
+    "guardRaised": false,
+    "span": "spare cab empty",
+    "guardState": "NONE"
+   },
+   "expected": {
+    "checks": {
+     "schemaValid": true,
+     "ruleVerified": false,
+     "noAmbiguity": true,
+     "notJurisdictionSensitive": true,
+     "guardNotAmbiguous": true
+    },
+    "failed": 1,
+    "label": "CHECK",
+    "secondOpinion": true
+   }
+  },
+  {
+   "id": "C10",
+   "input": {
+    "schemaValid": true,
+    "rule": "NC-SIG-01",
+    "finalClass": "impairment",
+    "guardRaised": true,
+    "span": "valve closed sign missing",
+    "guardState": "ACTIVE"
+   },
+   "expected": {
+    "checks": {
+     "schemaValid": true,
+     "ruleVerified": true,
+     "noAmbiguity": true,
+     "notJurisdictionSensitive": true,
+     "guardNotAmbiguous": true
+    },
+    "failed": 0,
+    "label": "CHECK",
+    "secondOpinion": true
+   }
+  },
+  {
+   "id": "C11",
+   "input": {
+    "schemaValid": true,
+    "rule": "OBS-5YR-01",
+    "finalClass": "observation",
+    "guardRaised": false,
+    "span": "5 yr not done",
+    "guardState": "NONE"
+   },
+   "expected": {
+    "checks": {
+     "schemaValid": true,
+     "ruleVerified": true,
+     "noAmbiguity": true,
+     "notJurisdictionSensitive": true,
+     "guardNotAmbiguous": true
+    },
+    "failed": 0,
+    "label": "READY",
+    "secondOpinion": false
+   }
+  },
+  {
+   "id": "C12",
+   "input": {
+    "schemaValid": true,
+    "rule": "CR-HD-01",
+    "finalClass": "critical",
+    "guardRaised": false,
+    "span": "2 heads painted",
+    "guardState": "NONE"
+   },
+   "expected": {
+    "checks": {
+     "schemaValid": true,
+     "ruleVerified": true,
+     "noAmbiguity": true,
+     "notJurisdictionSensitive": true,
+     "guardNotAmbiguous": true
+    },
+    "failed": 0,
+    "label": "CHECK",
+    "secondOpinion": true
+   }
+  },
+  {
+   "id": "C13",
+   "input": {
+    "schemaValid": true,
+    "rule": "CR-OBS-01",
+    "finalClass": "critical",
+    "guardRaised": false,
+    "span": "duct blocks head",
+    "guardState": "NONE"
+   },
+   "expected": {
+    "checks": {
+     "schemaValid": true,
+     "ruleVerified": true,
+     "noAmbiguity": true,
+     "notJurisdictionSensitive": false,
+     "guardNotAmbiguous": true
+    },
+    "failed": 1,
+    "label": "CHECK",
+    "secondOpinion": true
+   }
+  },
+  {
+   "id": "C14",
+   "input": {
+    "schemaValid": true,
+    "rule": "CR-OBS-01",
+    "finalClass": "critical",
+    "guardRaised": false,
+    "span": "duct might block head",
+    "guardState": "NONE"
+   },
+   "expected": {
+    "checks": {
+     "schemaValid": true,
+     "ruleVerified": true,
+     "noAmbiguity": false,
+     "notJurisdictionSensitive": false,
+     "guardNotAmbiguous": true
+    },
+    "failed": 2,
+    "label": "NEEDS_CALL",
+    "secondOpinion": true
+   }
+  },
+  {
+   "id": "C15",
+   "input": {
+    "schemaValid": true,
+    "rule": "NC-PIPE-01",
+    "finalClass": "noncritical",
+    "guardRaised": false,
+    "span": "light rust on branch line",
+    "guardState": "NONE"
+   },
+   "expected": {
+    "checks": {
+     "schemaValid": true,
+     "ruleVerified": true,
+     "noAmbiguity": true,
+     "notJurisdictionSensitive": true,
+     "guardNotAmbiguous": true
+    },
+    "failed": 0,
+    "label": "READY",
+    "secondOpinion": false
+   }
+  },
+  {
+   "id": "C16",
+   "input": {
+    "schemaValid": true,
+    "rule": "NC-PIPE-01",
+    "finalClass": "noncritical",
+    "guardRaised": false,
+    "span": "Looks like rust",
+    "guardState": "NONE"
+   },
+   "expected": {
+    "checks": {
+     "schemaValid": true,
+     "ruleVerified": true,
+     "noAmbiguity": false,
+     "notJurisdictionSensitive": true,
+     "guardNotAmbiguous": true
+    },
+    "failed": 1,
+    "label": "CHECK",
+    "secondOpinion": true
+   }
+  },
+  {
+   "id": "C17",
+   "input": {
+    "schemaValid": true,
+    "rule": "NC-PIPE-01",
+    "finalClass": "noncritical",
+    "guardRaised": false,
+    "span": "unclear if rust",
+    "guardState": "RESTORED_OR_TEST"
+   },
+   "expected": {
+    "checks": {
+     "schemaValid": true,
+     "ruleVerified": true,
+     "noAmbiguity": false,
+     "notJurisdictionSensitive": true,
+     "guardNotAmbiguous": true
+    },
+    "failed": 1,
+    "label": "CHECK",
+    "secondOpinion": true
+   }
+  },
+  {
+   "id": "C18",
+   "input": {
+    "schemaValid": true,
+    "rule": "OBS-REC-01",
+    "finalClass": "observation",
+    "guardRaised": false,
+    "span": "no records, not sure",
+    "guardState": "NONE"
+   },
+   "expected": {
+    "checks": {
+     "schemaValid": true,
+     "ruleVerified": true,
+     "noAmbiguity": false,
+     "notJurisdictionSensitive": true,
+     "guardNotAmbiguous": true
+    },
+    "failed": 1,
+    "label": "CHECK",
+    "secondOpinion": true
+   }
+  },
+  {
+   "id": "C19",
+   "input": {
+    "schemaValid": true,
+    "rule": "NC-DRN-01",
+    "finalClass": "noncritical",
+    "guardRaised": false,
+    "span": "approximately 1 gpm drip at aux drain",
+    "guardState": "NONE"
+   },
+   "expected": {
+    "checks": {
+     "schemaValid": true,
+     "ruleVerified": true,
+     "noAmbiguity": false,
+     "notJurisdictionSensitive": true,
+     "guardNotAmbiguous": true
+    },
+    "failed": 1,
+    "label": "CHECK",
+    "secondOpinion": true
+   }
+  },
+  {
+   "id": "C20",
+   "input": {
+    "schemaValid": true,
+    "rule": "NC-LBL-01",
+    "finalClass": "noncritical",
+    "guardRaised": false,
+    "span": "possibly missing placard",
+    "guardState": "NONE"
+   },
+   "expected": {
+    "checks": {
+     "schemaValid": true,
+     "ruleVerified": true,
+     "noAmbiguity": false,
+     "notJurisdictionSensitive": true,
+     "guardNotAmbiguous": true
+    },
+    "failed": 1,
+    "label": "CHECK",
+    "secondOpinion": true
+   }
+  },
+  {
+   "id": "C21",
+   "input": {
+    "schemaValid": true,
+    "rule": "IMP-SUP-01",
+    "finalClass": "impairment",
+    "guardRaised": false,
+    "span": "tamper bypassed",
+    "guardState": "ACTIVE"
+   },
+   "expected": {
+    "checks": {
+     "schemaValid": true,
+     "ruleVerified": true,
+     "noAmbiguity": true,
+     "notJurisdictionSensitive": false,
+     "guardNotAmbiguous": true
+    },
+    "failed": 1,
+    "label": "CHECK",
+    "secondOpinion": true
+   }
+  },
+  {
+   "id": "C22",
+   "input": {
+    "schemaValid": true,
+    "rule": "NC-SPR-01",
+    "finalClass": "noncritical",
+    "guardRaised": false,
+    "span": "mighty fine spares",
+    "guardState": "NONE"
+   },
+   "expected": {
+    "checks": {
+     "schemaValid": true,
+     "ruleVerified": true,
+     "noAmbiguity": true,
+     "notJurisdictionSensitive": true,
+     "guardNotAmbiguous": true
+    },
+    "failed": 0,
+    "label": "READY",
+    "secondOpinion": false
+   }
+  }
+ ]
+}
