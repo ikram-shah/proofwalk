@@ -1,0 +1,42 @@
+{
+  "specVersion": "1.0.0",
+  "promptVersion": "p1",
+  "rulePackVersion": "fl.v1",
+  "jurisdictions": ["FL"],
+  "maxFindings": 3,
+  "maxOutputTokens": 256,
+  "files": {
+    "schemaOnDevice": "schema.ondevice.json",
+    "schemaReview": "schema.review.json",
+    "rulePack": "rulepack.fl.v1.json",
+    "guard": "guard.json",
+    "mask": "mask.json",
+    "confidence": "confidence.json",
+    "budget": "budget.json",
+    "deadlines": "deadlines.json",
+    "fewshot": "fewshot.json",
+    "noticeTemplates": "notice_templates.json",
+    "remoteConfigDefaults": "remoteconfig.defaults.json",
+    "prompts": {
+      "structure": "prompts/structure.txt",
+      "secondOpinion": "prompts/second_opinion.txt",
+      "closeCheck": "prompts/close_check.txt"
+    }
+  },
+  "enums": {
+    "comp": ["sprinkler_head", "control_valve", "flow_switch", "tamper_switch", "fdc", "gauge", "piping", "hanger", "drain", "spare_cabinet", "pump", "other"],
+    "cls": ["impairment", "critical", "noncritical", "observation"],
+    "guardState": ["ACTIVE", "AMBIGUOUS", "RESTORED_OR_TEST", "NONE"],
+    "label": ["READY", "CHECK", "NEEDS_CALL"],
+    "source": ["ON_DEVICE", "IN_CLOUD", "MOCK", "FIXTURE"],
+    "systemType": ["wet", "dry", "preaction", "deluge", "antifreeze", "combined"],
+    "occupancyHazard": ["light", "ordinary_1", "ordinary_2", "extra_1", "extra_2", "storage"],
+    "sprinklered": ["full", "partial"]
+  },
+  "labels": {
+    "READY": "Ready to file",
+    "CHECK": "Check this",
+    "NEEDS_CALL": "Needs your call"
+  },
+  "classSeverity": { "observation": 0, "noncritical": 1, "critical": 2, "impairment": 3 }
+}
