@@ -56,7 +56,7 @@ It drafts, never decides. The licensed tech reviews and signs every entry.
 - Guard stress set (54 cases): trigger-phrase recall 100%, 0% false positives on restored, negated and normal-state cases, near-misses routed to confirmation 100%. Paraphrases with no trigger words: held-out recall 0/6. The guard is a floor; the model and the tech cover paraphrases, which is why the guard-off versus guard-on impairment recall rows matter.
 - On-device: [Gemini Nano row], [Apple Foundation Models row], latency p50 [x] ms.
 
-What we dropped: a second on-device self-consistency pass. It doubled latency and battery use for a confidence signal that code checks already give, so confidence is computed in code instead.
+What we dropped: a second on-device self-consistency pass. It would double on-device calls per capture (latency and the per-app battery quota) for a signal that code checks already give, so confidence is computed in code instead.
 
 ## Challenges
 
