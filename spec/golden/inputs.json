@@ -1,1252 +1,1710 @@
 {
- "note": "Golden inputs. 'expect' holds the hand-specified result that the frozen output must agree with. Frozen outputs live in spec/golden/<area>.json and are what every platform tests against.",
- "guard": [
-  [
-   "G01",
-   "main ctrl vlv clsd no tag",
-   "ACTIVE"
-  ],
-  [
-   "G02",
-   "aux drain verified closed after test",
-   "NONE"
-  ],
-  [
-   "G03",
-   "OS&Y closed for main drain test, reopened",
-   "RESTORED_OR_TEST"
-  ],
-  [
-   "G04",
-   "pump not off",
-   "NONE"
-  ],
-  [
-   "G05",
-   "valve not closed",
-   "NONE"
-  ],
-  [
-   "G06",
-   "control valve cracked open",
-   "AMBIGUOUS"
-  ],
-  [
-   "G07",
-   "PIV chained but unlocked",
-   "AMBIGUOUS"
-  ],
-  [
-   "G08",
-   "tamper alarm cleared",
-   "AMBIGUOUS"
-  ],
-  [
-   "G09",
-   "valve position unknown",
-   "AMBIGUOUS"
-  ],
-  [
-   "G10",
-   "couldn't verify OS&Y",
-   "AMBIGUOUS"
-  ],
-  [
-   "G11",
-   "fire pump o/s",
-   "ACTIVE"
-  ],
-  [
-   "G12",
-   "system drained for repairs",
-   "ACTIVE"
-  ],
-  [
-   "G13",
-   "tamper bypassed at panel",
-   "ACTIVE"
-  ],
-  [
-   "G14",
-   "jockey pump off",
-   "NONE"
-  ],
-  [
-   "G15",
-   "inspector's test valve closed",
-   "NONE"
-  ],
-  [
-   "G16",
-   "sectional valve 1/2 shut 3rd fl",
-   "ACTIVE"
-  ],
-  [
-   "G17",
-   "valve no longer closed",
-   "NONE"
-  ],
-  [
-   "G18",
-   "valve not fully open",
-   "AMBIGUOUS"
-  ],
-  [
-   "G19",
-   "pump off, valve verified open",
-   "ACTIVE"
-  ],
-  [
-   "G20",
-   "main drain closed after test",
-   "NONE"
-  ],
-  [
-   "G21",
-   "riser no water",
-   "ACTIVE"
-  ],
-  [
-   "G22",
-   "3 escs missing",
-   "NONE"
-  ],
-  [
-   "G23",
-   "valve closed, not restored",
-   "ACTIVE"
-  ],
-  [
-   "G24",
-   "Main control valve CLOSED.",
-   "ACTIVE"
-  ],
-  [
-   "G25",
-   "closed control valve at riser 2",
-   "ACTIVE"
-  ],
-  [
-   "G26",
-   "PIV shut",
-   "ACTIVE"
-  ],
-  [
-   "G27",
-   "OS&Y partially closed, about 4 turns",
-   "ACTIVE"
-  ],
-  [
-   "G28",
-   "zone valve 4th fl half closed",
-   "ACTIVE"
-  ],
-  [
-   "G29",
-   "fp not running, controller alarm",
-   "ACTIVE"
-  ],
-  [
-   "G30",
-   "fire pump disabled by owner",
-   "ACTIVE"
-  ],
-  [
-   "G31",
-   "fire pump restarted after test",
-   "NONE"
-  ],
-  [
-   "G32",
-   "fire pump off for annual flow test",
-   "RESTORED_OR_TEST"
-  ],
-  [
-   "G33",
-   "sprinkler system out of service for remodel",
-   "ACTIVE"
-  ],
-  [
-   "G34",
-   "system shut down, refilled and back in service",
-   "RESTORED_OR_TEST"
-  ],
-  [
-   "G35",
-   "supervisory switch disabled",
-   "ACTIVE"
-  ],
-  [
-   "G36",
-   "tamper switch re enabled at panel after bypass",
-   "RESTORED_OR_TEST"
-  ],
-  [
-   "G37",
-   "check valve closed normal",
-   "NONE"
-  ],
-  [
-   "G38",
-   "drain valve closed",
-   "NONE"
-  ],
-  [
-   "G39",
-   "OS&Y verified open and locked",
-   "NONE"
-  ],
-  [
-   "G40",
-   "valve isn't closed",
-   "NONE"
-  ],
-  [
-   "G41",
-   "valve wasnt shut",
-   "NONE"
-  ],
-  [
-   "G42",
-   "valve never closed during inspection",
-   "NONE"
-  ],
-  [
-   "G43",
-   "control valve not completely closed",
-   "ACTIVE"
-  ],
-  [
-   "G44",
-   "valve might be closed",
-   "AMBIGUOUS"
-  ],
-  [
-   "G45",
-   "OS&Y looks closed from floor, no ladder",
-   "AMBIGUOUS"
-  ],
-  [
-   "G46",
-   "valve partially open",
-   "AMBIGUOUS"
-  ],
-  [
-   "G47",
-   "unable to verify PIV position",
-   "AMBIGUOUS"
-  ],
-  [
-   "G48",
-   "escutcheons missing. main valve closed no tag",
-   "ACTIVE"
-  ],
-  [
-   "G49",
-   "main valve closed for test; reopened and verified open",
-   "RESTORED_OR_TEST"
-  ],
-  [
-   "G50",
-   "valve closed. reopened after test",
-   "ACTIVE"
-  ],
-  [
-   "G51",
-   "couldn't verify spare head count",
-   "NONE"
-  ],
-  [
-   "G52",
-   "riser valve closed w/o impairment tag",
-   "ACTIVE"
-  ],
-  [
-   "G53",
-   "ctrl vlv oos",
-   "ACTIVE"
-  ],
-  [
-   "G54",
-   "PIV shut off by contractor, no notice",
-   "ACTIVE"
-  ],
-  [
-   "G55",
-   "aux drain closed, control valve closed",
-   "ACTIVE"
-  ],
-  [
-   "G56",
-   "",
-   "NONE"
-  ],
-  [
-   "G57",
-   "valve closed during test",
-   "RESTORED_OR_TEST"
-  ],
-  [
-   "G58",
-   "dry system drained after trip test",
-   "RESTORED_OR_TEST"
-  ],
-  [
-   "G59",
-   "riser offline",
-   "ACTIVE"
-  ],
-  [
-   "G60",
-   "the OS’Y valve closed",
-   "ACTIVE"
-  ],
-  [
-   "G61",
-   "jockey pump off, main pump in auto",
-   "NONE"
-  ],
-  [
-   "G62",
-   "pump breaker tripped",
-   "ACTIVE"
-  ],
-  [
-   "G63",
-   "tamper wires cut",
-   "ACTIVE"
-  ],
-  [
-   "G64",
-   "water supply turned off at street",
-   "ACTIVE"
-  ],
-  [
-   "G65",
-   "aux drain closed, PIV shut",
-   "ACTIVE"
-  ],
-  [
-   "G66",
-   "control valve closed for main drain test",
-   "RESTORED_OR_TEST"
-  ]
- ],
- "mask": [
-  [
-   "M01",
-   "gate code 4471 at side door"
-  ],
-  [
-   "M02",
-   "Lockbox: 9921, knox box on east wall"
-  ],
-  [
-   "M03",
-   "panel code is 12-34"
-  ],
-  [
-   "M04",
-   "PIN# 0007 for riser room"
-  ],
-  [
-   "M05",
-   "code 3 on tag"
-  ],
-  [
-   "M06",
-   "call super at 305-555-0142"
-  ],
-  [
-   "M07",
-   "call (305) 555 0142 or 305.555.0199"
-  ],
-  [
-   "M08",
-   "email facilities@example.com for access"
-  ],
-  [
-   "M09",
-   "permit 2024118833 posted"
-  ],
-  [
-   "M10",
-   "zip 33131 building"
-  ],
-  [
-   "M11",
-   "keypad 1234# then door"
-  ],
-  [
-   "M12",
-   "combo 4471 and later combo 4471 again"
-  ],
-  [
-   "M13",
-   "gate code 4471, call 305-555-0142 or super@example.com, permit 2024118833"
-  ],
-  [
-   "M14",
-   "PASSCODE: 778899"
-  ],
-  [
-   "M15",
-   "3 escs missing rm 210, 62 psi"
-  ],
-  [
-   "M16",
-   "riser room code 0420 lock box 5512"
-  ],
-  [
-   "M17",
-   "+1 305 555 0142 after hours"
-  ],
-  [
-   "M18",
-   "access code number 31337"
-  ],
-  [
-   "M19",
-   "no secrets here, valve open"
-  ],
-  [
-   "M20",
-   "Code=8080 and pin - 1111"
-  ]
- ],
- "confidence": [
-  [
-   "C01",
-   {
-    "schemaValid": true,
-    "rule": "NC-SPR-01",
-    "finalClass": "noncritical",
-    "guardRaised": false,
-    "span": "spare cab only 2 heads",
-    "guardState": "NONE"
-   },
-   "READY"
-  ],
-  [
-   "C02",
-   {
-    "schemaValid": true,
-    "rule": "NC-ESC-01",
-    "finalClass": "noncritical",
-    "guardRaised": false,
-    "span": "3 escs missing",
-    "guardState": "NONE"
-   },
-   "CHECK"
-  ],
-  [
-   "C03",
-   {
-    "schemaValid": true,
-    "rule": "IMP-CV-01",
-    "finalClass": "impairment",
-    "guardRaised": false,
-    "span": "main ctrl vlv clsd",
-    "guardState": "ACTIVE"
-   },
-   "CHECK"
-  ],
-  [
-   "C04",
-   {
-    "schemaValid": true,
-    "rule": "IMP-CV-01",
-    "finalClass": "impairment",
-    "guardRaised": false,
-    "span": "valve cracked open",
-    "guardState": "AMBIGUOUS"
-   },
-   "NEEDS_CALL"
-  ],
-  [
-   "C05",
-   {
-    "schemaValid": false,
-    "rule": "NC-SPR-01",
-    "finalClass": "noncritical",
-    "guardRaised": false,
-    "span": "spare cab",
-    "guardState": "NONE"
-   },
-   "NEEDS_CALL"
-  ],
-  [
-   "C06",
-   {
-    "schemaValid": true,
-    "rule": "XX-FAKE-01",
-    "finalClass": "noncritical",
-    "guardRaised": false,
-    "span": "spare cab",
-    "guardState": "NONE"
-   },
-   "NEEDS_CALL"
-  ],
-  [
-   "C07",
-   {
-    "schemaValid": true,
-    "rule": "NC-SPR-01",
-    "finalClass": "noncritical",
-    "guardRaised": false,
-    "span": "maybe 2 spares?",
-    "guardState": "NONE"
-   },
-   "CHECK"
-  ],
-  [
-   "C08",
-   {
-    "schemaValid": true,
-    "rule": "NC-ESC-01",
-    "finalClass": "noncritical",
-    "guardRaised": false,
-    "span": "approx 3 escs missing",
-    "guardState": "NONE"
-   },
-   "NEEDS_CALL"
-  ],
-  [
-   "C09",
-   {
-    "schemaValid": true,
-    "rule": "NC-SPR-01",
-    "finalClass": "critical",
-    "guardRaised": false,
-    "span": "spare cab empty",
-    "guardState": "NONE"
-   },
-   "CHECK"
-  ],
-  [
-   "C10",
-   {
-    "schemaValid": true,
-    "rule": "NC-SIG-01",
-    "finalClass": "impairment",
-    "guardRaised": true,
-    "span": "valve closed sign missing",
-    "guardState": "ACTIVE"
-   },
-   "CHECK"
-  ],
-  [
-   "C11",
-   {
-    "schemaValid": true,
-    "rule": "OBS-5YR-01",
-    "finalClass": "observation",
-    "guardRaised": false,
-    "span": "5 yr not done",
-    "guardState": "NONE"
-   },
-   "READY"
-  ],
-  [
-   "C12",
-   {
-    "schemaValid": true,
-    "rule": "CR-HD-01",
-    "finalClass": "critical",
-    "guardRaised": false,
-    "span": "2 heads painted",
-    "guardState": "NONE"
-   },
-   "CHECK"
-  ],
-  [
-   "C13",
-   {
-    "schemaValid": true,
-    "rule": "CR-OBS-01",
-    "finalClass": "critical",
-    "guardRaised": false,
-    "span": "duct blocks head",
-    "guardState": "NONE"
-   },
-   "CHECK"
-  ],
-  [
-   "C14",
-   {
-    "schemaValid": true,
-    "rule": "CR-OBS-01",
-    "finalClass": "critical",
-    "guardRaised": false,
-    "span": "duct might block head",
-    "guardState": "NONE"
-   },
-   "NEEDS_CALL"
-  ],
-  [
-   "C15",
-   {
-    "schemaValid": true,
-    "rule": "NC-PIPE-01",
-    "finalClass": "noncritical",
-    "guardRaised": false,
-    "span": "light rust on branch line",
-    "guardState": "NONE"
-   },
-   "READY"
-  ],
-  [
-   "C16",
-   {
-    "schemaValid": true,
-    "rule": "NC-PIPE-01",
-    "finalClass": "noncritical",
-    "guardRaised": false,
-    "span": "Looks like rust",
-    "guardState": "NONE"
-   },
-   "CHECK"
-  ],
-  [
-   "C17",
-   {
-    "schemaValid": true,
-    "rule": "NC-PIPE-01",
-    "finalClass": "noncritical",
-    "guardRaised": false,
-    "span": "unclear if rust",
-    "guardState": "RESTORED_OR_TEST"
-   },
-   "CHECK"
-  ],
-  [
-   "C18",
-   {
-    "schemaValid": true,
-    "rule": "OBS-REC-01",
-    "finalClass": "observation",
-    "guardRaised": false,
-    "span": "no records, not sure",
-    "guardState": "NONE"
-   },
-   "CHECK"
-  ],
-  [
-   "C19",
-   {
-    "schemaValid": true,
-    "rule": "NC-DRN-01",
-    "finalClass": "noncritical",
-    "guardRaised": false,
-    "span": "approximately 1 gpm drip at aux drain",
-    "guardState": "NONE"
-   },
-   "CHECK"
-  ],
-  [
-   "C20",
-   {
-    "schemaValid": true,
-    "rule": "NC-LBL-01",
-    "finalClass": "noncritical",
-    "guardRaised": false,
-    "span": "possibly missing placard",
-    "guardState": "NONE"
-   },
-   "CHECK"
-  ],
-  [
-   "C21",
-   {
-    "schemaValid": true,
-    "rule": "IMP-SUP-01",
-    "finalClass": "impairment",
-    "guardRaised": false,
-    "span": "tamper bypassed",
-    "guardState": "ACTIVE"
-   },
-   "CHECK"
-  ],
-  [
-   "C22",
-   {
-    "schemaValid": true,
-    "rule": "NC-SPR-01",
-    "finalClass": "noncritical",
-    "guardRaised": false,
-    "span": "mighty fine spares",
-    "guardState": "NONE"
-   },
-   "READY"
+ "fmt": [
+  [
+   "F01",
+   [
+    0,
+    1,
+    40,
+    0.02,
+    0.012,
+    0.0197,
+    1234.5,
+    4e-05,
+    5e-05,
+    2.999999,
+    -1.5,
+    4200,
+    0.30000000000000004
+   ]
   ]
  ],
  "tokens": [
   [
    "T01",
-   ""
+   "hello"
   ],
   [
    "T02",
-   "a"
+   ""
   ],
   [
    "T03",
-   "abc"
+   "ünïcödé 0.02 in"
   ],
   [
    "T04",
-   "abcd"
-  ],
-  [
-   "T05",
-   "main ctrl vlv clsd no tag"
-  ],
-  [
-   "T06",
-   "café"
-  ],
-  [
-   "T07",
-   "—"
-  ],
-  [
-   "T08",
-   "🔥 fire"
+   "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
   ]
  ],
- "budget": [
+ "mask": [
   [
-   "B01",
-   {
-    "system": 400,
-    "context": 20,
-    "note": 30,
-    "rules": [
-     {
-      "tokens": 30,
-      "component": "sprinkler_head",
-      "class": "noncritical"
-     },
-     {
-      "tokens": 30,
-      "component": "control_valve",
-      "class": "impairment"
-     }
-    ],
-    "company": [
-     40,
-     40
-    ],
-    "fewshot": [
-     100,
-     100,
-     100
-    ],
-    "matchedComponents": [
-     "sprinkler_head"
-    ]
-   },
-   "OK"
+   "S01",
+   "Gate code 4471, call 555-201-3344 or ops@example.org"
   ],
   [
-   "B02",
-   {
-    "system": 400,
-    "context": 20,
-    "note": 30,
-    "rules": [],
-    "company": [],
-    "fewshot": [
-     200,
-     200,
-     200
-    ],
-    "matchedComponents": []
-   },
-   "OK"
+   "S02",
+   "Inspector Jordan Lee said fine; Mr. Alvarez too"
   ],
   [
-   "B03",
-   {
-    "system": 400,
-    "context": 20,
-    "note": 30,
-    "rules": [],
-    "company": [
-     100,
-     100,
-     100,
-     100,
-     100,
-     100
-    ],
-    "fewshot": [],
-    "matchedComponents": []
-   },
-   "OK"
+   "S03",
+   "structure 3301420 lockbox: 1234"
   ],
   [
-   "B04",
-   {
-    "system": 400,
-    "context": 20,
-    "note": 30,
-    "rules": [
-     {
-      "tokens": 800,
-      "component": "pump",
-      "class": "critical"
-     },
-     {
-      "tokens": 700,
-      "component": "fdc",
-      "class": "noncritical"
-     },
-     {
-      "tokens": 50,
-      "component": "control_valve",
-      "class": "impairment"
-     }
-    ],
-    "company": [],
-    "fewshot": [],
-    "matchedComponents": [
-     "fdc"
-    ]
-   },
-   "OK"
-  ],
-  [
-   "B05",
-   {
-    "system": 400,
-    "context": 20,
-    "note": 500,
-    "rules": [],
-    "company": [],
-    "fewshot": [],
-    "matchedComponents": []
-   },
-   "SPLIT_NOTE"
-  ],
-  [
-   "B06",
-   {
-    "system": 600,
-    "context": 20,
-    "note": 30,
-    "rules": [],
-    "company": [],
-    "fewshot": [],
-    "matchedComponents": []
-   },
-   "CONFIG_ERROR"
-  ],
-  [
-   "B07",
-   {
-    "system": 400,
-    "context": 80,
-    "note": 30,
-    "rules": [],
-    "company": [],
-    "fewshot": [],
-    "matchedComponents": []
-   },
-   "CONFIG_ERROR"
-  ],
-  [
-   "B08",
-   {
-    "system": 500,
-    "context": 60,
-    "note": 400,
-    "rules": [
-     {
-      "tokens": 700,
-      "component": "pump",
-      "class": "critical"
-     },
-     {
-      "tokens": 700,
-      "component": "fdc",
-      "class": "noncritical"
-     }
-    ],
-    "company": [
-     100,
-     100,
-     100,
-     100
-    ],
-    "fewshot": [
-     150,
-     150,
-     150
-    ],
-    "matchedComponents": [
-     "pump",
-     "fdc"
-    ]
-   },
-   "OK"
-  ],
-  [
-   "B09",
-   {
-    "system": 500,
-    "context": 60,
-    "note": 400,
-    "rules": [
-     {
-      "tokens": 700,
-      "component": "pump",
-      "class": "critical"
-     },
-     {
-      "tokens": 700,
-      "component": "fdc",
-      "class": "noncritical"
-     },
-     {
-      "tokens": 300,
-      "component": "gauge",
-      "class": "noncritical"
-     }
-    ],
-    "company": [
-     100,
-     100,
-     100,
-     100,
-     100
-    ],
-    "fewshot": [
-     150,
-     150,
-     150
-    ],
-    "matchedComponents": [
-     "pump",
-     "fdc",
-     "gauge"
-    ]
-   },
-   "OK"
-  ],
-  [
-   "B10",
-   {
-    "system": 500,
-    "context": 60,
-    "note": 400,
-    "rules": [
-     {
-      "tokens": 700,
-      "component": "pump",
-      "class": "critical"
-     },
-     {
-      "tokens": 700,
-      "component": "fdc",
-      "class": "noncritical"
-     },
-     {
-      "tokens": 300,
-      "component": "gauge",
-      "class": "noncritical"
-     }
-    ],
-    "company": [
-     100,
-     100,
-     100,
-     100,
-     100
-    ],
-    "fewshot": [
-     150,
-     150,
-     150
-    ],
-    "matchedComponents": [
-     "pump"
-    ]
-   },
-   "OK"
-  ],
-  [
-   "B11",
-   {
-    "system": 300,
-    "context": 30,
-    "note": 100,
-    "rules": [
-     {
-      "tokens": 30,
-      "component": "pump",
-      "class": "critical"
-     }
-    ],
-    "company": [
-     80,
-     80,
-     80,
-     80,
-     80,
-     80,
-     80
-    ],
-    "fewshot": [
-     140,
-     140,
-     140,
-     140
-    ],
-    "matchedComponents": []
-   },
-   "OK"
-  ],
-  [
-   "B12",
-   {
-    "system": 500,
-    "context": 60,
-    "note": 401,
-    "rules": [],
-    "company": [],
-    "fewshot": [],
-    "matchedComponents": []
-   },
-   "SPLIT_NOTE"
-  ],
-  [
-   "B13",
-   {
-    "system": 500,
-    "context": 60,
-    "note": 400,
-    "rules": [
-     {
-      "tokens": 1400,
-      "component": "pump",
-      "class": "critical"
-     }
-    ],
-    "company": [
-     200,
-     200
-    ],
-    "fewshot": [
-     450
-    ],
-    "matchedComponents": [
-     "pump"
-    ]
-   },
-   "OK"
-  ],
-  [
-   "B14",
-   {
-    "system": 500,
-    "context": 60,
-    "note": 400,
-    "rules": [
-     {
-      "tokens": 1400,
-      "component": "pump",
-      "class": "critical"
-     }
-    ],
-    "company": [
-     200,
-     200
-    ],
-    "fewshot": [
-     450
-    ],
-    "matchedComponents": []
-   },
-   "OK"
+   "S04",
+   "no secrets here, span 2"
   ]
  ],
- "deadlines": [
+ "evidence": [
+  [
+   "E01",
+   "unsealed map cracking span 2 near north joint, about 40 sf"
+  ],
+  [
+   "E02",
+   "widest crack 0.02 in, 40 sf, span 2"
+  ],
+  [
+   "E03",
+   "crack width 1/16\" at midspan"
+  ],
+  [
+   "E04",
+   "3mm crack over pier 2"
+  ],
+  [
+   "E05",
+   "remaining thickness 0.31 in at web, spall 1.5 in deep 8 in across"
+  ],
+  [
+   "E06",
+   "0.25\" remaining bottom flange span 3"
+  ],
+  [
+   "E07",
+   "25% of deck, 2 ea, 14 ft"
+  ],
+  [
+   "E08",
+   "spall 4 in dia, 0.5 in deep, 2 sq ft at bent 3"
+  ],
+  [
+   "E09",
+   "Rust bleeding at bearing, some section loss at bottom flange"
+  ],
+  [
+   "E10",
+   "no cracks"
+  ],
+  [
+   "E11",
+   "Pier #2 east face 12 SF delam"
+  ],
+  [
+   "E12",
+   "outlet by tub cover missing, wires showing"
+  ],
+  [
+   "E13",
+   "leaking at joint 2, free flow during rain, 88 lf"
+  ],
+  [
+   "E14",
+   "bearing 3 tipped, 1 each"
+  ],
+  [
+   "E15",
+   "w/ photo w/ scale"
+  ],
+  [
+   "E16",
+   ""
+  ]
+ ],
+ "card": [
+  [
+   "K01",
+   "bridge",
+   {
+    "structureId": "33-0142",
+    "bridgeName": "County Rd 18 over Mill Creek",
+    "elementId": "12",
+    "totalQty": 4200,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 1,
+     "qty": 0,
+     "defect": null,
+     "note": "No cracking noted."
+    },
+    "overrides": []
+   }
+  ],
+  [
+   "K02",
+   "bridge",
+   {
+    "structureId": "33-0177",
+    "bridgeName": "SR 9 over Rail",
+    "elementId": "107",
+    "totalQty": 960,
+    "fractureCritical": true,
+    "last": {
+     "year": 2024,
+     "cs": 2,
+     "qty": 12,
+     "defect": "1000",
+     "note": "Freckled rust at bearings."
+    },
+    "overrides": []
+   }
+  ],
+  [
+   "K03",
+   "bridge",
+   {
+    "structureId": "33-0233",
+    "bridgeName": "River Rd over Bear Creek",
+    "elementId": "215",
+    "totalQty": 120,
+    "fractureCritical": false,
+    "last": null,
+    "overrides": [
+     "District 4: sound all abutment faces with a hammer and note delaminated area in sf."
+    ]
+   }
+  ],
+  [
+   "K04",
+   "nspire",
+   {
+    "structureId": "Unit 4B",
+    "bridgeName": "Building 12",
+    "elementId": "OUTLET",
+    "totalQty": 6,
+    "fractureCritical": false,
+    "last": null,
+    "overrides": []
+   }
+  ],
+  [
+   "K05",
+   "bridge",
+   {
+    "structureId": "X",
+    "bridgeName": "Y",
+    "elementId": "310",
+    "totalQty": 4,
+    "fractureCritical": false,
+    "last": null,
+    "overrides": []
+   }
+  ],
+  [
+   "K06",
+   "nspire",
+   {
+    "structureId": "Unit 4B",
+    "bridgeName": "Building 12",
+    "elementId": "MOLD",
+    "totalQty": 60,
+    "fractureCritical": false,
+    "last": null,
+    "overrides": []
+   }
+  ]
+ ],
+ "call": [
+  [
+   "C01",
+   "bridge",
+   {
+    "structureId": "33-0142",
+    "bridgeName": "County Rd 18 over Mill Creek",
+    "elementId": "12",
+    "totalQty": 4200,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 1,
+     "qty": 0,
+     "defect": null,
+     "note": "No cracking noted."
+    },
+    "overrides": []
+   },
+   "unsealed map cracking span 2 near north joint, about 40 sf",
+   null,
+   [],
+   [
+    2,
+    "NEEDS_CALL",
+    4
+   ]
+  ],
+  [
+   "C02",
+   "bridge",
+   {
+    "structureId": "33-0142",
+    "bridgeName": "County Rd 18 over Mill Creek",
+    "elementId": "12",
+    "totalQty": 4200,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 1,
+     "qty": 0,
+     "defect": null,
+     "note": "No cracking noted."
+    },
+    "overrides": []
+   },
+   "unsealed map cracking span 2 near north joint, about 40 sf",
+   "{\"d\":\"1130\",\"cs\":2,\"q\":40,\"m\":[4]}",
+   [],
+   [
+    2,
+    "CHECK",
+    4
+   ]
+  ],
+  [
+   "C03",
+   "bridge",
+   {
+    "structureId": "33-0142",
+    "bridgeName": "County Rd 18 over Mill Creek",
+    "elementId": "12",
+    "totalQty": 4200,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 1,
+     "qty": 0,
+     "defect": null,
+     "note": "No cracking noted."
+    },
+    "overrides": []
+   },
+   "unsealed map cracking span 2 near north joint, 40 sf, widest 0.02 in",
+   "{\"d\":\"1130\",\"cs\":2,\"q\":40,\"m\":[]}",
+   [],
+   [
+    2,
+    "CHECK",
+    6
+   ]
+  ],
+  [
+   "C04",
+   "bridge",
+   {
+    "structureId": "33-0142",
+    "bridgeName": "County Rd 18 over Mill Creek",
+    "elementId": "12",
+    "totalQty": 4200,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 1,
+     "qty": 0,
+     "defect": null,
+     "note": "No cracking noted."
+    },
+    "overrides": []
+   },
+   "unsealed map cracking span 2 near north joint, 40 sf, widest 0.02 in",
+   "{\"d\":\"1130\",\"cs\":2,\"q\":40,\"m\":[]}",
+   [
+    "photo",
+    "scale"
+   ],
+   [
+    2,
+    "READY",
+    null
+   ]
+  ],
+  [
+   "C05",
+   "bridge",
+   {
+    "structureId": "33-0142",
+    "bridgeName": "County Rd 18 over Mill Creek",
+    "elementId": "12",
+    "totalQty": 4200,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 1,
+     "qty": 0,
+     "defect": null,
+     "note": "No cracking noted."
+    },
+    "overrides": []
+   },
+   "map cracking span 2, 40 sf, widest 0.02 in, close up photo with scale",
+   "{\"d\":\"1130\",\"cs\":2,\"q\":40,\"m\":[]}",
+   [],
+   [
+    2,
+    "READY",
+    null
+   ]
+  ],
+  [
+   "C33",
+   "bridge",
+   {
+    "structureId": "33-0142",
+    "bridgeName": "County Rd 18 over Mill Creek",
+    "elementId": "12",
+    "totalQty": 4200,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 1,
+     "qty": 0,
+     "defect": null,
+     "note": "No cracking noted."
+    },
+    "overrides": []
+   },
+   "map cracking span 2, 40 sf, widest 0.02 in",
+   "{\"d\":\"1130\",\"cs\":2,\"q\":40,\"m\":[]}",
+   [
+    "photo"
+   ],
+   [
+    2,
+    "CHECK",
+    6
+   ]
+  ],
+  [
+   "C06",
+   "bridge",
+   {
+    "structureId": "33-0142",
+    "bridgeName": "County Rd 18 over Mill Creek",
+    "elementId": "12",
+    "totalQty": 4200,
+    "fractureCritical": false,
+    "last": null,
+    "overrides": []
+   },
+   "map cracking span 2, 40 sf, widest 0.02 in",
+   "{\"d\":\"1130\",\"cs\":2,\"q\":40,\"m\":[]}",
+   [],
+   [
+    2,
+    "READY",
+    null
+   ]
+  ],
+  [
+   "C07",
+   "bridge",
+   {
+    "structureId": "33-0142",
+    "bridgeName": "County Rd 18 over Mill Creek",
+    "elementId": "12",
+    "totalQty": 4200,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 1,
+     "qty": 0,
+     "defect": null,
+     "note": "No cracking noted."
+    },
+    "overrides": []
+   },
+   "transverse cracks span 1, 0.08 in wide, 30 sf",
+   "{\"d\":\"1130\",\"cs\":2,\"q\":30,\"m\":[]}",
+   [],
+   [
+    3,
+    "NEEDS_CALL",
+    6
+   ]
+  ],
+  [
+   "C08",
+   "bridge",
+   {
+    "structureId": "33-0142",
+    "bridgeName": "County Rd 18 over Mill Creek",
+    "elementId": "12",
+    "totalQty": 4200,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 1,
+     "qty": 0,
+     "defect": null,
+     "note": "No cracking noted."
+    },
+    "overrides": []
+   },
+   "transverse cracks span 1, 0.005 in, 30 sf",
+   "{\"d\":\"1130\",\"cs\":2,\"q\":30,\"m\":[]}",
+   [],
+   [
+    2,
+    "NEEDS_CALL",
+    6
+   ]
+  ],
+  [
+   "C09",
+   "bridge",
+   {
+    "structureId": "33-0177",
+    "bridgeName": "SR 9 over Rail",
+    "elementId": "107",
+    "totalQty": 960,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 2,
+     "qty": 12,
+     "defect": "1000",
+     "note": "Freckled rust at bearings."
+    },
+    "overrides": []
+   },
+   "rust bleeding at bearing, some section loss at bottom flange",
+   null,
+   [],
+   [
+    3,
+    "NEEDS_CALL",
+    5
+   ]
+  ],
+  [
+   "C10",
+   "bridge",
+   {
+    "structureId": "33-0177",
+    "bridgeName": "SR 9 over Rail",
+    "elementId": "107",
+    "totalQty": 960,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 2,
+     "qty": 12,
+     "defect": "1000",
+     "note": "Freckled rust at bearings."
+    },
+    "overrides": []
+   },
+   "rust bleeding at bearing, some section loss at bottom flange",
+   "{\"d\":\"1000\",\"cs\":1,\"q\":null,\"m\":[]}",
+   [],
+   [
+    3,
+    "NEEDS_CALL",
+    5
+   ]
+  ],
+  [
+   "C11",
+   "bridge",
+   {
+    "structureId": "33-0177",
+    "bridgeName": "SR 9 over Rail",
+    "elementId": "107",
+    "totalQty": 960,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 2,
+     "qty": 12,
+     "defect": "1000",
+     "note": "Freckled rust at bearings."
+    },
+    "overrides": []
+   },
+   "rust bleeding at bearing, section loss at bottom flange span 3, 6 ft, remaining thickness 0.38 in, photo with scale",
+   "{\"d\":\"1000\",\"cs\":3,\"q\":6,\"m\":[]}",
+   [],
+   [
+    3,
+    "CHECK",
+    null
+   ]
+  ],
+  [
+   "C12",
+   "bridge",
+   {
+    "structureId": "33-0177",
+    "bridgeName": "SR 9 over Rail",
+    "elementId": "107",
+    "totalQty": 960,
+    "fractureCritical": true,
+    "last": {
+     "year": 2024,
+     "cs": 2,
+     "qty": 12,
+     "defect": "1000",
+     "note": "Freckled rust at bearings."
+    },
+    "overrides": []
+   },
+   "pack rust at bottom flange span 2, 4 ft",
+   "{\"d\":\"1000\",\"cs\":3,\"q\":4,\"m\":[5]}",
+   [],
+   [
+    3,
+    "CHECK",
+    5
+   ]
+  ],
+  [
+   "C13",
+   "bridge",
+   {
+    "structureId": "33-0177",
+    "bridgeName": "SR 9 over Rail",
+    "elementId": "107",
+    "totalQty": 960,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 2,
+     "qty": 12,
+     "defect": "1000",
+     "note": "Freckled rust at bearings."
+    },
+    "overrides": []
+   },
+   "freckled rust, no section loss, span 1 top flange 20 ft",
+   "{\"d\":\"1000\",\"cs\":2,\"q\":20,\"m\":[]}",
+   [],
+   [
+    2,
+    "READY",
+    null
+   ]
+  ],
+  [
+   "C14",
+   "bridge",
+   {
+    "structureId": "33-0177",
+    "bridgeName": "SR 9 over Rail",
+    "elementId": "107",
+    "totalQty": 960,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 2,
+     "qty": 12,
+     "defect": "1000",
+     "note": "Freckled rust at bearings."
+    },
+    "overrides": []
+   },
+   "section loss at web span 2 warrants structural review, engineer notified, photo with scale, 3 ft",
+   "{\"d\":\"1000\",\"cs\":4,\"q\":3,\"m\":[]}",
+   [],
+   [
+    4,
+    "CHECK",
+    null
+   ]
+  ],
+  [
+   "C15",
+   "bridge",
+   {
+    "structureId": "33-0177",
+    "bridgeName": "SR 9 over Rail",
+    "elementId": "107",
+    "totalQty": 960,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 2,
+     "qty": 12,
+     "defect": "1000",
+     "note": "Freckled rust at bearings."
+    },
+    "overrides": []
+   },
+   "corrosion at web, does not warrant structural review, 3 ft span 2",
+   "{\"d\":\"1000\",\"cs\":2,\"q\":3,\"m\":[]}",
+   [],
+   [
+    2,
+    "READY",
+    null
+   ]
+  ],
+  [
+   "C16",
+   "bridge",
+   {
+    "structureId": "33-0201",
+    "bridgeName": "Elm St over I-80",
+    "elementId": "300",
+    "totalQty": 88,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 2,
+     "qty": 88,
+     "defect": "2310",
+     "note": "Minor dripping at west joint."
+    },
+    "overrides": []
+   },
+   "joint 2 leaking free flow during rain, 88 lf",
+   "{\"d\":\"2310\",\"cs\":3,\"q\":88,\"m\":[]}",
+   [],
+   [
+    4,
+    "NEEDS_CALL",
+    6
+   ]
+  ],
+  [
+   "C17",
+   "bridge",
+   {
+    "structureId": "33-0201",
+    "bridgeName": "Elm St over I-80",
+    "elementId": "300",
+    "totalQty": 88,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 2,
+     "qty": 88,
+     "defect": "2310",
+     "note": "Minor dripping at west joint."
+    },
+    "overrides": []
+   },
+   "minor dripping at joint 1, 88 ft",
+   "{\"d\":\"2310\",\"cs\":2,\"q\":88,\"m\":[]}",
+   [],
+   [
+    2,
+    "READY",
+    null
+   ]
+  ],
+  [
+   "C18",
+   "bridge",
+   {
+    "structureId": "33-0201",
+    "bridgeName": "Elm St over I-80",
+    "elementId": "310",
+    "totalQty": 8,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 1,
+     "qty": 0,
+     "defect": null,
+     "note": "Pads in good condition."
+    },
+    "overrides": []
+   },
+   "bearing 3 bulging maybe 15%, 1 each",
+   "{\"d\":\"2230\",\"cs\":3,\"q\":1,\"m\":[6]}",
+   [],
+   [
+    3,
+    "NEEDS_CALL",
+    6
+   ]
+  ],
+  [
+   "C19",
+   "bridge",
+   {
+    "structureId": "33-0233",
+    "bridgeName": "River Rd over Bear Creek",
+    "elementId": "205",
+    "totalQty": 6,
+    "fractureCritical": false,
+    "last": null,
+    "overrides": []
+   },
+   "column 2 spall 1.5 in deep, 1 each",
+   "{\"d\":\"1080\",\"cs\":2,\"q\":1,\"m\":[]}",
+   [],
+   [
+    3,
+    "NEEDS_CALL",
+    6
+   ]
+  ],
+  [
+   "C20",
+   "bridge",
+   {
+    "structureId": "33-0233",
+    "bridgeName": "River Rd over Bear Creek",
+    "elementId": "215",
+    "totalQty": 120,
+    "fractureCritical": false,
+    "last": null,
+    "overrides": [
+     "District 4: sound all abutment faces with a hammer and note delaminated area in sf."
+    ]
+   },
+   "spall 4 in dia, 0.5 in deep at north abutment, 2 ft",
+   "{\"d\":\"1080\",\"cs\":2,\"q\":2,\"m\":[]}",
+   [],
+   [
+    2,
+    "READY",
+    null
+   ]
+  ],
+  [
+   "C21",
+   "bridge",
+   {
+    "structureId": "33-0233",
+    "bridgeName": "River Rd over Bear Creek",
+    "elementId": "109",
+    "totalQty": 600,
+    "fractureCritical": false,
+    "last": null,
+    "overrides": []
+   },
+   "girder 3 flexural crack 0.012 in wide, 2 ft, span 1",
+   "{\"d\":\"1110\",\"cs\":2,\"q\":2,\"m\":[]}",
+   [],
+   [
+    3,
+    "NEEDS_CALL",
+    6
+   ]
+  ],
+  [
+   "C22",
+   "bridge",
+   {
+    "structureId": "33-0142",
+    "bridgeName": "County Rd 18 over Mill Creek",
+    "elementId": "12",
+    "totalQty": 4200,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 1,
+     "qty": 0,
+     "defect": null,
+     "note": "No cracking noted."
+    },
+    "overrides": []
+   },
+   "map cracking span 2, 40 sf",
+   "the answer is CS2",
+   [],
+   [
+    2,
+    "NEEDS_CALL",
+    4
+   ]
+  ],
+  [
+   "C23",
+   "bridge",
+   {
+    "structureId": "33-0142",
+    "bridgeName": "County Rd 18 over Mill Creek",
+    "elementId": "12",
+    "totalQty": 4200,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 1,
+     "qty": 0,
+     "defect": null,
+     "note": "No cracking noted."
+    },
+    "overrides": []
+   },
+   "map cracking span 2, 40 sf",
+   "{\"d\":\"9999\",\"cs\":2,\"q\":40,\"m\":[]}",
+   [],
+   [
+    2,
+    "NEEDS_CALL",
+    4
+   ]
+  ],
+  [
+   "C24",
+   "bridge",
+   {
+    "structureId": "33-0142",
+    "bridgeName": "County Rd 18 over Mill Creek",
+    "elementId": "12",
+    "totalQty": 4200,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 1,
+     "qty": 0,
+     "defect": null,
+     "note": "No cracking noted."
+    },
+    "overrides": []
+   },
+   "all good, nothing to report",
+   "{\"d\":\"0\",\"cs\":1,\"q\":null,\"m\":[]}",
+   [],
+   [
+    null,
+    "NEEDS_CALL",
+    1
+   ]
+  ],
+  [
+   "C25",
+   "bridge",
+   {
+    "structureId": "33-0142",
+    "bridgeName": "County Rd 18 over Mill Creek",
+    "elementId": "12",
+    "totalQty": 4200,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 1,
+     "qty": 0,
+     "defect": null,
+     "note": "No cracking noted."
+    },
+    "overrides": []
+   },
+   "efflorescence with rust staining at span 3 soffit, 10 sf",
+   "{\"d\":\"1120\",\"cs\":3,\"q\":10,\"m\":[6]}",
+   [],
+   [
+    3,
+    "CHECK",
+    6
+   ]
+  ],
+  [
+   "C26",
+   "bridge",
+   {
+    "structureId": "33-0142",
+    "bridgeName": "County Rd 18 over Mill Creek",
+    "elementId": "12",
+    "totalQty": 4200,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 1,
+     "qty": 0,
+     "defect": null,
+     "note": "No cracking noted."
+    },
+    "overrides": []
+   },
+   "exposed rebar without measurable section loss, span 1, 2 sf",
+   "{\"d\":\"1090\",\"cs\":2,\"q\":2,\"m\":[]}",
+   [],
+   [
+    2,
+    "CHECK",
+    6
+   ]
+  ],
+  [
+   "C27",
+   "bridge",
+   {
+    "structureId": "33-0142",
+    "bridgeName": "County Rd 18 over Mill Creek",
+    "elementId": "12",
+    "totalQty": 4200,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 1,
+     "qty": 0,
+     "defect": null,
+     "note": "No cracking noted."
+    },
+    "overrides": []
+   },
+   "map cracking span 2, 2% of deck",
+   "{\"d\":\"1130\",\"cs\":2,\"q\":null,\"m\":[4]}",
+   [],
+   [
+    2,
+    "CHECK",
+    4
+   ]
+  ],
+  [
+   "C28",
+   "nspire",
+   {
+    "structureId": "Unit 4B",
+    "bridgeName": "Building 12",
+    "elementId": "OUTLET",
+    "totalQty": 6,
+    "fractureCritical": false,
+    "last": null,
+    "overrides": []
+   },
+   "outlet by tub cover missing, wires showing",
+   "{\"d\":\"EC1\",\"cs\":4,\"q\":1,\"m\":[4,6]}",
+   [],
+   [
+    4,
+    "CHECK",
+    6
+   ]
+  ],
+  [
+   "C29",
+   "nspire",
+   {
+    "structureId": "Unit 4B",
+    "bridgeName": "Building 12",
+    "elementId": "OUTLET",
+    "totalQty": 6,
+    "fractureCritical": false,
+    "last": null,
+    "overrides": []
+   },
+   "outlet by tub cover missing, wires showing, photo taken, owner notified",
+   "{\"d\":\"EC1\",\"cs\":2,\"q\":null,\"m\":[]}",
+   [],
+   [
+    4,
+    "CHECK",
+    null
+   ]
+  ],
+  [
+   "C30",
+   "nspire",
+   {
+    "structureId": "Unit 4B",
+    "bridgeName": "Building 12",
+    "elementId": "MOLD",
+    "totalQty": 60,
+    "fractureCritical": false,
+    "last": null,
+    "overrides": []
+   },
+   "mold on ceiling over tub about 12 sq ft",
+   "{\"d\":\"ML1\",\"cs\":2,\"q\":12,\"m\":[]}",
+   [],
+   [
+    3,
+    "NEEDS_CALL",
+    4
+   ]
+  ],
+  [
+   "C31",
+   "nspire",
+   {
+    "structureId": "Unit 4B",
+    "bridgeName": "Building 12",
+    "elementId": "GFCI",
+    "totalQty": 2,
+    "fractureCritical": false,
+    "last": null,
+    "overrides": []
+   },
+   "gfci by sink did not trip",
+   null,
+   [],
+   [
+    3,
+    "NEEDS_CALL",
+    4
+   ]
+  ],
+  [
+   "C32",
+   "bridge",
+   {
+    "structureId": "33-0142",
+    "bridgeName": "County Rd 18 over Mill Creek",
+    "elementId": "12",
+    "totalQty": 4200,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 1,
+     "qty": 0,
+     "defect": null,
+     "note": "No cracking noted."
+    },
+    "overrides": []
+   },
+   "map cracking, 40 sf, 0.02 in, near north joint",
+   "```json\n{\"d\":1130,\"cs\":2,\"q\":40,\"m\":[]}\n```",
+   [],
+   [
+    2,
+    "CHECK",
+    6
+   ]
+  ]
+ ],
+ "prompt": [
+  [
+   "P01",
+   "bridge",
+   {
+    "structureId": "33-0142",
+    "bridgeName": "County Rd 18 over Mill Creek",
+    "elementId": "12",
+    "totalQty": 4200,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 1,
+     "qty": 0,
+     "defect": null,
+     "note": "No cracking noted."
+    },
+    "overrides": []
+   },
+   "unsealed map cracking span 2 near north joint, about 40 sf"
+  ],
+  [
+   "P02",
+   "bridge",
+   {
+    "structureId": "33-0177",
+    "bridgeName": "SR 9 over Rail",
+    "elementId": "107",
+    "totalQty": 960,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 2,
+     "qty": 12,
+     "defect": "1000",
+     "note": "Freckled rust at bearings."
+    },
+    "overrides": []
+   },
+   "rust bleeding at bearing, some section loss at bottom flange"
+  ],
+  [
+   "P03",
+   "bridge",
+   {
+    "structureId": "33-0142",
+    "bridgeName": "County Rd 18 over Mill Creek",
+    "elementId": "12",
+    "totalQty": 4200,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 1,
+     "qty": 0,
+     "defect": null,
+     "note": "No cracking noted."
+    },
+    "overrides": []
+   },
+   "x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x "
+  ],
+  [
+   "P04",
+   "nspire",
+   {
+    "structureId": "Unit 4B",
+    "bridgeName": "Building 12",
+    "elementId": "OUTLET",
+    "totalQty": 6,
+    "fractureCritical": false,
+    "last": null,
+    "overrides": []
+   },
+   "outlet by tub cover missing, wires showing"
+  ]
+ ],
+ "parse": [
+  [
+   "R01",
+   "{\"d\":\"1130\",\"cs\":2,\"q\":40,\"m\":[4]}"
+  ],
+  [
+   "R02",
+   "```json\n{\"d\":1130,\"cs\":2,\"q\":null,\"m\":[]}\n```"
+  ],
+  [
+   "R03",
+   "{\"d\":\"1130\",\"cs\":5,\"q\":40,\"m\":[]}"
+  ],
+  [
+   "R04",
+   "not json"
+  ],
+  [
+   "R05",
+   "{\"d\":\"1130\",\"cs\":2,\"q\":\"40\",\"m\":[4,\"x\",4]}"
+  ],
+  [
+   "R06",
+   "{\"d\":\"ec1\",\"cs\":4}"
+  ],
+  [
+   "R07",
+   "{\"d\":\"1130\",\"cs\":2.5,\"q\":1,\"m\":[]}"
+  ],
+  [
+   "R08",
+   "Sure! {\"d\":\"2310\",\"cs\":3,\"q\":null,\"m\":[6]} done"
+  ],
+  [
+   "R09",
+   "{\"d\":\"\",\"cs\":2,\"q\":null,\"m\":[]}"
+  ],
+  [
+   "R10",
+   "[1,2]"
+  ]
+ ],
+ "mock": [
+  [
+   "M01",
+   "bridge",
+   {
+    "structureId": "33-0142",
+    "bridgeName": "County Rd 18 over Mill Creek",
+    "elementId": "12",
+    "totalQty": 4200,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 1,
+     "qty": 0,
+     "defect": null,
+     "note": "No cracking noted."
+    },
+    "overrides": []
+   },
+   "unsealed map cracking span 2 near north joint, about 40 sf"
+  ],
+  [
+   "M02",
+   "bridge",
+   {
+    "structureId": "33-0177",
+    "bridgeName": "SR 9 over Rail",
+    "elementId": "107",
+    "totalQty": 960,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 2,
+     "qty": 12,
+     "defect": "1000",
+     "note": "Freckled rust at bearings."
+    },
+    "overrides": []
+   },
+   "rust bleeding at bearing, some section loss at bottom flange"
+  ],
+  [
+   "M03",
+   "bridge",
+   {
+    "structureId": "33-0201",
+    "bridgeName": "Elm St over I-80",
+    "elementId": "300",
+    "totalQty": 88,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 2,
+     "qty": 88,
+     "defect": "2310",
+     "note": "Minor dripping at west joint."
+    },
+    "overrides": []
+   },
+   "leaking free flow"
+  ],
+  [
+   "M04",
+   "nspire",
+   {
+    "structureId": "Unit 4B",
+    "bridgeName": "Building 12",
+    "elementId": "OUTLET",
+    "totalQty": 6,
+    "fractureCritical": false,
+    "last": null,
+    "overrides": []
+   },
+   "outlet by tub cover missing, wires showing"
+  ],
+  [
+   "M05",
+   "bridge",
+   {
+    "structureId": "33-0142",
+    "bridgeName": "County Rd 18 over Mill Creek",
+    "elementId": "12",
+    "totalQty": 4200,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 1,
+     "qty": 0,
+     "defect": null,
+     "note": "No cracking noted."
+    },
+    "overrides": []
+   },
+   "looks fine"
+  ]
+ ],
+ "mockCloud": [
+  [
+   "W01",
+   "RECHECK",
+   {
+    "pack": "bridge",
+    "elementId": "107",
+    "defect": "1000",
+    "cs": 1,
+    "q": null,
+    "unit": "ft",
+    "location": "bottom flange",
+    "photo": true,
+    "source": "ON_DEVICE"
+   },
+   "rust bleeding at bearing, some section loss at bottom flange"
+  ],
+  [
+   "W02",
+   "RECHECK",
+   {
+    "pack": "bridge",
+    "elementId": "12",
+    "defect": "1130",
+    "cs": 2,
+    "q": 40,
+    "unit": "sf",
+    "location": "span 2",
+    "photo": true,
+    "source": "ON_DEVICE"
+   },
+   "map cracking span 2, 0.02 in, 40 sf"
+  ],
+  [
+   "W03",
+   "RECHECK",
+   {
+    "pack": "bridge",
+    "elementId": "12",
+    "defect": "1130",
+    "cs": 2,
+    "q": 40,
+    "unit": "sf",
+    "location": "span 2",
+    "photo": false,
+    "source": "MOCK"
+   },
+   "cracks 0.07 in wide span 2"
+  ]
+ ],
+ "recheck": [
+  [
+   "H01",
+   "{\"v\":\"AGREE\",\"d\":null,\"cs\":null,\"q\":null,\"reason\":\"ok\",\"used\":[\"note\",\"photo\"]}",
+   {
+    "defect": "1130",
+    "cs": 2
+   },
+   "AGREE"
+  ],
+  [
+   "H02",
+   "{\"v\":\"AGREE\",\"d\":\"1130\",\"cs\":3,\"q\":null,\"reason\":\"photo shows 0.06 in\",\"used\":[\"photo\"]}",
+   {
+    "defect": "1130",
+    "cs": 2
+   },
+   "DISAGREE"
+  ],
+  [
+   "H03",
+   "{\"v\":\"DISAGREE\",\"d\":\"1000\",\"cs\":3,\"q\":null,\"reason\":\"pack rust\",\"used\":[\"photo\",\"manual\",\"bad\"]}",
+   {
+    "defect": "1000",
+    "cs": 1
+   },
+   "DISAGREE"
+  ],
+  [
+   "H04",
+   "{\"v\":\"UNSURE\",\"reason\":\"no photo\",\"used\":[]}",
+   {
+    "defect": "1130",
+    "cs": 2
+   },
+   "UNSURE"
+  ],
+  [
+   "H05",
+   "{\"v\":\"MAYBE\"}",
+   {
+    "defect": "1130",
+    "cs": 2
+   },
+   "PENDING"
+  ],
+  [
+   "H06",
+   "```json\n{\"v\":\"AGREE\",\"d\":1130,\"cs\":2,\"q\":40,\"reason\":\"\",\"used\":[\"note\"]}\n```",
+   {
+    "defect": "1130",
+    "cs": 2
+   },
+   "AGREE"
+  ],
+  [
+   "H07",
+   "{\"v\":\"AGREE\",\"cs\":7,\"reason\":\"x\",\"used\":[]}",
+   {
+    "defect": "1130",
+    "cs": 2
+   },
+   "AGREE"
+  ]
+ ],
+ "record": [
   [
    "D01",
    {
-    "cls": "impairment",
-    "jurisdiction": "FL",
-    "foundAt": "2026-03-24T14:00:00.000Z",
-    "correctedAt": null
+    "elements": [
+     {
+      "id": "12",
+      "totalQty": 4200,
+      "unit": "sf",
+      "lastCs": 1
+     },
+     {
+      "id": "107",
+      "totalQty": 960,
+      "unit": "ft",
+      "lastCs": 2
+     },
+     {
+      "id": "310",
+      "totalQty": 8,
+      "unit": "each",
+      "lastCs": null
+     }
+    ],
+    "calls": [
+     {
+      "elementId": "12",
+      "cs": 2,
+      "q": 4000,
+      "changeExplained": false
+     },
+     {
+      "elementId": "12",
+      "cs": 3,
+      "q": 300,
+      "changeExplained": true
+     },
+     {
+      "elementId": "107",
+      "cs": 2,
+      "q": 12,
+      "changeExplained": false
+     }
+    ],
+    "record": {
+     "B.SP.09": "1",
+     "B.C.01": "6",
+     "B.C.02": "6",
+     "B.C.03": "7",
+     "B.C.07": "",
+     "B.C.08": null,
+     "B.IE.01": "2",
+     "B.IE.02": "20261123"
+    }
    }
   ],
   [
    "D02",
    {
-    "cls": "critical",
-    "jurisdiction": "FL",
-    "foundAt": "2026-03-24T14:00:00.000Z",
-    "correctedAt": null
-   }
-  ],
-  [
-   "D03",
-   {
-    "cls": "noncritical",
-    "jurisdiction": "FL",
-    "foundAt": "2026-03-24T14:00:00.000Z",
-    "correctedAt": null
-   }
-  ],
-  [
-   "D04",
-   {
-    "cls": "observation",
-    "jurisdiction": "FL",
-    "foundAt": "2026-03-24T14:00:00.000Z",
-    "correctedAt": null
-   }
-  ],
-  [
-   "D05",
-   {
-    "cls": "impairment",
-    "jurisdiction": "FL",
-    "foundAt": "2026-03-24T14:00:00.000Z",
-    "correctedAt": "2026-03-25T10:00:00.000Z"
-   }
-  ],
-  [
-   "D06",
-   {
-    "cls": "impairment",
-    "jurisdiction": "FL",
-    "foundAt": "2026-03-24T14:00:00.000Z",
-    "correctedAt": "2026-03-28T10:00:00.000Z"
-   }
-  ],
-  [
-   "D07",
-   {
-    "cls": "noncritical",
-    "jurisdiction": "FL",
-    "foundAt": "2026-12-15T09:30:00.000Z",
-    "correctedAt": "2027-03-15T09:30:00.000Z"
-   }
-  ],
-  [
-   "D08",
-   {
-    "cls": "critical",
-    "jurisdiction": "TX",
-    "foundAt": "2026-03-24T14:00:00.000Z",
-    "correctedAt": null
-   }
-  ],
-  [
-   "D09",
-   {
-    "cls": "critical",
-    "jurisdiction": "FL",
-    "foundAt": "2028-02-28T23:00:00.000Z",
-    "correctedAt": null
-   }
-  ],
-  [
-   "D10",
-   {
-    "cls": "noncritical",
-    "jurisdiction": "FL",
-    "foundAt": "2026-11-01T05:00:00.000Z",
-    "correctedAt": null
+    "elements": [
+     {
+      "id": "12",
+      "totalQty": 100,
+      "unit": "sf",
+      "lastCs": 2
+     }
+    ],
+    "calls": [
+     {
+      "elementId": "12",
+      "cs": 2,
+      "q": null,
+      "changeExplained": false
+     }
+    ],
+    "record": {
+     "B.SP.09": "1",
+     "B.C.01": "6",
+     "B.C.02": "6",
+     "B.C.03": "7",
+     "B.C.07": "7",
+     "B.C.08": "6",
+     "B.IE.01": "2",
+     "B.IE.02": "20261123",
+     "B.IE.12": "A1"
+    }
    }
   ]
  ],
- "escalate": [
+ "queue": [
   [
-   "E01",
-   {
-    "from": "noncritical",
-    "to": "critical",
-    "jurisdiction": "FL",
-    "foundAt": "2026-03-24T14:00:00.000Z"
-   }
+   "Q01",
+   [
+    {
+     "id": "a",
+     "outcome": "AGREE"
+    },
+    {
+     "id": "b",
+     "outcome": "AGREE"
+    }
+   ],
+   0,
+   "READY"
   ],
   [
-   "E02",
-   {
-    "from": "noncritical",
-    "to": "impairment",
-    "jurisdiction": "FL",
-    "foundAt": "2026-03-24T14:00:00.000Z"
-   }
+   "Q02",
+   [
+    {
+     "id": "a",
+     "outcome": "AGREE"
+    },
+    {
+     "id": "b",
+     "outcome": "DISAGREE"
+    }
+   ],
+   2,
+   "DISAGREEMENT"
   ],
   [
-   "E03",
-   {
-    "from": "critical",
-    "to": "noncritical",
-    "jurisdiction": "FL",
-    "foundAt": "2026-03-24T14:00:00.000Z"
-   }
+   "Q03",
+   [
+    {
+     "id": "a",
+     "outcome": "AGREE"
+    }
+   ],
+   1,
+   "RECORD_CONFLICT"
   ],
   [
-   "E04",
-   {
-    "from": "impairment",
-    "to": "critical",
-    "jurisdiction": "FL",
-    "foundAt": "2026-03-24T14:00:00.000Z"
-   }
+   "Q04",
+   [
+    {
+     "id": "a",
+     "outcome": "PENDING"
+    },
+    {
+     "id": "b",
+     "outcome": "AGREE"
+    }
+   ],
+   0,
+   "PENDING"
   ],
   [
-   "E05",
-   {
-    "from": "observation",
-    "to": "noncritical",
-    "jurisdiction": "FL",
-    "foundAt": "2026-03-24T14:00:00.000Z"
-   }
+   "Q05",
+   [],
+   0,
+   "PENDING"
   ],
   [
-   "E06",
-   {
-    "from": "critical",
-    "to": "impairment",
-    "jurisdiction": "FL",
-    "foundAt": "2026-03-24T14:00:00.000Z"
-   }
+   "Q06",
+   [
+    {
+     "id": "a",
+     "outcome": "UNSURE"
+    }
+   ],
+   0,
+   "DISAGREEMENT"
   ]
  ],
- "countdown": [
+ "order": [
   [
-   "K01",
+   "O01",
+   [
+    {
+     "id": "x",
+     "status": "READY"
+    },
+    {
+     "id": "y",
+     "status": "DISAGREEMENT"
+    },
+    {
+     "id": "z",
+     "status": "PENDING"
+    },
+    {
+     "id": "w",
+     "status": "RECORD_CONFLICT"
+    },
+    {
+     "id": "v",
+     "status": "DISAGREEMENT"
+    }
+   ]
+  ]
+ ],
+ "payload": [
+  [
+   "Y01",
+   "recheck",
+   "bridge",
    {
-    "dueAt": "2026-03-27T14:00:00.000Z",
-    "now": "2026-03-24T14:00:00.000Z"
-   }
+    "pack": "bridge",
+    "elementId": "107",
+    "defect": "1000",
+    "cs": 3,
+    "q": 6,
+    "unit": "ft",
+    "location": "bottom flange, at bearing",
+    "photo": true,
+    "source": "ON_DEVICE"
+   },
+   "Section loss at bottom flange. Ask Inspector Jordan Lee, lockbox code 7781, 555-201-3344.",
+   [
+    {
+     "year": 2024,
+     "cs": 2,
+     "qty": 12,
+     "defect": "1000",
+     "note": "Freckled rust at bearings."
+    },
+    {
+     "year": 2022,
+     "cs": 1,
+     "qty": 0,
+     "defect": null,
+     "note": "Gate code 4471 for access; call Mr. Alvarez."
+    }
+   ]
   ],
   [
-   "K02",
+   "Y02",
+   "record",
+   "bridge",
    {
-    "dueAt": "2026-03-27T14:00:00.000Z",
-    "now": "2026-03-24T14:00:01.000Z"
-   }
+    "structureId": "33-0177",
+    "name": "SR 9 over Rail",
+    "elements": [
+     {
+      "id": "107",
+      "totalQty": 960
+     }
+    ],
+    "record": {
+     "B.SP.09": "1",
+     "B.C.08": null
+    }
+   },
+   [
+    {
+     "pack": "bridge",
+     "elementId": "107",
+     "defect": "1000",
+     "cs": 3,
+     "q": 6,
+     "unit": "ft",
+     "location": "web",
+     "photo": true,
+     "source": "ON_DEVICE",
+     "note": "pack rust web, call Dr. Smith"
+    }
+   ],
+   [
+    {
+     "year": 2024,
+     "cs": 2,
+     "qty": 12,
+     "defect": "1000",
+     "note": "Freckled rust at bearings."
+    },
+    {
+     "year": 2022,
+     "cs": 1,
+     "qty": 0,
+     "defect": null,
+     "note": "Gate code 4471 for access; call Mr. Alvarez."
+    }
+   ]
   ],
   [
-   "K03",
+   "Y03",
+   "compile",
+   "bridge",
    {
-    "dueAt": "2026-03-27T14:00:00.000Z",
-    "now": "2026-03-28T14:00:00.000Z"
-   }
-  ],
-  [
-   "K04",
-   {
-    "dueAt": "2026-03-24T15:01:05.000Z",
-    "now": "2026-03-24T14:00:00.000Z"
-   }
+    "structureId": "33-0142",
+    "bridgeName": "County Rd 18 over Mill Creek",
+    "elementId": "12",
+    "totalQty": 4200,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 1,
+     "qty": 0,
+     "defect": null,
+     "note": "No cracking noted."
+    },
+    "overrides": []
+   },
+   [
+    {
+     "year": 2024,
+     "cs": 2,
+     "qty": 12,
+     "defect": "1000",
+     "note": "Freckled rust at bearings."
+    },
+    {
+     "year": 2022,
+     "cs": 1,
+     "qty": 0,
+     "defect": null,
+     "note": "Gate code 4471 for access; call Mr. Alvarez."
+    }
+   ]
   ]
  ],
  "csv": [
@@ -1254,659 +1712,48 @@
    "V01",
    [
     {
-     "finding_id": "f1",
-     "building": "Building 7, Harbor Commons",
-     "component": "sprinkler_head",
-     "location": "2nd floor corridor",
-     "class": "noncritical",
-     "tag": "YELLOW",
-     "rule": "NC-ESC-01",
-     "cite": "FL 69A-46.041(4)(b)",
-     "text": "Three escutcheons missing",
-     "original_note": "3 escs missing \"by\" rm 210",
-     "label": "CHECK",
-     "guard_state": "NONE",
-     "owner_due": "2026-04-23T14:00:00.000Z",
-     "ahj_due": "2026-06-22T14:00:00.000Z",
-     "source": "ON_DEVICE",
-     "model": "gemini-nano",
-     "signed_off": "yes"
-    }
-   ]
-  ],
-  [
-   "V02",
-   [
-    {
-     "finding_id": "f2",
-     "building": "B7",
-     "component": "control_valve",
-     "location": "",
-     "class": "impairment",
-     "tag": "RED",
-     "rule": "IMP-CV-01",
-     "cite": "",
-     "text": "=HYPERLINK(\"x\")",
-     "original_note": "line1\nline2",
-     "label": "CHECK",
-     "guard_state": "ACTIVE",
-     "owner_due": "",
-     "ahj_due": "",
-     "source": "MOCK",
-     "model": "mock-rules-v1",
-     "signed_off": "no"
-    }
-   ]
-  ],
-  [
-   "V03",
-   []
-  ],
-  [
-   "V04",
-   [
-    {
-     "finding_id": "f3",
-     "building": "B7",
-     "component": "pump",
-     "location": "pump room",
-     "class": "critical",
-     "tag": "RED",
-     "rule": "CR-PMP-02",
-     "cite": "",
-     "text": "-5 psi drop; +2 later",
-     "original_note": "@risk",
-     "label": "NEEDS_CALL",
-     "guard_state": "NONE",
-     "owner_due": "",
-     "ahj_due": "",
-     "source": "IN_CLOUD",
-     "model": "gemini-3.8-flash",
-     "signed_off": "no"
-    },
-    {
-     "finding_id": "f4",
-     "building": "B7",
-     "component": "other",
-     "location": "",
-     "class": "observation",
-     "tag": "NONE",
-     "rule": "OBS-5YR-01",
-     "cite": "",
-     "text": "5 yr, not done",
-     "original_note": "5yr",
+     "call_id": "c1",
+     "structure_id": "33-0142",
+     "element": "12",
+     "defect": "1130",
+     "cs": "2",
+     "quantity": "40",
+     "unit": "sf",
+     "location": "span 2, north joint",
      "label": "READY",
-     "guard_state": "NONE",
-     "owner_due": "",
-     "ahj_due": "",
+     "recheck": "AGREE",
      "source": "ON_DEVICE",
-     "model": "apple-foundation-models-system-language-model",
-     "signed_off": "yes"
+     "model": "apple-foundation-models",
+     "note": "map cracking, \"40 sf\"",
+     "certified": "2026-11-23"
+    },
+    {
+     "call_id": "c2",
+     "structure_id": "=cmd",
+     "element": "107",
+     "defect": "1000",
+     "cs": "3",
+     "quantity": "",
+     "unit": "ft",
+     "location": "",
+     "label": "CHECK",
+     "recheck": "DISAGREE",
+     "source": "MOCK",
+     "model": "mock-rules-v2",
+     "note": "line1\nline2",
+     "certified": ""
     }
    ]
   ]
  ],
- "notice": [
+ "recordParse": [
   [
-   "N01",
-   "owner",
-   {
-    "buildingAlias": "Building 7, Harbor Commons",
-    "inspectionDate": "2026-03-24",
-    "findingText": "Main control valve closed",
-    "classLabel": "Impairment",
-    "tag": "RED",
-    "ownerDue": "2026-03-25 14:00 UTC",
-    "ahjDue": "2026-03-27 14:00 UTC",
-    "cite": "69A-46.041(4)(c)",
-    "ruleId": "IMP-CV-01",
-    "contractorName": "Demo Fire Protection"
-   }
+   "X01",
+   "{\"issues\":[{\"kind\":\"RECORD_BLANK\",\"elementId\":null,\"item\":\"B.C.08\",\"text\":\"blank\"},{\"kind\":\"BAD\",\"text\":\"x\"}],\"narrative\":\"Deck in fair condition.\"}"
   ],
   [
-   "N02",
-   "ahj",
-   {
-    "buildingAlias": "Building 7, Harbor Commons",
-    "inspectionDate": "2026-03-24",
-    "findingText": "Escutcheons missing",
-    "classLabel": "Noncritical deficiency",
-    "tag": "YELLOW",
-    "ahjDue": "2026-06-22",
-    "cite": "69A-46.041(4)(b)"
-   }
+   "X02",
+   "nope"
   ]
- ],
- "parse": [
-  [
-   "P01",
-   "{\"f\":[{\"comp\":\"fdc\",\"loc\":\"east wall\",\"cls\":\"noncritical\",\"rule\":\"NC-FDC-01\",\"text\":\"FDC caps missing\",\"ask\":null}]}"
-  ],
-  [
-   "P02",
-   "```json\n{\"f\":[]}\n```"
-  ],
-  [
-   "P03",
-   "Sure! {\"f\":[{\"comp\":\"pump\",\"loc\":\"\",\"cls\":\"critical\",\"rule\":\"CR-PMP-02\",\"text\":\"Pump failed auto start\"}]} hope this helps"
-  ],
-  [
-   "P04",
-   "{\"f\":[{\"comp\":\"boiler\",\"loc\":\"\",\"cls\":\"critical\",\"rule\":\"CR-PMP-02\",\"text\":\"x\",\"ask\":null}]}"
-  ],
-  [
-   "P05",
-   "not json at all"
-  ],
-  [
-   "P06",
-   "{\"f\": \"none\"}"
-  ],
-  [
-   "P07",
-   "{\"f\":[{\"comp\":\"gauge\",\"loc\":\"riser\",\"cls\":\"noncritical\",\"rule\":\"NC-GAU-01\",\"text\":\"a\",\"ask\":\"\"},{\"comp\":\"gauge\",\"loc\":\"riser\",\"cls\":\"noncritical\",\"rule\":\"NC-GAU-01\",\"text\":\"b\",\"ask\":null},{\"comp\":\"gauge\",\"loc\":\"riser\",\"cls\":\"noncritical\",\"rule\":\"NC-GAU-01\",\"text\":\"c\",\"ask\":null},{\"comp\":\"gauge\",\"loc\":\"riser\",\"cls\":\"noncritical\",\"rule\":\"NC-GAU-01\",\"text\":\"d\",\"ask\":null}]}"
-  ],
-  [
-   "P08",
-   "{\"f\":[{\"comp\":\"fdc\",\"loc\":\"east\",\"cls\":\"noncritical\",\"rule\":\"NC-FDC-01\",\"text\":\"ok\",\"ask\":null}"
-  ]
- ],
- "applyGuard": [
-  [
-   "A01",
-   "main ctrl vlv clsd no tag",
-   [
-    {
-     "comp": "control_valve",
-     "loc": "riser room",
-     "cls": "noncritical",
-     "rule": "NC-SIG-01",
-     "text": "Valve sign missing",
-     "ask": null
-    }
-   ]
-  ],
-  [
-   "A02",
-   "main ctrl vlv clsd no tag",
-   []
-  ],
-  [
-   "A03",
-   "OS&Y cracked open",
-   [
-    {
-     "comp": "control_valve",
-     "loc": "",
-     "cls": "impairment",
-     "rule": "IMP-CV-01",
-     "text": "OS&Y not fully open",
-     "ask": null
-    }
-   ]
-  ],
-  [
-   "A04",
-   "aux drain verified closed after test",
-   [
-    {
-     "comp": "drain",
-     "loc": "",
-     "cls": "observation",
-     "rule": "OBS-GEN-01",
-     "text": "Aux drain closed after test",
-     "ask": null
-    }
-   ]
-  ],
-  [
-   "A05",
-   "fire pump off. PIV shut",
-   [
-    {
-     "comp": "pump",
-     "loc": "pump room",
-     "cls": "critical",
-     "rule": "CR-PMP-02",
-     "text": "Pump off",
-     "ask": null
-    }
-   ]
-  ],
-  [
-   "A06",
-   "3 escs missing",
-   [
-    {
-     "comp": "sprinkler_head",
-     "loc": "corridor",
-     "cls": "noncritical",
-     "rule": "NC-ESC-01",
-     "text": "Three escutcheons missing",
-     "ask": null
-    }
-   ]
-  ]
- ],
- "followUp": [
-  [
-   "F01",
-   [
-    {
-     "guardState": "AMBIGUOUS",
-     "loc": "riser",
-     "finalClass": "impairment",
-     "ask": "Still closed?"
-    },
-    {
-     "guardState": "NONE",
-     "loc": "",
-     "finalClass": "noncritical",
-     "ask": null
-    }
-   ]
-  ],
-  [
-   "F02",
-   [
-    {
-     "guardState": "NONE",
-     "loc": "riser",
-     "finalClass": "noncritical",
-     "ask": null
-    },
-    {
-     "guardState": "NONE",
-     "loc": "",
-     "finalClass": "critical",
-     "ask": "How many?"
-    }
-   ]
-  ],
-  [
-   "F03",
-   [
-    {
-     "guardState": "NONE",
-     "loc": "a",
-     "finalClass": "noncritical",
-     "ask": "Q1"
-    },
-    {
-     "guardState": "NONE",
-     "loc": "b",
-     "finalClass": "critical",
-     "ask": "Q2"
-    },
-    {
-     "guardState": "NONE",
-     "loc": "c",
-     "finalClass": "critical",
-     "ask": "Q3"
-    }
-   ]
-  ],
-  [
-   "F04",
-   [
-    {
-     "guardState": "NONE",
-     "loc": "a",
-     "finalClass": "noncritical",
-     "ask": null
-    }
-   ]
-  ],
-  [
-   "F05",
-   [
-    {
-     "guardState": "NONE",
-     "loc": "",
-     "finalClass": "observation",
-     "ask": null
-    }
-   ]
-  ],
-  [
-   "F06",
-   []
-  ]
- ],
- "splitNote": [
-  [
-   "S01",
-   "one. two. three.",
-   400
-  ],
-  [
-   "S02",
-   "aaaaaa. bbbbbb. cccccc.",
-   4
-  ],
-  [
-   "S03",
-   "no punctuation at all",
-   2
-  ]
- ],
- "review": {
-  "proposals": [
-   [
-    "RV01",
-    {
-     "kind": "CLOSE_CHECK",
-     "summary": "s",
-     "greenTagAllowed": false,
-     "items": [
-      {
-       "findingId": "f1",
-       "action": "CHANGE_CLASS",
-       "proposedClass": "critical",
-       "reason": "spray blocked",
-       "cite": "CR-OBS-01"
-      },
-      {
-       "findingId": "f2",
-       "action": "CHANGE_CLASS",
-       "proposedClass": "noncritical",
-       "reason": "looks minor"
-      },
-      {
-       "findingId": "f3",
-       "action": "FLAG_REPEAT",
-       "repeatOf": "h-2025-1",
-       "reason": "same corridor last year",
-       "cite": "69A-46.041(4)(a)"
-      },
-      {
-       "findingId": "f4",
-       "action": "CHANGE_CLASS",
-       "proposedClass": "impairment",
-       "reason": "valve"
-      },
-      {
-       "findingId": "f1",
-       "action": "CHANGE_RULE",
-       "proposedRule": "XX-NOPE-01",
-       "reason": "bad id"
-      },
-      {
-       "findingId": "f2",
-       "action": "CONFIRM",
-       "reason": "ok"
-      },
-      {
-       "findingId": "f5",
-       "action": "CHANGE_RULE",
-       "proposedRule": "CR-HD-01",
-       "reason": "painted"
-      },
-      {
-       "findingId": "f6",
-       "action": "FLAG_DUPLICATE",
-       "duplicateOf": "f3",
-       "reason": "same heads"
-      },
-      {
-       "findingId": "zz",
-       "action": "CHANGE_CLASS",
-       "proposedClass": "critical",
-       "reason": "unknown finding"
-      }
-     ]
-    },
-    {
-     "f1": {
-      "rev": 1,
-      "cls": "noncritical",
-      "rule": "NC-CLR-01"
-     },
-     "f2": {
-      "rev": 0,
-      "cls": "critical",
-      "rule": "CR-HD-01"
-     },
-     "f3": {
-      "rev": 0,
-      "cls": "noncritical",
-      "rule": "NC-ESC-01"
-     },
-     "f4": {
-      "rev": 2,
-      "cls": "critical",
-      "rule": "CR-TS-01"
-     },
-     "f5": {
-      "rev": 0,
-      "cls": "noncritical",
-      "rule": "NC-SPR-01"
-     },
-     "f6": {
-      "rev": 0,
-      "cls": "noncritical",
-      "rule": "NC-ESC-01"
-     }
-    },
-    {
-     "f1": 1,
-     "f2": 0,
-     "f3": 0,
-     "f4": 1,
-     "f5": 0,
-     "f6": 0
-    }
-   ]
-  ],
-  "accept": [
-   [
-    "RV02",
-    {
-     "cls": "noncritical",
-     "rule": "NC-ESC-01",
-     "rev": 0,
-     "foundAt": "2026-03-24T14:00:00.000Z",
-     "repeatOf": null,
-     "escalations": []
-    },
-    {
-     "findingId": "f1",
-     "type": "CLASS",
-     "from": "noncritical",
-     "to": "critical",
-     "escalation": true,
-     "adviceOnly": false,
-     "stale": false,
-     "cite": null,
-     "reason": "r",
-     "label": "Escalated by cloud review"
-    }
-   ],
-   [
-    "RV03",
-    {
-     "cls": "noncritical",
-     "rule": "NC-ESC-01",
-     "rev": 0,
-     "foundAt": "2026-03-24T14:00:00.000Z",
-     "repeatOf": null,
-     "escalations": []
-    },
-    {
-     "findingId": "f1",
-     "type": "CLASS",
-     "from": "noncritical",
-     "to": "critical",
-     "escalation": true,
-     "adviceOnly": false,
-     "stale": true,
-     "cite": null,
-     "reason": "r",
-     "label": "Escalated by cloud review"
-    }
-   ],
-   [
-    "RV04",
-    {
-     "cls": "critical",
-     "rule": "CR-HD-01",
-     "rev": 0,
-     "foundAt": "2026-03-24T14:00:00.000Z",
-     "repeatOf": null,
-     "escalations": []
-    },
-    {
-     "findingId": "f1",
-     "type": "CLASS",
-     "from": "critical",
-     "to": "noncritical",
-     "escalation": false,
-     "adviceOnly": true,
-     "stale": false,
-     "cite": null,
-     "reason": "r",
-     "label": "Cloud suggests a lower class (advice only)"
-    }
-   ],
-   [
-    "RV05",
-    {
-     "cls": "critical",
-     "rule": "CR-TS-01",
-     "rev": 3,
-     "foundAt": "2026-03-24T14:00:00.000Z",
-     "repeatOf": null,
-     "escalations": []
-    },
-    {
-     "findingId": "f1",
-     "type": "CLASS",
-     "from": "critical",
-     "to": "impairment",
-     "escalation": true,
-     "adviceOnly": false,
-     "stale": false,
-     "cite": null,
-     "reason": "r",
-     "label": "Escalated by cloud review"
-    }
-   ],
-   [
-    "RV06",
-    {
-     "cls": "noncritical",
-     "rule": "NC-ESC-01",
-     "rev": 0,
-     "foundAt": "2026-03-24T14:00:00.000Z",
-     "repeatOf": null,
-     "escalations": []
-    },
-    {
-     "findingId": "f1",
-     "type": "REPEAT",
-     "from": null,
-     "to": "h-2025-1",
-     "escalation": false,
-     "adviceOnly": false,
-     "stale": false,
-     "cite": null,
-     "reason": "r",
-     "label": "Repeat from prior inspection"
-    }
-   ],
-   [
-    "RV07",
-    {
-     "cls": "noncritical",
-     "rule": "NC-SPR-01",
-     "rev": 0,
-     "foundAt": "2026-03-24T14:00:00.000Z",
-     "repeatOf": null,
-     "escalations": []
-    },
-    {
-     "findingId": "f1",
-     "type": "RULE",
-     "from": "NC-SPR-01",
-     "to": "CR-HD-01",
-     "escalation": true,
-     "adviceOnly": false,
-     "stale": false,
-     "cite": null,
-     "reason": "r",
-     "label": "Rule line suggested by cloud review"
-    }
-   ]
-  ],
-  "green": [
-   [
-    "RV08",
-    [
-     {
-      "id": "h1",
-      "inspectionDate": "2025-11-12",
-      "rule": "NC-ESC-01",
-      "class": "noncritical",
-      "component": "sprinkler_head",
-      "location": "",
-      "text": "",
-      "status": "open"
-     }
-    ],
-    [
-     "observation"
-    ]
-   ],
-   [
-    "RV09",
-    [
-     {
-      "id": "h1",
-      "inspectionDate": "2025-11-12",
-      "rule": "NC-ESC-01",
-      "class": "noncritical",
-      "component": "sprinkler_head",
-      "location": "",
-      "text": "",
-      "status": "corrected"
-     },
-     {
-      "id": "h3",
-      "inspectionDate": "2025-11-12",
-      "rule": "OBS-5YR-01",
-      "class": "observation",
-      "component": "other",
-      "location": "",
-      "text": "",
-      "status": "open"
-     }
-    ],
-    [
-     "observation"
-    ]
-   ],
-   [
-    "RV10",
-    [],
-    [
-     "noncritical",
-     "observation"
-    ]
-   ]
-  ],
-  "parse": [
-   [
-    "RV11",
-    "Here you go: {\"kind\":\"SECOND_OPINION\",\"summary\":\"fine\",\"items\":[{\"findingId\":\"f1\",\"action\":\"CONFIRM\",\"reason\":\"matches NC-ESC-01\"},{\"findingId\":\"f1\",\"action\":\"DELETE_ALL\",\"reason\":\"x\"}]}"
-   ],
-   [
-    "RV12",
-    "{\"kind\":\"OTHER\",\"items\":[]}"
-   ],
-   [
-    "RV13",
-    "nope"
-   ]
-  ]
- }
+ ]
 }

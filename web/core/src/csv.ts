@@ -1,4 +1,4 @@
-export const CSV_COLUMNS = ["finding_id", "building", "component", "location", "class", "tag", "rule", "cite", "text", "original_note", "label", "guard_state", "owner_due", "ahj_due", "source", "model", "signed_off"] as const;
+export const CSV_COLUMNS = ["call_id", "structure_id", "element", "defect", "cs", "quantity", "unit", "location", "label", "recheck", "source", "model", "note", "certified"] as const;
 export type CsvRow = Record<(typeof CSV_COLUMNS)[number], string>;
 
 /** RFC 4180 field; formula-leading values are prefixed with ' to block CSV injection. */

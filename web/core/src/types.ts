@@ -1,12 +1,22 @@
-export type Comp = "sprinkler_head" | "control_valve" | "flow_switch" | "tamper_switch" | "fdc" | "gauge" | "piping" | "hanger" | "drain" | "spare_cabinet" | "pump" | "other";
-export type Cls = "impairment" | "critical" | "noncritical" | "observation";
-export type GuardState = "ACTIVE" | "AMBIGUOUS" | "RESTORED_OR_TEST" | "NONE";
 export type Label = "READY" | "CHECK" | "NEEDS_CALL";
-export type Source = "ON_DEVICE" | "IN_CLOUD" | "MOCK" | "FIXTURE";
+export type Source = "ON_DEVICE" | "IN_CLOUD" | "MOCK" | "FIXTURE" | "RULES";
 
-export interface Finding { comp: Comp; loc: string; cls: Cls; rule: string; text: string; ask: string | null }
-export interface FindingsDoc { f: Finding[] }
+export interface Band { cs: number; below?: number; atMost?: number }
+export interface MeasureRule { kind: string; bands: Band[] }
+export interface Cue { phrase: string; cs: number }
+export interface Defect {
+  id: string; name: string; keywords: string[]; cells: Record<string, string>; measure: MeasureRule[]; cues: Cue[];
+  evidence: Record<string, number[]>; verified: boolean; cite: string;
+}
+export interface ElementDef { id: string; name: string; unit: string; defects: string[] }
+export interface Detect { defect?: boolean; location?: boolean; measure?: string[]; any?: string[]; attachment?: string; requireAny?: string[]; requireAttachment?: string }
+export interface EvidenceItem { id: number; key: string; label: string; why: string; detect: Detect }
+export interface RecordItem { id: string; label: string }
+export interface RulePack {
+  pack: string; version: string; title: string; levelPrefix: string; levels: Record<string, string>; note: string; source: string;
+  evidence: EvidenceItem[]; always: number[]; changeEvidence: number[]; priority: number[]; cues: Cue[]; criticalCues: string[];
+  recordItems: RecordItem[]; elements: ElementDef[]; defects: Defect[];
+}
 
-export interface RuleLine { id: string; class: Cls; component: Comp; summary: string; jurisdictionSensitive: boolean; cite: string; reviewStatus: string }
-
-export interface ContextHeader { systemType: string; occupancyHazard: string; sprinklered: "full" | "partial" }
+/** The ~20-token on-device answer: defect id, condition state, quantity, missing evidence ids. */
+export interface ModelCall { d: string; cs: number; q: number | null; m: number[] }

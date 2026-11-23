@@ -1,30 +1,44 @@
 // Single source of truth: the JSON files in /spec. Every platform loads the same files.
 import spec from "../../../spec/spec.json";
-import guard from "../../../spec/guard.json";
+import evidence from "../../../spec/evidence.json";
 import mask from "../../../spec/mask.json";
 import confidence from "../../../spec/confidence.json";
 import budget from "../../../spec/budget.json";
-import deadlines from "../../../spec/deadlines.json";
-import rulepack from "../../../spec/rulepack.fl.v1.json";
-import fewshot from "../../../spec/fewshot.json";
-import notices from "../../../spec/notice_templates.json";
+import mock from "../../../spec/mock.json";
 import rcDefaults from "../../../spec/remoteconfig.defaults.json";
 import schemaOnDevice from "../../../spec/schema.ondevice.json";
-import schemaReview from "../../../spec/schema.review.json";
-import components from "../../../spec/components.json";
-import mock from "../../../spec/mock.json";
+import schemaRecheck from "../../../spec/schema.recheck.json";
+import schemaRecord from "../../../spec/schema.record.json";
+import schemaCard from "../../../spec/schema.card.json";
+import bridge from "../../../spec/rulepack.bridge.v1.json";
+import nspire from "../../../spec/rulepack.nspire.v1.json";
+import callTpl from "../../../spec/prompts/call.txt?raw";
+import compileTpl from "../../../spec/prompts/compile_card.txt?raw";
+import recheckTpl from "../../../spec/prompts/recheck.txt?raw";
+import recordTpl from "../../../spec/prompts/record_check.txt?raw";
+import type { Defect, ElementDef, RulePack } from "./types";
 
 export const SPEC = spec;
-export const GUARD = guard;
+export const EVIDENCE = evidence;
 export const MASK = mask;
 export const CONFIDENCE = confidence;
 export const BUDGET = budget;
-export const DEADLINES = deadlines;
-export const RULEPACK = rulepack;
-export const FEWSHOT = fewshot;
-export const NOTICES = notices;
+export const MOCK = mock;
 export const RC_DEFAULTS = rcDefaults;
 export const SCHEMA_ONDEVICE = schemaOnDevice;
-export const SCHEMA_REVIEW = schemaReview;
-export const COMPONENTS = components;
-export const MOCK = mock;
+export const SCHEMA_RECHECK = schemaRecheck;
+export const SCHEMA_RECORD = schemaRecord;
+export const SCHEMA_CARD = schemaCard;
+export const PROMPTS = { call: callTpl, compileCard: compileTpl, recheck: recheckTpl, recordCheck: recordTpl };
+
+export const PACKS: Record<string, RulePack> = { bridge: bridge as unknown as RulePack, nspire: nspire as unknown as RulePack };
+export function pack(name: string): RulePack {
+  const p = PACKS[name];
+  if (!p) throw new Error(`unknown rule pack ${name}`);
+  return p;
+}
+export function defectOf(p: RulePack, id: string): Defect | undefined { return p.defects.find((d) => d.id === id); }
+export function elementOf(p: RulePack, id: string): ElementDef | undefined { return p.elements.find((e) => e.id === id); }
+/** "CS2" for bridges, "Moderate" for packs without a prefix. */
+export function levelName(p: RulePack, cs: number): string { return p.levelPrefix ? `${p.levelPrefix}${cs}` : p.levels[String(cs)] ?? String(cs); }
+export function levelLong(p: RulePack, cs: number): string { return p.levelPrefix ? `${p.levelPrefix}${cs} ${p.levels[String(cs)]}` : p.levels[String(cs)] ?? String(cs); }

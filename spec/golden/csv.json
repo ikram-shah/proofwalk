@@ -1,120 +1,47 @@
 {
  "area": "csv",
- "version": "1",
+ "version": "2",
  "cases": [
   {
    "id": "V01",
    "input": {
     "rows": [
      {
-      "finding_id": "f1",
-      "building": "Building 7, Harbor Commons",
-      "component": "sprinkler_head",
-      "location": "2nd floor corridor",
-      "class": "noncritical",
-      "tag": "YELLOW",
-      "rule": "NC-ESC-01",
-      "cite": "FL 69A-46.041(4)(b)",
-      "text": "Three escutcheons missing",
-      "original_note": "3 escs missing \"by\" rm 210",
-      "label": "CHECK",
-      "guard_state": "NONE",
-      "owner_due": "2026-04-23T14:00:00.000Z",
-      "ahj_due": "2026-06-22T14:00:00.000Z",
+      "call_id": "c1",
+      "structure_id": "33-0142",
+      "element": "12",
+      "defect": "1130",
+      "cs": "2",
+      "quantity": "40",
+      "unit": "sf",
+      "location": "span 2, north joint",
+      "label": "READY",
+      "recheck": "AGREE",
       "source": "ON_DEVICE",
-      "model": "gemini-nano",
-      "signed_off": "yes"
-     }
-    ]
-   },
-   "expected": {
-    "csv": "finding_id,building,component,location,class,tag,rule,cite,text,original_note,label,guard_state,owner_due,ahj_due,source,model,signed_off\r\nf1,\"Building 7, Harbor Commons\",sprinkler_head,2nd floor corridor,noncritical,YELLOW,NC-ESC-01,FL 69A-46.041(4)(b),Three escutcheons missing,\"3 escs missing \"\"by\"\" rm 210\",CHECK,NONE,2026-04-23T14:00:00.000Z,2026-06-22T14:00:00.000Z,ON_DEVICE,gemini-nano,yes\r\n"
-   }
-  },
-  {
-   "id": "V02",
-   "input": {
-    "rows": [
-     {
-      "finding_id": "f2",
-      "building": "B7",
-      "component": "control_valve",
-      "location": "",
-      "class": "impairment",
-      "tag": "RED",
-      "rule": "IMP-CV-01",
-      "cite": "",
-      "text": "=HYPERLINK(\"x\")",
-      "original_note": "line1\nline2",
-      "label": "CHECK",
-      "guard_state": "ACTIVE",
-      "owner_due": "",
-      "ahj_due": "",
-      "source": "MOCK",
-      "model": "mock-rules-v1",
-      "signed_off": "no"
-     }
-    ]
-   },
-   "expected": {
-    "csv": "finding_id,building,component,location,class,tag,rule,cite,text,original_note,label,guard_state,owner_due,ahj_due,source,model,signed_off\r\nf2,B7,control_valve,,impairment,RED,IMP-CV-01,,\"'=HYPERLINK(\"\"x\"\")\",\"line1\nline2\",CHECK,ACTIVE,,,MOCK,mock-rules-v1,no\r\n"
-   }
-  },
-  {
-   "id": "V03",
-   "input": {
-    "rows": []
-   },
-   "expected": {
-    "csv": "finding_id,building,component,location,class,tag,rule,cite,text,original_note,label,guard_state,owner_due,ahj_due,source,model,signed_off\r\n"
-   }
-  },
-  {
-   "id": "V04",
-   "input": {
-    "rows": [
-     {
-      "finding_id": "f3",
-      "building": "B7",
-      "component": "pump",
-      "location": "pump room",
-      "class": "critical",
-      "tag": "RED",
-      "rule": "CR-PMP-02",
-      "cite": "",
-      "text": "-5 psi drop; +2 later",
-      "original_note": "@risk",
-      "label": "NEEDS_CALL",
-      "guard_state": "NONE",
-      "owner_due": "",
-      "ahj_due": "",
-      "source": "IN_CLOUD",
-      "model": "gemini-3.8-flash",
-      "signed_off": "no"
+      "model": "apple-foundation-models",
+      "note": "map cracking, \"40 sf\"",
+      "certified": "2026-11-23"
      },
      {
-      "finding_id": "f4",
-      "building": "B7",
-      "component": "other",
+      "call_id": "c2",
+      "structure_id": "=cmd",
+      "element": "107",
+      "defect": "1000",
+      "cs": "3",
+      "quantity": "",
+      "unit": "ft",
       "location": "",
-      "class": "observation",
-      "tag": "NONE",
-      "rule": "OBS-5YR-01",
-      "cite": "",
-      "text": "5 yr, not done",
-      "original_note": "5yr",
-      "label": "READY",
-      "guard_state": "NONE",
-      "owner_due": "",
-      "ahj_due": "",
-      "source": "ON_DEVICE",
-      "model": "apple-foundation-models-system-language-model",
-      "signed_off": "yes"
+      "label": "CHECK",
+      "recheck": "DISAGREE",
+      "source": "MOCK",
+      "model": "mock-rules-v2",
+      "note": "line1\nline2",
+      "certified": ""
      }
     ]
    },
    "expected": {
-    "csv": "finding_id,building,component,location,class,tag,rule,cite,text,original_note,label,guard_state,owner_due,ahj_due,source,model,signed_off\r\nf3,B7,pump,pump room,critical,RED,CR-PMP-02,,'-5 psi drop; +2 later,'@risk,NEEDS_CALL,NONE,,,IN_CLOUD,gemini-3.8-flash,no\r\nf4,B7,other,,observation,NONE,OBS-5YR-01,,\"5 yr, not done\",5yr,READY,NONE,,,ON_DEVICE,apple-foundation-models-system-language-model,yes\r\n"
+    "csv": "call_id,structure_id,element,defect,cs,quantity,unit,location,label,recheck,source,model,note,certified\r\nc1,33-0142,12,1130,2,40,sf,\"span 2, north joint\",READY,AGREE,ON_DEVICE,apple-foundation-models,\"map cracking, \"\"40 sf\"\"\",2026-11-23\r\nc2,'=cmd,107,1000,3,,ft,,CHECK,DISAGREE,MOCK,mock-rules-v2,\"line1\nline2\",\r\n"
    }
   }
  ]

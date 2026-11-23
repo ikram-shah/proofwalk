@@ -1,0 +1,139 @@
+{
+ "area": "payload",
+ "version": "2",
+ "cases": [
+  {
+   "id": "Y01",
+   "input": {
+    "kind": "recheck",
+    "pack": "bridge",
+    "a": {
+     "pack": "bridge",
+     "elementId": "107",
+     "defect": "1000",
+     "cs": 3,
+     "q": 6,
+     "unit": "ft",
+     "location": "bottom flange, at bearing",
+     "photo": true,
+     "source": "ON_DEVICE"
+    },
+    "b": "Section loss at bottom flange. Ask Inspector Jordan Lee, lockbox code 7781, 555-201-3344.",
+    "history": [
+     {
+      "year": 2024,
+      "cs": 2,
+      "qty": 12,
+      "defect": "1000",
+      "note": "Freckled rust at bearings."
+     },
+     {
+      "year": 2022,
+      "cs": 1,
+      "qty": 0,
+      "defect": null,
+      "note": "Gate code 4471 for access; call Mr. Alvarez."
+     }
+    ]
+   },
+   "expected": {
+    "text": "You re-check one bridge element condition call made in the field. You are a second reader, not the decider: a certified program manager certifies.\nRead the FIELD CALL, the NOTE (personal data masked), the PHOTO if attached, the FULL MANUAL TEXT for the element and the LAST CYCLES.\nAnswer AGREE if the field defect, condition state and quantity are supported; DISAGREE if the note or photo supports a different defect or condition state (say which); UNSURE if evidence is missing.\nOutput JSON only: {\"v\":\"AGREE|DISAGREE|UNSURE\",\"d\":\"<defect id or null>\",\"cs\":<1-4 or null>,\"q\":<number or null>,\"reason\":\"<one or two sentences, cite what you saw>\",\"used\":[\"note\",\"photo\",\"manual\",\"history\"]}\nFIELD CALL:\n{\"pack\":\"bridge\",\"element\":\"107\",\"d\":\"1000\",\"cs\":3,\"q\":6,\"unit\":\"ft\",\"location\":\"bottom flange, at bearing\",\"photo\":true,\"source\":\"ON_DEVICE\"}\nNOTE (masked):\nSection loss at bottom flange. Ask Inspector [NAME-1], lockbox code [CODE-1], [PHONE-1].\nFULL MANUAL TEXT:\n107 Open girder/beam, steel (unit ft). Source: Caltrans Bridge Element Inspection Manual (2017); AASHTO Manual for Bridge Element Inspection element and defect numbering.\nDEFECT 1000 Corrosion (steel) [verified; Caltrans BEIM 2017, defect 1000 (e.g. elements 107, 113, 310)]\n CS1: None.\n CS2: Freckled rust; corrosion has started.\n CS3: Section loss evident or pack rust, no structural review needed.\n CS4: Warrants structural review.\nDEFECT 1010 Fatigue crack (steel) [verified; Caltrans BEIM 2017, defect 1010 (element 107)]\n CS1: None.\n CS2: Crack self-arrested or arrested with effective holes, plates or similar.\n CS3: Identified crack, not arrested, no structural review needed.\n CS4: Warrants structural review.\nLAST CYCLES:\n2024: CS2 12, defect 1000. Freckled rust at bearings.\n2022: CS1 0, defect none. Gate code [CODE-1] for access; call Mr. [NAME-1].\n"
+   }
+  },
+  {
+   "id": "Y02",
+   "input": {
+    "kind": "record",
+    "pack": "bridge",
+    "a": {
+     "structureId": "33-0177",
+     "name": "SR 9 over Rail",
+     "elements": [
+      {
+       "id": "107",
+       "totalQty": 960
+      }
+     ],
+     "record": {
+      "B.SP.09": "1",
+      "B.C.08": null
+     }
+    },
+    "b": [
+     {
+      "pack": "bridge",
+      "elementId": "107",
+      "defect": "1000",
+      "cs": 3,
+      "q": 6,
+      "unit": "ft",
+      "location": "web",
+      "photo": true,
+      "source": "ON_DEVICE",
+      "note": "pack rust web, call Dr. Smith"
+     }
+    ],
+    "history": [
+     {
+      "year": 2024,
+      "cs": 2,
+      "qty": 12,
+      "defect": "1000",
+      "note": "Freckled rust at bearings."
+     },
+     {
+      "year": 2022,
+      "cs": 1,
+      "qty": 0,
+      "defect": null,
+      "note": "Gate code 4471 for access; call Mr. Alvarez."
+     }
+    ]
+   },
+   "expected": {
+    "text": "You check one bridge's whole inspection record before the program manager certifies it to the national inventory (SNBI).\nFind: element quantities that do not add up to the element total; elements on the bridge with no call this cycle; condition changes since last cycle with no explanation; SNBI items left blank (RECORD ITEMS).\nThen draft a short report narrative from the calls, in plain inspector language.\nOutput JSON only: {\"issues\":[{\"kind\":\"QUANTITY|NOT_INSPECTED|UNEXPLAINED_CHANGE|RECORD_BLANK\",\"elementId\":\"<id or null>\",\"item\":\"<SNBI item id or null>\",\"text\":\"<one sentence>\"}],\"narrative\":\"<draft>\"}\nBRIDGE:\n{\"structureId\":\"33-0177\",\"name\":\"SR 9 over Rail\",\"elements\":[{\"id\":\"107\",\"totalQty\":960}]}\nCALLS (masked):\n[{\"element\":\"107\",\"d\":\"1000\",\"cs\":3,\"q\":6,\"location\":\"web\",\"photo\":true,\"note\":\"pack rust web, call Dr. [NAME-1]\"}]\nRECORD ITEMS:\nB.SP.09 Deck Material and Type: 1\nB.C.01 Deck Condition Rating: BLANK\nB.C.02 Superstructure Condition Rating: BLANK\nB.C.03 Substructure Condition Rating: BLANK\nB.C.07 Bridge Bearings Condition Rating: BLANK\nB.C.08 Bridge Joints Condition Rating: BLANK\nB.IE.01 Inspection Type: BLANK\nB.IE.02 Inspection Begin Date: BLANK\nB.IE.12 Inspection Equipment: BLANK\nLAST CYCLES:\n2024: CS2 12, defect 1000. Freckled rust at bearings.\n2022: CS1 0, defect none. Gate code [CODE-1] for access; call Mr. [NAME-1].\n"
+   }
+  },
+  {
+   "id": "Y03",
+   "input": {
+    "kind": "compile",
+    "pack": "bridge",
+    "a": {
+     "structureId": "33-0142",
+     "bridgeName": "County Rd 18 over Mill Creek",
+     "elementId": "12",
+     "totalQty": 4200,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 1,
+      "qty": 0,
+      "defect": null,
+      "note": "No cracking noted."
+     },
+     "overrides": []
+    },
+    "b": [
+     {
+      "year": 2024,
+      "cs": 2,
+      "qty": 12,
+      "defect": "1000",
+      "note": "Freckled rust at bearings."
+     },
+     {
+      "year": 2022,
+      "cs": 1,
+      "qty": 0,
+      "defect": null,
+      "note": "Gate code 4471 for access; call Mr. Alvarez."
+     }
+    ]
+   },
+   "expected": {
+    "text": "You prepare tomorrow's inspection card for one bridge element. The phone uses this card offline under the bridge with a small on-device model (about 1,000 tokens for the card).\nStart from the DRAFT CARD (built in code from the rule pack and last cycle). Return the same JSON shape with:\n- defects: keep only defects that apply to this element; keep each \"cells\" entry to 25 words or fewer, faithful to the FULL MANUAL TEXT below.\n- needs: for each condition state, the evidence ids the inspector must record for that call (ids from evidence only).\n- overrides: add short lines for DISTRICT RULES that apply to this element, and one line if last cycle's note shows a defect to re-measure.\n- never change numbers in bands; never add evidence ids that are not in evidence.\nOutput the card JSON only.\nDRAFT CARD:\n{\"pack\":\"bridge\",\"structureId\":\"33-0142\",\"bridgeName\":\"County Rd 18 over Mill Creek\",\"element\":{\"id\":\"12\",\"name\":\"Deck, reinforced concrete\",\"unit\":\"sf\",\"totalQty\":4200,\"fractureCritical\":false},\"last\":{\"year\":2024,\"cs\":1,\"qty\":0,\"defect\":null,\"note\":\"No cracking noted.\"},\"defects\":[{\"id\":\"1080\",\"name\":\"Delamination, spall or patched area\",\"cells\":{\"1\":\"None.\",\"2\":\"Delaminated; spall 1 in or less deep or 6 in or less across; sound patch.\",\"3\":\"Spall over 1 in deep or over 6 in across; unsound patch.\",\"4\":\"Warrants structural review.\"},\"bands\":\"depth in: CS2 <=1, CS3 >1; diameter in: CS2 <=6, CS3 >6\",\"needs\":{\"2\":[7],\"3\":[7,6],\"4\":[6,8]}},{\"id\":\"1090\",\"name\":\"Exposed rebar\",\"cells\":{\"1\":\"None.\",\"2\":\"Exposed, no measurable section loss.\",\"3\":\"Exposed with measurable section loss, no structural review needed.\",\"4\":\"Warrants structural review.\"},\"bands\":\"\",\"needs\":{\"2\":[],\"3\":[5,6],\"4\":[6,8]}},{\"id\":\"1120\",\"name\":\"Efflorescence or rust staining\",\"cells\":{\"1\":\"None.\",\"2\":\"Surface white, no build-up; leaching without rust staining.\",\"3\":\"Heavy build-up with rust staining.\",\"4\":\"Warrants structural review.\"},\"bands\":\"\",\"needs\":{\"2\":[],\"3\":[6],\"4\":[6,8]}},{\"id\":\"1130\",\"name\":\"Cracking (RC and other)\",\"cells\":{\"1\":\"None or insignificant (under 0.012 in).\",\"2\":\"Unsealed moderate cracks or map cracking, 0.012 to 0.05 in.\",\"3\":\"Wide cracks over 0.05 in or heavy map cracking.\",\"4\":\"Warrants structural review.\"},\"bands\":\"width in: CS1 <0.012, CS2 <=0.05, CS3 >0.05\",\"needs\":{\"2\":[4],\"3\":[4,6],\"4\":[6,8]}}],\"evidence\":[{\"id\":1,\"label\":\"Defect\"},{\"id\":2,\"label\":\"Location\"},{\"id\":3,\"label\":\"Quantity\"},{\"id\":4,\"label\":\"Crack width\"},{\"id\":5,\"label\":\"Remaining thickness\"},{\"id\":6,\"label\":\"Photo with scale\"},{\"id\":7,\"label\":\"Spall depth or diameter\"},{\"id\":8,\"label\":\"Engineer notified\"}],\"overrides\":[]}\nFULL MANUAL TEXT FOR THIS ELEMENT:\n12 Deck, reinforced concrete (unit sf). Source: Caltrans Bridge Element Inspection Manual (2017); AASHTO Manual for Bridge Element Inspection element and defect numbering.\nDEFECT 1080 Delamination, spall or patched area [verified; Caltrans BEIM 2017, defect 1080 (elements 12, 215)]\n CS1: None.\n CS2: Delaminated; spall 1 in or less deep or 6 in or less across; sound patch.\n CS3: Spall over 1 in deep or over 6 in across; unsound patch.\n CS4: Warrants structural review.\nDEFECT 1090 Exposed rebar [verified; Caltrans BEIM 2017, defect 1090 (elements 12, 38, 110)]\n CS1: None.\n CS2: Exposed, no measurable section loss.\n CS3: Exposed with measurable section loss, no structural review needed.\n CS4: Warrants structural review.\nDEFECT 1120 Efflorescence or rust staining [verified; Caltrans BEIM 2017, defect 1120 (elements 12, 38)]\n CS1: None.\n CS2: Surface white, no build-up; leaching without rust staining.\n CS3: Heavy build-up with rust staining.\n CS4: Warrants structural review.\nDEFECT 1130 Cracking (RC and other) [verified; Caltrans BEIM 2017, defect 1130 (elements 12, 16, 215): 0.012 to 0.05 in moderate, over 0.05 in wide]\n CS1: None or insignificant (under 0.012 in).\n CS2: Unsealed moderate cracks or map cracking, 0.012 to 0.05 in.\n CS3: Wide cracks over 0.05 in or heavy map cracking.\n CS4: Warrants structural review.\nDISTRICT RULES:\nnone\nLAST CYCLES:\n2024: CS2 12, defect 1000. Freckled rust at bearings.\n2022: CS1 0, defect none. Gate code [CODE-1] for access; call Mr. [NAME-1].\n"
+   }
+  }
+ ]
+}

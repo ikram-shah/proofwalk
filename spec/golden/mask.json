@@ -1,242 +1,54 @@
 {
  "area": "mask",
- "version": "1",
+ "version": "2",
  "cases": [
   {
-   "id": "M01",
+   "id": "S01",
    "input": {
-    "text": "gate code 4471 at side door"
+    "text": "Gate code 4471, call 555-201-3344 or ops@example.org"
    },
    "expected": {
-    "text": "gate code [CODE-1] at side door",
-    "counts": {
-     "CODE": 1
-    }
-   }
-  },
-  {
-   "id": "M02",
-   "input": {
-    "text": "Lockbox: 9921, knox box on east wall"
-   },
-   "expected": {
-    "text": "Lockbox: [CODE-1], knox box on east wall",
-    "counts": {
-     "CODE": 1
-    }
-   }
-  },
-  {
-   "id": "M03",
-   "input": {
-    "text": "panel code is 12-34"
-   },
-   "expected": {
-    "text": "panel code is [CODE-1]",
-    "counts": {
-     "CODE": 1
-    }
-   }
-  },
-  {
-   "id": "M04",
-   "input": {
-    "text": "PIN# 0007 for riser room"
-   },
-   "expected": {
-    "text": "PIN# [CODE-1] for riser room",
-    "counts": {
-     "CODE": 1
-    }
-   }
-  },
-  {
-   "id": "M05",
-   "input": {
-    "text": "code 3 on tag"
-   },
-   "expected": {
-    "text": "code 3 on tag",
-    "counts": {}
-   }
-  },
-  {
-   "id": "M06",
-   "input": {
-    "text": "call super at 305-555-0142"
-   },
-   "expected": {
-    "text": "call super at [PHONE-1]",
-    "counts": {
-     "PHONE": 1
-    }
-   }
-  },
-  {
-   "id": "M07",
-   "input": {
-    "text": "call (305) 555 0142 or 305.555.0199"
-   },
-   "expected": {
-    "text": "call [PHONE-1] or [PHONE-2]",
-    "counts": {
-     "PHONE": 2
-    }
-   }
-  },
-  {
-   "id": "M08",
-   "input": {
-    "text": "email facilities@example.com for access"
-   },
-   "expected": {
-    "text": "email [EMAIL-1] for access",
-    "counts": {
-     "EMAIL": 1
-    }
-   }
-  },
-  {
-   "id": "M09",
-   "input": {
-    "text": "permit 2024118833 posted"
-   },
-   "expected": {
-    "text": "permit [NUM-1] posted",
-    "counts": {
-     "NUM": 1
-    }
-   }
-  },
-  {
-   "id": "M10",
-   "input": {
-    "text": "zip 33131 building"
-   },
-   "expected": {
-    "text": "zip [NUM-1] building",
-    "counts": {
-     "NUM": 1
-    }
-   }
-  },
-  {
-   "id": "M11",
-   "input": {
-    "text": "keypad 1234# then door"
-   },
-   "expected": {
-    "text": "keypad [CODE-1] then door",
-    "counts": {
-     "CODE": 1
-    }
-   }
-  },
-  {
-   "id": "M12",
-   "input": {
-    "text": "combo 4471 and later combo 4471 again"
-   },
-   "expected": {
-    "text": "combo [CODE-1] and later combo [CODE-1] again",
-    "counts": {
-     "CODE": 1
-    }
-   }
-  },
-  {
-   "id": "M13",
-   "input": {
-    "text": "gate code 4471, call 305-555-0142 or super@example.com, permit 2024118833"
-   },
-   "expected": {
-    "text": "gate code [CODE-1], call [PHONE-1] or [EMAIL-1], permit [NUM-1]",
+    "text": "Gate code [CODE-1], call [PHONE-1] or [EMAIL-1]",
     "counts": {
      "EMAIL": 1,
      "PHONE": 1,
+     "CODE": 1
+    }
+   }
+  },
+  {
+   "id": "S02",
+   "input": {
+    "text": "Inspector Jordan Lee said fine; Mr. Alvarez too"
+   },
+   "expected": {
+    "text": "Inspector [NAME-1] said fine; Mr. [NAME-2] too",
+    "counts": {
+     "NAME": 2
+    }
+   }
+  },
+  {
+   "id": "S03",
+   "input": {
+    "text": "structure 3301420 lockbox: 1234"
+   },
+   "expected": {
+    "text": "structure [NUM-1] lockbox: [CODE-1]",
+    "counts": {
      "CODE": 1,
      "NUM": 1
     }
    }
   },
   {
-   "id": "M14",
+   "id": "S04",
    "input": {
-    "text": "PASSCODE: 778899"
+    "text": "no secrets here, span 2"
    },
    "expected": {
-    "text": "PASSCODE: [CODE-1]",
-    "counts": {
-     "CODE": 1
-    }
-   }
-  },
-  {
-   "id": "M15",
-   "input": {
-    "text": "3 escs missing rm 210, 62 psi"
-   },
-   "expected": {
-    "text": "3 escs missing rm 210, 62 psi",
+    "text": "no secrets here, span 2",
     "counts": {}
-   }
-  },
-  {
-   "id": "M16",
-   "input": {
-    "text": "riser room code 0420 lock box 5512"
-   },
-   "expected": {
-    "text": "riser room code [CODE-1] lock box [CODE-2]",
-    "counts": {
-     "CODE": 2
-    }
-   }
-  },
-  {
-   "id": "M17",
-   "input": {
-    "text": "+1 305 555 0142 after hours"
-   },
-   "expected": {
-    "text": "[PHONE-1] after hours",
-    "counts": {
-     "PHONE": 1
-    }
-   }
-  },
-  {
-   "id": "M18",
-   "input": {
-    "text": "access code number 31337"
-   },
-   "expected": {
-    "text": "access code number [CODE-1]",
-    "counts": {
-     "CODE": 1
-    }
-   }
-  },
-  {
-   "id": "M19",
-   "input": {
-    "text": "no secrets here, valve open"
-   },
-   "expected": {
-    "text": "no secrets here, valve open",
-    "counts": {}
-   }
-  },
-  {
-   "id": "M20",
-   "input": {
-    "text": "Code=8080 and pin - 1111"
-   },
-   "expected": {
-    "text": "Code=[CODE-1] and pin - [CODE-2]",
-    "counts": {
-     "CODE": 2
-    }
    }
   }
  ]

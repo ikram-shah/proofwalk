@@ -1,36 +1,25 @@
 import { CONFIDENCE } from "./spec";
-import { ruleById } from "./rules";
 import { preNormalize, rawTokens, findPhrases } from "./text";
-import type { Cls, GuardState, Label } from "./types";
+import type { Label } from "./types";
 
-export interface ConfidenceInput { schemaValid: boolean; rule: string; finalClass: Cls; guardRaised: boolean; span: string; guardState: GuardState }
-export interface ConfidenceResult { checks: Record<string, boolean>; failed: number; label: Label; secondOpinion: boolean }
+export interface ConfidenceInput { schemaValid: boolean; defectOnCard: boolean; evidenceComplete: boolean; note: string; thresholdAgrees: boolean; cs: number | null; critical: boolean }
+export interface ConfidenceResult { checks: Record<string, boolean>; failed: number; label: Label }
 
-export function hasAmbiguity(span: string): boolean {
-  const low = span.toLowerCase();
-  if (CONFIDENCE.ambiguity.chars.some((c) => low.includes(c))) return true;
+export function hasHedge(note: string): boolean {
+  const low = preNormalize(note);
+  if (CONFIDENCE.hedges.chars.some((c) => low.includes(c))) return true;
   const toks = rawTokens(low);
-  if (findPhrases(toks, CONFIDENCE.ambiguity.words).length > 0) return true;
-  return toks.some((t) => CONFIDENCE.ambiguity.prefixes.some((p) => t.startsWith(p)));
+  if (findPhrases(toks, CONFIDENCE.hedges.words).length > 0) return true;
+  return toks.some((t) => CONFIDENCE.hedges.prefixes.some((p) => t.startsWith(p)));
 }
 
-/** Code-computed confidence (section 7.3, D5). Never model self-report. */
+/** Code-computed confidence. Never model self-report. */
 export function confidence(i: ConfidenceInput): ConfidenceResult {
-  const rule = ruleById(i.rule);
-  const checks = {
-    schemaValid: i.schemaValid,
-    ruleVerified: !!rule && (rule.class === i.finalClass || i.guardRaised),
-    noAmbiguity: !hasAmbiguity(i.span),
-    notJurisdictionSensitive: !!rule && !rule.jurisdictionSensitive,
-    guardNotAmbiguous: i.guardState !== "AMBIGUOUS",
-  };
+  const checks = { schemaValid: i.schemaValid, defectOnCard: i.defectOnCard, evidenceComplete: i.evidenceComplete, noHedge: !hasHedge(i.note), thresholdAgrees: i.thresholdAgrees };
   const failed = Object.values(checks).filter((v) => !v).length;
-  const severe = i.finalClass === "critical" || i.finalClass === "impairment";
   let label: Label;
-  if (!checks.schemaValid || !checks.guardNotAmbiguous || failed >= 2) label = "NEEDS_CALL";
-  else if (failed === 1 || severe) label = "CHECK";
+  if (!checks.schemaValid || failed >= 2) label = "NEEDS_CALL";
+  else if (failed === 1 || (i.cs ?? 0) >= 3 || i.critical) label = "CHECK";
   else label = "READY";
-  const secondOpinion = label !== "READY" || severe || (!!rule && rule.jurisdictionSensitive);
-  return { checks, failed, label, secondOpinion };
+  return { checks, failed, label };
 }
-export { preNormalize };

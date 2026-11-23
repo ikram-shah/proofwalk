@@ -1,0 +1,174 @@
+{
+ "area": "recheck",
+ "version": "2",
+ "cases": [
+  {
+   "id": "H01",
+   "input": {
+    "raw": "{\"v\":\"AGREE\",\"d\":null,\"cs\":null,\"q\":null,\"reason\":\"ok\",\"used\":[\"note\",\"photo\"]}",
+    "call": {
+     "defect": "1130",
+     "cs": 2
+    }
+   },
+   "expected": {
+    "ok": true,
+    "doc": {
+     "v": "AGREE",
+     "d": null,
+     "cs": null,
+     "q": null,
+     "reason": "ok",
+     "used": [
+      "note",
+      "photo"
+     ]
+    },
+    "errors": [],
+    "outcome": "AGREE"
+   }
+  },
+  {
+   "id": "H02",
+   "input": {
+    "raw": "{\"v\":\"AGREE\",\"d\":\"1130\",\"cs\":3,\"q\":null,\"reason\":\"photo shows 0.06 in\",\"used\":[\"photo\"]}",
+    "call": {
+     "defect": "1130",
+     "cs": 2
+    }
+   },
+   "expected": {
+    "ok": true,
+    "doc": {
+     "v": "AGREE",
+     "d": "1130",
+     "cs": 3,
+     "q": null,
+     "reason": "photo shows 0.06 in",
+     "used": [
+      "photo"
+     ]
+    },
+    "errors": [],
+    "outcome": "DISAGREE"
+   }
+  },
+  {
+   "id": "H03",
+   "input": {
+    "raw": "{\"v\":\"DISAGREE\",\"d\":\"1000\",\"cs\":3,\"q\":null,\"reason\":\"pack rust\",\"used\":[\"photo\",\"manual\",\"bad\"]}",
+    "call": {
+     "defect": "1000",
+     "cs": 1
+    }
+   },
+   "expected": {
+    "ok": true,
+    "doc": {
+     "v": "DISAGREE",
+     "d": "1000",
+     "cs": 3,
+     "q": null,
+     "reason": "pack rust",
+     "used": [
+      "photo",
+      "manual"
+     ]
+    },
+    "errors": [],
+    "outcome": "DISAGREE"
+   }
+  },
+  {
+   "id": "H04",
+   "input": {
+    "raw": "{\"v\":\"UNSURE\",\"reason\":\"no photo\",\"used\":[]}",
+    "call": {
+     "defect": "1130",
+     "cs": 2
+    }
+   },
+   "expected": {
+    "ok": true,
+    "doc": {
+     "v": "UNSURE",
+     "d": null,
+     "cs": null,
+     "q": null,
+     "reason": "no photo",
+     "used": []
+    },
+    "errors": [],
+    "outcome": "UNSURE"
+   }
+  },
+  {
+   "id": "H05",
+   "input": {
+    "raw": "{\"v\":\"MAYBE\"}",
+    "call": {
+     "defect": "1130",
+     "cs": 2
+    }
+   },
+   "expected": {
+    "ok": false,
+    "doc": null,
+    "errors": [
+     "bad v"
+    ],
+    "outcome": "PENDING"
+   }
+  },
+  {
+   "id": "H06",
+   "input": {
+    "raw": "```json\n{\"v\":\"AGREE\",\"d\":1130,\"cs\":2,\"q\":40,\"reason\":\"\",\"used\":[\"note\"]}\n```",
+    "call": {
+     "defect": "1130",
+     "cs": 2
+    }
+   },
+   "expected": {
+    "ok": true,
+    "doc": {
+     "v": "AGREE",
+     "d": "1130",
+     "cs": 2,
+     "q": 40,
+     "reason": "",
+     "used": [
+      "note"
+     ]
+    },
+    "errors": [],
+    "outcome": "AGREE"
+   }
+  },
+  {
+   "id": "H07",
+   "input": {
+    "raw": "{\"v\":\"AGREE\",\"cs\":7,\"reason\":\"x\",\"used\":[]}",
+    "call": {
+     "defect": "1130",
+     "cs": 2
+    }
+   },
+   "expected": {
+    "ok": false,
+    "doc": {
+     "v": "AGREE",
+     "d": null,
+     "cs": null,
+     "q": null,
+     "reason": "x",
+     "used": []
+    },
+    "errors": [
+     "cs"
+    ],
+    "outcome": "AGREE"
+   }
+  }
+ ]
+}

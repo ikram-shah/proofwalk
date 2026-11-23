@@ -1,0 +1,249 @@
+{
+ "area": "evidence",
+ "version": "2",
+ "cases": [
+  {
+   "id": "E01",
+   "input": {
+    "note": "unsealed map cracking span 2 near north joint, about 40 sf"
+   },
+   "expected": {
+    "measurements": [
+     {
+      "kind": "area",
+      "value": 40
+     }
+    ],
+    "location": "span 2, north joint"
+   }
+  },
+  {
+   "id": "E02",
+   "input": {
+    "note": "widest crack 0.02 in, 40 sf, span 2"
+   },
+   "expected": {
+    "measurements": [
+     {
+      "kind": "width",
+      "value": 0.02
+     },
+     {
+      "kind": "area",
+      "value": 40
+     }
+    ],
+    "location": "span 2"
+   }
+  },
+  {
+   "id": "E03",
+   "input": {
+    "note": "crack width 1/16\" at midspan"
+   },
+   "expected": {
+    "measurements": [
+     {
+      "kind": "width",
+      "value": 0.0625
+     }
+    ],
+    "location": "at midspan"
+   }
+  },
+  {
+   "id": "E04",
+   "input": {
+    "note": "3mm crack over pier 2"
+   },
+   "expected": {
+    "measurements": [
+     {
+      "kind": "width",
+      "value": 0.1181
+     }
+    ],
+    "location": "over pier 2"
+   }
+  },
+  {
+   "id": "E05",
+   "input": {
+    "note": "remaining thickness 0.31 in at web, spall 1.5 in deep 8 in across"
+   },
+   "expected": {
+    "measurements": [
+     {
+      "kind": "thickness",
+      "value": 0.31
+     },
+     {
+      "kind": "depth",
+      "value": 1.5
+     },
+     {
+      "kind": "diameter",
+      "value": 8
+     }
+    ],
+    "location": "web"
+   }
+  },
+  {
+   "id": "E06",
+   "input": {
+    "note": "0.25\" remaining bottom flange span 3"
+   },
+   "expected": {
+    "measurements": [
+     {
+      "kind": "thickness",
+      "value": 0.25
+     }
+    ],
+    "location": "bottom flange, span 3"
+   }
+  },
+  {
+   "id": "E07",
+   "input": {
+    "note": "25% of deck, 2 ea, 14 ft"
+   },
+   "expected": {
+    "measurements": [
+     {
+      "kind": "length",
+      "value": 14
+     },
+     {
+      "kind": "count",
+      "value": 2
+     },
+     {
+      "kind": "pct",
+      "value": 25
+     }
+    ],
+    "location": null
+   }
+  },
+  {
+   "id": "E08",
+   "input": {
+    "note": "spall 4 in dia, 0.5 in deep, 2 sq ft at bent 3"
+   },
+   "expected": {
+    "measurements": [
+     {
+      "kind": "depth",
+      "value": 0.5
+     },
+     {
+      "kind": "diameter",
+      "value": 4
+     },
+     {
+      "kind": "area",
+      "value": 2
+     }
+    ],
+    "location": "at bent 3"
+   }
+  },
+  {
+   "id": "E09",
+   "input": {
+    "note": "Rust bleeding at bearing, some section loss at bottom flange"
+   },
+   "expected": {
+    "measurements": [],
+    "location": "at bearing, bottom flange"
+   }
+  },
+  {
+   "id": "E10",
+   "input": {
+    "note": "no cracks"
+   },
+   "expected": {
+    "measurements": [],
+    "location": null
+   }
+  },
+  {
+   "id": "E11",
+   "input": {
+    "note": "Pier #2 east face 12 SF delam"
+   },
+   "expected": {
+    "measurements": [
+     {
+      "kind": "area",
+      "value": 12
+     }
+    ],
+    "location": "pier #2, east face"
+   }
+  },
+  {
+   "id": "E12",
+   "input": {
+    "note": "outlet by tub cover missing, wires showing"
+   },
+   "expected": {
+    "measurements": [],
+    "location": "by tub"
+   }
+  },
+  {
+   "id": "E13",
+   "input": {
+    "note": "leaking at joint 2, free flow during rain, 88 lf"
+   },
+   "expected": {
+    "measurements": [
+     {
+      "kind": "length",
+      "value": 88
+     }
+    ],
+    "location": "at joint 2"
+   }
+  },
+  {
+   "id": "E14",
+   "input": {
+    "note": "bearing 3 tipped, 1 each"
+   },
+   "expected": {
+    "measurements": [
+     {
+      "kind": "count",
+      "value": 1
+     }
+    ],
+    "location": "bearing 3"
+   }
+  },
+  {
+   "id": "E15",
+   "input": {
+    "note": "w/ photo w/ scale"
+   },
+   "expected": {
+    "measurements": [],
+    "location": null
+   }
+  },
+  {
+   "id": "E16",
+   "input": {
+    "note": ""
+   },
+   "expected": {
+    "measurements": [],
+    "location": null
+   }
+  }
+ ]
+}

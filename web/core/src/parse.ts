@@ -1,32 +1,34 @@
-import { SPEC } from "./spec";
-import type { Finding, FindingsDoc } from "./types";
+import type { ModelCall } from "./types";
 
-export interface ParseResult { ok: boolean; doc: FindingsDoc; errors: string[]; raw: string }
+export interface CallParse { ok: boolean; call: ModelCall | null; errors: string[] }
 
-/** Tolerant JSON parse + strict validation of the compact schema. No retry on failure. */
-export function parseFindings(raw: string): ParseResult {
-  const errors: string[] = [];
-  let s = raw.replace(/```(?:json)?/gi, "");
+/** Strip code fences, take the outermost {...}, JSON.parse. Null on failure. */
+export function jsonObject(raw: string): unknown {
+  const s = raw.replace(/```(?:json)?/gi, "");
   const a = s.indexOf("{"), b = s.lastIndexOf("}");
-  if (a < 0 || b < a) return { ok: false, doc: { f: [] }, errors: ["no JSON object"], raw };
-  s = s.slice(a, b + 1);
-  let obj: unknown;
-  try { obj = JSON.parse(s); } catch { return { ok: false, doc: { f: [] }, errors: ["invalid JSON"], raw }; }
-  const arr = (obj as { f?: unknown })?.f;
-  if (!Array.isArray(arr)) return { ok: false, doc: { f: [] }, errors: ["missing f array"], raw };
-  const f: Finding[] = [];
-  arr.forEach((x: any, i: number) => {
-    const e: string[] = [];
-    if (!x || typeof x !== "object") { errors.push(`f[${i}]: not an object`); return; }
-    if (!SPEC.enums.comp.includes(x.comp)) e.push("comp");
-    if (!SPEC.enums.cls.includes(x.cls)) e.push("cls");
-    if (typeof x.rule !== "string") e.push("rule");
-    if (typeof x.text !== "string" || !x.text.trim()) e.push("text");
-    if (x.loc != null && typeof x.loc !== "string") e.push("loc");
-    if (x.ask != null && typeof x.ask !== "string") e.push("ask");
-    if (e.length) { errors.push(`f[${i}]: bad ${e.join(",")}`); return; }
-    f.push({ comp: x.comp, loc: (x.loc ?? "").trim(), cls: x.cls, rule: x.rule.trim(), text: x.text.trim(), ask: x.ask && x.ask.trim() ? x.ask.trim() : null });
-  });
-  if (f.length > SPEC.maxFindings) { errors.push(`more than ${SPEC.maxFindings} findings; extra dropped`); f.length = SPEC.maxFindings; }
-  return { ok: errors.length === 0, doc: { f }, errors, raw };
+  if (a < 0 || b < a) return null;
+  try { return JSON.parse(s.slice(a, b + 1)); } catch { return null; }
+}
+
+const isInt = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v);
+
+/** Tolerant parse + strict validation of {"d","cs","q","m"}. No retry on failure. */
+export function parseCall(raw: string): CallParse {
+  const o = jsonObject(raw) as Record<string, unknown> | null;
+  if (!o || typeof o !== "object" || Array.isArray(o)) return { ok: false, call: null, errors: ["no JSON object"] };
+  const errors: string[] = [];
+  let d: string | null = null;
+  if (typeof o.d === "string") d = o.d.trim().toUpperCase();
+  else if (isInt(o.d)) d = String(o.d);
+  if (d === null || !/^[A-Z0-9]{1,6}$/.test(d)) { errors.push("d"); d = null; }
+  const cs = isInt(o.cs) && o.cs >= 1 && o.cs <= 4 ? o.cs : null;
+  if (cs === null) errors.push("cs");
+  let q: number | null = null;
+  if (typeof o.q === "number" && Number.isFinite(o.q) && o.q >= 0) q = o.q;
+  else if (o.q !== null && o.q !== undefined) errors.push("q");
+  const m: number[] = [];
+  if (Array.isArray(o.m)) { for (const x of o.m) { if (isInt(x) && x >= 1 && x <= 99) { if (!m.includes(x)) m.push(x); } else errors.push("m item"); } }
+  else if (o.m !== undefined && o.m !== null) errors.push("m");
+  if (d === null || cs === null) return { ok: false, call: null, errors };
+  return { ok: errors.length === 0, call: { d, cs, q, m }, errors };
 }

@@ -1,0 +1,93 @@
+{
+ "area": "mockCloud",
+ "version": "2",
+ "cases": [
+  {
+   "id": "W01",
+   "input": {
+    "kind": "RECHECK",
+    "call": {
+     "pack": "bridge",
+     "elementId": "107",
+     "defect": "1000",
+     "cs": 1,
+     "q": null,
+     "unit": "ft",
+     "location": "bottom flange",
+     "photo": true,
+     "source": "ON_DEVICE"
+    },
+    "note": "rust bleeding at bearing, some section loss at bottom flange"
+   },
+   "expected": {
+    "v": "DISAGREE",
+    "d": "1000",
+    "cs": 3,
+    "q": null,
+    "reason": "MOCK: the note supports \"section loss\" → CS3, above the field call.",
+    "used": [
+     "note",
+     "manual"
+    ]
+   }
+  },
+  {
+   "id": "W02",
+   "input": {
+    "kind": "RECHECK",
+    "call": {
+     "pack": "bridge",
+     "elementId": "12",
+     "defect": "1130",
+     "cs": 2,
+     "q": 40,
+     "unit": "sf",
+     "location": "span 2",
+     "photo": true,
+     "source": "ON_DEVICE"
+    },
+    "note": "map cracking span 2, 0.02 in, 40 sf"
+   },
+   "expected": {
+    "v": "AGREE",
+    "d": null,
+    "cs": null,
+    "q": null,
+    "reason": "MOCK: rule-based re-read of the note found nothing higher.",
+    "used": [
+     "note",
+     "manual"
+    ]
+   }
+  },
+  {
+   "id": "W03",
+   "input": {
+    "kind": "RECHECK",
+    "call": {
+     "pack": "bridge",
+     "elementId": "12",
+     "defect": "1130",
+     "cs": 2,
+     "q": 40,
+     "unit": "sf",
+     "location": "span 2",
+     "photo": false,
+     "source": "MOCK"
+    },
+    "note": "cracks 0.07 in wide span 2"
+   },
+   "expected": {
+    "v": "DISAGREE",
+    "d": "1130",
+    "cs": 3,
+    "q": null,
+    "reason": "MOCK: the note supports width 0.07 in → CS3, above the field call.",
+    "used": [
+     "note",
+     "manual"
+    ]
+   }
+  }
+ ]
+}

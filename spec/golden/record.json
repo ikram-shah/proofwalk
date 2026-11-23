@@ -1,0 +1,136 @@
+{
+ "area": "record",
+ "version": "2",
+ "cases": [
+  {
+   "id": "D01",
+   "input": {
+    "elements": [
+     {
+      "id": "12",
+      "totalQty": 4200,
+      "unit": "sf",
+      "lastCs": 1
+     },
+     {
+      "id": "107",
+      "totalQty": 960,
+      "unit": "ft",
+      "lastCs": 2
+     },
+     {
+      "id": "310",
+      "totalQty": 8,
+      "unit": "each",
+      "lastCs": null
+     }
+    ],
+    "calls": [
+     {
+      "elementId": "12",
+      "cs": 2,
+      "q": 4000,
+      "changeExplained": false
+     },
+     {
+      "elementId": "12",
+      "cs": 3,
+      "q": 300,
+      "changeExplained": true
+     },
+     {
+      "elementId": "107",
+      "cs": 2,
+      "q": 12,
+      "changeExplained": false
+     }
+    ],
+    "record": {
+     "B.SP.09": "1",
+     "B.C.01": "6",
+     "B.C.02": "6",
+     "B.C.03": "7",
+     "B.C.07": "",
+     "B.C.08": null,
+     "B.IE.01": "2",
+     "B.IE.02": "20261123"
+    }
+   },
+   "expected": {
+    "issues": [
+     {
+      "kind": "QUANTITY",
+      "elementId": "12",
+      "item": null,
+      "text": "Element 12: quantities add to 4300 sf, element total is 4200 sf."
+     },
+     {
+      "kind": "UNEXPLAINED_CHANGE",
+      "elementId": "12",
+      "item": null,
+      "text": "Element 12 went from CS1 to CS2 without the change evidence."
+     },
+     {
+      "kind": "NOT_INSPECTED",
+      "elementId": "310",
+      "item": null,
+      "text": "Element 310 has no call this cycle."
+     },
+     {
+      "kind": "RECORD_BLANK",
+      "elementId": null,
+      "item": "B.C.07",
+      "text": "B.C.07 Bridge Bearings Condition Rating is blank."
+     },
+     {
+      "kind": "RECORD_BLANK",
+      "elementId": null,
+      "item": "B.C.08",
+      "text": "B.C.08 Bridge Joints Condition Rating is blank."
+     },
+     {
+      "kind": "RECORD_BLANK",
+      "elementId": null,
+      "item": "B.IE.12",
+      "text": "B.IE.12 Inspection Equipment is blank."
+     }
+    ]
+   }
+  },
+  {
+   "id": "D02",
+   "input": {
+    "elements": [
+     {
+      "id": "12",
+      "totalQty": 100,
+      "unit": "sf",
+      "lastCs": 2
+     }
+    ],
+    "calls": [
+     {
+      "elementId": "12",
+      "cs": 2,
+      "q": null,
+      "changeExplained": false
+     }
+    ],
+    "record": {
+     "B.SP.09": "1",
+     "B.C.01": "6",
+     "B.C.02": "6",
+     "B.C.03": "7",
+     "B.C.07": "7",
+     "B.C.08": "6",
+     "B.IE.01": "2",
+     "B.IE.02": "20261123",
+     "B.IE.12": "A1"
+    }
+   },
+   "expected": {
+    "issues": []
+   }
+  }
+ ]
+}

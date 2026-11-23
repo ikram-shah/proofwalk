@@ -1,0 +1,170 @@
+{
+ "area": "queue",
+ "version": "2",
+ "cases": [
+  {
+   "id": "Q01",
+   "fn": "row",
+   "input": {
+    "calls": [
+     {
+      "id": "a",
+      "outcome": "AGREE"
+     },
+     {
+      "id": "b",
+      "outcome": "AGREE"
+     }
+    ],
+    "issues": 0
+   },
+   "expected": {
+    "status": "READY",
+    "disagreements": [],
+    "pending": [],
+    "issues": 0
+   }
+  },
+  {
+   "id": "Q02",
+   "fn": "row",
+   "input": {
+    "calls": [
+     {
+      "id": "a",
+      "outcome": "AGREE"
+     },
+     {
+      "id": "b",
+      "outcome": "DISAGREE"
+     }
+    ],
+    "issues": 2
+   },
+   "expected": {
+    "status": "DISAGREEMENT",
+    "disagreements": [
+     "b"
+    ],
+    "pending": [],
+    "issues": 2
+   }
+  },
+  {
+   "id": "Q03",
+   "fn": "row",
+   "input": {
+    "calls": [
+     {
+      "id": "a",
+      "outcome": "AGREE"
+     }
+    ],
+    "issues": 1
+   },
+   "expected": {
+    "status": "RECORD_CONFLICT",
+    "disagreements": [],
+    "pending": [],
+    "issues": 1
+   }
+  },
+  {
+   "id": "Q04",
+   "fn": "row",
+   "input": {
+    "calls": [
+     {
+      "id": "a",
+      "outcome": "PENDING"
+     },
+     {
+      "id": "b",
+      "outcome": "AGREE"
+     }
+    ],
+    "issues": 0
+   },
+   "expected": {
+    "status": "PENDING",
+    "disagreements": [],
+    "pending": [
+     "a"
+    ],
+    "issues": 0
+   }
+  },
+  {
+   "id": "Q05",
+   "fn": "row",
+   "input": {
+    "calls": [],
+    "issues": 0
+   },
+   "expected": {
+    "status": "PENDING",
+    "disagreements": [],
+    "pending": [],
+    "issues": 0
+   }
+  },
+  {
+   "id": "Q06",
+   "fn": "row",
+   "input": {
+    "calls": [
+     {
+      "id": "a",
+      "outcome": "UNSURE"
+     }
+    ],
+    "issues": 0
+   },
+   "expected": {
+    "status": "DISAGREEMENT",
+    "disagreements": [
+     "a"
+    ],
+    "pending": [],
+    "issues": 0
+   }
+  },
+  {
+   "id": "O01",
+   "fn": "order",
+   "input": {
+    "rows": [
+     {
+      "id": "x",
+      "status": "READY"
+     },
+     {
+      "id": "y",
+      "status": "DISAGREEMENT"
+     },
+     {
+      "id": "z",
+      "status": "PENDING"
+     },
+     {
+      "id": "w",
+      "status": "RECORD_CONFLICT"
+     },
+     {
+      "id": "v",
+      "status": "DISAGREEMENT"
+     }
+    ]
+   },
+   "expected": {
+    "order": [
+     "y",
+     "v",
+     "w",
+     "z",
+     "x"
+    ]
+   }
+  }
+ ]
+}

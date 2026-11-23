@@ -1,161 +1,158 @@
 {
  "area": "parse",
- "version": "1",
+ "version": "2",
  "cases": [
   {
-   "id": "P01",
+   "id": "R01",
    "input": {
-    "raw": "{\"f\":[{\"comp\":\"fdc\",\"loc\":\"east wall\",\"cls\":\"noncritical\",\"rule\":\"NC-FDC-01\",\"text\":\"FDC caps missing\",\"ask\":null}]}"
+    "raw": "{\"d\":\"1130\",\"cs\":2,\"q\":40,\"m\":[4]}"
    },
    "expected": {
     "ok": true,
-    "doc": {
-     "f": [
-      {
-       "comp": "fdc",
-       "loc": "east wall",
-       "cls": "noncritical",
-       "rule": "NC-FDC-01",
-       "text": "FDC caps missing",
-       "ask": null
-      }
+    "call": {
+     "d": "1130",
+     "cs": 2,
+     "q": 40,
+     "m": [
+      4
      ]
     },
     "errors": []
    }
   },
   {
-   "id": "P02",
+   "id": "R02",
    "input": {
-    "raw": "```json\n{\"f\":[]}\n```"
+    "raw": "```json\n{\"d\":1130,\"cs\":2,\"q\":null,\"m\":[]}\n```"
    },
    "expected": {
     "ok": true,
-    "doc": {
-     "f": []
+    "call": {
+     "d": "1130",
+     "cs": 2,
+     "q": null,
+     "m": []
     },
     "errors": []
    }
   },
   {
-   "id": "P03",
+   "id": "R03",
    "input": {
-    "raw": "Sure! {\"f\":[{\"comp\":\"pump\",\"loc\":\"\",\"cls\":\"critical\",\"rule\":\"CR-PMP-02\",\"text\":\"Pump failed auto start\"}]} hope this helps"
-   },
-   "expected": {
-    "ok": true,
-    "doc": {
-     "f": [
-      {
-       "comp": "pump",
-       "loc": "",
-       "cls": "critical",
-       "rule": "CR-PMP-02",
-       "text": "Pump failed auto start",
-       "ask": null
-      }
-     ]
-    },
-    "errors": []
-   }
-  },
-  {
-   "id": "P04",
-   "input": {
-    "raw": "{\"f\":[{\"comp\":\"boiler\",\"loc\":\"\",\"cls\":\"critical\",\"rule\":\"CR-PMP-02\",\"text\":\"x\",\"ask\":null}]}"
+    "raw": "{\"d\":\"1130\",\"cs\":5,\"q\":40,\"m\":[]}"
    },
    "expected": {
     "ok": false,
-    "doc": {
-     "f": []
-    },
+    "call": null,
     "errors": [
-     "f[0]: bad comp"
+     "cs"
     ]
    }
   },
   {
-   "id": "P05",
+   "id": "R04",
    "input": {
-    "raw": "not json at all"
+    "raw": "not json"
    },
    "expected": {
     "ok": false,
-    "doc": {
-     "f": []
-    },
+    "call": null,
     "errors": [
      "no JSON object"
     ]
    }
   },
   {
-   "id": "P06",
+   "id": "R05",
    "input": {
-    "raw": "{\"f\": \"none\"}"
+    "raw": "{\"d\":\"1130\",\"cs\":2,\"q\":\"40\",\"m\":[4,\"x\",4]}"
    },
    "expected": {
     "ok": false,
-    "doc": {
-     "f": []
-    },
-    "errors": [
-     "missing f array"
-    ]
-   }
-  },
-  {
-   "id": "P07",
-   "input": {
-    "raw": "{\"f\":[{\"comp\":\"gauge\",\"loc\":\"riser\",\"cls\":\"noncritical\",\"rule\":\"NC-GAU-01\",\"text\":\"a\",\"ask\":\"\"},{\"comp\":\"gauge\",\"loc\":\"riser\",\"cls\":\"noncritical\",\"rule\":\"NC-GAU-01\",\"text\":\"b\",\"ask\":null},{\"comp\":\"gauge\",\"loc\":\"riser\",\"cls\":\"noncritical\",\"rule\":\"NC-GAU-01\",\"text\":\"c\",\"ask\":null},{\"comp\":\"gauge\",\"loc\":\"riser\",\"cls\":\"noncritical\",\"rule\":\"NC-GAU-01\",\"text\":\"d\",\"ask\":null}]}"
-   },
-   "expected": {
-    "ok": false,
-    "doc": {
-     "f": [
-      {
-       "comp": "gauge",
-       "loc": "riser",
-       "cls": "noncritical",
-       "rule": "NC-GAU-01",
-       "text": "a",
-       "ask": null
-      },
-      {
-       "comp": "gauge",
-       "loc": "riser",
-       "cls": "noncritical",
-       "rule": "NC-GAU-01",
-       "text": "b",
-       "ask": null
-      },
-      {
-       "comp": "gauge",
-       "loc": "riser",
-       "cls": "noncritical",
-       "rule": "NC-GAU-01",
-       "text": "c",
-       "ask": null
-      }
+    "call": {
+     "d": "1130",
+     "cs": 2,
+     "q": null,
+     "m": [
+      4
      ]
     },
     "errors": [
-     "more than 3 findings; extra dropped"
+     "q",
+     "m item"
     ]
    }
   },
   {
-   "id": "P08",
+   "id": "R06",
    "input": {
-    "raw": "{\"f\":[{\"comp\":\"fdc\",\"loc\":\"east\",\"cls\":\"noncritical\",\"rule\":\"NC-FDC-01\",\"text\":\"ok\",\"ask\":null}"
+    "raw": "{\"d\":\"ec1\",\"cs\":4}"
+   },
+   "expected": {
+    "ok": true,
+    "call": {
+     "d": "EC1",
+     "cs": 4,
+     "q": null,
+     "m": []
+    },
+    "errors": []
+   }
+  },
+  {
+   "id": "R07",
+   "input": {
+    "raw": "{\"d\":\"1130\",\"cs\":2.5,\"q\":1,\"m\":[]}"
    },
    "expected": {
     "ok": false,
-    "doc": {
-     "f": []
-    },
+    "call": null,
     "errors": [
-     "invalid JSON"
+     "cs"
+    ]
+   }
+  },
+  {
+   "id": "R08",
+   "input": {
+    "raw": "Sure! {\"d\":\"2310\",\"cs\":3,\"q\":null,\"m\":[6]} done"
+   },
+   "expected": {
+    "ok": true,
+    "call": {
+     "d": "2310",
+     "cs": 3,
+     "q": null,
+     "m": [
+      6
+     ]
+    },
+    "errors": []
+   }
+  },
+  {
+   "id": "R09",
+   "input": {
+    "raw": "{\"d\":\"\",\"cs\":2,\"q\":null,\"m\":[]}"
+   },
+   "expected": {
+    "ok": false,
+    "call": null,
+    "errors": [
+     "d"
+    ]
+   }
+  },
+  {
+   "id": "R10",
+   "input": {
+    "raw": "[1,2]"
+   },
+   "expected": {
+    "ok": false,
+    "call": null,
+    "errors": [
+     "no JSON object"
     ]
    }
   }

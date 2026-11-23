@@ -6,7 +6,8 @@
     "3. Locations: on T after step 2, find all matches of every regex in locations; record {start, text: match trimmed}. Drop a match whose start lies inside an earlier-kept match (sort by start, ties longer first). location = kept texts in start order, joined with ', '; null if none.",
     "4. Tokens: tokenize the lowercased, preReplaced note (not T) like text.rawTokens: split on [^a-z0-9']+, strip edge apostrophes, drop empties.",
     "5. A phrase match at token i is negated if any of tokens i-1, i-2, i-3 is in negators.",
-    "6. Keyword or cue matching = non-negated contiguous token match of the phrase split on spaces."
+    "6. Keyword or cue matching = non-negated contiguous token match of the phrase split on spaces.",
+    "7. Checklist detect: present if (defect and a defect was identified) or (location and a location was found) or (a measurement of a listed kind) or (an any phrase) or (the attachment was added); then, if requireAny is set, also need a requireAny phrase or the requireAttachment attachment."
   ],
   "preReplace": [
     ["’", "'"], ["‘", "'"], ["”", "\""], ["“", "\""], ["″", "\""],
@@ -40,7 +41,7 @@
   "locations": [
     "\\b(?:span|spn|pier|bent|abutment|abut|abt|bay|panel point|panel|girder|gdr|beam|stringer|floorbeam|fb|joint|bearing|brg|column|col|unit|bedroom|room)\\s*(?:no\\.?\\s*|#\\s*)?\\d+[a-z]?\\b",
     "\\b(?:north|south|east|west|nb|sb|eb|wb|upstream|downstream|northeast|northwest|southeast|southwest)\\b(?:\\s+(?:end|side|joint|abutment|abut|face|fascia|bay|edge|approach|span|wall|corner))?",
-    "\\b(?:near|at|over|under|above|below|by|next to|behind)\\s+(?:the\\s+)?(?:bearing|bearings|joint|abutment|pier|bent|midspan|support|deck drain|drain|scupper|tub|sink|toilet|shower|vanity|mirror|door|window)\\b",
+    "\\b(?:near|at|over|under|above|below|by|next to|behind)\\s+(?:the\\s+)?(?:bearing|bearings|joint|abutment|pier|bent|midspan|support|deck drain|drain|scupper|tub|sink|toilet|shower|vanity|mirror|door|window)\\b(?:\\s*(?:no\\.?\\s*|#\\s*)?\\d+[a-z]?\\b)?",
     "\\b(?:bottom flange|top flange|web|fascia|soffit|midspan|end diaphragm|diaphragm|curb|parapet|wingwall|wing wall|backwall|seat|beam seat)\\b"
   ],
   "negators": ["no", "not", "without", "none", "never", "isn't", "doesn't", "didn't", "free", "nothing"]

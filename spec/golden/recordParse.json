@@ -1,0 +1,41 @@
+{
+ "area": "recordParse",
+ "version": "2",
+ "cases": [
+  {
+   "id": "X01",
+   "input": {
+    "raw": "{\"issues\":[{\"kind\":\"RECORD_BLANK\",\"elementId\":null,\"item\":\"B.C.08\",\"text\":\"blank\"},{\"kind\":\"BAD\",\"text\":\"x\"}],\"narrative\":\"Deck in fair condition.\"}"
+   },
+   "expected": {
+    "ok": false,
+    "issues": [
+     {
+      "kind": "RECORD_BLANK",
+      "elementId": null,
+      "item": "B.C.08",
+      "text": "blank"
+     }
+    ],
+    "narrative": "Deck in fair condition.",
+    "errors": [
+     "issues[1]"
+    ]
+   }
+  },
+  {
+   "id": "X02",
+   "input": {
+    "raw": "nope"
+   },
+   "expected": {
+    "ok": false,
+    "issues": [],
+    "narrative": "",
+    "errors": [
+     "no issues array"
+    ]
+   }
+  }
+ ]
+}

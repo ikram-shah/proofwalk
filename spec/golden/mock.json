@@ -1,0 +1,157 @@
+{
+ "area": "mock",
+ "version": "2",
+ "cases": [
+  {
+   "id": "M01",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0142",
+     "bridgeName": "County Rd 18 over Mill Creek",
+     "elementId": "12",
+     "totalQty": 4200,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 1,
+      "qty": 0,
+      "defect": null,
+      "note": "No cracking noted."
+     },
+     "overrides": []
+    },
+    "note": "unsealed map cracking span 2 near north joint, about 40 sf"
+   },
+   "expected": {
+    "d": "1130",
+    "cs": 2,
+    "q": 40,
+    "m": [
+     4
+    ]
+   }
+  },
+  {
+   "id": "M02",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0177",
+     "bridgeName": "SR 9 over Rail",
+     "elementId": "107",
+     "totalQty": 960,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 2,
+      "qty": 12,
+      "defect": "1000",
+      "note": "Freckled rust at bearings."
+     },
+     "overrides": []
+    },
+    "note": "rust bleeding at bearing, some section loss at bottom flange"
+   },
+   "expected": {
+    "d": "1000",
+    "cs": 3,
+    "q": null,
+    "m": [
+     3,
+     5,
+     6
+    ]
+   }
+  },
+  {
+   "id": "M03",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0201",
+     "bridgeName": "Elm St over I-80",
+     "elementId": "300",
+     "totalQty": 88,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 2,
+      "qty": 88,
+      "defect": "2310",
+      "note": "Minor dripping at west joint."
+     },
+     "overrides": []
+    },
+    "note": "leaking free flow"
+   },
+   "expected": {
+    "d": "2310",
+    "cs": 4,
+    "q": null,
+    "m": [
+     2,
+     3,
+     6
+    ]
+   }
+  },
+  {
+   "id": "M04",
+   "input": {
+    "pack": "nspire",
+    "card": {
+     "structureId": "Unit 4B",
+     "bridgeName": "Building 12",
+     "elementId": "OUTLET",
+     "totalQty": 6,
+     "fractureCritical": false,
+     "last": null,
+     "overrides": []
+    },
+    "note": "outlet by tub cover missing, wires showing"
+   },
+   "expected": {
+    "d": "EC1",
+    "cs": 4,
+    "q": null,
+    "m": [
+     4,
+     6
+    ]
+   }
+  },
+  {
+   "id": "M05",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0142",
+     "bridgeName": "County Rd 18 over Mill Creek",
+     "elementId": "12",
+     "totalQty": 4200,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 1,
+      "qty": 0,
+      "defect": null,
+      "note": "No cracking noted."
+     },
+     "overrides": []
+    },
+    "note": "looks fine"
+   },
+   "expected": {
+    "d": "0",
+    "cs": 1,
+    "q": null,
+    "m": [
+     1,
+     2,
+     3
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,123 @@
+{
+ "area": "fmt",
+ "version": "2",
+ "cases": [
+  {
+   "id": "F01.0",
+   "input": {
+    "value": 0
+   },
+   "expected": {
+    "text": "0"
+   }
+  },
+  {
+   "id": "F01.1",
+   "input": {
+    "value": 1
+   },
+   "expected": {
+    "text": "1"
+   }
+  },
+  {
+   "id": "F01.2",
+   "input": {
+    "value": 40
+   },
+   "expected": {
+    "text": "40"
+   }
+  },
+  {
+   "id": "F01.3",
+   "input": {
+    "value": 0.02
+   },
+   "expected": {
+    "text": "0.02"
+   }
+  },
+  {
+   "id": "F01.4",
+   "input": {
+    "value": 0.012
+   },
+   "expected": {
+    "text": "0.012"
+   }
+  },
+  {
+   "id": "F01.5",
+   "input": {
+    "value": 0.0197
+   },
+   "expected": {
+    "text": "0.0197"
+   }
+  },
+  {
+   "id": "F01.6",
+   "input": {
+    "value": 1234.5
+   },
+   "expected": {
+    "text": "1234.5"
+   }
+  },
+  {
+   "id": "F01.7",
+   "input": {
+    "value": 0.00004
+   },
+   "expected": {
+    "text": "0"
+   }
+  },
+  {
+   "id": "F01.8",
+   "input": {
+    "value": 0.00005
+   },
+   "expected": {
+    "text": "0.0001"
+   }
+  },
+  {
+   "id": "F01.9",
+   "input": {
+    "value": 2.999999
+   },
+   "expected": {
+    "text": "3"
+   }
+  },
+  {
+   "id": "F01.10",
+   "input": {
+    "value": -1.5
+   },
+   "expected": {
+    "text": "-1.5"
+   }
+  },
+  {
+   "id": "F01.11",
+   "input": {
+    "value": 4200
+   },
+   "expected": {
+    "text": "4200"
+   }
+  },
+  {
+   "id": "F01.12",
+   "input": {
+    "value": 0.30000000000000004
+   },
+   "expected": {
+    "text": "0.3"
+   }
+  }
+ ]
+}

@@ -1,0 +1,3420 @@
+{
+ "area": "call",
+ "version": "2",
+ "cases": [
+  {
+   "id": "C01",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0142",
+     "bridgeName": "County Rd 18 over Mill Creek",
+     "elementId": "12",
+     "totalQty": 4200,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 1,
+      "qty": 0,
+      "defect": null,
+      "note": "No cracking noted."
+     },
+     "overrides": []
+    },
+    "note": "unsealed map cracking span 2 near north joint, about 40 sf",
+    "modelRaw": null,
+    "attachments": []
+   },
+   "expected": {
+    "defect": "1130",
+    "defectName": "Cracking (RC and other)",
+    "cs": 2,
+    "csLabel": "CS2",
+    "q": 40,
+    "qSource": "note",
+    "unit": "sf",
+    "modelCs": null,
+    "measured": null,
+    "cue": {
+     "cs": 2,
+     "why": "\"map cracking\" → CS2"
+    },
+    "raised": false,
+    "reasons": [
+     "\"map cracking\" → CS2"
+    ],
+    "location": "span 2, north joint",
+    "measurements": [
+     {
+      "kind": "area",
+      "value": 40
+     }
+    ],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 4,
+      "key": "crack_width",
+      "label": "Crack width",
+      "present": false,
+      "reason": "cs"
+     },
+     {
+      "id": 6,
+      "key": "photo_scale",
+      "label": "Photo with scale",
+      "present": false,
+      "reason": "change"
+     }
+    ],
+    "primary": 4,
+    "change": {
+     "status": "UP",
+     "fromCs": 1,
+     "year": 2024,
+     "text": "Changed since 2024: was CS1."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": false,
+      "defectOnCard": false,
+      "evidenceComplete": false,
+      "noHedge": true,
+      "thresholdAgrees": false
+     },
+     "failed": 4,
+     "label": "NEEDS_CALL"
+    }
+   }
+  },
+  {
+   "id": "C02",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0142",
+     "bridgeName": "County Rd 18 over Mill Creek",
+     "elementId": "12",
+     "totalQty": 4200,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 1,
+      "qty": 0,
+      "defect": null,
+      "note": "No cracking noted."
+     },
+     "overrides": []
+    },
+    "note": "unsealed map cracking span 2 near north joint, about 40 sf",
+    "modelRaw": "{\"d\":\"1130\",\"cs\":2,\"q\":40,\"m\":[4]}",
+    "attachments": []
+   },
+   "expected": {
+    "defect": "1130",
+    "defectName": "Cracking (RC and other)",
+    "cs": 2,
+    "csLabel": "CS2",
+    "q": 40,
+    "qSource": "note",
+    "unit": "sf",
+    "modelCs": 2,
+    "measured": null,
+    "cue": {
+     "cs": 2,
+     "why": "\"map cracking\" → CS2"
+    },
+    "raised": false,
+    "reasons": [
+     "model → CS2",
+     "\"map cracking\" → CS2"
+    ],
+    "location": "span 2, north joint",
+    "measurements": [
+     {
+      "kind": "area",
+      "value": 40
+     }
+    ],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 4,
+      "key": "crack_width",
+      "label": "Crack width",
+      "present": false,
+      "reason": "cs"
+     },
+     {
+      "id": 6,
+      "key": "photo_scale",
+      "label": "Photo with scale",
+      "present": false,
+      "reason": "change"
+     }
+    ],
+    "primary": 4,
+    "change": {
+     "status": "UP",
+     "fromCs": 1,
+     "year": 2024,
+     "text": "Changed since 2024: was CS1."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": true,
+      "evidenceComplete": false,
+      "noHedge": true,
+      "thresholdAgrees": true
+     },
+     "failed": 1,
+     "label": "CHECK"
+    }
+   }
+  },
+  {
+   "id": "C03",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0142",
+     "bridgeName": "County Rd 18 over Mill Creek",
+     "elementId": "12",
+     "totalQty": 4200,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 1,
+      "qty": 0,
+      "defect": null,
+      "note": "No cracking noted."
+     },
+     "overrides": []
+    },
+    "note": "unsealed map cracking span 2 near north joint, 40 sf, widest 0.02 in",
+    "modelRaw": "{\"d\":\"1130\",\"cs\":2,\"q\":40,\"m\":[]}",
+    "attachments": []
+   },
+   "expected": {
+    "defect": "1130",
+    "defectName": "Cracking (RC and other)",
+    "cs": 2,
+    "csLabel": "CS2",
+    "q": 40,
+    "qSource": "note",
+    "unit": "sf",
+    "modelCs": 2,
+    "measured": {
+     "cs": 2,
+     "why": "width 0.02 in → CS2"
+    },
+    "cue": {
+     "cs": 2,
+     "why": "\"map cracking\" → CS2"
+    },
+    "raised": false,
+    "reasons": [
+     "model → CS2",
+     "width 0.02 in → CS2",
+     "\"map cracking\" → CS2"
+    ],
+    "location": "span 2, north joint",
+    "measurements": [
+     {
+      "kind": "width",
+      "value": 0.02
+     },
+     {
+      "kind": "area",
+      "value": 40
+     }
+    ],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 4,
+      "key": "crack_width",
+      "label": "Crack width",
+      "present": true,
+      "reason": "cs"
+     },
+     {
+      "id": 6,
+      "key": "photo_scale",
+      "label": "Photo with scale",
+      "present": false,
+      "reason": "change"
+     }
+    ],
+    "primary": 6,
+    "change": {
+     "status": "UP",
+     "fromCs": 1,
+     "year": 2024,
+     "text": "Changed since 2024: was CS1."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": true,
+      "evidenceComplete": false,
+      "noHedge": true,
+      "thresholdAgrees": true
+     },
+     "failed": 1,
+     "label": "CHECK"
+    }
+   }
+  },
+  {
+   "id": "C04",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0142",
+     "bridgeName": "County Rd 18 over Mill Creek",
+     "elementId": "12",
+     "totalQty": 4200,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 1,
+      "qty": 0,
+      "defect": null,
+      "note": "No cracking noted."
+     },
+     "overrides": []
+    },
+    "note": "unsealed map cracking span 2 near north joint, 40 sf, widest 0.02 in",
+    "modelRaw": "{\"d\":\"1130\",\"cs\":2,\"q\":40,\"m\":[]}",
+    "attachments": [
+     "photo",
+     "scale"
+    ]
+   },
+   "expected": {
+    "defect": "1130",
+    "defectName": "Cracking (RC and other)",
+    "cs": 2,
+    "csLabel": "CS2",
+    "q": 40,
+    "qSource": "note",
+    "unit": "sf",
+    "modelCs": 2,
+    "measured": {
+     "cs": 2,
+     "why": "width 0.02 in → CS2"
+    },
+    "cue": {
+     "cs": 2,
+     "why": "\"map cracking\" → CS2"
+    },
+    "raised": false,
+    "reasons": [
+     "model → CS2",
+     "width 0.02 in → CS2",
+     "\"map cracking\" → CS2"
+    ],
+    "location": "span 2, north joint",
+    "measurements": [
+     {
+      "kind": "width",
+      "value": 0.02
+     },
+     {
+      "kind": "area",
+      "value": 40
+     }
+    ],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 4,
+      "key": "crack_width",
+      "label": "Crack width",
+      "present": true,
+      "reason": "cs"
+     },
+     {
+      "id": 6,
+      "key": "photo_scale",
+      "label": "Photo with scale",
+      "present": true,
+      "reason": "change"
+     }
+    ],
+    "primary": null,
+    "change": {
+     "status": "UP",
+     "fromCs": 1,
+     "year": 2024,
+     "text": "Changed since 2024: was CS1."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": true,
+      "evidenceComplete": true,
+      "noHedge": true,
+      "thresholdAgrees": true
+     },
+     "failed": 0,
+     "label": "READY"
+    }
+   }
+  },
+  {
+   "id": "C05",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0142",
+     "bridgeName": "County Rd 18 over Mill Creek",
+     "elementId": "12",
+     "totalQty": 4200,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 1,
+      "qty": 0,
+      "defect": null,
+      "note": "No cracking noted."
+     },
+     "overrides": []
+    },
+    "note": "map cracking span 2, 40 sf, widest 0.02 in, close up photo with scale",
+    "modelRaw": "{\"d\":\"1130\",\"cs\":2,\"q\":40,\"m\":[]}",
+    "attachments": []
+   },
+   "expected": {
+    "defect": "1130",
+    "defectName": "Cracking (RC and other)",
+    "cs": 2,
+    "csLabel": "CS2",
+    "q": 40,
+    "qSource": "note",
+    "unit": "sf",
+    "modelCs": 2,
+    "measured": {
+     "cs": 2,
+     "why": "width 0.02 in → CS2"
+    },
+    "cue": {
+     "cs": 2,
+     "why": "\"map cracking\" → CS2"
+    },
+    "raised": false,
+    "reasons": [
+     "model → CS2",
+     "width 0.02 in → CS2",
+     "\"map cracking\" → CS2"
+    ],
+    "location": "span 2",
+    "measurements": [
+     {
+      "kind": "width",
+      "value": 0.02
+     },
+     {
+      "kind": "area",
+      "value": 40
+     }
+    ],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 4,
+      "key": "crack_width",
+      "label": "Crack width",
+      "present": true,
+      "reason": "cs"
+     },
+     {
+      "id": 6,
+      "key": "photo_scale",
+      "label": "Photo with scale",
+      "present": true,
+      "reason": "change"
+     }
+    ],
+    "primary": null,
+    "change": {
+     "status": "UP",
+     "fromCs": 1,
+     "year": 2024,
+     "text": "Changed since 2024: was CS1."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": true,
+      "evidenceComplete": true,
+      "noHedge": true,
+      "thresholdAgrees": true
+     },
+     "failed": 0,
+     "label": "READY"
+    }
+   }
+  },
+  {
+   "id": "C33",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0142",
+     "bridgeName": "County Rd 18 over Mill Creek",
+     "elementId": "12",
+     "totalQty": 4200,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 1,
+      "qty": 0,
+      "defect": null,
+      "note": "No cracking noted."
+     },
+     "overrides": []
+    },
+    "note": "map cracking span 2, 40 sf, widest 0.02 in",
+    "modelRaw": "{\"d\":\"1130\",\"cs\":2,\"q\":40,\"m\":[]}",
+    "attachments": [
+     "photo"
+    ]
+   },
+   "expected": {
+    "defect": "1130",
+    "defectName": "Cracking (RC and other)",
+    "cs": 2,
+    "csLabel": "CS2",
+    "q": 40,
+    "qSource": "note",
+    "unit": "sf",
+    "modelCs": 2,
+    "measured": {
+     "cs": 2,
+     "why": "width 0.02 in → CS2"
+    },
+    "cue": {
+     "cs": 2,
+     "why": "\"map cracking\" → CS2"
+    },
+    "raised": false,
+    "reasons": [
+     "model → CS2",
+     "width 0.02 in → CS2",
+     "\"map cracking\" → CS2"
+    ],
+    "location": "span 2",
+    "measurements": [
+     {
+      "kind": "width",
+      "value": 0.02
+     },
+     {
+      "kind": "area",
+      "value": 40
+     }
+    ],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 4,
+      "key": "crack_width",
+      "label": "Crack width",
+      "present": true,
+      "reason": "cs"
+     },
+     {
+      "id": 6,
+      "key": "photo_scale",
+      "label": "Photo with scale",
+      "present": false,
+      "reason": "change"
+     }
+    ],
+    "primary": 6,
+    "change": {
+     "status": "UP",
+     "fromCs": 1,
+     "year": 2024,
+     "text": "Changed since 2024: was CS1."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": true,
+      "evidenceComplete": false,
+      "noHedge": true,
+      "thresholdAgrees": true
+     },
+     "failed": 1,
+     "label": "CHECK"
+    }
+   }
+  },
+  {
+   "id": "C06",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0142",
+     "bridgeName": "County Rd 18 over Mill Creek",
+     "elementId": "12",
+     "totalQty": 4200,
+     "fractureCritical": false,
+     "last": null,
+     "overrides": []
+    },
+    "note": "map cracking span 2, 40 sf, widest 0.02 in",
+    "modelRaw": "{\"d\":\"1130\",\"cs\":2,\"q\":40,\"m\":[]}",
+    "attachments": []
+   },
+   "expected": {
+    "defect": "1130",
+    "defectName": "Cracking (RC and other)",
+    "cs": 2,
+    "csLabel": "CS2",
+    "q": 40,
+    "qSource": "note",
+    "unit": "sf",
+    "modelCs": 2,
+    "measured": {
+     "cs": 2,
+     "why": "width 0.02 in → CS2"
+    },
+    "cue": {
+     "cs": 2,
+     "why": "\"map cracking\" → CS2"
+    },
+    "raised": false,
+    "reasons": [
+     "model → CS2",
+     "width 0.02 in → CS2",
+     "\"map cracking\" → CS2"
+    ],
+    "location": "span 2",
+    "measurements": [
+     {
+      "kind": "width",
+      "value": 0.02
+     },
+     {
+      "kind": "area",
+      "value": 40
+     }
+    ],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 4,
+      "key": "crack_width",
+      "label": "Crack width",
+      "present": true,
+      "reason": "cs"
+     }
+    ],
+    "primary": null,
+    "change": {
+     "status": "NEW",
+     "fromCs": null,
+     "year": null,
+     "text": "No call on record from last cycle."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": true,
+      "evidenceComplete": true,
+      "noHedge": true,
+      "thresholdAgrees": true
+     },
+     "failed": 0,
+     "label": "READY"
+    }
+   }
+  },
+  {
+   "id": "C07",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0142",
+     "bridgeName": "County Rd 18 over Mill Creek",
+     "elementId": "12",
+     "totalQty": 4200,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 1,
+      "qty": 0,
+      "defect": null,
+      "note": "No cracking noted."
+     },
+     "overrides": []
+    },
+    "note": "transverse cracks span 1, 0.08 in wide, 30 sf",
+    "modelRaw": "{\"d\":\"1130\",\"cs\":2,\"q\":30,\"m\":[]}",
+    "attachments": []
+   },
+   "expected": {
+    "defect": "1130",
+    "defectName": "Cracking (RC and other)",
+    "cs": 3,
+    "csLabel": "CS3",
+    "q": 30,
+    "qSource": "note",
+    "unit": "sf",
+    "modelCs": 2,
+    "measured": {
+     "cs": 3,
+     "why": "width 0.08 in → CS3"
+    },
+    "cue": null,
+    "raised": true,
+    "reasons": [
+     "model → CS2",
+     "width 0.08 in → CS3"
+    ],
+    "location": "span 1",
+    "measurements": [
+     {
+      "kind": "width",
+      "value": 0.08
+     },
+     {
+      "kind": "area",
+      "value": 30
+     }
+    ],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 4,
+      "key": "crack_width",
+      "label": "Crack width",
+      "present": true,
+      "reason": "cs"
+     },
+     {
+      "id": 6,
+      "key": "photo_scale",
+      "label": "Photo with scale",
+      "present": false,
+      "reason": "cs"
+     }
+    ],
+    "primary": 6,
+    "change": {
+     "status": "UP",
+     "fromCs": 1,
+     "year": 2024,
+     "text": "Changed since 2024: was CS1."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": true,
+      "evidenceComplete": false,
+      "noHedge": true,
+      "thresholdAgrees": false
+     },
+     "failed": 2,
+     "label": "NEEDS_CALL"
+    }
+   }
+  },
+  {
+   "id": "C08",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0142",
+     "bridgeName": "County Rd 18 over Mill Creek",
+     "elementId": "12",
+     "totalQty": 4200,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 1,
+      "qty": 0,
+      "defect": null,
+      "note": "No cracking noted."
+     },
+     "overrides": []
+    },
+    "note": "transverse cracks span 1, 0.005 in, 30 sf",
+    "modelRaw": "{\"d\":\"1130\",\"cs\":2,\"q\":30,\"m\":[]}",
+    "attachments": []
+   },
+   "expected": {
+    "defect": "1130",
+    "defectName": "Cracking (RC and other)",
+    "cs": 2,
+    "csLabel": "CS2",
+    "q": 30,
+    "qSource": "note",
+    "unit": "sf",
+    "modelCs": 2,
+    "measured": {
+     "cs": 1,
+     "why": "width 0.005 in → CS1"
+    },
+    "cue": null,
+    "raised": false,
+    "reasons": [
+     "model → CS2",
+     "width 0.005 in → CS1"
+    ],
+    "location": "span 1",
+    "measurements": [
+     {
+      "kind": "width",
+      "value": 0.005
+     },
+     {
+      "kind": "area",
+      "value": 30
+     }
+    ],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 4,
+      "key": "crack_width",
+      "label": "Crack width",
+      "present": true,
+      "reason": "cs"
+     },
+     {
+      "id": 6,
+      "key": "photo_scale",
+      "label": "Photo with scale",
+      "present": false,
+      "reason": "change"
+     }
+    ],
+    "primary": 6,
+    "change": {
+     "status": "UP",
+     "fromCs": 1,
+     "year": 2024,
+     "text": "Changed since 2024: was CS1."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": true,
+      "evidenceComplete": false,
+      "noHedge": true,
+      "thresholdAgrees": false
+     },
+     "failed": 2,
+     "label": "NEEDS_CALL"
+    }
+   }
+  },
+  {
+   "id": "C09",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0177",
+     "bridgeName": "SR 9 over Rail",
+     "elementId": "107",
+     "totalQty": 960,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 2,
+      "qty": 12,
+      "defect": "1000",
+      "note": "Freckled rust at bearings."
+     },
+     "overrides": []
+    },
+    "note": "rust bleeding at bearing, some section loss at bottom flange",
+    "modelRaw": null,
+    "attachments": []
+   },
+   "expected": {
+    "defect": "1000",
+    "defectName": "Corrosion (steel)",
+    "cs": 3,
+    "csLabel": "CS3",
+    "q": null,
+    "qSource": null,
+    "unit": "ft",
+    "modelCs": null,
+    "measured": null,
+    "cue": {
+     "cs": 3,
+     "why": "\"section loss\" → CS3"
+    },
+    "raised": false,
+    "reasons": [
+     "\"section loss\" → CS3"
+    ],
+    "location": "at bearing, bottom flange",
+    "measurements": [],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": false,
+      "reason": "always"
+     },
+     {
+      "id": 5,
+      "key": "remaining_thickness",
+      "label": "Remaining thickness",
+      "present": false,
+      "reason": "cs"
+     },
+     {
+      "id": 6,
+      "key": "photo_scale",
+      "label": "Photo with scale",
+      "present": false,
+      "reason": "cs"
+     }
+    ],
+    "primary": 5,
+    "change": {
+     "status": "UP",
+     "fromCs": 2,
+     "year": 2024,
+     "text": "Changed since 2024: was CS2."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": false,
+      "defectOnCard": false,
+      "evidenceComplete": false,
+      "noHedge": true,
+      "thresholdAgrees": false
+     },
+     "failed": 4,
+     "label": "NEEDS_CALL"
+    }
+   }
+  },
+  {
+   "id": "C10",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0177",
+     "bridgeName": "SR 9 over Rail",
+     "elementId": "107",
+     "totalQty": 960,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 2,
+      "qty": 12,
+      "defect": "1000",
+      "note": "Freckled rust at bearings."
+     },
+     "overrides": []
+    },
+    "note": "rust bleeding at bearing, some section loss at bottom flange",
+    "modelRaw": "{\"d\":\"1000\",\"cs\":1,\"q\":null,\"m\":[]}",
+    "attachments": []
+   },
+   "expected": {
+    "defect": "1000",
+    "defectName": "Corrosion (steel)",
+    "cs": 3,
+    "csLabel": "CS3",
+    "q": null,
+    "qSource": null,
+    "unit": "ft",
+    "modelCs": 1,
+    "measured": null,
+    "cue": {
+     "cs": 3,
+     "why": "\"section loss\" → CS3"
+    },
+    "raised": true,
+    "reasons": [
+     "model → CS1",
+     "\"section loss\" → CS3"
+    ],
+    "location": "at bearing, bottom flange",
+    "measurements": [],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": false,
+      "reason": "always"
+     },
+     {
+      "id": 5,
+      "key": "remaining_thickness",
+      "label": "Remaining thickness",
+      "present": false,
+      "reason": "cs"
+     },
+     {
+      "id": 6,
+      "key": "photo_scale",
+      "label": "Photo with scale",
+      "present": false,
+      "reason": "cs"
+     }
+    ],
+    "primary": 5,
+    "change": {
+     "status": "UP",
+     "fromCs": 2,
+     "year": 2024,
+     "text": "Changed since 2024: was CS2."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": true,
+      "evidenceComplete": false,
+      "noHedge": true,
+      "thresholdAgrees": false
+     },
+     "failed": 2,
+     "label": "NEEDS_CALL"
+    }
+   }
+  },
+  {
+   "id": "C11",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0177",
+     "bridgeName": "SR 9 over Rail",
+     "elementId": "107",
+     "totalQty": 960,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 2,
+      "qty": 12,
+      "defect": "1000",
+      "note": "Freckled rust at bearings."
+     },
+     "overrides": []
+    },
+    "note": "rust bleeding at bearing, section loss at bottom flange span 3, 6 ft, remaining thickness 0.38 in, photo with scale",
+    "modelRaw": "{\"d\":\"1000\",\"cs\":3,\"q\":6,\"m\":[]}",
+    "attachments": []
+   },
+   "expected": {
+    "defect": "1000",
+    "defectName": "Corrosion (steel)",
+    "cs": 3,
+    "csLabel": "CS3",
+    "q": 6,
+    "qSource": "note",
+    "unit": "ft",
+    "modelCs": 3,
+    "measured": null,
+    "cue": {
+     "cs": 3,
+     "why": "\"section loss\" → CS3"
+    },
+    "raised": false,
+    "reasons": [
+     "model → CS3",
+     "\"section loss\" → CS3"
+    ],
+    "location": "at bearing, bottom flange, span 3",
+    "measurements": [
+     {
+      "kind": "thickness",
+      "value": 0.38
+     },
+     {
+      "kind": "length",
+      "value": 6
+     }
+    ],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 5,
+      "key": "remaining_thickness",
+      "label": "Remaining thickness",
+      "present": true,
+      "reason": "cs"
+     },
+     {
+      "id": 6,
+      "key": "photo_scale",
+      "label": "Photo with scale",
+      "present": true,
+      "reason": "cs"
+     }
+    ],
+    "primary": null,
+    "change": {
+     "status": "UP",
+     "fromCs": 2,
+     "year": 2024,
+     "text": "Changed since 2024: was CS2."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": true,
+      "evidenceComplete": true,
+      "noHedge": true,
+      "thresholdAgrees": true
+     },
+     "failed": 0,
+     "label": "CHECK"
+    }
+   }
+  },
+  {
+   "id": "C12",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0177",
+     "bridgeName": "SR 9 over Rail",
+     "elementId": "107",
+     "totalQty": 960,
+     "fractureCritical": true,
+     "last": {
+      "year": 2024,
+      "cs": 2,
+      "qty": 12,
+      "defect": "1000",
+      "note": "Freckled rust at bearings."
+     },
+     "overrides": []
+    },
+    "note": "pack rust at bottom flange span 2, 4 ft",
+    "modelRaw": "{\"d\":\"1000\",\"cs\":3,\"q\":4,\"m\":[5]}",
+    "attachments": []
+   },
+   "expected": {
+    "defect": "1000",
+    "defectName": "Corrosion (steel)",
+    "cs": 3,
+    "csLabel": "CS3",
+    "q": 4,
+    "qSource": "note",
+    "unit": "ft",
+    "modelCs": 3,
+    "measured": null,
+    "cue": {
+     "cs": 3,
+     "why": "\"pack rust\" → CS3"
+    },
+    "raised": false,
+    "reasons": [
+     "model → CS3",
+     "\"pack rust\" → CS3"
+    ],
+    "location": "bottom flange, span 2",
+    "measurements": [
+     {
+      "kind": "length",
+      "value": 4
+     }
+    ],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 5,
+      "key": "remaining_thickness",
+      "label": "Remaining thickness",
+      "present": false,
+      "reason": "cs"
+     },
+     {
+      "id": 6,
+      "key": "photo_scale",
+      "label": "Photo with scale",
+      "present": false,
+      "reason": "cs"
+     }
+    ],
+    "primary": 5,
+    "change": {
+     "status": "UP",
+     "fromCs": 2,
+     "year": 2024,
+     "text": "Changed since 2024: was CS2."
+    },
+    "critical": true,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": true,
+      "evidenceComplete": false,
+      "noHedge": true,
+      "thresholdAgrees": true
+     },
+     "failed": 1,
+     "label": "CHECK"
+    }
+   }
+  },
+  {
+   "id": "C13",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0177",
+     "bridgeName": "SR 9 over Rail",
+     "elementId": "107",
+     "totalQty": 960,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 2,
+      "qty": 12,
+      "defect": "1000",
+      "note": "Freckled rust at bearings."
+     },
+     "overrides": []
+    },
+    "note": "freckled rust, no section loss, span 1 top flange 20 ft",
+    "modelRaw": "{\"d\":\"1000\",\"cs\":2,\"q\":20,\"m\":[]}",
+    "attachments": []
+   },
+   "expected": {
+    "defect": "1000",
+    "defectName": "Corrosion (steel)",
+    "cs": 2,
+    "csLabel": "CS2",
+    "q": 20,
+    "qSource": "note",
+    "unit": "ft",
+    "modelCs": 2,
+    "measured": null,
+    "cue": {
+     "cs": 2,
+     "why": "\"freckled rust\" → CS2"
+    },
+    "raised": false,
+    "reasons": [
+     "model → CS2",
+     "\"freckled rust\" → CS2"
+    ],
+    "location": "span 1, top flange",
+    "measurements": [
+     {
+      "kind": "length",
+      "value": 20
+     }
+    ],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": true,
+      "reason": "always"
+     }
+    ],
+    "primary": null,
+    "change": {
+     "status": "SAME",
+     "fromCs": 2,
+     "year": 2024,
+     "text": "Same as 2024 (CS2)."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": true,
+      "evidenceComplete": true,
+      "noHedge": true,
+      "thresholdAgrees": true
+     },
+     "failed": 0,
+     "label": "READY"
+    }
+   }
+  },
+  {
+   "id": "C14",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0177",
+     "bridgeName": "SR 9 over Rail",
+     "elementId": "107",
+     "totalQty": 960,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 2,
+      "qty": 12,
+      "defect": "1000",
+      "note": "Freckled rust at bearings."
+     },
+     "overrides": []
+    },
+    "note": "section loss at web span 2 warrants structural review, engineer notified, photo with scale, 3 ft",
+    "modelRaw": "{\"d\":\"1000\",\"cs\":4,\"q\":3,\"m\":[]}",
+    "attachments": []
+   },
+   "expected": {
+    "defect": "1000",
+    "defectName": "Corrosion (steel)",
+    "cs": 4,
+    "csLabel": "CS4",
+    "q": 3,
+    "qSource": "note",
+    "unit": "ft",
+    "modelCs": 4,
+    "measured": null,
+    "cue": {
+     "cs": 4,
+     "why": "\"warrants structural review\" → CS4"
+    },
+    "raised": false,
+    "reasons": [
+     "model → CS4",
+     "\"warrants structural review\" → CS4"
+    ],
+    "location": "web, span 2",
+    "measurements": [
+     {
+      "kind": "length",
+      "value": 3
+     }
+    ],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 6,
+      "key": "photo_scale",
+      "label": "Photo with scale",
+      "present": true,
+      "reason": "cs"
+     },
+     {
+      "id": 8,
+      "key": "engineer_notified",
+      "label": "Engineer notified",
+      "present": true,
+      "reason": "cs"
+     }
+    ],
+    "primary": null,
+    "change": {
+     "status": "UP",
+     "fromCs": 2,
+     "year": 2024,
+     "text": "Changed since 2024: was CS2."
+    },
+    "critical": true,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": true,
+      "evidenceComplete": true,
+      "noHedge": true,
+      "thresholdAgrees": true
+     },
+     "failed": 0,
+     "label": "CHECK"
+    }
+   }
+  },
+  {
+   "id": "C15",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0177",
+     "bridgeName": "SR 9 over Rail",
+     "elementId": "107",
+     "totalQty": 960,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 2,
+      "qty": 12,
+      "defect": "1000",
+      "note": "Freckled rust at bearings."
+     },
+     "overrides": []
+    },
+    "note": "corrosion at web, does not warrant structural review, 3 ft span 2",
+    "modelRaw": "{\"d\":\"1000\",\"cs\":2,\"q\":3,\"m\":[]}",
+    "attachments": []
+   },
+   "expected": {
+    "defect": "1000",
+    "defectName": "Corrosion (steel)",
+    "cs": 2,
+    "csLabel": "CS2",
+    "q": 3,
+    "qSource": "note",
+    "unit": "ft",
+    "modelCs": 2,
+    "measured": null,
+    "cue": null,
+    "raised": false,
+    "reasons": [
+     "model → CS2"
+    ],
+    "location": "web, span 2",
+    "measurements": [
+     {
+      "kind": "length",
+      "value": 3
+     }
+    ],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": true,
+      "reason": "always"
+     }
+    ],
+    "primary": null,
+    "change": {
+     "status": "SAME",
+     "fromCs": 2,
+     "year": 2024,
+     "text": "Same as 2024 (CS2)."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": true,
+      "evidenceComplete": true,
+      "noHedge": true,
+      "thresholdAgrees": true
+     },
+     "failed": 0,
+     "label": "READY"
+    }
+   }
+  },
+  {
+   "id": "C16",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0201",
+     "bridgeName": "Elm St over I-80",
+     "elementId": "300",
+     "totalQty": 88,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 2,
+      "qty": 88,
+      "defect": "2310",
+      "note": "Minor dripping at west joint."
+     },
+     "overrides": []
+    },
+    "note": "joint 2 leaking free flow during rain, 88 lf",
+    "modelRaw": "{\"d\":\"2310\",\"cs\":3,\"q\":88,\"m\":[]}",
+    "attachments": []
+   },
+   "expected": {
+    "defect": "2310",
+    "defectName": "Leakage (joint)",
+    "cs": 4,
+    "csLabel": "CS4",
+    "q": 88,
+    "qSource": "note",
+    "unit": "ft",
+    "modelCs": 3,
+    "measured": null,
+    "cue": {
+     "cs": 4,
+     "why": "\"free flow\" → CS4"
+    },
+    "raised": true,
+    "reasons": [
+     "model → CS3",
+     "\"free flow\" → CS4"
+    ],
+    "location": "joint 2",
+    "measurements": [
+     {
+      "kind": "length",
+      "value": 88
+     }
+    ],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 6,
+      "key": "photo_scale",
+      "label": "Photo with scale",
+      "present": false,
+      "reason": "cs"
+     }
+    ],
+    "primary": 6,
+    "change": {
+     "status": "UP",
+     "fromCs": 2,
+     "year": 2024,
+     "text": "Changed since 2024: was CS2."
+    },
+    "critical": true,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": true,
+      "evidenceComplete": false,
+      "noHedge": true,
+      "thresholdAgrees": false
+     },
+     "failed": 2,
+     "label": "NEEDS_CALL"
+    }
+   }
+  },
+  {
+   "id": "C17",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0201",
+     "bridgeName": "Elm St over I-80",
+     "elementId": "300",
+     "totalQty": 88,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 2,
+      "qty": 88,
+      "defect": "2310",
+      "note": "Minor dripping at west joint."
+     },
+     "overrides": []
+    },
+    "note": "minor dripping at joint 1, 88 ft",
+    "modelRaw": "{\"d\":\"2310\",\"cs\":2,\"q\":88,\"m\":[]}",
+    "attachments": []
+   },
+   "expected": {
+    "defect": "2310",
+    "defectName": "Leakage (joint)",
+    "cs": 2,
+    "csLabel": "CS2",
+    "q": 88,
+    "qSource": "note",
+    "unit": "ft",
+    "modelCs": 2,
+    "measured": null,
+    "cue": {
+     "cs": 2,
+     "why": "\"dripping\" → CS2"
+    },
+    "raised": false,
+    "reasons": [
+     "model → CS2",
+     "\"dripping\" → CS2"
+    ],
+    "location": "at joint 1",
+    "measurements": [
+     {
+      "kind": "length",
+      "value": 88
+     }
+    ],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": true,
+      "reason": "always"
+     }
+    ],
+    "primary": null,
+    "change": {
+     "status": "SAME",
+     "fromCs": 2,
+     "year": 2024,
+     "text": "Same as 2024 (CS2)."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": true,
+      "evidenceComplete": true,
+      "noHedge": true,
+      "thresholdAgrees": true
+     },
+     "failed": 0,
+     "label": "READY"
+    }
+   }
+  },
+  {
+   "id": "C18",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0201",
+     "bridgeName": "Elm St over I-80",
+     "elementId": "310",
+     "totalQty": 8,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 1,
+      "qty": 0,
+      "defect": null,
+      "note": "Pads in good condition."
+     },
+     "overrides": []
+    },
+    "note": "bearing 3 bulging maybe 15%, 1 each",
+    "modelRaw": "{\"d\":\"2230\",\"cs\":3,\"q\":1,\"m\":[6]}",
+    "attachments": []
+   },
+   "expected": {
+    "defect": "2230",
+    "defectName": "Bulging, splitting or tearing (elastomeric)",
+    "cs": 3,
+    "csLabel": "CS3",
+    "q": 1,
+    "qSource": "note",
+    "unit": "each",
+    "modelCs": 3,
+    "measured": {
+     "cs": 3,
+     "why": "pct 15% → CS3"
+    },
+    "cue": {
+     "cs": 2,
+     "why": "\"bulging\" → CS2"
+    },
+    "raised": false,
+    "reasons": [
+     "model → CS3",
+     "pct 15% → CS3",
+     "\"bulging\" → CS2"
+    ],
+    "location": "bearing 3",
+    "measurements": [
+     {
+      "kind": "count",
+      "value": 1
+     },
+     {
+      "kind": "pct",
+      "value": 15
+     }
+    ],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 6,
+      "key": "photo_scale",
+      "label": "Photo with scale",
+      "present": false,
+      "reason": "cs"
+     }
+    ],
+    "primary": 6,
+    "change": {
+     "status": "UP",
+     "fromCs": 1,
+     "year": 2024,
+     "text": "Changed since 2024: was CS1."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": true,
+      "evidenceComplete": false,
+      "noHedge": false,
+      "thresholdAgrees": true
+     },
+     "failed": 2,
+     "label": "NEEDS_CALL"
+    }
+   }
+  },
+  {
+   "id": "C19",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0233",
+     "bridgeName": "River Rd over Bear Creek",
+     "elementId": "205",
+     "totalQty": 6,
+     "fractureCritical": false,
+     "last": null,
+     "overrides": []
+    },
+    "note": "column 2 spall 1.5 in deep, 1 each",
+    "modelRaw": "{\"d\":\"1080\",\"cs\":2,\"q\":1,\"m\":[]}",
+    "attachments": []
+   },
+   "expected": {
+    "defect": "1080",
+    "defectName": "Delamination, spall or patched area",
+    "cs": 3,
+    "csLabel": "CS3",
+    "q": 1,
+    "qSource": "note",
+    "unit": "each",
+    "modelCs": 2,
+    "measured": {
+     "cs": 3,
+     "why": "depth 1.5 in → CS3"
+    },
+    "cue": {
+     "cs": 2,
+     "why": "\"spall\" → CS2"
+    },
+    "raised": true,
+    "reasons": [
+     "model → CS2",
+     "depth 1.5 in → CS3",
+     "\"spall\" → CS2"
+    ],
+    "location": "column 2",
+    "measurements": [
+     {
+      "kind": "depth",
+      "value": 1.5
+     },
+     {
+      "kind": "count",
+      "value": 1
+     }
+    ],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 6,
+      "key": "photo_scale",
+      "label": "Photo with scale",
+      "present": false,
+      "reason": "cs"
+     },
+     {
+      "id": 7,
+      "key": "spall_size",
+      "label": "Spall depth or diameter",
+      "present": true,
+      "reason": "cs"
+     }
+    ],
+    "primary": 6,
+    "change": {
+     "status": "NEW",
+     "fromCs": null,
+     "year": null,
+     "text": "No call on record from last cycle."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": true,
+      "evidenceComplete": false,
+      "noHedge": true,
+      "thresholdAgrees": false
+     },
+     "failed": 2,
+     "label": "NEEDS_CALL"
+    }
+   }
+  },
+  {
+   "id": "C20",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0233",
+     "bridgeName": "River Rd over Bear Creek",
+     "elementId": "215",
+     "totalQty": 120,
+     "fractureCritical": false,
+     "last": null,
+     "overrides": [
+      "District 4: sound all abutment faces with a hammer and note delaminated area in sf."
+     ]
+    },
+    "note": "spall 4 in dia, 0.5 in deep at north abutment, 2 ft",
+    "modelRaw": "{\"d\":\"1080\",\"cs\":2,\"q\":2,\"m\":[]}",
+    "attachments": []
+   },
+   "expected": {
+    "defect": "1080",
+    "defectName": "Delamination, spall or patched area",
+    "cs": 2,
+    "csLabel": "CS2",
+    "q": 2,
+    "qSource": "note",
+    "unit": "ft",
+    "modelCs": 2,
+    "measured": {
+     "cs": 2,
+     "why": "depth 0.5 in → CS2"
+    },
+    "cue": {
+     "cs": 2,
+     "why": "\"spall\" → CS2"
+    },
+    "raised": false,
+    "reasons": [
+     "model → CS2",
+     "depth 0.5 in → CS2",
+     "\"spall\" → CS2"
+    ],
+    "location": "north abutment",
+    "measurements": [
+     {
+      "kind": "depth",
+      "value": 0.5
+     },
+     {
+      "kind": "diameter",
+      "value": 4
+     },
+     {
+      "kind": "length",
+      "value": 2
+     }
+    ],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 7,
+      "key": "spall_size",
+      "label": "Spall depth or diameter",
+      "present": true,
+      "reason": "cs"
+     }
+    ],
+    "primary": null,
+    "change": {
+     "status": "NEW",
+     "fromCs": null,
+     "year": null,
+     "text": "No call on record from last cycle."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": true,
+      "evidenceComplete": true,
+      "noHedge": true,
+      "thresholdAgrees": true
+     },
+     "failed": 0,
+     "label": "READY"
+    }
+   }
+  },
+  {
+   "id": "C21",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0233",
+     "bridgeName": "River Rd over Bear Creek",
+     "elementId": "109",
+     "totalQty": 600,
+     "fractureCritical": false,
+     "last": null,
+     "overrides": []
+    },
+    "note": "girder 3 flexural crack 0.012 in wide, 2 ft, span 1",
+    "modelRaw": "{\"d\":\"1110\",\"cs\":2,\"q\":2,\"m\":[]}",
+    "attachments": []
+   },
+   "expected": {
+    "defect": "1110",
+    "defectName": "Cracking (prestressed concrete)",
+    "cs": 3,
+    "csLabel": "CS3",
+    "q": 2,
+    "qSource": "note",
+    "unit": "ft",
+    "modelCs": 2,
+    "measured": {
+     "cs": 3,
+     "why": "width 0.012 in → CS3"
+    },
+    "cue": null,
+    "raised": true,
+    "reasons": [
+     "model → CS2",
+     "width 0.012 in → CS3"
+    ],
+    "location": "girder 3, span 1",
+    "measurements": [
+     {
+      "kind": "width",
+      "value": 0.012
+     },
+     {
+      "kind": "length",
+      "value": 2
+     }
+    ],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 4,
+      "key": "crack_width",
+      "label": "Crack width",
+      "present": true,
+      "reason": "cs"
+     },
+     {
+      "id": 6,
+      "key": "photo_scale",
+      "label": "Photo with scale",
+      "present": false,
+      "reason": "cs"
+     }
+    ],
+    "primary": 6,
+    "change": {
+     "status": "NEW",
+     "fromCs": null,
+     "year": null,
+     "text": "No call on record from last cycle."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": true,
+      "evidenceComplete": false,
+      "noHedge": true,
+      "thresholdAgrees": false
+     },
+     "failed": 2,
+     "label": "NEEDS_CALL"
+    }
+   }
+  },
+  {
+   "id": "C22",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0142",
+     "bridgeName": "County Rd 18 over Mill Creek",
+     "elementId": "12",
+     "totalQty": 4200,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 1,
+      "qty": 0,
+      "defect": null,
+      "note": "No cracking noted."
+     },
+     "overrides": []
+    },
+    "note": "map cracking span 2, 40 sf",
+    "modelRaw": "the answer is CS2",
+    "attachments": []
+   },
+   "expected": {
+    "defect": "1130",
+    "defectName": "Cracking (RC and other)",
+    "cs": 2,
+    "csLabel": "CS2",
+    "q": 40,
+    "qSource": "note",
+    "unit": "sf",
+    "modelCs": null,
+    "measured": null,
+    "cue": {
+     "cs": 2,
+     "why": "\"map cracking\" → CS2"
+    },
+    "raised": false,
+    "reasons": [
+     "\"map cracking\" → CS2"
+    ],
+    "location": "span 2",
+    "measurements": [
+     {
+      "kind": "area",
+      "value": 40
+     }
+    ],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 4,
+      "key": "crack_width",
+      "label": "Crack width",
+      "present": false,
+      "reason": "cs"
+     },
+     {
+      "id": 6,
+      "key": "photo_scale",
+      "label": "Photo with scale",
+      "present": false,
+      "reason": "change"
+     }
+    ],
+    "primary": 4,
+    "change": {
+     "status": "UP",
+     "fromCs": 1,
+     "year": 2024,
+     "text": "Changed since 2024: was CS1."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": false,
+      "defectOnCard": false,
+      "evidenceComplete": false,
+      "noHedge": true,
+      "thresholdAgrees": false
+     },
+     "failed": 4,
+     "label": "NEEDS_CALL"
+    }
+   }
+  },
+  {
+   "id": "C23",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0142",
+     "bridgeName": "County Rd 18 over Mill Creek",
+     "elementId": "12",
+     "totalQty": 4200,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 1,
+      "qty": 0,
+      "defect": null,
+      "note": "No cracking noted."
+     },
+     "overrides": []
+    },
+    "note": "map cracking span 2, 40 sf",
+    "modelRaw": "{\"d\":\"9999\",\"cs\":2,\"q\":40,\"m\":[]}",
+    "attachments": []
+   },
+   "expected": {
+    "defect": "1130",
+    "defectName": "Cracking (RC and other)",
+    "cs": 2,
+    "csLabel": "CS2",
+    "q": 40,
+    "qSource": "note",
+    "unit": "sf",
+    "modelCs": 2,
+    "measured": null,
+    "cue": {
+     "cs": 2,
+     "why": "\"map cracking\" → CS2"
+    },
+    "raised": false,
+    "reasons": [
+     "model → CS2",
+     "\"map cracking\" → CS2"
+    ],
+    "location": "span 2",
+    "measurements": [
+     {
+      "kind": "area",
+      "value": 40
+     }
+    ],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 4,
+      "key": "crack_width",
+      "label": "Crack width",
+      "present": false,
+      "reason": "cs"
+     },
+     {
+      "id": 6,
+      "key": "photo_scale",
+      "label": "Photo with scale",
+      "present": false,
+      "reason": "change"
+     }
+    ],
+    "primary": 4,
+    "change": {
+     "status": "UP",
+     "fromCs": 1,
+     "year": 2024,
+     "text": "Changed since 2024: was CS1."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": false,
+      "evidenceComplete": false,
+      "noHedge": true,
+      "thresholdAgrees": true
+     },
+     "failed": 2,
+     "label": "NEEDS_CALL"
+    }
+   }
+  },
+  {
+   "id": "C24",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0142",
+     "bridgeName": "County Rd 18 over Mill Creek",
+     "elementId": "12",
+     "totalQty": 4200,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 1,
+      "qty": 0,
+      "defect": null,
+      "note": "No cracking noted."
+     },
+     "overrides": []
+    },
+    "note": "all good, nothing to report",
+    "modelRaw": "{\"d\":\"0\",\"cs\":1,\"q\":null,\"m\":[]}",
+    "attachments": []
+   },
+   "expected": {
+    "defect": null,
+    "defectName": null,
+    "cs": null,
+    "csLabel": null,
+    "q": null,
+    "qSource": null,
+    "unit": "sf",
+    "modelCs": 1,
+    "measured": null,
+    "cue": null,
+    "raised": false,
+    "reasons": [
+     "model → CS1"
+    ],
+    "location": null,
+    "measurements": [],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": false,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": false,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": false,
+      "reason": "always"
+     }
+    ],
+    "primary": 1,
+    "change": {
+     "status": "SAME",
+     "fromCs": 1,
+     "year": 2024,
+     "text": "Same as 2024 (CS1)."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": false,
+      "evidenceComplete": false,
+      "noHedge": true,
+      "thresholdAgrees": true
+     },
+     "failed": 2,
+     "label": "NEEDS_CALL"
+    }
+   }
+  },
+  {
+   "id": "C25",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0142",
+     "bridgeName": "County Rd 18 over Mill Creek",
+     "elementId": "12",
+     "totalQty": 4200,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 1,
+      "qty": 0,
+      "defect": null,
+      "note": "No cracking noted."
+     },
+     "overrides": []
+    },
+    "note": "efflorescence with rust staining at span 3 soffit, 10 sf",
+    "modelRaw": "{\"d\":\"1120\",\"cs\":3,\"q\":10,\"m\":[6]}",
+    "attachments": []
+   },
+   "expected": {
+    "defect": "1120",
+    "defectName": "Efflorescence or rust staining",
+    "cs": 3,
+    "csLabel": "CS3",
+    "q": 10,
+    "qSource": "note",
+    "unit": "sf",
+    "modelCs": 3,
+    "measured": null,
+    "cue": {
+     "cs": 3,
+     "why": "\"rust staining\" → CS3"
+    },
+    "raised": false,
+    "reasons": [
+     "model → CS3",
+     "\"rust staining\" → CS3"
+    ],
+    "location": "span 3, soffit",
+    "measurements": [
+     {
+      "kind": "area",
+      "value": 10
+     }
+    ],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 6,
+      "key": "photo_scale",
+      "label": "Photo with scale",
+      "present": false,
+      "reason": "cs"
+     }
+    ],
+    "primary": 6,
+    "change": {
+     "status": "UP",
+     "fromCs": 1,
+     "year": 2024,
+     "text": "Changed since 2024: was CS1."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": true,
+      "evidenceComplete": false,
+      "noHedge": true,
+      "thresholdAgrees": true
+     },
+     "failed": 1,
+     "label": "CHECK"
+    }
+   }
+  },
+  {
+   "id": "C26",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0142",
+     "bridgeName": "County Rd 18 over Mill Creek",
+     "elementId": "12",
+     "totalQty": 4200,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 1,
+      "qty": 0,
+      "defect": null,
+      "note": "No cracking noted."
+     },
+     "overrides": []
+    },
+    "note": "exposed rebar without measurable section loss, span 1, 2 sf",
+    "modelRaw": "{\"d\":\"1090\",\"cs\":2,\"q\":2,\"m\":[]}",
+    "attachments": []
+   },
+   "expected": {
+    "defect": "1090",
+    "defectName": "Exposed rebar",
+    "cs": 2,
+    "csLabel": "CS2",
+    "q": 2,
+    "qSource": "note",
+    "unit": "sf",
+    "modelCs": 2,
+    "measured": null,
+    "cue": {
+     "cs": 2,
+     "why": "\"exposed rebar\" → CS2"
+    },
+    "raised": false,
+    "reasons": [
+     "model → CS2",
+     "\"exposed rebar\" → CS2"
+    ],
+    "location": "span 1",
+    "measurements": [
+     {
+      "kind": "area",
+      "value": 2
+     }
+    ],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 6,
+      "key": "photo_scale",
+      "label": "Photo with scale",
+      "present": false,
+      "reason": "change"
+     }
+    ],
+    "primary": 6,
+    "change": {
+     "status": "UP",
+     "fromCs": 1,
+     "year": 2024,
+     "text": "Changed since 2024: was CS1."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": true,
+      "evidenceComplete": false,
+      "noHedge": true,
+      "thresholdAgrees": true
+     },
+     "failed": 1,
+     "label": "CHECK"
+    }
+   }
+  },
+  {
+   "id": "C27",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0142",
+     "bridgeName": "County Rd 18 over Mill Creek",
+     "elementId": "12",
+     "totalQty": 4200,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 1,
+      "qty": 0,
+      "defect": null,
+      "note": "No cracking noted."
+     },
+     "overrides": []
+    },
+    "note": "map cracking span 2, 2% of deck",
+    "modelRaw": "{\"d\":\"1130\",\"cs\":2,\"q\":null,\"m\":[4]}",
+    "attachments": []
+   },
+   "expected": {
+    "defect": "1130",
+    "defectName": "Cracking (RC and other)",
+    "cs": 2,
+    "csLabel": "CS2",
+    "q": 84,
+    "qSource": "note",
+    "unit": "sf",
+    "modelCs": 2,
+    "measured": null,
+    "cue": {
+     "cs": 2,
+     "why": "\"map cracking\" → CS2"
+    },
+    "raised": false,
+    "reasons": [
+     "model → CS2",
+     "\"map cracking\" → CS2"
+    ],
+    "location": "span 2",
+    "measurements": [
+     {
+      "kind": "pct",
+      "value": 2
+     }
+    ],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 4,
+      "key": "crack_width",
+      "label": "Crack width",
+      "present": false,
+      "reason": "cs"
+     },
+     {
+      "id": 6,
+      "key": "photo_scale",
+      "label": "Photo with scale",
+      "present": false,
+      "reason": "change"
+     }
+    ],
+    "primary": 4,
+    "change": {
+     "status": "UP",
+     "fromCs": 1,
+     "year": 2024,
+     "text": "Changed since 2024: was CS1."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": true,
+      "evidenceComplete": false,
+      "noHedge": true,
+      "thresholdAgrees": true
+     },
+     "failed": 1,
+     "label": "CHECK"
+    }
+   }
+  },
+  {
+   "id": "C28",
+   "input": {
+    "pack": "nspire",
+    "card": {
+     "structureId": "Unit 4B",
+     "bridgeName": "Building 12",
+     "elementId": "OUTLET",
+     "totalQty": 6,
+     "fractureCritical": false,
+     "last": null,
+     "overrides": []
+    },
+    "note": "outlet by tub cover missing, wires showing",
+    "modelRaw": "{\"d\":\"EC1\",\"cs\":4,\"q\":1,\"m\":[4,6]}",
+    "attachments": []
+   },
+   "expected": {
+    "defect": "EC1",
+    "defectName": "Exposed electrical conductor",
+    "cs": 4,
+    "csLabel": "Life-threatening",
+    "q": 1,
+    "qSource": "model",
+    "unit": "each",
+    "modelCs": 4,
+    "measured": null,
+    "cue": {
+     "cs": 4,
+     "why": "\"wires showing\" → Life-threatening"
+    },
+    "raised": false,
+    "reasons": [
+     "model → Life-threatening",
+     "\"wires showing\" → Life-threatening"
+    ],
+    "location": "by tub",
+    "measurements": [],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Deficiency",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 4,
+      "key": "photo",
+      "label": "Photo",
+      "present": false,
+      "reason": "cs"
+     },
+     {
+      "id": 6,
+      "key": "owner_notified",
+      "label": "Owner notified",
+      "present": false,
+      "reason": "cs"
+     }
+    ],
+    "primary": 6,
+    "change": {
+     "status": "NEW",
+     "fromCs": null,
+     "year": null,
+     "text": "No call on record from last cycle."
+    },
+    "critical": true,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": true,
+      "evidenceComplete": false,
+      "noHedge": true,
+      "thresholdAgrees": true
+     },
+     "failed": 1,
+     "label": "CHECK"
+    }
+   }
+  },
+  {
+   "id": "C29",
+   "input": {
+    "pack": "nspire",
+    "card": {
+     "structureId": "Unit 4B",
+     "bridgeName": "Building 12",
+     "elementId": "OUTLET",
+     "totalQty": 6,
+     "fractureCritical": false,
+     "last": null,
+     "overrides": []
+    },
+    "note": "outlet by tub cover missing, wires showing, photo taken, owner notified",
+    "modelRaw": "{\"d\":\"EC1\",\"cs\":2,\"q\":null,\"m\":[]}",
+    "attachments": []
+   },
+   "expected": {
+    "defect": "EC1",
+    "defectName": "Exposed electrical conductor",
+    "cs": 4,
+    "csLabel": "Life-threatening",
+    "q": null,
+    "qSource": null,
+    "unit": "each",
+    "modelCs": 2,
+    "measured": null,
+    "cue": {
+     "cs": 4,
+     "why": "\"wires showing\" → Life-threatening"
+    },
+    "raised": true,
+    "reasons": [
+     "model → Moderate",
+     "\"wires showing\" → Life-threatening"
+    ],
+    "location": "by tub",
+    "measurements": [],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Deficiency",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 4,
+      "key": "photo",
+      "label": "Photo",
+      "present": true,
+      "reason": "cs"
+     },
+     {
+      "id": 6,
+      "key": "owner_notified",
+      "label": "Owner notified",
+      "present": true,
+      "reason": "cs"
+     }
+    ],
+    "primary": null,
+    "change": {
+     "status": "NEW",
+     "fromCs": null,
+     "year": null,
+     "text": "No call on record from last cycle."
+    },
+    "critical": true,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": true,
+      "evidenceComplete": true,
+      "noHedge": true,
+      "thresholdAgrees": false
+     },
+     "failed": 1,
+     "label": "CHECK"
+    }
+   }
+  },
+  {
+   "id": "C30",
+   "input": {
+    "pack": "nspire",
+    "card": {
+     "structureId": "Unit 4B",
+     "bridgeName": "Building 12",
+     "elementId": "MOLD",
+     "totalQty": 60,
+     "fractureCritical": false,
+     "last": null,
+     "overrides": []
+    },
+    "note": "mold on ceiling over tub about 12 sq ft",
+    "modelRaw": "{\"d\":\"ML1\",\"cs\":2,\"q\":12,\"m\":[]}",
+    "attachments": []
+   },
+   "expected": {
+    "defect": "ML1",
+    "defectName": "Mold-like substance",
+    "cs": 3,
+    "csLabel": "Severe",
+    "q": 12,
+    "qSource": "note",
+    "unit": "sf",
+    "modelCs": 2,
+    "measured": {
+     "cs": 3,
+     "why": "area 12 sf → Severe"
+    },
+    "cue": null,
+    "raised": true,
+    "reasons": [
+     "model → Moderate",
+     "area 12 sf → Severe"
+    ],
+    "location": "over tub",
+    "measurements": [
+     {
+      "kind": "area",
+      "value": 12
+     }
+    ],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Deficiency",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Size or count",
+      "present": true,
+      "reason": "cs"
+     },
+     {
+      "id": 4,
+      "key": "photo",
+      "label": "Photo",
+      "present": false,
+      "reason": "cs"
+     }
+    ],
+    "primary": 4,
+    "change": {
+     "status": "NEW",
+     "fromCs": null,
+     "year": null,
+     "text": "No call on record from last cycle."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": true,
+      "evidenceComplete": false,
+      "noHedge": true,
+      "thresholdAgrees": false
+     },
+     "failed": 2,
+     "label": "NEEDS_CALL"
+    }
+   }
+  },
+  {
+   "id": "C31",
+   "input": {
+    "pack": "nspire",
+    "card": {
+     "structureId": "Unit 4B",
+     "bridgeName": "Building 12",
+     "elementId": "GFCI",
+     "totalQty": 2,
+     "fractureCritical": false,
+     "last": null,
+     "overrides": []
+    },
+    "note": "gfci by sink did not trip",
+    "modelRaw": null,
+    "attachments": []
+   },
+   "expected": {
+    "defect": "GF1",
+    "defectName": "GFCI missing or does not trip",
+    "cs": 3,
+    "csLabel": "Severe",
+    "q": null,
+    "qSource": null,
+    "unit": "each",
+    "modelCs": null,
+    "measured": null,
+    "cue": {
+     "cs": 3,
+     "why": "\"did not trip\" → Severe"
+    },
+    "raised": false,
+    "reasons": [
+     "\"did not trip\" → Severe"
+    ],
+    "location": "by sink",
+    "measurements": [],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Deficiency",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 4,
+      "key": "photo",
+      "label": "Photo",
+      "present": false,
+      "reason": "cs"
+     },
+     {
+      "id": 5,
+      "key": "gfci_tested",
+      "label": "GFCI tested",
+      "present": false,
+      "reason": "cs"
+     }
+    ],
+    "primary": 4,
+    "change": {
+     "status": "NEW",
+     "fromCs": null,
+     "year": null,
+     "text": "No call on record from last cycle."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": false,
+      "defectOnCard": false,
+      "evidenceComplete": false,
+      "noHedge": true,
+      "thresholdAgrees": false
+     },
+     "failed": 4,
+     "label": "NEEDS_CALL"
+    }
+   }
+  },
+  {
+   "id": "C32",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0142",
+     "bridgeName": "County Rd 18 over Mill Creek",
+     "elementId": "12",
+     "totalQty": 4200,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 1,
+      "qty": 0,
+      "defect": null,
+      "note": "No cracking noted."
+     },
+     "overrides": []
+    },
+    "note": "map cracking, 40 sf, 0.02 in, near north joint",
+    "modelRaw": "```json\n{\"d\":1130,\"cs\":2,\"q\":40,\"m\":[]}\n```",
+    "attachments": []
+   },
+   "expected": {
+    "defect": "1130",
+    "defectName": "Cracking (RC and other)",
+    "cs": 2,
+    "csLabel": "CS2",
+    "q": 40,
+    "qSource": "note",
+    "unit": "sf",
+    "modelCs": 2,
+    "measured": {
+     "cs": 2,
+     "why": "width 0.02 in → CS2"
+    },
+    "cue": {
+     "cs": 2,
+     "why": "\"map cracking\" → CS2"
+    },
+    "raised": false,
+    "reasons": [
+     "model → CS2",
+     "width 0.02 in → CS2",
+     "\"map cracking\" → CS2"
+    ],
+    "location": "north joint",
+    "measurements": [
+     {
+      "kind": "width",
+      "value": 0.02
+     },
+     {
+      "kind": "area",
+      "value": 40
+     }
+    ],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 4,
+      "key": "crack_width",
+      "label": "Crack width",
+      "present": true,
+      "reason": "cs"
+     },
+     {
+      "id": 6,
+      "key": "photo_scale",
+      "label": "Photo with scale",
+      "present": false,
+      "reason": "change"
+     }
+    ],
+    "primary": 6,
+    "change": {
+     "status": "UP",
+     "fromCs": 1,
+     "year": 2024,
+     "text": "Changed since 2024: was CS1."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": true,
+      "evidenceComplete": false,
+      "noHedge": true,
+      "thresholdAgrees": true
+     },
+     "failed": 1,
+     "label": "CHECK"
+    }
+   }
+  }
+ ]
+}

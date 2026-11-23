@@ -1,65 +1,51 @@
-import { FEWSHOT, SPEC } from "./spec";
-import { RULES, compactRuleLine } from "./rules";
-import { estimateTokens, planBudget, type BudgetResult } from "./budget";
-import { matchComponents } from "./components";
-import { guard, type GuardResult } from "./guard";
-import type { Comp, ContextHeader, FindingsDoc } from "./types";
-import structureTpl from "../../../spec/prompts/structure.txt?raw";
+import { BUDGET, PROMPTS, SPEC, pack, defectOf } from "./spec";
+import { cardText, type Card } from "./card";
+import { estimateTokens, overBudget, totalTokens, type BudgetResult } from "./budget";
+import { parseEvidence } from "./evidence";
+import { matchDefects, measuredCs, cueCs } from "./call";
+import { findPositive } from "./text";
 
-export interface CompanyRule { id: string; component: Comp; pattern: string; correctedClass: string; ruleId: string; reason: string }
-export interface Example { id: string; context: string; note: string; output: FindingsDoc }
+export interface BuiltCallPrompt { text: string; card: Card; budget: BudgetResult; promptVersion: string }
 
-export function contextLine(c: ContextHeader): string {
-  const hz = c.occupancyHazard.replace("_", " hazard ").replace(/^(light|storage)$/, "$1 hazard");
-  return `${c.systemType} system, ${hz.includes("hazard") ? hz : hz + " hazard"}, ${c.sprinklered === "full" ? "fully" : "partially"} sprinklered`;
-}
-export function exampleText(e: Example): string { return `NOTE: ${e.note}\nCONTEXT: ${e.context}\nJSON: ${JSON.stringify(e.output)}`; }
-export function companyRuleLine(r: CompanyRule): string { return `- "${r.pattern}" -> ${r.ruleId} (${r.correctedClass}): ${r.reason}`; }
-
-function rankByComponents<T>(items: T[], comps: (t: T) => string[], matched: string[]): T[] {
-  return items.map((t, i) => ({ t, i, s: [...new Set(comps(t))].filter((c) => matched.includes(c)).length }))
-    .sort((a, b) => b.s - a.s || a.i - b.i).map((x) => x.t);
+/** Defects the note mentions (keyword or cue); all if none. */
+export function compactDefects(card: Card, note: string): Card {
+  const p = pack(card.pack);
+  const ev = parseEvidence(note);
+  const ids = card.defects.map((d) => d.id);
+  const hit = new Set(matchDefects(p, ids, ev.tokens).map((h) => h.id));
+  for (const id of ids) { const d = defectOf(p, id); if (d && findPositive(ev.tokens, d.cues.map((c) => c.phrase)).length) hit.add(id); }
+  return hit.size ? { ...card, defects: card.defects.filter((d) => hit.has(d.id)) } : card;
 }
 
-export interface BuiltPrompt { text: string; budget: BudgetResult; matched: Comp[]; guard: GuardResult; ruleIds: string[]; fewshotIds: string[]; companyIds: string[]; promptVersion: string }
-
-/** Assemble the on-device structuring prompt within the token budget (sections 5.2, 7.5). */
-export function buildStructurePrompt(note: string, ctx: ContextHeader, company: CompanyRule[] = [], g?: GuardResult): BuiltPrompt {
-  const gr = g ?? guard(note);
-  const matched = matchComponents(note, gr);
-  const examples = rankByComponents(FEWSHOT.examples as Example[], (e) => e.output.f.length ? e.output.f.map((f) => f.comp) : ["other"], matched);
-  const comp = rankByComponents(company, (r) => [r.component], matched);
-  const ruleLines = RULES.map(compactRuleLine);
-  const ctxText = contextLine(ctx);
-  const system = structureTpl.split("RULES (id|class")[0];
-  const budget = planBudget({
-    system: estimateTokens(system), context: estimateTokens(ctxText), note: estimateTokens(note),
-    rules: RULES.map((r, i) => ({ tokens: estimateTokens(ruleLines[i] + "\n"), component: r.component, class: r.class })),
-    company: comp.map((r) => estimateTokens(companyRuleLine(r) + "\n")),
-    fewshot: examples.map((e) => estimateTokens(exampleText(e) + "\n")),
-    matchedComponents: matched,
-  });
-  const keptRules = budget.rulesKept.map((i) => RULES[i]);
-  const keptCompany = comp.slice(0, budget.companyKept);
-  const keptExamples = examples.slice(0, budget.fewshotKept);
-  const text = structureTpl
-    .replace("{{RULES}}", () => keptRules.map(compactRuleLine).join("\n"))
-    .replace("{{COMPANY_RULES}}", () => keptCompany.length ? "COMPANY RULES (a senior tech set these; follow them):\n" + keptCompany.map(companyRuleLine).join("\n") : "")
-    .replace("{{FEWSHOT}}", () => keptExamples.map(exampleText).join("\n"))
-    .replace("{{CONTEXT}}", () => ctxText)
-    .replace("{{NOTE}}", () => note);
-  return { text, budget, matched, guard: gr, ruleIds: keptRules.map((r) => r.id), fewshotIds: keptExamples.map((e) => e.id), companyIds: keptCompany.map((r) => r.id), promptVersion: SPEC.promptVersion };
+/** Keep CS cells at and around the state the numbers or words point to (default CS2). */
+export function compactCells(card: Card, note: string): Card {
+  const p = pack(card.pack);
+  const ev = parseEvidence(note);
+  return { ...card, defects: card.defects.map((cd) => {
+    const d = defectOf(p, cd.id)!;
+    const t = Math.max(measuredCs(p, d, ev.measurements)?.cs ?? 0, cueCs(p, d, ev.tokens)?.cs ?? 0) || 2;
+    const cells: Record<string, string> = {};
+    for (const k of Object.keys(cd.cells)) if (Math.abs(Number(k) - t) <= 1) cells[k] = cd.cells[k];
+    return { ...cd, cells };
+  }) };
 }
 
-/** Split a note at sentence boundaries into parts that each fit maxTokens. */
-export function splitNote(note: string, maxTokens = 400): string[] {
-  const parts = note.split(/(?<=[.;!?\n])/).map((s) => s.trim()).filter(Boolean);
-  const out: string[] = [];
-  let cur = "";
-  for (const p of parts) {
-    const next = cur ? cur + " " + p : p;
-    if (cur && estimateTokens(next) > maxTokens) { out.push(cur); cur = p; } else cur = next;
-  }
-  if (cur) out.push(cur);
-  return out;
+const fill = (card: Card, note: string) => PROMPTS.call.replace("{{CARD}}", () => cardText(card)).replace("{{NOTE}}", () => note);
+
+/** On-device call prompt within the 4,096-token budget (budget.json). */
+export function buildCallPrompt(card0: Card, note: string): BuiltCallPrompt {
+  const system = estimateTokens(PROMPTS.call.replace("{{CARD}}", "").replace("{{NOTE}}", ""));
+  const noteT = estimateTokens(note);
+  const steps: string[] = [];
+  let card = card0;
+  const res = (status: BudgetResult["status"]): BuiltCallPrompt => {
+    const c = estimateTokens(cardText(card));
+    return { text: status === "OK" ? fill(card, note) : "", card, budget: { status, total: totalTokens(system, c, noteT), card: c, steps }, promptVersion: SPEC.promptVersion };
+  };
+  if (system > BUDGET.caps.system) return res("CONFIG_ERROR");
+  if (noteT > BUDGET.caps.note) return res("NOTE_TOO_LONG");
+  if (overBudget(system, estimateTokens(cardText(card)), noteT)) { card = compactDefects(card, note); steps.push("defects"); }
+  if (overBudget(system, estimateTokens(cardText(card)), noteT)) { card = compactCells(card, note); steps.push("cells"); }
+  if (overBudget(system, estimateTokens(cardText(card)), noteT)) return res("CONFIG_ERROR");
+  return res("OK");
 }

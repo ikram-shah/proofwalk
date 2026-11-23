@@ -1,27 +1,15 @@
-import { GUARD } from "./spec";
+import { EVIDENCE } from "./spec";
 
-/** Lowercase, apply guard preReplace pairs, return the string. */
+/** Lowercase, apply evidence preReplace pairs in order. */
 export function preNormalize(s: string): string {
   let t = s.toLowerCase();
-  for (const [from, to] of GUARD.preReplace as [string, string][]) t = t.split(from).join(to);
+  for (const [from, to] of EVIDENCE.preReplace as [string, string][]) t = t.split(from).join(to);
   return t;
 }
 
-/** Split on [^a-z0-9']+, strip edge apostrophes, drop empties. No token map. */
+/** Split on [^a-z0-9']+, strip edge apostrophes, drop empties. */
 export function rawTokens(s: string): string[] {
   return s.split(/[^a-z0-9']+/).map((t) => t.replace(/^'+|'+$/g, "")).filter((t) => t.length > 0);
-}
-
-/** rawTokens plus the guard token map (expansions split on spaces). */
-export function tokens(s: string): string[] {
-  const map = GUARD.tokenMap as Record<string, string>;
-  const out: string[] = [];
-  for (const t of rawTokens(s)) {
-    const m = Object.prototype.hasOwnProperty.call(map, t) ? map[t] : undefined;
-    if (m !== undefined) out.push(...m.split(" "));
-    else out.push(t);
-  }
-  return out;
 }
 
 export interface PhraseMatch { start: number; len: number; phrase: string }
@@ -30,7 +18,8 @@ export interface PhraseMatch { start: number; len: number; phrase: string }
 export function findPhrases(toks: string[], phrases: string[]): PhraseMatch[] {
   const res: PhraseMatch[] = [];
   for (const p of phrases) {
-    const pt = p.split(" ");
+    const pt = rawTokens(p);
+    if (!pt.length) continue;
     for (let i = 0; i + pt.length <= toks.length; i++) {
       let ok = true;
       for (let j = 0; j < pt.length; j++) if (toks[i + j] !== pt[j]) { ok = false; break; }
@@ -41,13 +30,24 @@ export function findPhrases(toks: string[], phrases: string[]): PhraseMatch[] {
   return res;
 }
 
-/** Split a pre-normalized string into sentences on any of the given characters. */
-export function splitSentences(s: string, chars: string): string[] {
-  const out: string[] = [];
-  let cur = "";
-  for (const ch of s) {
-    if (chars.includes(ch)) { out.push(cur); cur = ""; } else cur += ch;
-  }
-  out.push(cur);
-  return out;
+/** A match is negated if one of the three tokens before it is a negator. */
+export function isNegated(toks: string[], start: number): boolean {
+  const neg = EVIDENCE.negators as string[];
+  for (let k = 1; k <= 3; k++) if (start - k >= 0 && neg.includes(toks[start - k])) return true;
+  return false;
 }
+
+/** Non-negated matches only. */
+export function findPositive(toks: string[], phrases: string[]): PhraseMatch[] {
+  return findPhrases(toks, phrases).filter((m) => !isNegated(toks, m.start));
+}
+
+/** Number to text, at most 4 decimals, no trailing zeros. Identical on every platform. */
+export function fmt(v: number): string {
+  const n = Math.round(Math.abs(v) * 10000);
+  const sign = v < 0 && n > 0 ? "-" : "";
+  const ip = Math.floor(n / 10000), fp = n % 10000;
+  if (fp === 0) return sign + ip;
+  return sign + ip + "." + String(fp).padStart(4, "0").replace(/0+$/, "");
+}
+export function round4(v: number): number { return Math.round(v * 10000) / 10000; }

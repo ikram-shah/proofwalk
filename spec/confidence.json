@@ -11,7 +11,7 @@
     "defectOnCard: the model's defect id is one of the card's defects.",
     "evidenceComplete: every required checklist item is present.",
     "noHedge: the note has no hedge char, word phrase (token match) or token prefix.",
-    "thresholdAgrees: no measurement band applies, or the model's CS equals the measured CS.",
+    "thresholdAgrees: a model answered, code did not raise its CS (measured band or severity word), and when a band applies the model CS equals the measured CS.",
     "label NEEDS_CALL if schemaValid is false or 2+ checks fail.",
     "else CHECK if exactly 1 check fails, or final CS >= 3, or the call is critical.",
     "else READY. Every call is re-checked by the cloud after sync whatever its label."

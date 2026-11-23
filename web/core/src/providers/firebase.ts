@@ -4,11 +4,11 @@ import type { FirebaseApp } from "firebase/app";
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode as FbMode, InferenceSource, type GenerativeModel } from "firebase/ai";
 import { estimateUtf8 } from "./bytes";
 import { SCHEMA_ONDEVICE } from "../spec";
+import type { MaskedText } from "../mask";
+import type { CloudKind, ImagePart, InferenceMode, InferenceProvider, InferenceResult } from "./types";
 
 // Chrome on-device structured output: constrain to the compact schema (without $schema/$id/title).
 const { $schema: _s, $id: _i, title: _t, ...ON_DEVICE_SCHEMA } = SCHEMA_ONDEVICE as Record<string, unknown>;
-import type { MaskedText } from "../mask";
-import type { InferenceMode, InferenceProvider, InferenceResult, ReviewKind } from "./types";
 
 export interface FirebaseProviderConfig {
   app: FirebaseApp;
@@ -39,30 +39,28 @@ export class FirebaseHybridProvider implements InferenceProvider {
     });
   }
 
-  private async call(model: GenerativeModel, prompt: string, fallbackModelName: string): Promise<InferenceResult> {
+  private async run(model: GenerativeModel, prompt: string, fallbackModelName: string, image?: ImagePart | null): Promise<InferenceResult> {
     const t0 = performance.now();
-    const res = await model.generateContent(prompt);
+    const res = await model.generateContent(image ? [prompt, { inlineData: { mimeType: image.mimeType, data: image.base64 } } as never] : prompt);
     const latencyMs = Math.round(performance.now() - t0);
     const r = res.response;
     const onDevice = r.inferenceSource === InferenceSource.ON_DEVICE;
-    // Provenance comes from the SDK response (D8): inferenceSource, and modelVersion when the cloud sends it.
+    // Provenance comes from the SDK response: inferenceSource, and modelVersion when the cloud sends it.
     const modelVersion = (r as unknown as { modelVersion?: string }).modelVersion;
     return {
-      json: r.text(),
-      source: onDevice ? "ON_DEVICE" : "IN_CLOUD",
+      json: r.text(), source: onDevice ? "ON_DEVICE" : "IN_CLOUD",
       modelId: onDevice ? "chrome-built-in-language-model" : modelVersion ?? fallbackModelName,
-      latencyMs,
-      bytesSent: onDevice ? 0 : estimateUtf8(prompt),
-      providerName: "FIREBASE",
+      latencyMs, bytesSent: onDevice ? 0 : estimateUtf8(prompt) + (image ? image.base64.length : 0), providerName: "FIREBASE",
     };
   }
 
-  async structure(prompt: string, _note: string, mode: InferenceMode): Promise<InferenceResult> {
-    return this.call(this.model(mode, this.cfg.routineModel, this.cfg.maxOutputTokens, true), prompt, this.cfg.routineModel);
+  async call(prompt: string, _note: string, mode: InferenceMode): Promise<InferenceResult> {
+    return this.run(this.model(mode, this.cfg.routineModel, this.cfg.maxOutputTokens, true), prompt, this.cfg.routineModel);
   }
 
-  /** Cloud review only accepts MaskedText, so unmasked text cannot reach it by construction (D12). */
-  async review(masked: MaskedText, _kind: ReviewKind): Promise<InferenceResult> {
-    return this.call(this.model("ONLY_IN_CLOUD", this.cfg.reviewModel, 2048), masked, this.cfg.reviewModel);
+  /** Re-check, record check and card compile: cloud only, MaskedText only, optional photo for the re-check. */
+  async cloud(masked: MaskedText, kind: CloudKind, image?: ImagePart | null): Promise<InferenceResult> {
+    const name = kind === "COMPILE" ? this.cfg.routineModel : this.cfg.reviewModel;
+    return this.run(this.model("ONLY_IN_CLOUD", name, 4096), masked, name, kind === "RECHECK" ? image : null);
   }
 }
