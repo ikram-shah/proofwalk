@@ -14,7 +14,7 @@ export interface EvidenceItem { id: number; key: string; label: string; why: str
 export interface RecordItem { id: string; label: string }
 export interface RulePack {
   pack: string; version: string; title: string; levelPrefix: string; levels: Record<string, string>; note: string; source: string;
-  evidence: EvidenceItem[]; always: number[]; changeEvidence: number[]; priority: number[]; cues: Cue[]; criticalCues: string[];
+  evidence: EvidenceItem[]; clearPhrases: string[]; always: number[]; changeEvidence: number[]; priority: number[]; cues: Cue[]; criticalCues: string[];
   recordItems: RecordItem[]; elements: ElementDef[]; defects: Defect[];
 }
 

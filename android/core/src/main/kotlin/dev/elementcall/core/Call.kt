@@ -78,11 +78,15 @@ class Caller(val spec: Spec) {
         val measured = d?.let { measuredCs(p, it, ev.measurements) }
         val cue = cueCs(p, d, ev.tokens)
         val fl = maxOf(measured?.cs ?: 0, cue?.cs ?: 0); val floor = if (fl == 0) null else fl
-        val cs: Int? = when { d == null -> cue?.cs; model != null -> maxOf(model.cs, floor ?: 0); else -> floor ?: defaultCs }
+        // "No defects" on an element with no defect named: CS1, all of the element's quantity.
+        val clearHits = if (d == null && cue == null && (model == null || model.cs == 1)) text.findPositive(ev.tokens, p.clearPhrases) else emptyList()
+        val clear = clearHits.isNotEmpty()
+        val cs: Int? = when { clear -> 1; d == null -> cue?.cs; model != null -> maxOf(model.cs, floor ?: 0); else -> floor ?: defaultCs }
         val raised = model != null && cs != null && cs > model.cs
         val reasons = ArrayList<String>()
         if (model != null) reasons.add("model → ${p.levelName(model.cs)}")
         measured?.let { reasons.add(it.why) }; cue?.let { reasons.add(it.why) }
+        if (clear) reasons.add("\"${clearHits[0].phrase}\" → ${p.levelName(1)} (whole element)")
         if (model == null && d != null && floor == null) reasons.add("no measurement or severity word → default ${p.levelName(cs!!)}")
 
         val unit = card.element.unit
@@ -92,10 +96,12 @@ class Caller(val spec: Spec) {
         if (qm != null) { q = qm.value; qSource = "note" }
         else if (pct != null && card.element.totalQty > 0) { q = round4(card.element.totalQty * pct.value / 100); qSource = "note" }
         else if (model?.q != null) { q = model.q; qSource = "model" }
+        else if (clear) { q = card.element.totalQty; qSource = "card" }
 
         val reasonOf = LinkedHashMap<Int, String>()
         fun add(ids: List<Int>, r: String) { for (id in ids) if (id !in reasonOf) reasonOf[id] = r }
-        if (d == null || cs == null) add(p.always, "always")
+        if (clear) { /* nothing to prove for a clear element */ }
+        else if (d == null || cs == null) add(p.always, "always")
         else {
             add(if (cs >= 2) p.always else listOf(p.always[0]), "always")
             add(d.evidence[cs.toString()] ?: emptyList(), "cs")
@@ -114,7 +120,7 @@ class Caller(val spec: Spec) {
         }
         val critical = cs == 4 || text.findPositive(ev.tokens, p.criticalCues).isNotEmpty() || (card.element.fractureCritical && (cs ?: 0) >= 3)
         val thresholdAgrees = model != null && !raised && (measured == null || model.cs == measured.cs)
-        val conf = confidence(model != null, modelDefect != null, checklist.all { it.present }, note, thresholdAgrees, cs, critical)
+        val conf = confidence(model != null, modelDefect != null || (clear && model?.d == "0"), checklist.all { it.present }, note, thresholdAgrees, cs, critical)
         return CallResult(d?.id, d?.name, cs, cs?.let { p.levelName(it) }, q, qSource, unit, model?.cs, measured, cue, raised, reasons, ev.location, ev.measurements, checklist, primary, change, critical, conf)
     }
     companion object { val QTY_KIND = mapOf("sf" to "area", "ft" to "length", "each" to "count") }

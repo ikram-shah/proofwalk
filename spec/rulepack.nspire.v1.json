@@ -17,6 +17,7 @@
   "always": [1, 2],
   "changeEvidence": [4],
   "priority": [6, 4, 5, 3, 2, 1],
+  "clearPhrases": ["no deficiencies", "no deficiency", "no defects", "working", "good condition", "nothing to report"],
   "cues": [],
   "criticalCues": ["exposed wires", "wires showing", "exposed conductor", "shock", "sparking"],
   "recordItems": [],

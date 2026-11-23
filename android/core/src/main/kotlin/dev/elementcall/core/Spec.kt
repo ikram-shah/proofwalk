@@ -21,6 +21,7 @@ class RulePack(j: JsonObject) {
     val evidence: List<EvidenceItem> = j["evidence"]!!.jsonArray.map { val e = it.jsonObject; val d = e["detect"]!!.jsonObject
         EvidenceItem(e.int("id"), e.s("key"), e.s("label"), e.s("why"), Detect((d["defect"] as? JsonPrimitive)?.boolean ?: false, (d["location"] as? JsonPrimitive)?.boolean ?: false,
             d["measure"]?.strings(), d["any"]?.strings(), d.sOrNull("attachment"), d["requireAny"]?.strings(), d.sOrNull("requireAttachment"))) }
+    val clearPhrases: List<String> = j.strList("clearPhrases")
     val always: List<Int> = j["always"]!!.jsonArray.map { it.jsonPrimitive.int }
     val changeEvidence: List<Int> = j["changeEvidence"]!!.jsonArray.map { it.jsonPrimitive.int }
     val priority: List<Int> = j["priority"]!!.jsonArray.map { it.jsonPrimitive.int }

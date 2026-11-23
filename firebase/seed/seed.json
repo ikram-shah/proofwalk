@@ -1,15 +1,5990 @@
 {
-  "note": "Invented demo data. Every building, alias and finding here is fictional. Paths are Firestore document paths.",
-  "orgId": "demo-org",
-  "docs": {
-    "orgs/demo-org": { "name": "Demo Fire Protection", "open": true },
-    "orgs/demo-org/buildings/b7": { "alias": "Building 7, Harbor Commons", "systemType": "wet", "occupancy": "light", "sprinklered": "full", "jurisdiction": "FL", "risers": 1, "floors": 4, "routeOrder": 1 },
-    "orgs/demo-org/buildings/b7/history/h-2025-1": { "inspectionDate": "2025-11-12", "rule": "NC-ESC-01", "class": "noncritical", "component": "sprinkler_head", "location": "2nd floor east corridor", "text": "Two escutcheons missing on pendent sprinklers, 2nd floor east corridor.", "status": "open", "correctedAt": null },
-    "orgs/demo-org/buildings/b7/history/h-2025-2": { "inspectionDate": "2025-11-12", "rule": "IMP-CV-01", "class": "impairment", "component": "control_valve", "location": "riser room", "text": "Floor control valve, 3rd floor, found closed after tenant work; reopened and verified same day.", "status": "corrected", "correctedAt": "2025-11-12" },
-    "orgs/demo-org/buildings/b7/history/h-2025-3": { "inspectionDate": "2025-11-12", "rule": "OBS-5YR-01", "class": "observation", "component": "other", "location": "", "text": "Five-year internal pipe inspection not documented.", "status": "open", "correctedAt": null },
-    "orgs/demo-org/buildings/b3": { "alias": "Building 3, Bayview Annex", "systemType": "dry", "occupancy": "ordinary_1", "sprinklered": "full", "jurisdiction": "FL", "risers": 1, "floors": 2, "routeOrder": 2 },
-    "orgs/demo-org/buildings/b3/history/h-2025-4": { "inspectionDate": "2025-10-02", "rule": "NC-GAU-01", "class": "noncritical", "component": "gauge", "location": "dry valve room", "text": "Air gauge past replacement date.", "status": "corrected", "correctedAt": "2025-10-30" },
-    "orgs/demo-org/buildings/b12": { "alias": "Building 12, Palm Court Garage", "systemType": "dry", "occupancy": "ordinary_1", "sprinklered": "partial", "jurisdiction": "FL", "risers": 2, "floors": 3, "routeOrder": 3 },
-    "orgs/demo-org/companyRules/cr-seed-1": { "component": "fdc", "pattern": "fdc caps missing but swivels turn", "correctedClass": "noncritical", "ruleId": "NC-FDC-01", "reason": "Usable connection; caps alone are noncritical for us.", "author": "seed-senior", "createdAt": "2026-01-15T00:00:00.000Z" }
+ "note": "Invented demo data. Every bridge, structure number, place and note is fictional. Paths are Firestore document paths. Synced calls are computed by the shared core and labelled as seed data, not model output.",
+ "orgId": "district-4",
+ "docs": {
+  "orgs/district-4": {
+   "name": "District 4 (demo)",
+   "open": true
+  },
+  "orgs/district-4/overrides/o-215": {
+   "elementId": "215",
+   "text": "District 4: sound every abutment face with a hammer and record delaminated area in sf.",
+   "author": "district bridge engineer (demo)"
+  },
+  "orgs/district-4/bridges/33-0142": {
+   "name": "County Rd 18 over Mill Creek",
+   "owner": "County",
+   "routeOrder": 1,
+   "status": "today",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "12",
+     "totalQty": 4200,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 120,
+     "fractureCritical": false
+    },
+    {
+     "id": "300",
+     "totalQty": 88,
+     "fractureCritical": false
+    },
+    {
+     "id": "310",
+     "totalQty": 8,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   },
+   "demoNotes": [
+    {
+     "elementId": "12",
+     "note": "unsealed map cracking span 2 near north joint, about 40 sf"
+    },
+    {
+     "elementId": "12",
+     "note": "unsealed map cracking span 2 near north joint, about 40 sf, widest 0.02 in"
+    }
+   ]
+  },
+  "orgs/district-4/bridges/33-0142/history/12-2024": {
+   "elementId": "12",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No cracking noted."
+  },
+  "orgs/district-4/bridges/33-0142/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 20,
+   "defect": "1130",
+   "note": "Vertical cracks at abutment 1, about 0.02 in, same as 2022."
+  },
+  "orgs/district-4/bridges/33-0142/history/300-2024": {
+   "elementId": "300",
+   "year": 2024,
+   "cs": 2,
+   "qty": 88,
+   "defect": "2310",
+   "note": "Minor dripping at both joints."
+  },
+  "orgs/district-4/bridges/33-0142/history/310-2024": {
+   "elementId": "310",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "Pads in good condition."
+  },
+  "orgs/district-4/bridges/33-0177": {
+   "name": "SR 9 over Rail Line",
+   "owner": "State",
+   "routeOrder": 2,
+   "status": "today",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "12",
+     "totalQty": 6400,
+     "fractureCritical": false
+    },
+    {
+     "id": "107",
+     "totalQty": 960,
+     "fractureCritical": false
+    },
+    {
+     "id": "310",
+     "totalQty": 12,
+     "fractureCritical": false
+    },
+    {
+     "id": "205",
+     "totalQty": 6,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   },
+   "demoNotes": [
+    {
+     "elementId": "107",
+     "note": "rust bleeding at bearing, some section loss at bottom flange, girder 3 span 2"
+    }
+   ]
+  },
+  "orgs/district-4/bridges/33-0177/history/12-2024": {
+   "elementId": "12",
+   "year": 2024,
+   "cs": 2,
+   "qty": 120,
+   "defect": "1080",
+   "note": "Two sound patches in span 1."
+  },
+  "orgs/district-4/bridges/33-0177/history/107-2024": {
+   "elementId": "107",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1000",
+   "note": "Freckled rust at bearing areas, girders 2 and 3."
+  },
+  "orgs/district-4/bridges/33-0177/history/310-2024": {
+   "elementId": "310",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "Pads in good condition."
+  },
+  "orgs/district-4/bridges/33-0177/history/205-2024": {
+   "elementId": "205",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-0201": {
+   "name": "Elm St over I-80",
+   "owner": "State",
+   "routeOrder": 3,
+   "status": "today",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "12",
+     "totalQty": 9800,
+     "fractureCritical": false
+    },
+    {
+     "id": "109",
+     "totalQty": 1400,
+     "fractureCritical": false
+    },
+    {
+     "id": "301",
+     "totalQty": 120,
+     "fractureCritical": false
+    },
+    {
+     "id": "234",
+     "totalQty": 180,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-0201/history/12-2024": {
+   "elementId": "12",
+   "year": 2024,
+   "cs": 2,
+   "qty": 300,
+   "defect": "1130",
+   "note": "Transverse cracks 0.02 in, spans 2-3."
+  },
+  "orgs/district-4/bridges/33-0201/history/109-2024": {
+   "elementId": "109",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-0201/history/301-2024": {
+   "elementId": "301",
+   "year": 2024,
+   "cs": 2,
+   "qty": 120,
+   "defect": "2350",
+   "note": "Joint partly filled with debris."
+  },
+  "orgs/district-4/bridges/33-0201/history/234-2024": {
+   "elementId": "234",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-0233": {
+   "name": "River Rd over Bear Creek",
+   "owner": "County",
+   "routeOrder": 4,
+   "status": "today",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "38",
+     "totalQty": 2600,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 90,
+     "fractureCritical": false
+    },
+    {
+     "id": "331",
+     "totalQty": 240,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-0233/history/38-2024": {
+   "elementId": "38",
+   "year": 2024,
+   "cs": 2,
+   "qty": 40,
+   "defect": "1120",
+   "note": "Efflorescence at span 1 soffit, no rust staining."
+  },
+  "orgs/district-4/bridges/33-0233/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "Sounded, no delaminations."
+  },
+  "orgs/district-4/bridges/33-0233/history/331-2024": {
+   "elementId": "331",
+   "year": 2024,
+   "cs": 2,
+   "qty": 6,
+   "defect": "1080",
+   "note": "Small spall at east parapet."
+  },
+  "orgs/district-4/bridges/33-0250": {
+   "name": "Mill Rd over Fox Run",
+   "owner": "County",
+   "routeOrder": 5,
+   "status": "scheduled",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "12",
+     "totalQty": 3100,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-0250/history/12-2024": {
+   "elementId": "12",
+   "year": 2024,
+   "cs": 2,
+   "qty": 60,
+   "defect": "1130",
+   "note": "Map cracking span 1."
+  },
+  "orgs/district-4/bridges/33-1001": {
+   "name": "Bridge 33-1001",
+   "owner": "State",
+   "routeOrder": 100,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "38",
+     "totalQty": 2000,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 80,
+     "fractureCritical": false
+    },
+    {
+     "id": "300",
+     "totalQty": 60,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1001/history/38-2024": {
+   "elementId": "38",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1001/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/bridges/33-1001/history/300-2024": {
+   "elementId": "300",
+   "year": 2024,
+   "cs": 2,
+   "qty": 60,
+   "defect": "2310",
+   "note": "Minor dripping."
+  },
+  "orgs/district-4/inspections/seed-33-1001/calls/seed-33-1001-38": {
+   "structureId": "33-1001",
+   "elementId": "38",
+   "pack": "bridge",
+   "note": "efflorescence at span 2 soffit, no rust staining, 15 sf",
+   "defect": "1120",
+   "cs": 2,
+   "q": 15,
+   "unit": "sf",
+   "location": "span 2, soffit",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-17T15:14:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1001/calls/seed-33-1001-38/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-17T15:51:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1001/calls/seed-33-1001-215": {
+   "structureId": "33-1001",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-17T16:28:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1001/calls/seed-33-1001-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-17T17:05:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1001/calls/seed-33-1001-300": {
+   "structureId": "33-1001",
+   "elementId": "300",
+   "pack": "bridge",
+   "note": "minor dripping at joint 1, 60 ft",
+   "defect": "2310",
+   "cs": 2,
+   "q": 60,
+   "unit": "ft",
+   "location": "at joint 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-17T17:42:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1001/calls/seed-33-1001-300/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-17T18:19:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1001": {
+   "structureId": "33-1001",
+   "inspector": "seed",
+   "startedAt": "2026-11-17T14:37:00.000Z",
+   "syncedAt": "2026-11-17T18:56:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1002": {
+   "name": "Bridge 33-1002",
+   "owner": "County",
+   "routeOrder": 101,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "12",
+     "totalQty": 2200,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 90,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1002/history/12-2024": {
+   "elementId": "12",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1002/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/inspections/seed-33-1002/calls/seed-33-1002-12": {
+   "structureId": "33-1002",
+   "elementId": "12",
+   "pack": "bridge",
+   "note": "map cracking span 1, 30 sf, widest 0.02 in, close up photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 30,
+   "unit": "sf",
+   "location": "span 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-17T20:10:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1002/calls/seed-33-1002-12/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-17T20:47:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1002/calls/seed-33-1002-215": {
+   "structureId": "33-1002",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-17T21:24:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1002/calls/seed-33-1002-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-17T22:01:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1002": {
+   "structureId": "33-1002",
+   "inspector": "seed",
+   "startedAt": "2026-11-17T19:33:00.000Z",
+   "syncedAt": "2026-11-17T22:38:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1003": {
+   "name": "Bridge 33-1003",
+   "owner": "County",
+   "routeOrder": 102,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "12",
+     "totalQty": 2400,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 100,
+     "fractureCritical": false
+    },
+    {
+     "id": "300",
+     "totalQty": 60,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1003/history/12-2024": {
+   "elementId": "12",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1003/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/bridges/33-1003/history/300-2024": {
+   "elementId": "300",
+   "year": 2024,
+   "cs": 2,
+   "qty": 60,
+   "defect": "2310",
+   "note": "Minor dripping."
+  },
+  "orgs/district-4/inspections/seed-33-1003/calls/seed-33-1003-12": {
+   "structureId": "33-1003",
+   "elementId": "12",
+   "pack": "bridge",
+   "note": "no defects noted span 1 to 3, deck sounded",
+   "defect": null,
+   "cs": 1,
+   "q": 2400,
+   "unit": "sf",
+   "location": "span 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-17T23:52:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1003/calls/seed-33-1003-12/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-18T00:29:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1003/calls/seed-33-1003-215": {
+   "structureId": "33-1003",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-18T01:06:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1003/calls/seed-33-1003-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-18T01:43:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1003/calls/seed-33-1003-300": {
+   "structureId": "33-1003",
+   "elementId": "300",
+   "pack": "bridge",
+   "note": "minor dripping at joint 1, 60 ft",
+   "defect": "2310",
+   "cs": 2,
+   "q": 60,
+   "unit": "ft",
+   "location": "at joint 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-18T02:20:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1003/calls/seed-33-1003-300/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-18T02:57:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1003": {
+   "structureId": "33-1003",
+   "inspector": "seed",
+   "startedAt": "2026-11-17T23:15:00.000Z",
+   "syncedAt": "2026-11-18T03:34:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1004": {
+   "name": "Bridge 33-1004",
+   "owner": "State",
+   "routeOrder": 103,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "38",
+     "totalQty": 2600,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 110,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1004/history/38-2024": {
+   "elementId": "38",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1004/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/inspections/seed-33-1004/calls/seed-33-1004-38": {
+   "structureId": "33-1004",
+   "elementId": "38",
+   "pack": "bridge",
+   "note": "efflorescence at span 2 soffit, no rust staining, 15 sf",
+   "defect": "1120",
+   "cs": 2,
+   "q": 15,
+   "unit": "sf",
+   "location": "span 2, soffit",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-18T04:48:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1004/calls/seed-33-1004-38/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-18T05:25:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1004/calls/seed-33-1004-215": {
+   "structureId": "33-1004",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-18T06:02:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1004/calls/seed-33-1004-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-18T06:39:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1004": {
+   "structureId": "33-1004",
+   "inspector": "seed",
+   "startedAt": "2026-11-18T04:11:00.000Z",
+   "syncedAt": "2026-11-18T07:16:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1005": {
+   "name": "Bridge 33-1005",
+   "owner": "County",
+   "routeOrder": 104,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "12",
+     "totalQty": 2800,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 80,
+     "fractureCritical": false
+    },
+    {
+     "id": "300",
+     "totalQty": 60,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1005/history/12-2024": {
+   "elementId": "12",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1005/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/bridges/33-1005/history/300-2024": {
+   "elementId": "300",
+   "year": 2024,
+   "cs": 2,
+   "qty": 60,
+   "defect": "2310",
+   "note": "Minor dripping."
+  },
+  "orgs/district-4/inspections/seed-33-1005/calls/seed-33-1005-12": {
+   "structureId": "33-1005",
+   "elementId": "12",
+   "pack": "bridge",
+   "note": "no defects noted span 1 to 3, deck sounded",
+   "defect": null,
+   "cs": 1,
+   "q": 2800,
+   "unit": "sf",
+   "location": "span 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-18T08:30:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1005/calls/seed-33-1005-12/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-18T09:07:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1005/calls/seed-33-1005-215": {
+   "structureId": "33-1005",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-18T09:44:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1005/calls/seed-33-1005-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-18T10:21:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1005/calls/seed-33-1005-300": {
+   "structureId": "33-1005",
+   "elementId": "300",
+   "pack": "bridge",
+   "note": "minor dripping at joint 1, 60 ft",
+   "defect": "2310",
+   "cs": 2,
+   "q": 60,
+   "unit": "ft",
+   "location": "at joint 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-18T10:58:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1005/calls/seed-33-1005-300/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-18T11:35:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1005": {
+   "structureId": "33-1005",
+   "inspector": "seed",
+   "startedAt": "2026-11-18T07:53:00.000Z",
+   "syncedAt": "2026-11-18T12:12:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1006": {
+   "name": "Bridge 33-1006",
+   "owner": "County",
+   "routeOrder": 105,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "12",
+     "totalQty": 3000,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 90,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1006/history/12-2024": {
+   "elementId": "12",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1006/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/inspections/seed-33-1006/calls/seed-33-1006-12": {
+   "structureId": "33-1006",
+   "elementId": "12",
+   "pack": "bridge",
+   "note": "map cracking span 1, 30 sf, widest 0.02 in, close up photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 30,
+   "unit": "sf",
+   "location": "span 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-18T13:26:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1006/calls/seed-33-1006-12/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-18T14:03:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1006/calls/seed-33-1006-215": {
+   "structureId": "33-1006",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-18T14:40:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1006/calls/seed-33-1006-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-18T15:17:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1006": {
+   "structureId": "33-1006",
+   "inspector": "seed",
+   "startedAt": "2026-11-18T12:49:00.000Z",
+   "syncedAt": "2026-11-18T15:54:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1007": {
+   "name": "Bridge 33-1007",
+   "owner": "State",
+   "routeOrder": 106,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "38",
+     "totalQty": 3200,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 100,
+     "fractureCritical": false
+    },
+    {
+     "id": "300",
+     "totalQty": 60,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1007/history/38-2024": {
+   "elementId": "38",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1007/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/bridges/33-1007/history/300-2024": {
+   "elementId": "300",
+   "year": 2024,
+   "cs": 2,
+   "qty": 60,
+   "defect": "2310",
+   "note": "Minor dripping."
+  },
+  "orgs/district-4/inspections/seed-33-1007/calls/seed-33-1007-38": {
+   "structureId": "33-1007",
+   "elementId": "38",
+   "pack": "bridge",
+   "note": "efflorescence at span 2 soffit, no rust staining, 15 sf",
+   "defect": "1120",
+   "cs": 2,
+   "q": 15,
+   "unit": "sf",
+   "location": "span 2, soffit",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-18T17:08:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1007/calls/seed-33-1007-38/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-18T17:45:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1007/calls/seed-33-1007-215": {
+   "structureId": "33-1007",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-18T18:22:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1007/calls/seed-33-1007-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-18T18:59:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1007/calls/seed-33-1007-300": {
+   "structureId": "33-1007",
+   "elementId": "300",
+   "pack": "bridge",
+   "note": "minor dripping at joint 1, 60 ft",
+   "defect": "2310",
+   "cs": 2,
+   "q": 60,
+   "unit": "ft",
+   "location": "at joint 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-18T19:36:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1007/calls/seed-33-1007-300/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-18T20:13:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1007": {
+   "structureId": "33-1007",
+   "inspector": "seed",
+   "startedAt": "2026-11-18T16:31:00.000Z",
+   "syncedAt": "2026-11-18T20:50:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1008": {
+   "name": "Bridge 33-1008",
+   "owner": "County",
+   "routeOrder": 107,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "12",
+     "totalQty": 2000,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 110,
+     "fractureCritical": false
+    },
+    {
+     "id": "107",
+     "totalQty": 720,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1008/history/12-2024": {
+   "elementId": "12",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1008/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/bridges/33-1008/history/107-2024": {
+   "elementId": "107",
+   "year": 2024,
+   "cs": 2,
+   "qty": 8,
+   "defect": "1000",
+   "note": "Freckled rust at bearings."
+  },
+  "orgs/district-4/inspections/seed-33-1008/calls/seed-33-1008-12": {
+   "structureId": "33-1008",
+   "elementId": "12",
+   "pack": "bridge",
+   "note": "map cracking span 1, 30 sf, widest 0.02 in, close up photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 30,
+   "unit": "sf",
+   "location": "span 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-18T22:04:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1008/calls/seed-33-1008-12/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-18T22:41:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1008/calls/seed-33-1008-215": {
+   "structureId": "33-1008",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-18T23:18:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1008/calls/seed-33-1008-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-18T23:55:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1008/calls/seed-33-1008-107": {
+   "structureId": "33-1008",
+   "elementId": "107",
+   "pack": "bridge",
+   "note": "section loss at bearing, girder 2, 4 ft, photo with scale",
+   "defect": "1000",
+   "cs": 1,
+   "q": 4,
+   "unit": "ft",
+   "location": "at bearing, girder 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "NEEDS_CALL",
+   "missing": [
+    5
+   ],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": true,
+   "rev": 0,
+   "createdAt": "2026-11-19T00:32:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1008/calls/seed-33-1008-107/rechecks/r1": {
+   "v": "DISAGREE",
+   "d": "1000",
+   "cs": 3,
+   "q": null,
+   "reason": "Seed data: the note says section loss at the bearing and the photo shows pack rust; CS3 fits, field call is CS1.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-19T01:09:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1008": {
+   "structureId": "33-1008",
+   "inspector": "seed",
+   "startedAt": "2026-11-18T21:27:00.000Z",
+   "syncedAt": "2026-11-19T01:46:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1009": {
+   "name": "Bridge 33-1009",
+   "owner": "County",
+   "routeOrder": 108,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "12",
+     "totalQty": 2200,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 80,
+     "fractureCritical": false
+    },
+    {
+     "id": "300",
+     "totalQty": 60,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1009/history/12-2024": {
+   "elementId": "12",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1009/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/bridges/33-1009/history/300-2024": {
+   "elementId": "300",
+   "year": 2024,
+   "cs": 2,
+   "qty": 60,
+   "defect": "2310",
+   "note": "Minor dripping."
+  },
+  "orgs/district-4/inspections/seed-33-1009/calls/seed-33-1009-12": {
+   "structureId": "33-1009",
+   "elementId": "12",
+   "pack": "bridge",
+   "note": "no defects noted span 1 to 3, deck sounded",
+   "defect": null,
+   "cs": 1,
+   "q": 2200,
+   "unit": "sf",
+   "location": "span 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-19T03:00:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1009/calls/seed-33-1009-12/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-19T03:37:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1009/calls/seed-33-1009-215": {
+   "structureId": "33-1009",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-19T04:14:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1009/calls/seed-33-1009-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-19T04:51:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1009/calls/seed-33-1009-300": {
+   "structureId": "33-1009",
+   "elementId": "300",
+   "pack": "bridge",
+   "note": "minor dripping at joint 1, 60 ft",
+   "defect": "2310",
+   "cs": 2,
+   "q": 60,
+   "unit": "ft",
+   "location": "at joint 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-19T05:28:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1009/calls/seed-33-1009-300/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-19T06:05:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1009": {
+   "structureId": "33-1009",
+   "inspector": "seed",
+   "startedAt": "2026-11-19T02:23:00.000Z",
+   "syncedAt": "2026-11-19T06:42:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1010": {
+   "name": "Bridge 33-1010",
+   "owner": "State",
+   "routeOrder": 109,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "38",
+     "totalQty": 2400,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 90,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1010/history/38-2024": {
+   "elementId": "38",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1010/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/inspections/seed-33-1010/calls/seed-33-1010-38": {
+   "structureId": "33-1010",
+   "elementId": "38",
+   "pack": "bridge",
+   "note": "efflorescence at span 2 soffit, no rust staining, 15 sf",
+   "defect": "1120",
+   "cs": 2,
+   "q": 15,
+   "unit": "sf",
+   "location": "span 2, soffit",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-19T07:56:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1010/calls/seed-33-1010-38/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-19T08:33:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1010/calls/seed-33-1010-215": {
+   "structureId": "33-1010",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-19T09:10:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1010/calls/seed-33-1010-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-19T09:47:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1010": {
+   "structureId": "33-1010",
+   "inspector": "seed",
+   "startedAt": "2026-11-19T07:19:00.000Z",
+   "syncedAt": "2026-11-19T10:24:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1011": {
+   "name": "Bridge 33-1011",
+   "owner": "County",
+   "routeOrder": 110,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "12",
+     "totalQty": 2600,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 100,
+     "fractureCritical": false
+    },
+    {
+     "id": "300",
+     "totalQty": 60,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1011/history/12-2024": {
+   "elementId": "12",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1011/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/bridges/33-1011/history/300-2024": {
+   "elementId": "300",
+   "year": 2024,
+   "cs": 2,
+   "qty": 60,
+   "defect": "2310",
+   "note": "Minor dripping."
+  },
+  "orgs/district-4/inspections/seed-33-1011/calls/seed-33-1011-12": {
+   "structureId": "33-1011",
+   "elementId": "12",
+   "pack": "bridge",
+   "note": "no defects noted span 1 to 3, deck sounded",
+   "defect": null,
+   "cs": 1,
+   "q": 2600,
+   "unit": "sf",
+   "location": "span 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-19T11:38:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1011/calls/seed-33-1011-12/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-19T12:15:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1011/calls/seed-33-1011-215": {
+   "structureId": "33-1011",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-19T12:52:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1011/calls/seed-33-1011-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-19T13:29:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1011/calls/seed-33-1011-300": {
+   "structureId": "33-1011",
+   "elementId": "300",
+   "pack": "bridge",
+   "note": "minor dripping at joint 1, 60 ft",
+   "defect": "2310",
+   "cs": 2,
+   "q": 60,
+   "unit": "ft",
+   "location": "at joint 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-19T14:06:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1011/calls/seed-33-1011-300/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-19T14:43:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1011": {
+   "structureId": "33-1011",
+   "inspector": "seed",
+   "startedAt": "2026-11-19T11:01:00.000Z",
+   "syncedAt": "2026-11-19T15:20:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1012": {
+   "name": "Bridge 33-1012",
+   "owner": "County",
+   "routeOrder": 111,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "12",
+     "totalQty": 2800,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 110,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1012/history/12-2024": {
+   "elementId": "12",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1012/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/inspections/seed-33-1012/calls/seed-33-1012-12": {
+   "structureId": "33-1012",
+   "elementId": "12",
+   "pack": "bridge",
+   "note": "map cracking span 1, 30 sf, widest 0.02 in, close up photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 30,
+   "unit": "sf",
+   "location": "span 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-19T16:34:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1012/calls/seed-33-1012-12/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-19T17:11:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1012/calls/seed-33-1012-215": {
+   "structureId": "33-1012",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-19T17:48:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1012/calls/seed-33-1012-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-19T18:25:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1012": {
+   "structureId": "33-1012",
+   "inspector": "seed",
+   "startedAt": "2026-11-19T15:57:00.000Z",
+   "syncedAt": "2026-11-19T19:02:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1013": {
+   "name": "Bridge 33-1013",
+   "owner": "State",
+   "routeOrder": 112,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "38",
+     "totalQty": 3000,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 80,
+     "fractureCritical": false
+    },
+    {
+     "id": "300",
+     "totalQty": 60,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1013/history/38-2024": {
+   "elementId": "38",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1013/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/bridges/33-1013/history/300-2024": {
+   "elementId": "300",
+   "year": 2024,
+   "cs": 2,
+   "qty": 60,
+   "defect": "2310",
+   "note": "Minor dripping."
+  },
+  "orgs/district-4/inspections/seed-33-1013/calls/seed-33-1013-38": {
+   "structureId": "33-1013",
+   "elementId": "38",
+   "pack": "bridge",
+   "note": "efflorescence at span 2 soffit, no rust staining, 15 sf",
+   "defect": "1120",
+   "cs": 2,
+   "q": 15,
+   "unit": "sf",
+   "location": "span 2, soffit",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-19T20:16:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1013/calls/seed-33-1013-38/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-19T20:53:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1013/calls/seed-33-1013-215": {
+   "structureId": "33-1013",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-19T21:30:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1013/calls/seed-33-1013-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-19T22:07:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1013/calls/seed-33-1013-300": {
+   "structureId": "33-1013",
+   "elementId": "300",
+   "pack": "bridge",
+   "note": "minor dripping at joint 1, 60 ft",
+   "defect": "2310",
+   "cs": 2,
+   "q": 60,
+   "unit": "ft",
+   "location": "at joint 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-19T22:44:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1013/calls/seed-33-1013-300/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-19T23:21:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1013": {
+   "structureId": "33-1013",
+   "inspector": "seed",
+   "startedAt": "2026-11-19T19:39:00.000Z",
+   "syncedAt": "2026-11-19T23:58:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1014": {
+   "name": "Bridge 33-1014",
+   "owner": "County",
+   "routeOrder": 113,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "12",
+     "totalQty": 3200,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 90,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1014/history/12-2024": {
+   "elementId": "12",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1014/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/inspections/seed-33-1014/calls/seed-33-1014-12": {
+   "structureId": "33-1014",
+   "elementId": "12",
+   "pack": "bridge",
+   "note": "map cracking span 1, 30 sf, widest 0.02 in, close up photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 30,
+   "unit": "sf",
+   "location": "span 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-20T01:12:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1014/calls/seed-33-1014-12/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-20T01:49:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1014/calls/seed-33-1014-215": {
+   "structureId": "33-1014",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-20T02:26:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1014/calls/seed-33-1014-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-20T03:03:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1014": {
+   "structureId": "33-1014",
+   "inspector": "seed",
+   "startedAt": "2026-11-20T00:35:00.000Z",
+   "syncedAt": "2026-11-20T03:40:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1015": {
+   "name": "Bridge 33-1015",
+   "owner": "County",
+   "routeOrder": 114,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "12",
+     "totalQty": 2000,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 100,
+     "fractureCritical": false
+    },
+    {
+     "id": "300",
+     "totalQty": 60,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1015/history/12-2024": {
+   "elementId": "12",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1015/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/bridges/33-1015/history/300-2024": {
+   "elementId": "300",
+   "year": 2024,
+   "cs": 2,
+   "qty": 60,
+   "defect": "2310",
+   "note": "Minor dripping."
+  },
+  "orgs/district-4/inspections/seed-33-1015/calls/seed-33-1015-12": {
+   "structureId": "33-1015",
+   "elementId": "12",
+   "pack": "bridge",
+   "note": "no defects noted span 1 to 3, deck sounded",
+   "defect": null,
+   "cs": 1,
+   "q": 2000,
+   "unit": "sf",
+   "location": "span 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-20T04:54:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1015/calls/seed-33-1015-12/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-20T05:31:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1015/calls/seed-33-1015-215": {
+   "structureId": "33-1015",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-20T06:08:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1015/calls/seed-33-1015-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-20T06:45:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1015/calls/seed-33-1015-300": {
+   "structureId": "33-1015",
+   "elementId": "300",
+   "pack": "bridge",
+   "note": "minor dripping at joint 1, 60 ft",
+   "defect": "2310",
+   "cs": 2,
+   "q": 60,
+   "unit": "ft",
+   "location": "at joint 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-20T07:22:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1015/calls/seed-33-1015-300/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-20T07:59:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1015": {
+   "structureId": "33-1015",
+   "inspector": "seed",
+   "startedAt": "2026-11-20T04:17:00.000Z",
+   "syncedAt": "2026-11-20T08:36:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1016": {
+   "name": "Bridge 33-1016",
+   "owner": "State",
+   "routeOrder": 115,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "38",
+     "totalQty": 2200,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 110,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1016/history/38-2024": {
+   "elementId": "38",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1016/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/inspections/seed-33-1016/calls/seed-33-1016-38": {
+   "structureId": "33-1016",
+   "elementId": "38",
+   "pack": "bridge",
+   "note": "efflorescence at span 2 soffit, no rust staining, 15 sf",
+   "defect": "1120",
+   "cs": 2,
+   "q": 15,
+   "unit": "sf",
+   "location": "span 2, soffit",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-20T09:50:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1016/calls/seed-33-1016-38/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-20T10:27:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1016/calls/seed-33-1016-215": {
+   "structureId": "33-1016",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-20T11:04:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1016/calls/seed-33-1016-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-20T11:41:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1016": {
+   "structureId": "33-1016",
+   "inspector": "seed",
+   "startedAt": "2026-11-20T09:13:00.000Z",
+   "syncedAt": "2026-11-20T12:18:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1017": {
+   "name": "Bridge 33-1017",
+   "owner": "County",
+   "routeOrder": 116,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "12",
+     "totalQty": 2400,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 80,
+     "fractureCritical": false
+    },
+    {
+     "id": "300",
+     "totalQty": 60,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1017/history/12-2024": {
+   "elementId": "12",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1017/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/bridges/33-1017/history/300-2024": {
+   "elementId": "300",
+   "year": 2024,
+   "cs": 2,
+   "qty": 60,
+   "defect": "2310",
+   "note": "Minor dripping."
+  },
+  "orgs/district-4/inspections/seed-33-1017/calls/seed-33-1017-12": {
+   "structureId": "33-1017",
+   "elementId": "12",
+   "pack": "bridge",
+   "note": "no defects noted span 1 to 3, deck sounded",
+   "defect": null,
+   "cs": 1,
+   "q": 2400,
+   "unit": "sf",
+   "location": "span 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-20T13:32:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1017/calls/seed-33-1017-12/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-20T14:09:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1017/calls/seed-33-1017-215": {
+   "structureId": "33-1017",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-20T14:46:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1017/calls/seed-33-1017-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-20T15:23:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1017/calls/seed-33-1017-300": {
+   "structureId": "33-1017",
+   "elementId": "300",
+   "pack": "bridge",
+   "note": "minor dripping at joint 1, 60 ft",
+   "defect": "2310",
+   "cs": 2,
+   "q": 60,
+   "unit": "ft",
+   "location": "at joint 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-20T16:00:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1017/calls/seed-33-1017-300/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-20T16:37:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1017": {
+   "structureId": "33-1017",
+   "inspector": "seed",
+   "startedAt": "2026-11-20T12:55:00.000Z",
+   "syncedAt": "2026-11-20T17:14:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1018": {
+   "name": "Bridge 33-1018",
+   "owner": "County",
+   "routeOrder": 117,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "12",
+     "totalQty": 2600,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 90,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1018/history/12-2024": {
+   "elementId": "12",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1018/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/inspections/seed-33-1018/calls/seed-33-1018-12": {
+   "structureId": "33-1018",
+   "elementId": "12",
+   "pack": "bridge",
+   "note": "map cracking span 1, 30 sf, widest 0.02 in, close up photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 30,
+   "unit": "sf",
+   "location": "span 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-20T18:28:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1018/calls/seed-33-1018-12/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-20T19:05:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1018/calls/seed-33-1018-215": {
+   "structureId": "33-1018",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-20T19:42:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1018/calls/seed-33-1018-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-20T20:19:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1018": {
+   "structureId": "33-1018",
+   "inspector": "seed",
+   "startedAt": "2026-11-20T17:51:00.000Z",
+   "syncedAt": "2026-11-20T20:56:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1019": {
+   "name": "Bridge 33-1019",
+   "owner": "State",
+   "routeOrder": 118,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "38",
+     "totalQty": 2800,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 100,
+     "fractureCritical": false
+    },
+    {
+     "id": "300",
+     "totalQty": 60,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1019/history/38-2024": {
+   "elementId": "38",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1019/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/bridges/33-1019/history/300-2024": {
+   "elementId": "300",
+   "year": 2024,
+   "cs": 2,
+   "qty": 60,
+   "defect": "2310",
+   "note": "Minor dripping."
+  },
+  "orgs/district-4/inspections/seed-33-1019/calls/seed-33-1019-38": {
+   "structureId": "33-1019",
+   "elementId": "38",
+   "pack": "bridge",
+   "note": "efflorescence at span 2 soffit, no rust staining, 15 sf",
+   "defect": "1120",
+   "cs": 2,
+   "q": 15,
+   "unit": "sf",
+   "location": "span 2, soffit",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-20T22:10:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1019/calls/seed-33-1019-38/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-20T22:47:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1019/calls/seed-33-1019-215": {
+   "structureId": "33-1019",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-20T23:24:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1019/calls/seed-33-1019-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-21T00:01:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1019/calls/seed-33-1019-300": {
+   "structureId": "33-1019",
+   "elementId": "300",
+   "pack": "bridge",
+   "note": "minor dripping at joint 1, 60 ft",
+   "defect": "2310",
+   "cs": 2,
+   "q": 60,
+   "unit": "ft",
+   "location": "at joint 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-21T00:38:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1019/calls/seed-33-1019-300/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-21T01:15:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1019": {
+   "structureId": "33-1019",
+   "inspector": "seed",
+   "startedAt": "2026-11-20T21:33:00.000Z",
+   "syncedAt": "2026-11-21T01:52:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1020": {
+   "name": "Bridge 33-1020",
+   "owner": "County",
+   "routeOrder": 119,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "12",
+     "totalQty": 3000,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 110,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1020/history/12-2024": {
+   "elementId": "12",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1020/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/inspections/seed-33-1020/calls/seed-33-1020-12": {
+   "structureId": "33-1020",
+   "elementId": "12",
+   "pack": "bridge",
+   "note": "map cracking span 1, 30 sf, widest 0.02 in, close up photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 30,
+   "unit": "sf",
+   "location": "span 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-21T03:06:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1020/calls/seed-33-1020-12/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-21T03:43:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1020/calls/seed-33-1020-215": {
+   "structureId": "33-1020",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-21T04:20:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1020/calls/seed-33-1020-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-21T04:57:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1020": {
+   "structureId": "33-1020",
+   "inspector": "seed",
+   "startedAt": "2026-11-21T02:29:00.000Z",
+   "syncedAt": "2026-11-21T05:34:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1021": {
+   "name": "Bridge 33-1021",
+   "owner": "County",
+   "routeOrder": 120,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "12",
+     "totalQty": 3200,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 80,
+     "fractureCritical": false
+    },
+    {
+     "id": "300",
+     "totalQty": 60,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1021/history/12-2024": {
+   "elementId": "12",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1021/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/bridges/33-1021/history/300-2024": {
+   "elementId": "300",
+   "year": 2024,
+   "cs": 2,
+   "qty": 60,
+   "defect": "2310",
+   "note": "Minor dripping."
+  },
+  "orgs/district-4/inspections/seed-33-1021/calls/seed-33-1021-12": {
+   "structureId": "33-1021",
+   "elementId": "12",
+   "pack": "bridge",
+   "note": "no defects noted span 1 to 3, deck sounded",
+   "defect": null,
+   "cs": 1,
+   "q": 3200,
+   "unit": "sf",
+   "location": "span 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-21T06:48:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1021/calls/seed-33-1021-12/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-21T07:25:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1021/calls/seed-33-1021-215": {
+   "structureId": "33-1021",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-21T08:02:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1021/calls/seed-33-1021-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-21T08:39:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1021/calls/seed-33-1021-300": {
+   "structureId": "33-1021",
+   "elementId": "300",
+   "pack": "bridge",
+   "note": "minor dripping at joint 1, 60 ft",
+   "defect": "2310",
+   "cs": 2,
+   "q": 60,
+   "unit": "ft",
+   "location": "at joint 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-21T09:16:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1021/calls/seed-33-1021-300/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-21T09:53:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1021": {
+   "structureId": "33-1021",
+   "inspector": "seed",
+   "startedAt": "2026-11-21T06:11:00.000Z",
+   "syncedAt": "2026-11-21T10:30:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1022": {
+   "name": "Bridge 33-1022",
+   "owner": "State",
+   "routeOrder": 121,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "38",
+     "totalQty": 2000,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 90,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1022/history/38-2024": {
+   "elementId": "38",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1022/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/inspections/seed-33-1022/calls/seed-33-1022-38": {
+   "structureId": "33-1022",
+   "elementId": "38",
+   "pack": "bridge",
+   "note": "efflorescence at span 2 soffit, no rust staining, 15 sf",
+   "defect": "1120",
+   "cs": 2,
+   "q": 15,
+   "unit": "sf",
+   "location": "span 2, soffit",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-21T11:44:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1022/calls/seed-33-1022-38/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-21T12:21:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1022/calls/seed-33-1022-215": {
+   "structureId": "33-1022",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-21T12:58:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1022/calls/seed-33-1022-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-21T13:35:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1022": {
+   "structureId": "33-1022",
+   "inspector": "seed",
+   "startedAt": "2026-11-21T11:07:00.000Z",
+   "syncedAt": "2026-11-21T14:12:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1023": {
+   "name": "Bridge 33-1023",
+   "owner": "County",
+   "routeOrder": 122,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "12",
+     "totalQty": 2200,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 100,
+     "fractureCritical": false
+    },
+    {
+     "id": "300",
+     "totalQty": 60,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1023/history/12-2024": {
+   "elementId": "12",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1023/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/bridges/33-1023/history/300-2024": {
+   "elementId": "300",
+   "year": 2024,
+   "cs": 2,
+   "qty": 60,
+   "defect": "2310",
+   "note": "Minor dripping."
+  },
+  "orgs/district-4/inspections/seed-33-1023/calls/seed-33-1023-12": {
+   "structureId": "33-1023",
+   "elementId": "12",
+   "pack": "bridge",
+   "note": "no defects noted span 1 to 3, deck sounded",
+   "defect": null,
+   "cs": 1,
+   "q": 2200,
+   "unit": "sf",
+   "location": "span 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-21T15:26:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1023/calls/seed-33-1023-12/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-21T16:03:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1023/calls/seed-33-1023-215": {
+   "structureId": "33-1023",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-21T16:40:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1023/calls/seed-33-1023-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-21T17:17:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1023/calls/seed-33-1023-300": {
+   "structureId": "33-1023",
+   "elementId": "300",
+   "pack": "bridge",
+   "note": "minor dripping at joint 1, 60 ft",
+   "defect": "2310",
+   "cs": 2,
+   "q": 60,
+   "unit": "ft",
+   "location": "at joint 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-21T17:54:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1023/calls/seed-33-1023-300/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-21T18:31:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1023": {
+   "structureId": "33-1023",
+   "inspector": "seed",
+   "startedAt": "2026-11-21T14:49:00.000Z",
+   "syncedAt": "2026-11-21T19:08:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1024": {
+   "name": "Bridge 33-1024",
+   "owner": "County",
+   "routeOrder": 123,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "12",
+     "totalQty": 2400,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 110,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1024/history/12-2024": {
+   "elementId": "12",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1024/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/inspections/seed-33-1024/calls/seed-33-1024-12": {
+   "structureId": "33-1024",
+   "elementId": "12",
+   "pack": "bridge",
+   "note": "map cracking span 1, 30 sf, widest 0.02 in, close up photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 30,
+   "unit": "sf",
+   "location": "span 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-21T20:22:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1024/calls/seed-33-1024-12/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-21T20:59:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1024/calls/seed-33-1024-215": {
+   "structureId": "33-1024",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-21T21:36:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1024/calls/seed-33-1024-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-21T22:13:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1024": {
+   "structureId": "33-1024",
+   "inspector": "seed",
+   "startedAt": "2026-11-21T19:45:00.000Z",
+   "syncedAt": "2026-11-21T22:50:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1025": {
+   "name": "Bridge 33-1025",
+   "owner": "State",
+   "routeOrder": 124,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "38",
+     "totalQty": 2600,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 80,
+     "fractureCritical": false
+    },
+    {
+     "id": "300",
+     "totalQty": 60,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1025/history/38-2024": {
+   "elementId": "38",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1025/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/bridges/33-1025/history/300-2024": {
+   "elementId": "300",
+   "year": 2024,
+   "cs": 2,
+   "qty": 60,
+   "defect": "2310",
+   "note": "Minor dripping."
+  },
+  "orgs/district-4/inspections/seed-33-1025/calls/seed-33-1025-38": {
+   "structureId": "33-1025",
+   "elementId": "38",
+   "pack": "bridge",
+   "note": "efflorescence at span 2 soffit, no rust staining, 15 sf",
+   "defect": "1120",
+   "cs": 2,
+   "q": 15,
+   "unit": "sf",
+   "location": "span 2, soffit",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-22T00:04:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1025/calls/seed-33-1025-38/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-22T00:41:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1025/calls/seed-33-1025-215": {
+   "structureId": "33-1025",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-22T01:18:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1025/calls/seed-33-1025-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-22T01:55:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1025/calls/seed-33-1025-300": {
+   "structureId": "33-1025",
+   "elementId": "300",
+   "pack": "bridge",
+   "note": "minor dripping at joint 1, 60 ft",
+   "defect": "2310",
+   "cs": 2,
+   "q": 60,
+   "unit": "ft",
+   "location": "at joint 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-22T02:32:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1025/calls/seed-33-1025-300/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-22T03:09:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1025": {
+   "structureId": "33-1025",
+   "inspector": "seed",
+   "startedAt": "2026-11-21T23:27:00.000Z",
+   "syncedAt": "2026-11-22T03:46:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1026": {
+   "name": "Bridge 33-1026",
+   "owner": "County",
+   "routeOrder": 125,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "12",
+     "totalQty": 2800,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 90,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1026/history/12-2024": {
+   "elementId": "12",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1026/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/inspections/seed-33-1026/calls/seed-33-1026-12": {
+   "structureId": "33-1026",
+   "elementId": "12",
+   "pack": "bridge",
+   "note": "map cracking span 1, 30 sf, widest 0.02 in, close up photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 30,
+   "unit": "sf",
+   "location": "span 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-22T05:00:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1026/calls/seed-33-1026-12/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-22T05:37:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1026/calls/seed-33-1026-215": {
+   "structureId": "33-1026",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-22T06:14:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1026/calls/seed-33-1026-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-22T06:51:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1026": {
+   "structureId": "33-1026",
+   "inspector": "seed",
+   "startedAt": "2026-11-22T04:23:00.000Z",
+   "syncedAt": "2026-11-22T07:28:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1027": {
+   "name": "Bridge 33-1027",
+   "owner": "County",
+   "routeOrder": 126,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "12",
+     "totalQty": 3000,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 100,
+     "fractureCritical": false
+    },
+    {
+     "id": "300",
+     "totalQty": 60,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1027/history/12-2024": {
+   "elementId": "12",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1027/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/bridges/33-1027/history/300-2024": {
+   "elementId": "300",
+   "year": 2024,
+   "cs": 2,
+   "qty": 60,
+   "defect": "2310",
+   "note": "Minor dripping."
+  },
+  "orgs/district-4/inspections/seed-33-1027/calls/seed-33-1027-12": {
+   "structureId": "33-1027",
+   "elementId": "12",
+   "pack": "bridge",
+   "note": "no defects noted span 1 to 3, deck sounded",
+   "defect": null,
+   "cs": 1,
+   "q": 3000,
+   "unit": "sf",
+   "location": "span 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-22T08:42:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1027/calls/seed-33-1027-12/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-22T09:19:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1027/calls/seed-33-1027-215": {
+   "structureId": "33-1027",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-22T09:56:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1027/calls/seed-33-1027-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-22T10:33:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1027/calls/seed-33-1027-300": {
+   "structureId": "33-1027",
+   "elementId": "300",
+   "pack": "bridge",
+   "note": "minor dripping at joint 1, 60 ft",
+   "defect": "2310",
+   "cs": 2,
+   "q": 60,
+   "unit": "ft",
+   "location": "at joint 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-22T11:10:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1027/calls/seed-33-1027-300/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-22T11:47:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1027": {
+   "structureId": "33-1027",
+   "inspector": "seed",
+   "startedAt": "2026-11-22T08:05:00.000Z",
+   "syncedAt": "2026-11-22T12:24:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1028": {
+   "name": "Bridge 33-1028",
+   "owner": "State",
+   "routeOrder": 127,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "38",
+     "totalQty": 3200,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 110,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1028/history/38-2024": {
+   "elementId": "38",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1028/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/inspections/seed-33-1028/calls/seed-33-1028-38": {
+   "structureId": "33-1028",
+   "elementId": "38",
+   "pack": "bridge",
+   "note": "efflorescence at span 2 soffit, no rust staining, 15 sf",
+   "defect": "1120",
+   "cs": 2,
+   "q": 15,
+   "unit": "sf",
+   "location": "span 2, soffit",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-22T13:38:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1028/calls/seed-33-1028-38/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-22T14:15:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1028/calls/seed-33-1028-215": {
+   "structureId": "33-1028",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-22T14:52:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1028/calls/seed-33-1028-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-22T15:29:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1028": {
+   "structureId": "33-1028",
+   "inspector": "seed",
+   "startedAt": "2026-11-22T13:01:00.000Z",
+   "syncedAt": "2026-11-22T16:06:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1029": {
+   "name": "Bridge 33-1029",
+   "owner": "County",
+   "routeOrder": 128,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "12",
+     "totalQty": 2000,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 80,
+     "fractureCritical": false
+    },
+    {
+     "id": "300",
+     "totalQty": 60,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1029/history/12-2024": {
+   "elementId": "12",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1029/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/bridges/33-1029/history/300-2024": {
+   "elementId": "300",
+   "year": 2024,
+   "cs": 2,
+   "qty": 60,
+   "defect": "2310",
+   "note": "Minor dripping."
+  },
+  "orgs/district-4/inspections/seed-33-1029/calls/seed-33-1029-12": {
+   "structureId": "33-1029",
+   "elementId": "12",
+   "pack": "bridge",
+   "note": "no defects noted span 1 to 3, deck sounded",
+   "defect": null,
+   "cs": 1,
+   "q": 2000,
+   "unit": "sf",
+   "location": "span 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-22T17:20:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1029/calls/seed-33-1029-12/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-22T17:57:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1029/calls/seed-33-1029-215": {
+   "structureId": "33-1029",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-22T18:34:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1029/calls/seed-33-1029-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-22T19:11:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1029/calls/seed-33-1029-300": {
+   "structureId": "33-1029",
+   "elementId": "300",
+   "pack": "bridge",
+   "note": "minor dripping at joint 1, 60 ft",
+   "defect": "2310",
+   "cs": 2,
+   "q": 60,
+   "unit": "ft",
+   "location": "at joint 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-22T19:48:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1029/calls/seed-33-1029-300/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-22T20:25:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1029": {
+   "structureId": "33-1029",
+   "inspector": "seed",
+   "startedAt": "2026-11-22T16:43:00.000Z",
+   "syncedAt": "2026-11-22T21:02:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1030": {
+   "name": "Bridge 33-1030",
+   "owner": "County",
+   "routeOrder": 129,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "12",
+     "totalQty": 2200,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 90,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1030/history/12-2024": {
+   "elementId": "12",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1030/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/inspections/seed-33-1030/calls/seed-33-1030-12": {
+   "structureId": "33-1030",
+   "elementId": "12",
+   "pack": "bridge",
+   "note": "map cracking span 1, 30 sf, widest 0.02 in, close up photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 30,
+   "unit": "sf",
+   "location": "span 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-22T22:16:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1030/calls/seed-33-1030-12/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-22T22:53:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1030/calls/seed-33-1030-215": {
+   "structureId": "33-1030",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-22T23:30:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1030/calls/seed-33-1030-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-23T00:07:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1030": {
+   "structureId": "33-1030",
+   "inspector": "seed",
+   "startedAt": "2026-11-22T21:39:00.000Z",
+   "syncedAt": "2026-11-23T00:44:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1031": {
+   "name": "Bridge 33-1031",
+   "owner": "State",
+   "routeOrder": 130,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "38",
+     "totalQty": 2400,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 100,
+     "fractureCritical": false
+    },
+    {
+     "id": "300",
+     "totalQty": 60,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1031/history/38-2024": {
+   "elementId": "38",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1031/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/bridges/33-1031/history/300-2024": {
+   "elementId": "300",
+   "year": 2024,
+   "cs": 2,
+   "qty": 60,
+   "defect": "2310",
+   "note": "Minor dripping."
+  },
+  "orgs/district-4/inspections/seed-33-1031/calls/seed-33-1031-38": {
+   "structureId": "33-1031",
+   "elementId": "38",
+   "pack": "bridge",
+   "note": "efflorescence at span 2 soffit, no rust staining, 15 sf",
+   "defect": "1120",
+   "cs": 2,
+   "q": 15,
+   "unit": "sf",
+   "location": "span 2, soffit",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-23T01:58:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1031/calls/seed-33-1031-38/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-23T02:35:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1031/calls/seed-33-1031-215": {
+   "structureId": "33-1031",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-23T03:12:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1031/calls/seed-33-1031-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-23T03:49:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1031/calls/seed-33-1031-300": {
+   "structureId": "33-1031",
+   "elementId": "300",
+   "pack": "bridge",
+   "note": "minor dripping at joint 1, 60 ft",
+   "defect": "2310",
+   "cs": 2,
+   "q": 60,
+   "unit": "ft",
+   "location": "at joint 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-23T04:26:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1031/calls/seed-33-1031-300/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-23T05:03:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1031": {
+   "structureId": "33-1031",
+   "inspector": "seed",
+   "startedAt": "2026-11-23T01:21:00.000Z",
+   "syncedAt": "2026-11-23T05:40:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1032": {
+   "name": "Bridge 33-1032",
+   "owner": "County",
+   "routeOrder": 131,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "12",
+     "totalQty": 2600,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 110,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1032/history/12-2024": {
+   "elementId": "12",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1032/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/inspections/seed-33-1032/calls/seed-33-1032-12": {
+   "structureId": "33-1032",
+   "elementId": "12",
+   "pack": "bridge",
+   "note": "map cracking span 1, 30 sf, widest 0.02 in, close up photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 30,
+   "unit": "sf",
+   "location": "span 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-23T06:54:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1032/calls/seed-33-1032-12/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-23T07:31:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1032/calls/seed-33-1032-215": {
+   "structureId": "33-1032",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-23T08:08:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1032/calls/seed-33-1032-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-23T08:45:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1032": {
+   "structureId": "33-1032",
+   "inspector": "seed",
+   "startedAt": "2026-11-23T06:17:00.000Z",
+   "syncedAt": "2026-11-23T09:22:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1033": {
+   "name": "Bridge 33-1033",
+   "owner": "County",
+   "routeOrder": 132,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "12",
+     "totalQty": 2800,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 80,
+     "fractureCritical": false
+    },
+    {
+     "id": "300",
+     "totalQty": 60,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1033/history/12-2024": {
+   "elementId": "12",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1033/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/bridges/33-1033/history/300-2024": {
+   "elementId": "300",
+   "year": 2024,
+   "cs": 2,
+   "qty": 60,
+   "defect": "2310",
+   "note": "Minor dripping."
+  },
+  "orgs/district-4/inspections/seed-33-1033/calls/seed-33-1033-12": {
+   "structureId": "33-1033",
+   "elementId": "12",
+   "pack": "bridge",
+   "note": "no defects noted span 1 to 3, deck sounded",
+   "defect": null,
+   "cs": 1,
+   "q": 2800,
+   "unit": "sf",
+   "location": "span 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-23T10:36:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1033/calls/seed-33-1033-12/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-23T11:13:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1033/calls/seed-33-1033-215": {
+   "structureId": "33-1033",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-23T11:50:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1033/calls/seed-33-1033-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-23T12:27:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1033/calls/seed-33-1033-300": {
+   "structureId": "33-1033",
+   "elementId": "300",
+   "pack": "bridge",
+   "note": "minor dripping at joint 1, 60 ft",
+   "defect": "2310",
+   "cs": 2,
+   "q": 60,
+   "unit": "ft",
+   "location": "at joint 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-23T13:04:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1033/calls/seed-33-1033-300/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-23T13:41:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1033": {
+   "structureId": "33-1033",
+   "inspector": "seed",
+   "startedAt": "2026-11-23T09:59:00.000Z",
+   "syncedAt": "2026-11-23T14:18:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1034": {
+   "name": "Bridge 33-1034",
+   "owner": "State",
+   "routeOrder": 133,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "38",
+     "totalQty": 3000,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 90,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1034/history/38-2024": {
+   "elementId": "38",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1034/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/inspections/seed-33-1034/calls/seed-33-1034-38": {
+   "structureId": "33-1034",
+   "elementId": "38",
+   "pack": "bridge",
+   "note": "efflorescence at span 2 soffit, no rust staining, 15 sf",
+   "defect": "1120",
+   "cs": 2,
+   "q": 15,
+   "unit": "sf",
+   "location": "span 2, soffit",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-23T15:32:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1034/calls/seed-33-1034-38/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-23T16:09:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1034/calls/seed-33-1034-215": {
+   "structureId": "33-1034",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-23T16:46:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1034/calls/seed-33-1034-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-23T17:23:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1034": {
+   "structureId": "33-1034",
+   "inspector": "seed",
+   "startedAt": "2026-11-23T14:55:00.000Z",
+   "syncedAt": "2026-11-23T18:00:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1035": {
+   "name": "Bridge 33-1035",
+   "owner": "County",
+   "routeOrder": 134,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "12",
+     "totalQty": 3200,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 100,
+     "fractureCritical": false
+    },
+    {
+     "id": "300",
+     "totalQty": 60,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1035/history/12-2024": {
+   "elementId": "12",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1035/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/bridges/33-1035/history/300-2024": {
+   "elementId": "300",
+   "year": 2024,
+   "cs": 2,
+   "qty": 60,
+   "defect": "2310",
+   "note": "Minor dripping."
+  },
+  "orgs/district-4/inspections/seed-33-1035/calls/seed-33-1035-12": {
+   "structureId": "33-1035",
+   "elementId": "12",
+   "pack": "bridge",
+   "note": "no defects noted span 1 to 3, deck sounded",
+   "defect": null,
+   "cs": 1,
+   "q": 3200,
+   "unit": "sf",
+   "location": "span 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-23T19:14:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1035/calls/seed-33-1035-12/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-23T19:51:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1035/calls/seed-33-1035-215": {
+   "structureId": "33-1035",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-23T20:28:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1035/calls/seed-33-1035-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-23T21:05:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1035/calls/seed-33-1035-300": {
+   "structureId": "33-1035",
+   "elementId": "300",
+   "pack": "bridge",
+   "note": "minor dripping at joint 1, 60 ft",
+   "defect": "2310",
+   "cs": 2,
+   "q": 60,
+   "unit": "ft",
+   "location": "at joint 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-23T21:42:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1035/calls/seed-33-1035-300/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-23T22:19:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1035": {
+   "structureId": "33-1035",
+   "inspector": "seed",
+   "startedAt": "2026-11-23T18:37:00.000Z",
+   "syncedAt": "2026-11-23T22:56:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
+  },
+  "orgs/district-4/bridges/33-1036": {
+   "name": "Bridge 33-1036",
+   "owner": "County",
+   "routeOrder": 135,
+   "status": "synced",
+   "pack": "bridge",
+   "elements": [
+    {
+     "id": "12",
+     "totalQty": 2000,
+     "fractureCritical": false
+    },
+    {
+     "id": "215",
+     "totalQty": 110,
+     "fractureCritical": false
+    }
+   ],
+   "record": {
+    "B.SP.09": "1",
+    "B.C.01": "6",
+    "B.C.02": "6",
+    "B.C.03": "7",
+    "B.C.07": "7",
+    "B.C.08": "6",
+    "B.IE.01": "2",
+    "B.IE.02": "20261123",
+    "B.IE.12": "A1|I3"
+   }
+  },
+  "orgs/district-4/bridges/33-1036/history/12-2024": {
+   "elementId": "12",
+   "year": 2024,
+   "cs": 1,
+   "qty": 0,
+   "defect": null,
+   "note": "No defects."
+  },
+  "orgs/district-4/bridges/33-1036/history/215-2024": {
+   "elementId": "215",
+   "year": 2024,
+   "cs": 2,
+   "qty": 12,
+   "defect": "1130",
+   "note": "Vertical cracks, about 0.02 in."
+  },
+  "orgs/district-4/inspections/seed-33-1036/calls/seed-33-1036-12": {
+   "structureId": "33-1036",
+   "elementId": "12",
+   "pack": "bridge",
+   "note": "map cracking span 1, 30 sf, widest 0.02 in, close up photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 30,
+   "unit": "sf",
+   "location": "span 1",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-24T00:10:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1036/calls/seed-33-1036-12/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-24T00:47:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1036/calls/seed-33-1036-215": {
+   "structureId": "33-1036",
+   "elementId": "215",
+   "pack": "bridge",
+   "note": "vertical cracks at abutment 2, 0.02 in, 12 ft, photo with scale",
+   "defect": "1130",
+   "cs": 2,
+   "q": 12,
+   "unit": "ft",
+   "location": "at abutment 2",
+   "photo": true,
+   "attachments": [
+    "photo",
+    "scale"
+   ],
+   "label": "READY",
+   "missing": [],
+   "source": "MOCK",
+   "modelId": "seed (illustrative, not a model)",
+   "edited": false,
+   "rev": 0,
+   "createdAt": "2026-11-24T01:24:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1036/calls/seed-33-1036-215/rechecks/r1": {
+   "v": "AGREE",
+   "d": null,
+   "cs": null,
+   "q": null,
+   "reason": "Seed data: the photo and note support the field call.",
+   "used": [
+    "note",
+    "photo",
+    "manual"
+   ],
+   "baseRev": 0,
+   "modelId": "seed (illustrative, not a model)",
+   "createdAt": "2026-11-24T02:01:00.000Z"
+  },
+  "orgs/district-4/inspections/seed-33-1036": {
+   "structureId": "33-1036",
+   "inspector": "seed",
+   "startedAt": "2026-11-23T23:33:00.000Z",
+   "syncedAt": "2026-11-24T02:38:00.000Z",
+   "recordIssues": [],
+   "narrative": "Seed data: illustrative inspection."
   }
+ }
 }

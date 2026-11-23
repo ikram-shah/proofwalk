@@ -1,7 +1,7 @@
 {
   "indexes": [
-    { "collectionGroup": "findings", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "finalClass", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "ASCENDING" } ] },
-    { "collectionGroup": "jobs", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "ASCENDING" } ] }
+    { "collectionGroup": "calls", "queryScope": "COLLECTION_GROUP", "fields": [ { "fieldPath": "structureId", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "ASCENDING" } ] },
+    { "collectionGroup": "inspections", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "syncedAt", "order": "DESCENDING" } ] }
   ],
   "fieldOverrides": []
 }

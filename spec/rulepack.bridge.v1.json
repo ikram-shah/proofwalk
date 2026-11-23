@@ -19,6 +19,7 @@
   "always": [1, 2, 3],
   "changeEvidence": [6],
   "priority": [5, 4, 7, 8, 6, 3, 2, 1],
+  "clearPhrases": ["no defects", "no defect", "no deficiencies", "good condition", "nothing to report", "no change", "free to move", "no distress"],
   "cues": [
     { "phrase": "warrants structural review", "cs": 4 },
     { "phrase": "needs structural review", "cs": 4 },

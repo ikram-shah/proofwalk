@@ -2576,6 +2576,215 @@
    "expected": {
     "defect": null,
     "defectName": null,
+    "cs": 1,
+    "csLabel": "CS1",
+    "q": 4200,
+    "qSource": "card",
+    "unit": "sf",
+    "modelCs": 1,
+    "measured": null,
+    "cue": null,
+    "raised": false,
+    "reasons": [
+     "model → CS1",
+     "\"nothing to report\" → CS1 (whole element)"
+    ],
+    "location": null,
+    "measurements": [],
+    "checklist": [],
+    "primary": null,
+    "change": {
+     "status": "SAME",
+     "fromCs": 1,
+     "year": 2024,
+     "text": "Same as 2024 (CS1)."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": true,
+      "evidenceComplete": true,
+      "noHedge": true,
+      "thresholdAgrees": true
+     },
+     "failed": 0,
+     "label": "READY"
+    }
+   }
+  },
+  {
+   "id": "C34",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0142",
+     "bridgeName": "County Rd 18 over Mill Creek",
+     "elementId": "12",
+     "totalQty": 4200,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 1,
+      "qty": 0,
+      "defect": null,
+      "note": "No cracking noted."
+     },
+     "overrides": []
+    },
+    "note": "no defects noted, deck sounded",
+    "modelRaw": null,
+    "attachments": []
+   },
+   "expected": {
+    "defect": null,
+    "defectName": null,
+    "cs": 1,
+    "csLabel": "CS1",
+    "q": 4200,
+    "qSource": "card",
+    "unit": "sf",
+    "modelCs": null,
+    "measured": null,
+    "cue": null,
+    "raised": false,
+    "reasons": [
+     "\"no defects\" → CS1 (whole element)"
+    ],
+    "location": null,
+    "measurements": [],
+    "checklist": [],
+    "primary": null,
+    "change": {
+     "status": "SAME",
+     "fromCs": 1,
+     "year": 2024,
+     "text": "Same as 2024 (CS1)."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": false,
+      "defectOnCard": false,
+      "evidenceComplete": true,
+      "noHedge": true,
+      "thresholdAgrees": false
+     },
+     "failed": 3,
+     "label": "NEEDS_CALL"
+    }
+   }
+  },
+  {
+   "id": "C35",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0142",
+     "bridgeName": "County Rd 18 over Mill Creek",
+     "elementId": "12",
+     "totalQty": 4200,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 1,
+      "qty": 0,
+      "defect": null,
+      "note": "No cracking noted."
+     },
+     "overrides": []
+    },
+    "note": "no defects, deck sounded span 1 to 3",
+    "modelRaw": "{\"d\":\"0\",\"cs\":2,\"q\":null,\"m\":[]}",
+    "attachments": []
+   },
+   "expected": {
+    "defect": null,
+    "defectName": null,
+    "cs": null,
+    "csLabel": null,
+    "q": null,
+    "qSource": null,
+    "unit": "sf",
+    "modelCs": 2,
+    "measured": null,
+    "cue": null,
+    "raised": false,
+    "reasons": [
+     "model → CS2"
+    ],
+    "location": "span 1",
+    "measurements": [],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": false,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": false,
+      "reason": "always"
+     }
+    ],
+    "primary": 1,
+    "change": {
+     "status": "SAME",
+     "fromCs": 1,
+     "year": 2024,
+     "text": "Same as 2024 (CS1)."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": true,
+      "defectOnCard": false,
+      "evidenceComplete": false,
+      "noHedge": true,
+      "thresholdAgrees": true
+     },
+     "failed": 2,
+     "label": "NEEDS_CALL"
+    }
+   }
+  },
+  {
+   "id": "C36",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0142",
+     "bridgeName": "County Rd 18 over Mill Creek",
+     "elementId": "12",
+     "totalQty": 4200,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 1,
+      "qty": 0,
+      "defect": null,
+      "note": "No cracking noted."
+     },
+     "overrides": []
+    },
+    "note": "no cracks",
+    "modelRaw": "{\"d\":\"0\",\"cs\":1,\"q\":null,\"m\":[]}",
+    "attachments": []
+   },
+   "expected": {
+    "defect": null,
+    "defectName": null,
     "cs": null,
     "csLabel": null,
     "q": null,

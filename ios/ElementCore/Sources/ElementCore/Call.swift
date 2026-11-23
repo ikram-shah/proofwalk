@@ -95,13 +95,17 @@ public final class Caller {
         let measured = d.flatMap { measuredCs(p, $0, ev.measurements) }
         let cue = cueCs(p, d, ev.tokens)
         let fl = max(measured?.cs ?? 0, cue?.cs ?? 0); let floor: Int? = fl == 0 ? nil : fl
+        // "No defects" on an element with no defect named: CS1, all of the element's quantity.
+        let clearHits = d == nil && cue == nil && (model == nil || model!.cs == 1) ? text.findPositive(ev.tokens, p.clearPhrases) : []
+        let clear = !clearHits.isEmpty
         let cs: Int?
-        if d == nil { cs = cue?.cs } else if let m = model { cs = max(m.cs, floor ?? 0) } else { cs = floor ?? defaultCs }
+        if clear { cs = 1 } else if d == nil { cs = cue?.cs } else if let m = model { cs = max(m.cs, floor ?? 0) } else { cs = floor ?? defaultCs }
         let raised = model != nil && cs != nil && cs! > model!.cs
         var reasons: [String] = []
         if let m = model { reasons.append("model → \(p.levelName(m.cs))") }
         if let x = measured { reasons.append(x.why) }
         if let x = cue { reasons.append(x.why) }
+        if clear { reasons.append("\"\(clearHits[0].phrase)\" → \(p.levelName(1)) (whole element)") }
         if model == nil, d != nil, floor == nil { reasons.append("no measurement or severity word → default \(p.levelName(cs!))") }
 
         let unit = card.element.unit
@@ -111,10 +115,12 @@ public final class Caller {
         if let qm = qm { q = qm.value; qSource = "note" }
         else if let pc = pct, card.element.totalQty > 0 { q = round4(card.element.totalQty * pc.value / 100); qSource = "note" }
         else if let m = model, let mq = m.q { q = mq; qSource = "model" }
+        else if clear { q = card.element.totalQty; qSource = "card" }
 
         var reasonOf: [Int: String] = [:]
         func add(_ ids: [Int], _ r: String) { for id in ids where reasonOf[id] == nil { reasonOf[id] = r } }
-        if let d = d, let c = cs {
+        if clear { /* nothing to prove for a clear element */ }
+        else if let d = d, let c = cs {
             add(c >= 2 ? p.always : [p.always[0]], "always")
             add(d.evidence[String(c)] ?? [], "cs")
             if let l = card.last, c > l.cs { add(p.changeEvidence, "change") }
@@ -134,7 +140,7 @@ public final class Caller {
 
         let critical = cs == 4 || !text.findPositive(ev.tokens, p.criticalCues).isEmpty || (card.element.fractureCritical && (cs ?? 0) >= 3)
         let thresholdAgrees = model != nil && !raised && (measured == nil || model!.cs == measured!.cs)
-        let conf = confidence(schemaValid: model != nil, defectOnCard: modelDefect != nil, evidenceComplete: checklist.allSatisfy { $0.present }, note: note, thresholdAgrees: thresholdAgrees, cs: cs, critical: critical)
+        let conf = confidence(schemaValid: model != nil, defectOnCard: modelDefect != nil || (clear && model?.d == "0"), evidenceComplete: checklist.allSatisfy { $0.present }, note: note, thresholdAgrees: thresholdAgrees, cs: cs, critical: critical)
         return CallResult(defect: d?.id, defectName: d?.name, cs: cs, csLabel: cs.map { p.levelName($0) }, q: q, qSource: qSource, unit: unit, modelCs: model?.cs, measured: measured, cue: cue,
                           raised: raised, reasons: reasons, location: ev.location, measurements: ev.measurements, checklist: checklist, primary: primary, change: change, critical: critical, confidence: conf)
     }

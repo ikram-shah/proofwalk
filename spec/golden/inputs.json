@@ -869,6 +869,87 @@
    "{\"d\":\"0\",\"cs\":1,\"q\":null,\"m\":[]}",
    [],
    [
+    1,
+    "READY",
+    null
+   ]
+  ],
+  [
+   "C34",
+   "bridge",
+   {
+    "structureId": "33-0142",
+    "bridgeName": "County Rd 18 over Mill Creek",
+    "elementId": "12",
+    "totalQty": 4200,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 1,
+     "qty": 0,
+     "defect": null,
+     "note": "No cracking noted."
+    },
+    "overrides": []
+   },
+   "no defects noted, deck sounded",
+   null,
+   [],
+   [
+    1,
+    "NEEDS_CALL",
+    null
+   ]
+  ],
+  [
+   "C35",
+   "bridge",
+   {
+    "structureId": "33-0142",
+    "bridgeName": "County Rd 18 over Mill Creek",
+    "elementId": "12",
+    "totalQty": 4200,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 1,
+     "qty": 0,
+     "defect": null,
+     "note": "No cracking noted."
+    },
+    "overrides": []
+   },
+   "no defects, deck sounded span 1 to 3",
+   "{\"d\":\"0\",\"cs\":2,\"q\":null,\"m\":[]}",
+   [],
+   [
+    null,
+    "NEEDS_CALL",
+    1
+   ]
+  ],
+  [
+   "C36",
+   "bridge",
+   {
+    "structureId": "33-0142",
+    "bridgeName": "County Rd 18 over Mill Creek",
+    "elementId": "12",
+    "totalQty": 4200,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 1,
+     "qty": 0,
+     "defect": null,
+     "note": "No cracking noted."
+    },
+    "overrides": []
+   },
+   "no cracks",
+   "{\"d\":\"0\",\"cs\":1,\"q\":null,\"m\":[]}",
+   [],
+   [
     null,
     "NEEDS_CALL",
     1

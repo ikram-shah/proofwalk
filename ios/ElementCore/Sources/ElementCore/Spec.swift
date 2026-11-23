@@ -16,7 +16,7 @@ public struct EvidenceItem { public let id: Int; public let key, label, why: Str
 public struct RecordItem { public let id, label: String }
 public struct RulePack {
     public let pack, version, title, levelPrefix, source: String; public let levels: [String: String]
-    public let evidence: [EvidenceItem]; public let always, changeEvidence, priority: [Int]; public let cues: [Cue]; public let criticalCues: [String]
+    public let evidence: [EvidenceItem]; public let clearPhrases: [String]; public let always, changeEvidence, priority: [Int]; public let cues: [Cue]; public let criticalCues: [String]
     public let recordItems: [RecordItem]; public let elements: [ElementDef]; public let defects: [Defect]
     public func defect(_ id: String) -> Defect? { defects.first { $0.id == id } }
     public func element(_ id: String) -> ElementDef? { elements.first { $0.id == id } }
@@ -34,7 +34,7 @@ public struct RulePack {
                                 detect: Detect(defect: d["defect"]?.bool ?? false, location: d["location"]?.bool ?? false, measure: d["measure"].map { $0.strings },
                                                any: d["any"].map { $0.strings }, requireAny: d["requireAny"].map { $0.strings }, attachment: d["attachment"]?.str, requireAttachment: d["requireAttachment"]?.str))
         }
-        always = j["always"]!.arr!.map { $0.int! }; changeEvidence = j["changeEvidence"]!.arr!.map { $0.int! }; priority = j["priority"]!.arr!.map { $0.int! }
+        clearPhrases = j["clearPhrases"]!.strings; always = j["always"]!.arr!.map { $0.int! }; changeEvidence = j["changeEvidence"]!.arr!.map { $0.int! }; priority = j["priority"]!.arr!.map { $0.int! }
         self.cues = cues(j["cues"]); criticalCues = j["criticalCues"]!.strings
         recordItems = j["recordItems"]!.arr!.map { RecordItem(id: $0["id"]!.str!, label: $0["label"]!.str!) }
         elements = j["elements"]!.arr!.map { ElementDef(id: $0["id"]!.str!, name: $0["name"]!.str!, unit: $0["unit"]!.str!, defects: $0["defects"]!.strings) }

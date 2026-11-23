@@ -49,7 +49,7 @@ export function cueCs(p: RulePack, d: Defect | null, tokens: string[]): Floor | 
 export interface ChecklistItem { id: number; key: string; label: string; present: boolean; reason: "always" | "cs" | "change" | "model" }
 export interface Change { status: "NEW" | "SAME" | "UP" | "DOWN"; fromCs: number | null; year: number | null; text: string }
 export interface CallResult {
-  defect: string | null; defectName: string | null; cs: number | null; csLabel: string | null; q: number | null; qSource: "note" | "model" | null; unit: string;
+  defect: string | null; defectName: string | null; cs: number | null; csLabel: string | null; q: number | null; qSource: "note" | "model" | "card" | null; unit: string;
   modelCs: number | null; measured: Floor | null; cue: Floor | null; raised: boolean; reasons: string[];
   location: string | null; measurements: Measurement[];
   checklist: ChecklistItem[]; primary: number | null; change: Change; critical: boolean; confidence: ConfidenceResult;
@@ -72,8 +72,11 @@ export function callElement(card: Card, note: string, model: ModelCall | null, a
   const cue = cueCs(p, d, ev.tokens);
   const floor = Math.max(measured?.cs ?? 0, cue?.cs ?? 0) || null;
 
+  // "No defects" on an element with no defect named (and no model CS above 1): CS1, all of the element's quantity.
+  const clear = !d && !cue && (!model || model.cs === 1) && findPositive(ev.tokens, p.clearPhrases).length > 0;
   let cs: number | null;
-  if (!d) cs = cue?.cs ?? null;
+  if (clear) cs = 1;
+  else if (!d) cs = cue?.cs ?? null;
   else if (model) cs = Math.max(model.cs, floor ?? 0);
   else cs = floor ?? MOCK.defaultCs;
   const raised = !!model && cs !== null && cs > model.cs;
@@ -82,6 +85,7 @@ export function callElement(card: Card, note: string, model: ModelCall | null, a
   if (model) reasons.push(`model → ${levelName(p, model.cs)}`);
   if (measured) reasons.push(measured.why);
   if (cue) reasons.push(cue.why);
+  if (clear) reasons.push(`"${findPositive(ev.tokens, p.clearPhrases)[0].phrase}" → ${levelName(p, 1)} (whole element)`);
   if (!model && d && floor === null) reasons.push(`no measurement or severity word → default ${levelName(p, cs!)}`);
 
   // Quantity: a number in the note beats the model's.
@@ -92,11 +96,13 @@ export function callElement(card: Card, note: string, model: ModelCall | null, a
   if (qm) { q = qm.value; qSource = "note"; }
   else if (pct && card.element.totalQty > 0) { q = round4((card.element.totalQty * pct.value) / 100); qSource = "note"; }
   else if (model && model.q !== null) { q = model.q; qSource = "model"; }
+  else if (clear) { q = card.element.totalQty; qSource = "card"; }
 
   // Checklist: evidence the call depends on.
   const reasonOf = new Map<number, ChecklistItem["reason"]>();
   const add = (ids: number[], r: ChecklistItem["reason"]) => { for (const id of ids) if (!reasonOf.has(id)) reasonOf.set(id, r); };
-  if (!d || cs === null) add(p.always, "always");
+  if (clear) { /* nothing to prove for a clear element */ }
+  else if (!d || cs === null) add(p.always, "always");
   else {
     add(cs >= 2 ? p.always : [p.always[0]], "always");
     add(d.evidence[String(cs)] ?? [], "cs");
@@ -118,7 +124,7 @@ export function callElement(card: Card, note: string, model: ModelCall | null, a
 
   const critical = cs === 4 || findPositive(ev.tokens, p.criticalCues).length > 0 || (card.element.fractureCritical && (cs ?? 0) >= 3);
   const conf = confidence({
-    schemaValid: !!model, defectOnCard: !!modelDefect, evidenceComplete: checklist.every((c) => c.present), note,
+    schemaValid: !!model, defectOnCard: !!modelDefect || (clear && !!model && model.d === "0"), evidenceComplete: checklist.every((c) => c.present), note,
     thresholdAgrees: !!model && !raised && (measured === null || model.cs === measured.cs), cs, critical,
   });
   return {

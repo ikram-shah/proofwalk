@@ -5,13 +5,15 @@ import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestE
 import { deleteDoc, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 
 let env: RulesTestEnvironment;
-const ORG = "orgs/demo-org";
+const ORG = "orgs/district-4";
 const CLOSED = "orgs/closed-org";
+const B = `${ORG}/bridges/33-0142`;
+const CALL = `${ORG}/inspections/i1/calls/c1`;
 
 beforeAll(async () => {
   const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST ?? "127.0.0.1:8080").split(":");
   env = await initializeTestEnvironment({
-    projectId: "demo-riserscribe",
+    projectId: "demo-elementcall",
     firestore: { host, port: Number(port), rules: fs.readFileSync(path.resolve(__dirname, "../../firestore.rules"), "utf8") },
   });
 });
@@ -20,15 +22,15 @@ beforeEach(async () => {
   await env.clearFirestore();
   await env.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
-    await setDoc(doc(db, ORG), { name: "Demo", open: true });
+    await setDoc(doc(db, ORG), { name: "District 4", open: true });
     await setDoc(doc(db, CLOSED), { name: "Closed", open: false });
-    await setDoc(doc(db, `${ORG}/members/tech1`), { role: "tech", joinedAt: 1 });
-    await setDoc(doc(db, `${ORG}/members/senior1`), { role: "senior", joinedAt: 1 });
-    await setDoc(doc(db, `${ORG}/buildings/b7`), { alias: "Building 7" });
-    await setDoc(doc(db, `${ORG}/buildings/b7/history/h1`), { rule: "NC-ESC-01" });
-    await setDoc(doc(db, `${ORG}/inspections/i1`), { buildingId: "b7" });
-    await setDoc(doc(db, `${ORG}/inspections/i1/findings/f1`), { rev: 0, finalClass: "noncritical" });
-    await setDoc(doc(db, `${CLOSED}/buildings/x`), { alias: "X" });
+    await setDoc(doc(db, `${ORG}/members/insp1`), { role: "inspector", joinedAt: 1 });
+    await setDoc(doc(db, `${ORG}/members/mgr1`), { role: "manager", joinedAt: 1 });
+    await setDoc(doc(db, B), { name: "County Rd 18 over Mill Creek", record: { "B.C.08": "" } });
+    await setDoc(doc(db, `${B}/history/12-2024`), { elementId: "12", year: 2024, cs: 1 });
+    await setDoc(doc(db, `${ORG}/inspections/i1`), { structureId: "33-0142" });
+    await setDoc(doc(db, CALL), { rev: 0, cs: 2, elementId: "12" });
+    await setDoc(doc(db, `${CLOSED}/bridges/x`), { name: "X" });
   });
 });
 
@@ -37,89 +39,77 @@ const as = (uid: string | null) => (uid ? env.authenticatedContext(uid) : env.un
 describe("orgs and membership", () => {
   test("unauthenticated cannot read anything", async () => {
     await assertFails(getDoc(doc(as(null), ORG)));
-    await assertFails(getDoc(doc(as(null), `${ORG}/buildings/b7`)));
+    await assertFails(getDoc(doc(as(null), B)));
   });
-  test("signed-in non-member can read an open org doc, not a closed one", async () => {
+  test("signed-in non-member can read an open org doc, not a closed one, and no bridges", async () => {
     await assertSucceeds(getDoc(doc(as("new1"), ORG)));
     await assertFails(getDoc(doc(as("new1"), CLOSED)));
+    await assertFails(getDoc(doc(as("new1"), B)));
   });
-  test("join open org as yourself", async () => {
-    await assertSucceeds(setDoc(doc(as("new1"), `${ORG}/members/new1`), { role: "tech", joinedAt: 2 }));
+  test("join an open org as yourself", async () => {
+    await assertSucceeds(setDoc(doc(as("new1"), `${ORG}/members/new1`), { role: "inspector", joinedAt: 2 }));
   });
   test("cannot join as someone else, a closed org, a bad role or extra fields", async () => {
-    await assertFails(setDoc(doc(as("new1"), `${ORG}/members/other`), { role: "tech", joinedAt: 2 }));
-    await assertFails(setDoc(doc(as("new1"), `${CLOSED}/members/new1`), { role: "tech", joinedAt: 2 }));
+    await assertFails(setDoc(doc(as("new1"), `${ORG}/members/other`), { role: "inspector", joinedAt: 2 }));
+    await assertFails(setDoc(doc(as("new1"), `${CLOSED}/members/new1`), { role: "inspector", joinedAt: 2 }));
     await assertFails(setDoc(doc(as("new1"), `${ORG}/members/new1`), { role: "admin", joinedAt: 2 }));
-    await assertFails(setDoc(doc(as("new1"), `${ORG}/members/new1`), { role: "tech", joinedAt: 2, x: 1 }));
+    await assertFails(setDoc(doc(as("new1"), `${ORG}/members/new1`), { role: "inspector", joinedAt: 2, x: 1 }));
   });
-  test("role toggle on own doc only; no delete", async () => {
-    await assertSucceeds(updateDoc(doc(as("tech1"), `${ORG}/members/tech1`), { role: "senior" }));
-    await assertFails(updateDoc(doc(as("tech1"), `${ORG}/members/senior1`), { role: "tech" }));
-    await assertFails(updateDoc(doc(as("tech1"), `${ORG}/members/tech1`), { joinedAt: 9 }));
-    await assertFails(deleteDoc(doc(as("tech1"), `${ORG}/members/tech1`)));
-  });
-  test("org doc is not client-writable", async () => {
-    await assertFails(setDoc(doc(as("tech1"), ORG), { name: "x", open: true }));
+  test("role toggle only on your own doc and only the role field", async () => {
+    await assertSucceeds(updateDoc(doc(as("insp1"), `${ORG}/members/insp1`), { role: "manager" }));
+    await assertFails(updateDoc(doc(as("insp1"), `${ORG}/members/mgr1`), { role: "inspector" }));
+    await assertFails(updateDoc(doc(as("insp1"), `${ORG}/members/insp1`), { joinedAt: 9 }));
   });
 });
 
-describe("buildings and history", () => {
-  test("members read and write buildings", async () => {
-    await assertSucceeds(getDoc(doc(as("tech1"), `${ORG}/buildings/b7`)));
-    await assertSucceeds(setDoc(doc(as("tech1"), `${ORG}/buildings/b9`), { alias: "B9" }));
+describe("bridges, history and cards", () => {
+  test("members read bridges; inspectors may only fill the SNBI record", async () => {
+    await assertSucceeds(getDoc(doc(as("insp1"), B)));
+    await assertSucceeds(updateDoc(doc(as("insp1"), B), { record: { "B.C.08": "6" } }));
+    await assertFails(updateDoc(doc(as("insp1"), B), { name: "renamed" }));
+    await assertSucceeds(updateDoc(doc(as("mgr1"), B), { name: "renamed" }));
+    await assertFails(setDoc(doc(as("insp1"), `${ORG}/bridges/new`), { name: "n" }));
   });
-  test("non-members denied", async () => {
-    await assertFails(getDoc(doc(as("new1"), `${ORG}/buildings/b7`)));
-    await assertFails(setDoc(doc(as("new1"), `${ORG}/buildings/b9`), { alias: "B9" }));
-    await assertFails(getDoc(doc(as("tech1"), `${CLOSED}/buildings/x`)));
+  test("history is read-only for everyone", async () => {
+    await assertSucceeds(getDoc(doc(as("insp1"), `${B}/history/12-2024`)));
+    await assertFails(setDoc(doc(as("mgr1"), `${B}/history/12-2025`), { cs: 2 }));
   });
-  test("history is read-only for members, never client-writable", async () => {
-    await assertSucceeds(getDoc(doc(as("tech1"), `${ORG}/buildings/b7/history/h1`)));
-    await assertFails(setDoc(doc(as("senior1"), `${ORG}/buildings/b7/history/h2`), { rule: "x" }));
-    await assertFails(updateDoc(doc(as("tech1"), `${ORG}/buildings/b7/history/h1`), { rule: "x" }));
-    await assertFails(getDoc(doc(as("new1"), `${ORG}/buildings/b7/history/h1`)));
+  test("cards cached by members with a compiledBy tag", async () => {
+    await assertSucceeds(setDoc(doc(as("insp1"), `${B}/cards/12`), { card: { pack: "bridge" }, compiledBy: "code" }));
+    await assertFails(setDoc(doc(as("insp1"), `${B}/cards/12`), { card: { pack: "bridge" }, compiledBy: "model" }));
+    await assertFails(setDoc(doc(as("new1"), `${B}/cards/12`), { card: {}, compiledBy: "code" }));
+  });
+  test("closed org data stays closed", async () => { await assertFails(getDoc(doc(as("insp1"), `${CLOSED}/bridges/x`))); });
+});
+
+describe("calls and re-checks", () => {
+  test("calls start at rev 0 with an int CS and step rev by one", async () => {
+    await assertSucceeds(setDoc(doc(as("insp1"), `${ORG}/inspections/i1/calls/c2`), { rev: 0, cs: 3 }));
+    await assertFails(setDoc(doc(as("insp1"), `${ORG}/inspections/i1/calls/c3`), { rev: 1, cs: 3 }));
+    await assertFails(setDoc(doc(as("insp1"), `${ORG}/inspections/i1/calls/c4`), { rev: 0, cs: "CS3" }));
+    await assertSucceeds(updateDoc(doc(as("insp1"), CALL), { rev: 1, cs: 3 }));
+    await assertFails(updateDoc(doc(as("insp1"), CALL), { rev: 5, cs: 3 }));
+    await assertFails(deleteDoc(doc(as("insp1"), CALL)));
+  });
+  test("re-checks are append-only and carry the rev they read", async () => {
+    const r = `${CALL}/rechecks/r1`;
+    await assertSucceeds(setDoc(doc(as("insp1"), r), { v: "DISAGREE", cs: 3, baseRev: 0, reason: "photo shows pack rust" }));
+    await assertFails(setDoc(doc(as("insp1"), `${CALL}/rechecks/r2`), { v: "MAYBE", baseRev: 0 }));
+    await assertFails(setDoc(doc(as("insp1"), `${CALL}/rechecks/r3`), { v: "AGREE" }));
+    await assertFails(updateDoc(doc(as("insp1"), r), { v: "AGREE" }));
   });
 });
 
-describe("inspections, findings, jobs, proposals", () => {
-  test("members create inspections", async () => {
-    await assertSucceeds(setDoc(doc(as("tech1"), `${ORG}/inspections/i2`), { buildingId: "b7" }));
-    await assertFails(setDoc(doc(as("new1"), `${ORG}/inspections/i2`), { buildingId: "b7" }));
+describe("certification and overrides", () => {
+  test("only a manager certifies, as themselves, once", async () => {
+    await assertFails(setDoc(doc(as("insp1"), `${ORG}/certifications/c1`), { by: "insp1", structureId: "33-0142" }));
+    await assertFails(setDoc(doc(as("mgr1"), `${ORG}/certifications/c1`), { by: "insp1", structureId: "33-0142" }));
+    await assertSucceeds(setDoc(doc(as("mgr1"), `${ORG}/certifications/c1`), { by: "mgr1", structureId: "33-0142" }));
+    await assertFails(updateDoc(doc(as("mgr1"), `${ORG}/certifications/c1`), { structureId: "x" }));
   });
-  test("finding create needs rev 0; update needs rev+1", async () => {
-    await assertSucceeds(setDoc(doc(as("tech1"), `${ORG}/inspections/i1/findings/f2`), { rev: 0 }));
-    await assertFails(setDoc(doc(as("tech1"), `${ORG}/inspections/i1/findings/f3`), { rev: 5 }));
-    await assertSucceeds(updateDoc(doc(as("tech1"), `${ORG}/inspections/i1/findings/f1`), { rev: 1, text: "edit" }));
-    await assertFails(updateDoc(doc(as("tech1"), `${ORG}/inspections/i1/findings/f1`), { rev: 0, text: "stale" }));
-    await assertFails(updateDoc(doc(as("tech1"), `${ORG}/inspections/i1/findings/f1`), { rev: 7 }));
-  });
-  test("non-members cannot touch findings", async () => {
-    await assertFails(getDoc(doc(as("new1"), `${ORG}/inspections/i1/findings/f1`)));
-    await assertFails(setDoc(doc(as("new1"), `${ORG}/inspections/i1/findings/f9`), { rev: 0 }));
-  });
-  test("jobs must be created unapproved with masked string and int baseRev", async () => {
-    const p = `${ORG}/inspections/i1/jobs/j1`;
-    await assertSucceeds(setDoc(doc(as("tech1"), p), { kind: "SECOND_OPINION", approved: false, maskedPayload: "x [CODE-1]", baseRev: 0 }));
-    await assertFails(setDoc(doc(as("tech1"), `${p}b`), { kind: "SECOND_OPINION", approved: true, maskedPayload: "x", baseRev: 0 }));
-    await assertFails(setDoc(doc(as("tech1"), `${p}c`), { kind: "SECOND_OPINION", approved: false, baseRev: 0 }));
-    await assertFails(setDoc(doc(as("tech1"), `${p}d`), { kind: "SECOND_OPINION", approved: false, maskedPayload: "x", baseRev: "0" }));
-    await assertSucceeds(updateDoc(doc(as("tech1"), p), { approved: true }));
-    await assertFails(setDoc(doc(as("new1"), `${p}e`), { approved: false, maskedPayload: "x", baseRev: 0 }));
-  });
-  test("proposals readable and writable by members only", async () => {
-    const p = `${ORG}/inspections/i1/findings/f1/proposals/p1`;
-    await assertSucceeds(setDoc(doc(as("tech1"), p), { proposedClass: "critical", baseRev: 0 }));
-    await assertFails(getDoc(doc(as("new1"), p)));
-  });
-});
-
-describe("company rules", () => {
-  test("members read, only seniors write", async () => {
-    const p = `${ORG}/companyRules/r1`;
-    await assertSucceeds(setDoc(doc(as("senior1"), p), { component: "fdc", ruleId: "NC-FDC-01" }));
-    await assertSucceeds(getDoc(doc(as("tech1"), p)));
-    await assertFails(setDoc(doc(as("tech1"), `${ORG}/companyRules/r2`), { component: "fdc" }));
-    await assertFails(getDoc(doc(as("new1"), p)));
-    await assertSucceeds(deleteDoc(doc(as("senior1"), p)));
+  test("district overrides: members read, managers write", async () => {
+    await assertFails(setDoc(doc(as("insp1"), `${ORG}/overrides/o1`), { text: "x" }));
+    await assertSucceeds(setDoc(doc(as("mgr1"), `${ORG}/overrides/o1`), { text: "x" }));
+    await assertSucceeds(getDoc(doc(as("insp1"), `${ORG}/overrides/o1`)));
   });
 });
