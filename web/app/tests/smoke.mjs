@@ -1,4 +1,4 @@
-// Playwright smoke: runs the full loop on the mock provider against `vite preview`. No network beyond localhost.
+// Playwright smoke: the field flow and the review queue on the mock provider against `vite preview`. No network beyond localhost.
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
@@ -10,49 +10,57 @@ const check = (cond, msg) => { if (!cond) throw new Error("FAIL: " + msg); conso
 let browser;
 try {
   await wait(); console.log("preview up");
-  browser = await chromium.launch(); console.log("browser up");
+  browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   page.setDefaultTimeout(8000);
   const errors = []; page.on("pageerror", (e) => errors.push(String(e)));
   await page.goto(BASE + "/");
-  check(await page.getByText("Draft the deficiency report").isVisible(), "landing renders");
-  check(await page.locator("table").first().isVisible(), "landing tables render");
+  check(await page.getByRole("heading", { name: "Element Call" }).isVisible(), "landing renders");
+
+  // Field flow: deck crack on 33-0142, offline.
   await page.goto(BASE + "/try");
-  await page.getByText("Building 7, Harbor Commons").click();
-  await page.getByRole("button", { name: "Start walk" }).click();
+  await page.getByLabel("Simulate no signal (airplane mode)").check();
+  await page.getByRole("button", { name: /^12 Deck/ }).first().click();
   const note = page.getByLabel("Field note");
-  await note.fill("main ctrl vlv clsd no tag"); await page.getByRole("button", { name: "Capture" }).click();
-  await page.locator(".clock").first().waitFor();
-  check((await page.locator(".clock").first().innerText()).includes("72:00:0") || (await page.locator(".clock").first().innerText()).includes("71:59:"), "impairment card shows 72h AHJ clock");
-  check(await page.getByText("MOCK (not a model)").isVisible(), "HUD labels MOCK");
-  const before = await page.locator('[data-testid=finding]').count();
-  await note.fill("aux drain verified closed after test"); await page.getByRole("button", { name: "Capture" }).click();
-  await page.waitForTimeout(300);
-  check((await page.locator('[data-testid=finding]').count()) === before, "normal-state note adds no finding");
-  if (await page.getByTestId("followup").isVisible()) await page.getByRole("button", { name: "Skip" }).click().catch(() => {});
-  await note.fill("2nd fl e corridor 3 escs missing by rm 214. gate code 4471"); await page.getByRole("button", { name: "Capture" }).click();
-  await page.getByText("NC-ESC-01").first().waitFor();
-  check(await page.getByText("Check this").first().isVisible(), "escutcheons card labelled Check this");
-  await page.getByRole("button", { name: "Review" }).click();
-  const so = page.getByTestId("job").filter({ hasText: "Second opinion" }).last();
-  await so.getByRole("button", { name: "Show masked excerpt" }).click();
-  const soText = await so.locator("pre").innerText();
-  check(!soText.includes("4471") && soText.includes("gate code [CODE-1]"), "second-opinion excerpt masks the gate code");
-  await page.getByRole("button", { name: "Run close check" }).click();
-  const job = page.getByTestId("job").filter({ hasText: "Close check" });
-  await job.getByRole("button", { name: "Show masked excerpt" }).click();
-  check(!(await job.locator("pre").innerText()).includes("4471"), "close-check excerpt has no gate code");
-  await job.getByRole("button", { name: "Approve" }).click();
-  await page.getByText("Repeat from prior inspection").first().waitFor();
-  check(await page.getByText("No GREEN tag").isVisible(), "close check blocks GREEN tag (69A-46.041(4)(a))");
-  await page.getByTestId("proposal").filter({ hasText: "Repeat from prior inspection" }).getByRole("button", { name: "Accept" }).click();
-  check(await page.getByText("Repeat from prior inspection (h-2025-1).").isVisible(), "repeat accepted onto the finding");
-  await page.getByRole("checkbox").last().check();
-  await page.getByRole("button", { name: "Sign off" }).click();
-  await page.getByRole("button", { name: "Export" }).click();
-  const summary = await page.getByTestId("summary").innerText();
-  check(summary.includes("repeat of h-2025-1") && summary.includes("signed off 20"), "export summary has repeat and sign-off");
-  await page.screenshot({ path: process.env.SMOKE_SHOT ?? "/tmp/riserscribe-smoke.png", fullPage: true });
+  await note.fill("unsealed map cracking span 2 near north joint, about 40 sf");
+  const width = page.locator('[data-key="crack_width"]');
+  check((await width.innerText()).includes("Missing"), "crack width is missing (amber) before it is typed");
+  check((await page.getByTestId("checklist").innerText()).includes("Width decides"), "primary missing item explains why");
+  await note.fill("unsealed map cracking span 2 near north joint, about 40 sf, widest 0.02 in");
+  check((await width.innerText()).includes("✓"), "crack width ticks as it is typed");
+  await page.getByTestId("model-label").waitFor();
+  check((await page.getByTestId("model-label").innerText()).includes("MOCK"), "model label comes from the provider response (MOCK offline)");
+  const call = await page.getByTestId("call").innerText();
+  check(call.includes("CS2 Fair") && call.includes("40 sf") && call.includes("was CS1"), "call box: CS2 Fair, 40 sf, changed since last cycle");
+  await page.getByRole("button", { name: "Accept" }).click();
+  check((await page.getByTestId("saved").innerText()).includes("syncs"), "saved offline, queued for sync");
+
+  // Bearing section loss asks for remaining thickness.
+  await page.getByRole("button", { name: "◂ Route" }).click();
+  await page.locator(".card", { hasText: "33-0177" }).getByRole("button", { name: /^107/ }).click();
+  await note.fill("rust bleeding at bearing, some section loss at bottom flange, girder 3 span 2");
+  check((await page.getByTestId("call").innerText()).includes("CS3 Poor"), "section loss gives CS3");
+  check((await page.locator('[data-key="remaining_thickness"]').innerText()).includes("Missing"), "remaining thickness requested");
+
+  // NSPIRE swap.
+  await page.getByRole("button", { name: "◂ Route" }).click();
+  await page.getByRole("button", { name: "Swap to NSPIRE bathroom card" }).click();
+  await note.fill("outlet by tub cover missing, wires showing");
+  check((await page.getByTestId("call").innerText()).includes("Life-threatening"), "NSPIRE card: exposed conductor is life-threatening");
+
+  // Back online: re-check runs; review queue.
+  await page.getByLabel("Simulate no signal (airplane mode)").uncheck();
+  await page.getByRole("link", { name: "Review queue" }).click();
+  await page.getByTestId("queue").waitFor();
+  check((await page.getByTestId("kpi-ready").innerText()).includes("/41"), "queue covers the 41 district bridges");
+  await page.getByTestId("row-33-1008").click();
+  check((await page.getByTestId("detail").innerText()).includes("Disagrees"), "33-1008 shows the cloud disagreement");
+  await page.getByRole("button", { name: /Use cloud call/ }).click();
+  await page.getByTestId("certify").click();
+  check((await page.getByTestId("detail").innerText()).includes("Certified"), "manager decides the disagreement and certifies");
+  await page.getByTestId("row-33-0142").click();
+  check((await page.getByTestId("detail").innerText()).includes("map cracking"), "the browser-made call reached the queue");
+  await page.screenshot({ path: process.env.SMOKE_SHOT ?? "/tmp/elementcall-smoke.png", fullPage: true });
   check(errors.length === 0, "no page errors" + (errors.length ? ": " + errors.join("; ") : ""));
   console.log("smoke: PASS");
 } catch (e) { console.error(String(e)); process.exitCode = 1; }

@@ -1,72 +1,62 @@
-import table from "../../../eval/results/TABLE.md?raw";
+import { useEffect, useState } from "react";
 import { go } from "./App";
 
-function EvalTable() {
-  const lines = table.split("\n").filter((l) => l.startsWith("|"));
-  const rows = lines.filter((l) => !/^\|\s*-/.test(l)).map((l) => l.split("|").slice(1, -1).map((c) => c.trim().replace(/`/g, "")));
-  const note = table.split("\n").find((l) => l.startsWith("Guard stress set"));
-  const intro = table.split("\n").find((l) => l.startsWith("Eval set"));
-  if (!rows.length) return <p className="muted">Eval table not generated yet.</p>;
-  return (
-    <>
-      {intro && <p className="muted small">{intro}</p>}
-      <div className="tablewrap"><table><thead><tr>{rows[0].map((h) => <th key={h}>{h}</th>)}</tr></thead>
-        <tbody>{rows.slice(1).map((r) => <tr key={r[0]}>{r.map((c, i) => <td key={i} className={c === "pending" ? "muted" : ""}>{c}</td>)}</tr>)}</tbody></table></div>
-      {note && <p className="muted small">{note}</p>}
-    </>
-  );
-}
-
-function HybridDiagram() {
-  return (
-    <svg viewBox="0 0 720 260" width="100%" role="img" aria-label="Hybrid flow: note to on-device structuring and guard on the phone; masked text to cloud review only after approval">
-      <rect x="10" y="20" width="430" height="220" rx="12" fill="none" stroke="#3a424e" strokeWidth="2" />
-      <text x="24" y="44" fontWeight="700">On the phone (works with no signal)</text>
-      {[["Field note", 60], ["Guard (code)", 110], ["On-device model", 160], ["Confidence + deadlines (code)", 210]].map(([t, y]) => (
-        <g key={t as string}><rect x="30" y={(y as number) - 22} width="250" height="34" rx="8" fill="#20262f" stroke="#5eb1ef" /><text x="44" y={(y as number) + 0}>{t}</text></g>
-      ))}
-      <rect x="300" y="88" width="120" height="44" rx="8" fill="#20262f" stroke="#f5c451" /><text x="312" y="108">Mask codes,</text><text x="312" y="124">phones, emails</text>
-      <rect x="470" y="60" width="240" height="150" rx="12" fill="none" stroke="#3a424e" strokeWidth="2" />
-      <text x="484" y="84" fontWeight="700">Cloud (after tech approves)</text>
-      <text x="484" y="116">Second opinion: full rule pack</text>
-      <text x="484" y="140">Close check: report + last year</text>
-      <text x="484" y="164">Proposals only; tech accepts</text>
-      <text x="484" y="188" className="small">Clock never resets</text>
-      <path d="M420 110 H470" stroke="#f5c451" strokeWidth="3" markerEnd="url(#a)" />
-      <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f5c451" /></marker></defs>
-    </svg>
-  );
-}
+interface EvalRow { system: string; n: number; recall34: number | null; exact: number | null; within1: number | null; missingRecall: number | null; note: string }
 
 export default function Landing() {
+  const [rows, setRows] = useState<EvalRow[] | null>(null);
+  useEffect(() => { fetch("/eval-summary.json").then((r) => (r.ok ? r.json() : null)).then((j) => setRows(j?.rows ?? null)).catch(() => setRows(null)); }, []);
+  const pct = (v: number | null) => (v === null ? "not run" : `${Math.round(v * 100)}%`);
   return (
-    <main className="stack">
-      <h1>Draft the deficiency report in the riser room, with no signal.</h1>
-      <p className="muted" style={{ fontSize: 18 }}>When sprinklers failed to operate, 61% of the time the system had been shut off. What the tech writes is what the fire marshal reads. RiserScribe turns a messy field note into structured findings on the phone, catches impairments with deterministic code, and attaches Florida deadlines. It drafts, never decides.</p>
-      <div className="row"><button className="primary" onClick={() => go("/try")}>Try the sandbox</button><span className="muted small">Runs in the browser. No sign-in.</span></div>
+    <main>
+      <h1>Element Call</h1>
+      <p className="lead">A bridge inspection co-pilot. The phone makes the condition call at the element, with no signal, and asks for the one piece of evidence the call still depends on while the lift is still under the span. The cloud re-checks every call afterwards.</p>
+      <div className="row"><a className="btn primary" href="/try" onClick={(e) => { e.preventDefault(); go("/try"); }}>Try the field flow</a><a className="btn" href="/review" onClick={(e) => { e.preventDefault(); go("/review"); }}>Open the review queue</a></div>
+
+      <h2>Scale</h2>
+      <div className="grid2">
+        <div className="card"><div className="big">624,193</div><div className="small muted">US bridges in the 2025 National Bridge Inventory; 41,685 (6.7%) rated poor (CRS R47194).</div></div>
+        <div className="card"><div className="big">~300,000</div><div className="small muted">routine inspections a year: each bridge at least every 24 months (our arithmetic, not a published figure).</div></div>
+        <div className="card"><div className="big">Mar 15, 2028</div><div className="small muted">every record recoded to the new national standard (SNBI) and verified, no temporary codes (FHWA memo, May 2022).</div></div>
+      </div>
+
+      <h2>The problem</h2>
+      <ul>
+        <li><strong>Inconsistent calls.</strong> 49 inspectors from 25 states rated the same bridges over a range of up to five ratings (FHWA reliability study, 2001; old 0-9 scale).</li>
+        <li><strong>Calls made late.</strong> Photos and notes in the field, the condition call at the office from memory.</li>
+        <li><strong>Missing evidence costs an access day.</strong> A CS3 section-loss call without a remaining-thickness measurement means going back; an under-bridge truck with operator runs $3,500 to $7,000 a day.</li>
+      </ul>
 
       <h2>How it works</h2>
       <div className="grid2">
-        <div className="card"><b>Note to findings, on-device</b><p className="muted">Firebase AI Logic hybrid inference prefers the on-device model (Gemini Nano on Android, Apple Foundation Models on iOS). At most 3 findings, under 256 output tokens, inside a 4K window.</p></div>
-        <div className="card"><b>Impairment guard in code</b><p className="muted">A three-state guard (active, restored or test, ambiguous) runs before and after the model. The model can never lower it; only the tech's tap can.</p></div>
-        <div className="card"><b>Confidence you can check</b><p className="muted">Labels come from five code checks, not model self-report: Ready to file, Check this, Needs your call.</p></div>
-        <div className="card"><b>Cloud when it earns its place</b><p className="muted">Second opinion and close check need the full rule pack and last year's history, which exceed the on-device window. Text is masked and shown for approval first.</p></div>
+        <div className="card"><strong>1. Night before (cloud)</strong><p className="small">The cloud compiles one card per element: condition-state cells, the evidence each state needs, last cycle's call. About 300 to 1,200 tokens, cached on the phone.</p></div>
+        <div className="card"><strong>2. Under the bridge (on-device)</strong><p className="small">The note ticks a live evidence checklist as you type. On a pause, the on-device model returns about 20 tokens of codes. Code applies the measured thresholds: the model can raise a call, never lower it.</p></div>
+        <div className="card"><strong>3. Back in coverage (cloud)</strong><p className="small">The cloud re-reads every call with the photo, the full element text and past cycles, runs whole-record SNBI checks, and the program manager sees only the disagreements.</p></div>
       </div>
-      <HybridDiagram />
 
-      <h2>Deadlines are code, not a model</h2>
-      <div className="tablewrap"><table><thead><tr><th>Class</th><th>Tag</th><th>Owner notice</th><th>AHJ notice</th></tr></thead><tbody>
-        <tr><td>Impairment</td><td>Red</td><td>Immediately, within 24 hours</td><td>72 hours, if not corrected</td></tr>
-        <tr><td>Critical</td><td>Red</td><td>Within 24 hours</td><td>30 days, if not corrected</td></tr>
-        <tr><td>Noncritical</td><td>Yellow</td><td>30 days</td><td>90 days, if not corrected</td></tr>
-        <tr><td>Observation</td><td>None</td><td>None</td><td>None</td></tr></tbody></table></div>
-      <p className="muted small">Florida Rule 69A-46.041(4), effective 3/24/2026. No GREEN tag while deficiencies from a previous inspection remain (69A-46.041(4)(a)).</p>
+      <h2>Why hybrid</h2>
+      <div className="tablewrap"><table>
+        <thead><tr><th>Reason</th><th>Why it needs the split</th></tr></thead>
+        <tbody>
+          <tr><td>The access window</td><td>The call and its evidence must be settled at the element, under a rented lift. After the lift leaves, a missing measurement is another access day.</td></tr>
+          <tr><td>No signal under the deck</td><td>Under a deck or in a box girder there is often no connectivity, so the call has to run on the phone.</td></tr>
+          <tr><td>The rules don't fit on the phone</td><td>The element manual and SNBI run to hundreds of pages. The cloud compiles a per-element card that fits the ~4,000-token on-device window.</td></tr>
+          <tr><td>Every call gets a second reader</td><td>The cloud re-checks 100% of calls with the photo and whole-record SNBI checks. Today the DOT reviews a portion.</td></tr>
+        </tbody>
+      </table></div>
 
-      <h2>Eval</h2>
-      <EvalTable />
+      <h2>Evaluation</h2>
+      {rows ? (
+        <div className="tablewrap"><table data-testid="eval">
+          <thead><tr><th>System</th><th>Notes</th><th>CS3/CS4 recall</th><th>Exact CS</th><th>Within one</th><th>Missing-evidence recall</th></tr></thead>
+          <tbody>{rows.map((r) => <tr key={r.system}><td>{r.system}<div className="small muted">{r.note}</div></td><td>{r.n}</td><td>{pct(r.recall34)}</td><td>{pct(r.exact)}</td><td>{pct(r.within1)}</td><td>{pct(r.missingRecall)}</td></tr>)}</tbody>
+        </table></div>
+      ) : <p className="muted">Eval table not built yet (npm run eval:table).</p>}
+      <p className="small muted">Notes are synthetic, written from the public Caltrans Bridge Element Inspection Manual condition-state cells and labelled with the cell they came from. Rows marked "not run" need a cloud key or a real phone; see the repo README.</p>
 
-      <p className="disclaimer">RiserScribe drafts, never decides. Every entry is reviewed and signed by the licensed technician. Rule lines are written in our own words with section references only; most are drafts awaiting practitioner review. Scope is sprinkler systems (NFPA 25). Fire alarm (NFPA 72) is next.</p>
-      <p className="muted small">The 61% figure is from NFPA's U.S. Experience with Sprinklers (2017 to 2021).</p>
+      <h2>Same engine, new card</h2>
+      <p>Swap the bridge card for a HUD NSPIRE housing card and the same engine calls "outlet by tub cover missing, wires showing" as Electrical: Outlet, Switch / Exposed conductor / Life-threatening. <a href="/try" onClick={(e) => { e.preventDefault(); go("/try"); }}>Try it</a>.</p>
+      <p className="small muted disclaimer">Demo data: every bridge, structure number and note in this app is invented. The app suggests; a certified inspector makes the call and a program manager certifies.</p>
     </main>
   );
 }

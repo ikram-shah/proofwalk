@@ -1,5 +1,5 @@
 {
-  "name": "@riserscribe/app",
+  "name": "@elementcall/app",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "smoke": "node tests/smoke.mjs"
   },
   "dependencies": {
-    "@riserscribe/core": "1.0.0",
+    "@elementcall/core": "1.0.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },

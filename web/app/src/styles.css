@@ -30,3 +30,22 @@ th, td { border-bottom: 1px solid var(--outline); padding: 6px 8px; text-align: 
 .toast { background: var(--surface2); border-radius: 8px; padding: 10px; display: flex; gap: 8px; align-items: center; }
 svg text { fill: var(--text); font-size: 13px; }
 .disclaimer { border-left: 4px solid var(--yellow); padding: 8px 12px; background: var(--surface); }
+.lead { font-size: 19px; max-width: 760px; }
+.big { font-size: 30px; font-weight: 800; line-height: 1.1; }
+.pill.ok { color: var(--green); } .pill.warn { color: var(--yellow); } .pill.bad { color: var(--red); } .pill.info { color: var(--blue); }
+.banner { border-radius: 10px; padding: 10px 12px; margin: 6px 0; font-size: 15px; }
+.banner.ok { background: rgba(70,167,88,.15); color: #9be2b6; } .banner.warn { background: rgba(245,196,81,.14); color: #ffd27a; }
+.banner.bad { background: rgba(229,72,77,.16); color: #ffaba3; } .banner.info { background: rgba(94,177,239,.14); color: #a9cdfa; }
+.warnText { color: var(--yellow); }
+.check { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; padding: 10px 0; border-bottom: 1px solid var(--outline); align-items: center; }
+.check .small { grid-column: 1 / -1; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+.kpi { background: var(--surface); border: 1px solid var(--outline); border-radius: 12px; padding: 12px; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 980px) { .split { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; } .split aside { position: sticky; top: 64px; } }
+.selrow { background: var(--surface2); }
+.callcard { border-top: 1px solid var(--outline); padding-top: 10px; display: grid; gap: 6px; }
+.grid2.tight { gap: 6px; }
+.thumb { max-width: 100%; max-height: 220px; border-radius: 8px; }
+select { min-height: var(--touch); background: var(--surface2); color: var(--text); border: 2px solid var(--outline); border-radius: 10px; padding: 0 10px; font-size: 16px; }
+nav.top a[aria-current=page] { font-weight: 700; text-decoration: none; }
