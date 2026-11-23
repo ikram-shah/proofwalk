@@ -82,8 +82,13 @@ export interface Row { bridge: Bridge; status: QueueStatus | "CERTIFIED" | "SCHE
 export function queue(s: State): Row[] {
   const rows: Row[] = s.bridges.map((b) => {
     const calls = latestCalls(s, b.id);
-    const issues = issuesFor(s, b.id);
+    // On today's route, elements not called yet mean "in progress", not a record conflict.
+    const issues = issuesFor(s, b.id).filter((i) => !(b.status === "today" && i.kind === "NOT_INSPECTED"));
     if (b.status === "scheduled" && !calls.length) return { bridge: b, status: "SCHEDULED", disagreements: [], pending: [], issues: [], calls };
+    if (b.status === "today" && calls.length < b.elements.length && !issues.some((i) => i.kind !== "RECORD_BLANK")) {
+      const r = queueRow(calls.map((c) => ({ id: c.id, outcome: callOutcome(s, c) === "DECIDED" ? "AGREE" : (callOutcome(s, c) as Outcome) })), []);
+      return { bridge: b, status: r.status === "DISAGREEMENT" ? "DISAGREEMENT" : "PENDING", disagreements: r.disagreements, pending: [...r.pending, ...b.elements.filter((e) => !calls.some((c) => c.elementId === e.id)).map((e) => e.id)], issues, calls };
+    }
     const r = queueRow(calls.map((c) => ({ id: c.id, outcome: callOutcome(s, c) === "DECIDED" ? "AGREE" : (callOutcome(s, c) as Outcome) })), issues);
     const certified = s.certifications.some((c) => c.structureId === b.id);
     return { bridge: b, status: certified ? "CERTIFIED" : r.status, disagreements: r.disagreements, pending: r.pending, issues, calls };

@@ -51,7 +51,7 @@ function why(r: Row): string {
   const s = getState();
   if (r.status === "DISAGREEMENT") { const c = r.calls.find((x) => r.disagreements.includes(x.id))!; const rc = recheckOf(s, c); return `${c.elementId}: field ${c.cs ? "CS" + c.cs : "-"}, cloud ${rc?.cs ? "CS" + rc.cs : rc?.v ?? "?"}. ${rc?.reason ?? ""}`; }
   if (r.status === "RECORD_CONFLICT") return r.issues.map((i) => i.text).join(" ");
-  if (r.status === "PENDING") return `${r.pending.length} call(s) waiting for the cloud re-check, ${r.bridge.elements.length - r.calls.length} element(s) not called yet.`;
+  if (r.status === "PENDING") return r.calls.length < r.bridge.elements.length ? `On today's route: ${r.calls.length} of ${r.bridge.elements.length} elements called.` : `${r.pending.length} call(s) waiting for the cloud re-check.`;
   if (r.status === "SCHEDULED") return "On a later route.";
   return `${r.calls.length} calls, cloud agrees with all.`;
 }

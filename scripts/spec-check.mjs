@@ -11,6 +11,9 @@ const spec = read(S("spec.json"));
 const flat = (o) => Object.values(o).flatMap((v) => (typeof v === "string" ? [v] : flat(v)));
 const files = flat(spec.files);
 for (const f of files) if (!fs.existsSync(S(f))) errs.push(`missing spec file ${f}`);
+// Every spec file must be in the spec.json file map, which is what the Swift and Kotlin Spec loaders read (TS imports each one).
+const walk = (d) => fs.readdirSync(S(d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === "golden" ? [] : walk(path.join(d, e.name))) : [path.join(d, e.name)]));
+for (const f of walk("")) if (f !== "spec.json" && !files.includes(f)) errs.push(`spec file not in spec.json files map: ${f}`);
 const ev = read(S(spec.files.evidence));
 for (const m of ev.measures) for (const p of m.patterns) { try { new RegExp(p); } catch (e) { errs.push(`evidence ${m.kind}: bad regex ${p}`); } if (/\(\?<[=!]/.test(p)) errs.push(`evidence: lookbehind not portable: ${p}`); }
 for (const p of ev.locations) { try { new RegExp(p); } catch { errs.push(`evidence: bad location regex ${p}`); } }
