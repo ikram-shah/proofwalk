@@ -38,7 +38,7 @@ write("queue", [
 ]);
 write("payload", inp.payload.map(([id, kind, pack, a, b, hist]: any) => {
   const text = kind === "recheck" ? recheckPayload(pack, a, b, hist) : kind === "record" ? recordPayload(pack, a, b, hist) : compilePayload(compileCard(pack, a), b);
-  if (/4471|7781|3344|Alvarez|Jordan Lee|Smith/.test(text)) mismatches.push(`${id}: unmasked secret or name in payload`);
+  if (/4471|7781|0147|Alvarez|Jordan Lee|Smith/.test(text)) mismatches.push(`${id}: unmasked secret or name in payload`);
   return { id, input: { kind, pack, a, b, history: hist }, expected: { text } };
 }));
 write("csv", inp.csv.map(([id, rows]: any) => ({ id, input: { rows }, expected: { csv: toCsv(rows) } })));

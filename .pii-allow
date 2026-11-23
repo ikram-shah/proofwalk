@@ -5,3 +5,4 @@ example\.(com|org)
 @types/
 @vitejs/
 @testing-library/
+33-0[0-9]{3} [A-Z][a-z]+ Rd

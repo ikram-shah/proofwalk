@@ -5,7 +5,7 @@
   {
    "id": "S01",
    "input": {
-    "text": "Gate code 4471, call 555-201-3344 or ops@example.org"
+    "text": "Gate code 4471, call 312-555-0147 or ops@example.org"
    },
    "expected": {
     "text": "Gate code [CODE-1], call [PHONE-1] or [EMAIL-1]",

@@ -9,7 +9,6 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.core)
     testImplementation(libs.junit)
-    testImplementation(libs.kotlinx.coroutines.test)
 }
 tasks.test {
     // Golden vectors and spec are read straight from the repo's /spec folder.
