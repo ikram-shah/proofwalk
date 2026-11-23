@@ -1,18 +1,20 @@
 {
-  "name": "@riserscribe/runner",
+  "name": "@elementcall/eval-runner",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "eval": "vite-node src/run.ts --",
     "table": "vite-node src/table.ts",
-    "record": "vite-node src/run.ts -- --provider firebase --record --all-models",
-    "smoke": "vite-node src/run.ts -- --provider mock --limit 12 --no-write && vite-node src/run.ts -- --provider guard --limit 12 --no-write"
+    "evalC": "vite-node src/evalC.ts",
+    "evalB": "vite-node src/evalB.ts --",
+    "generate": "vite-node src/generate.ts --",
+    "smoke": "vite-node src/run.ts -- --provider keyword --no-write && vite-node src/run.ts -- --provider code --no-write"
   },
   "devDependencies": {
     "vite-node": "^2.1.0"
   },
   "dependencies": {
-    "@riserscribe/core": "1.0.0"
+    "@elementcall/core": "1.0.0"
   }
 }

@@ -1,0 +1,53 @@
+{
+ "source": "FHWA NBI element data, DE, 2023 vs 2025 (public)",
+ "elementsBothYears": 2933,
+ "worstStateSame": 0.886,
+ "worstStateUp": 0.049,
+ "worstStateDown": 0.064,
+ "anyQuantityChanged": 0.364,
+ "newCs3or4": 0.029,
+ "cs3or4AtStart": 0.565,
+ "topElementsByWorsening": [
+  {
+   "element": "300",
+   "n": 216,
+   "up": 0.139
+  },
+  {
+   "element": "302",
+   "n": 57,
+   "up": 0.088
+  },
+  {
+   "element": "313",
+   "n": 170,
+   "up": 0.082
+  },
+  {
+   "element": "310",
+   "n": 116,
+   "up": 0.06
+  },
+  {
+   "element": "210",
+   "n": 81,
+   "up": 0.049
+  },
+  {
+   "element": "331",
+   "n": 312,
+   "up": 0.048
+  },
+  {
+   "element": "301",
+   "n": 222,
+   "up": 0.045
+  },
+  {
+   "element": "12",
+   "n": 286,
+   "up": 0.045
+  }
+ ],
+ "note": "Worst state = highest CS with quantity > 0 for the element on the bridge. Records are matched on structure number + element number; bridges not re-inspected between the two years count as unchanged."
+}

@@ -13,10 +13,12 @@
     "coverage": "npm -w web/core run coverage",
     "typecheck": "npm -w web/core run typecheck",
     "spec:check": "node scripts/spec-check.mjs",
+    "golden:freeze": "vite-node web/core/scripts/freeze-golden.ts",
+    "seed:build": "vite-node firebase/seed/build.ts",
     "eval": "npm -w eval/runner run eval --",
     "eval:table": "npm -w eval/runner run table",
-    "eval:cloud": "npm -w eval/runner run eval -- --provider firebase --all-models",
-    "fixtures:record": "npm -w eval/runner run record"
+    "eval:cloud": "npm -w eval/runner run eval -- --provider firebase",
+    "eval:generate": "npm -w eval/runner run generate --"
   },
   "engines": {
     "node": ">=22"

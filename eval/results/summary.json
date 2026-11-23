@@ -1,0 +1,106 @@
+{
+ "generatedAt": "2026-11-23T05:53:54.784Z",
+ "notes": "61 hand-written seed notes (the ~1,500 generated set is a HUMAN_TODO cloud run)",
+ "rows": [
+  {
+   "system": "Keyword rules (baseline)",
+   "n": 61,
+   "recall34": 0.815,
+   "exact": 0.656,
+   "within1": 0.984,
+   "hardExact": 0.556,
+   "missingRecall": 0.729,
+   "medianLatencyMs": null,
+   "note": "Severity keywords; reads no numbers. Eval D: static regex form checker (stands in for a rule-based entry error checker)."
+  },
+  {
+   "system": "Code layer only (no model)",
+   "n": 61,
+   "recall34": 1,
+   "exact": 0.951,
+   "within1": 0.951,
+   "hardExact": 0.889,
+   "missingRecall": 0.986,
+   "medianLatencyMs": null,
+   "note": "Evidence parser + card thresholds + severity cues. Optimistic on the seed set: the same session wrote the notes and the lexicon."
+  },
+  {
+   "system": "On-device + card (iPhone)",
+   "n": 0,
+   "recall34": null,
+   "exact": null,
+   "within1": null,
+   "hardExact": null,
+   "missingRecall": null,
+   "medianLatencyMs": null,
+   "note": "Not run: needs the iPhone 17 with Apple Intelligence (HUMAN_TODO E-H6)."
+  },
+  {
+   "system": "Cloud + card (Gemini)",
+   "n": 0,
+   "recall34": null,
+   "exact": null,
+   "within1": null,
+   "hardExact": null,
+   "missingRecall": null,
+   "medianLatencyMs": null,
+   "note": "Not run: needs a Firebase project key (HUMAN_TODO E-H5)."
+  }
+ ],
+ "evalC": [
+  {
+   "source": "FHWA NBI element data, DE, 2023 vs 2025 (public)",
+   "elementsBothYears": 2933,
+   "worstStateSame": 0.886,
+   "worstStateUp": 0.049,
+   "worstStateDown": 0.064,
+   "anyQuantityChanged": 0.364,
+   "newCs3or4": 0.029,
+   "cs3or4AtStart": 0.565,
+   "topElementsByWorsening": [
+    {
+     "element": "300",
+     "n": 216,
+     "up": 0.139
+    },
+    {
+     "element": "302",
+     "n": 57,
+     "up": 0.088
+    },
+    {
+     "element": "313",
+     "n": 170,
+     "up": 0.082
+    },
+    {
+     "element": "310",
+     "n": 116,
+     "up": 0.06
+    },
+    {
+     "element": "210",
+     "n": 81,
+     "up": 0.049
+    },
+    {
+     "element": "331",
+     "n": 312,
+     "up": 0.048
+    },
+    {
+     "element": "301",
+     "n": 222,
+     "up": 0.045
+    },
+    {
+     "element": "12",
+     "n": 286,
+     "up": 0.045
+    }
+   ],
+   "note": "Worst state = highest CS with quantity > 0 for the element on the bridge. Records are matched on structure number + element number; bridges not re-inspected between the two years count as unchanged."
+  }
+ ],
+ "evalB": null
+}

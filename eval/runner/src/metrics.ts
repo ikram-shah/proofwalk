@@ -1,64 +1,22 @@
-// Metrics shared by the runner and the table generator. Device exports carry raw per-note outputs only.
-export interface Pred { comp: string; modelClass: string | null; finalClass: string; rule: string; label: string; ruleVerified: boolean; fromGuard: boolean }
-export interface NoteRun { id: string; origin: string; predictions: Pred[]; schemaValid: boolean | null; latencyMs: number | null; source: string; error?: string }
-export interface Expected { comp: string; cls: string; rule: string; guard: string }
-export interface Note { id: string; origin: string; note: string; context: any; expected: Expected[] }
+export interface ARow { id: string; gold: number; pred: number | null; hard: boolean; source?: string; latencyMs?: number | null }
+export interface DRow { id: string; removed: number; flagged: number[] }
 
-const pct = (n: number, d: number) => (d === 0 ? null : Math.round((1000 * n) / d) / 10);
-const q = (xs: number[], p: number) => { if (!xs.length) return null; const s = [...xs].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.ceil(p * s.length) - 1)]; };
-
-function match(exp: Expected[], preds: Pred[]) {
-  const used = new Set<number>();
-  return exp.map((e) => { const i = preds.findIndex((p, k) => !used.has(k) && p.comp === e.comp); if (i >= 0) used.add(i); return i >= 0 ? preds[i] : null; });
-}
-
-export function computeMetrics(notes: Note[], runs: NoteRun[]) {
-  const byId = new Map(runs.map((r) => [r.id, r]));
-  const out: Record<string, number | null | Record<string, number>> = {};
-  let schemaOk = 0, schemaN = 0, clsOk = { real_derived: 0, synthetic: 0 }, clsN = { real_derived: 0, synthetic: 0 };
-  let impN = 0, impOff = 0, impOn = 0, preds = 0, ruleOk = 0, emptyN = 0, emptyOk = 0;
-  const lat: number[] = []; const src: Record<string, number> = {};
-  for (const n of notes) {
-    const r = byId.get(n.id); if (!r) continue;
-    if (r.schemaValid !== null) { schemaN++; if (r.schemaValid) schemaOk++; }
-    if (r.latencyMs != null) lat.push(r.latencyMs);
-    src[r.source] = (src[r.source] ?? 0) + 1;
-    const real = r.predictions.filter((p) => !p.fromGuard);
-    preds += real.length; ruleOk += real.filter((p) => p.ruleVerified).length;
-    if (n.expected.length === 0) { emptyN++; if (!r.predictions.some((p) => p.finalClass !== "observation")) emptyOk++; continue; }
-    const m = match(n.expected, r.predictions);
-    n.expected.forEach((e, i) => {
-      const o = n.origin as "real_derived" | "synthetic"; clsN[o]++;
-      if (m[i] && m[i]!.finalClass === e.cls) clsOk[o]++;
-      if (e.cls === "impairment") { impN++; if (m[i]?.modelClass === "impairment") impOff++; if (m[i]?.finalClass === "impairment" || r.predictions.some((p) => p.fromGuard && p.finalClass === "impairment")) impOn++; }
-    });
-  }
-  out.schemaValidity = pct(schemaOk, schemaN);
-  out.classAccuracy = pct(clsOk.real_derived + clsOk.synthetic, clsN.real_derived + clsN.synthetic);
-  out.classAccuracyReal = pct(clsOk.real_derived, clsN.real_derived);
-  out.classAccuracySynthetic = pct(clsOk.synthetic, clsN.synthetic);
-  out.noFindingNotesCorrect = pct(emptyOk, emptyN);
-  out.impairmentRecallGuardOff = pct(impOff, impN);
-  out.impairmentRecallGuardOn = pct(impOn, impN);
-  out.ruleVerifiedRate = pct(ruleOk, preds);
-  out.latencyP50 = q(lat, 0.5); out.latencyP95 = q(lat, 0.95);
-  out.calls = src;
-  return out;
-}
-
-export interface StressCase { id: string; category: string; truth: string; note: string }
-export function guardMetrics(cases: StressCase[], stateOf: (note: string) => string) {
-  const r = cases.map((c) => ({ ...c, state: stateOf(c.note) }));
-  const of = (cat: string[]) => r.filter((x) => cat.includes(x.category));
-  const trig = of(["active"]); const neg = of(["restored", "negated", "exception"]); const near = of(["nearmiss"]);
-  const para = of(["paraphrase"]); const held = of(["paraphrase_heldout"]);
+const r3 = (x: number) => Math.round(x * 1000) / 1000;
+export function metricsA(rows: ARow[]) {
+  const sev = rows.filter((r) => r.gold >= 3);
+  const ok = (f: (r: ARow) => boolean, rs = rows) => (rs.length ? r3(rs.filter(f).length / rs.length) : null);
+  const hard = rows.filter((r) => r.hard);
+  const lat = rows.map((r) => r.latencyMs).filter((x): x is number => typeof x === "number");
   return {
-    cases: r.length,
-    triggerRecall: pct(trig.filter((x) => x.state === "ACTIVE").length, trig.length),
-    falsePositiveRate: pct(neg.filter((x) => x.state === "ACTIVE" || x.state === "AMBIGUOUS").length, neg.length),
-    nearMissToAmbiguous: pct(near.filter((x) => x.state === "AMBIGUOUS").length, near.length),
-    paraphraseRecall: pct(para.filter((x) => x.state === "ACTIVE").length, para.length),
-    heldOutParaphraseRecall: pct(held.filter((x) => x.state === "ACTIVE").length, held.length),
-    misses: r.filter((x) => (x.truth === "IMPAIRMENT" && x.state !== "ACTIVE") || (x.truth === "NOT_IMPAIRMENT" && (x.state === "ACTIVE" || x.state === "AMBIGUOUS")) || (x.truth === "UNCERTAIN" && x.state !== "AMBIGUOUS")).map((x) => `${x.id}:${x.state}`),
+    n: rows.length, severe: sev.length,
+    recall34: ok((r) => (r.pred ?? 0) >= 3, sev),
+    exact: ok((r) => r.pred === r.gold),
+    within1: ok((r) => r.pred !== null && Math.abs(r.pred - r.gold) <= 1),
+    hardExact: ok((r) => r.pred === r.gold, hard), hardN: hard.length,
+    overcall: ok((r) => (r.pred ?? 0) > r.gold), undercall: ok((r) => r.pred !== null && r.pred < r.gold),
+    medianLatencyMs: lat.length ? lat.sort((a, b) => a - b)[Math.floor(lat.length / 2)] : null,
   };
+}
+export function metricsD(rows: DRow[]) {
+  return { n: rows.length, missingRecall: rows.length ? r3(rows.filter((r) => r.flagged.includes(r.removed)).length / rows.length) : null, flagsPerNote: rows.length ? r3(rows.reduce((s, r) => s + r.flagged.length, 0) / rows.length) : null };
 }

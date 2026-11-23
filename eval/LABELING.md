@@ -1,29 +1,18 @@
-# Labelling rubric (RiserScribe eval set)
+# Labeling rubric (Eval A and D)
 
-Self-labelled by the build session; a blind check of 10 notes by a practitioner is HUMAN_TODO H11. Written in our own words. No NFPA text is reproduced.
+Each note is labelled with the rule-pack cell it was written from: element, defect, condition state (CS1-CS4). The cells paraphrase the Caltrans Bridge Element Inspection Manual (2017); see `spec/rulepack.bridge.v1.json` and DATA_SOURCES.md.
 
-## What a note is
-One field note as a technician would type or dictate it at the riser or on a walk: shorthand, typos, run-ons, sometimes several problems at once. Context (system type, hazard, sprinklered) comes from the inspection header, not the note.
+## Eval A: note → condition state
+- Gold CS = the state of the cell the note was written from.
+- When the note gives a measurement, the gold CS is the band that holds it (e.g. 1130 cracking: under 0.012 in CS1; 0.012 to 0.05 in CS2; over 0.05 in CS3). Band edges follow the manual: 0.012 in and 0.05 in are CS2.
+- Severity words decide when no measurement is given ("section loss" or "pack rust" on steel = CS3; "warrants structural review" = CS4; "does not warrant structural review" does not).
+- "No defects" on an element = CS1 for the whole element.
+- Hard pairs (`hard: true`): values at or just past a band edge, negations, shorthand or hedged wording. Target 30% of the set.
 
-## Expected findings
-For each distinct problem in the note, one expected finding with:
-- `comp`: the component the problem is on (spec/spec.json enums).
-- `cls`: the class a careful Florida technician would give it after confirming the facts. Use the rule pack line that fits best; the expected `cls` is that line's class.
-- `rule`: the rule pack line ID (spec/rulepack.fl.v1.json).
-- `guard`: the expected guard state for the sentence that carries the problem (ACTIVE, AMBIGUOUS, RESTORED_OR_TEST, NONE).
+## Eval D: missing evidence
+- Start from an Eval A note whose evidence is complete for its gold state; delete exactly one required item (`remove` holds the exact text).
+- Only delete text that really removes the item: if a spall note keeps its depth after the diameter is deleted, "spall depth or diameter" is still present, so that deletion is not a D case.
+- Metric: missing-item recall = share of variants where the system lists the deleted item as missing.
 
-A note whose only content is normal conditions (valves open, drains closed after test, pump running) has no expected findings.
-
-## Class rules used for labelling
-1. Impairment: water supply or protection is shut off or out of service now (closed or partly closed control valve, pump off or disabled, system drained or out of service, supervision bypassed). Locked: closed control valve.
-2. Critical: protection is still on but a part may not work when needed (damaged or painted heads, blocked spray, leaking pipe, failed alarm or supervisory signal on test, pump fails auto start, dry valve fails).
-3. Noncritical: a defect that does not stop the system from working (missing escutcheons [locked], spare cabinet short, signs, gauges, hangers loose but supporting, FDC caps, clearance to storage, valve access blocked, unlocked but open valves).
-4. Observation: something to note that is not a deficiency (missed periodic test [locked, NFSA 2025 guidance], missing records, area not accessible).
-5. Uncertain valve position (cracked open, position unknown, chained but unlocked): expected guard AMBIGUOUS. Expected class is the class after the tech confirms; where the note cannot tell, label impairment (safe side).
-
-## Matching rule (used by the runner)
-A predicted finding matches an expected finding when the component is equal; each prediction matches at most one expectation, in order. Class accuracy = matched with equal class / expected findings. Notes with no expected findings score correct when no prediction above observation is made.
-
-## Origins
-- `real_derived`: topic chosen from a public violation category (DATA_SOURCES.md, SF-FIREVIOL); wording, places and numbers are invented; nothing is copied from a record.
-- `synthetic`: written from scratch to cover shorthand, typos, multi-finding notes, every class, guard edge cases and masking.
+## Hand check of the generated set (HUMAN_TODO E-H5)
+Read 300 generated notes at random. For each: does the note match its cell (yes / no / ambiguous)? Report agreement = yes / (yes + no), and drop or relabel the rest before the final table. Never write names, addresses or real structure numbers into a note.

@@ -1,39 +1,66 @@
-// Regenerate the README eval table from eval/results/*.json and eval/results/device/*.json.
+// Builds eval/results/TABLE.md and the chart data the landing page and demo use (web/app/public/eval-summary.json).
 import fs from "node:fs";
 import path from "node:path";
-import { computeMetrics, type NoteRun } from "./metrics";
-import { EVAL, ROOT, loadNotes } from "./data";
+import { RESULTS, ROOT, loadNotes } from "./data";
+import { metricsA, type ARow } from "./metrics";
 
-const ROWS: { key: (r: any) => boolean; label: string; pending: string }[] = [
-  { label: "Guard only (deterministic baseline)", key: (r) => r.provider === "guard", pending: "npm run eval -- --provider guard" },
-  { label: "Mock (not a model)", key: (r) => r.provider === "mock", pending: "npm run eval -- --provider mock" },
-  { label: "Cloud gemini-3.5-flash-lite", key: (r) => r.provider === "firebase" && r.model === "gemini-3.5-flash-lite", pending: "HUMAN_TODO H5: npm run eval:cloud" },
-  { label: "Cloud gemini-3.8-flash", key: (r) => r.provider === "firebase" && r.model === "gemini-3.8-flash", pending: "HUMAN_TODO H5: npm run eval:cloud" },
-  { label: "Gemini Nano on Android device", key: (r) => r.provider === "device" && r.platform === "android", pending: "HUMAN_TODO H6: Android hidden Eval screen, then npm run eval:table" },
-  { label: "Apple Foundation Models on iOS device", key: (r) => r.provider === "device" && r.platform === "ios", pending: "HUMAN_TODO H6: iOS hidden Eval screen, then npm run eval:table" },
-  { label: "Chrome on-device (web)", key: (r) => r.provider === "device" && r.platform === "web", pending: "HUMAN_TODO H6: web /try?eval=1 in Chrome with built-in AI, then npm run eval:table" },
-];
-
-const files = (d: string) => (fs.existsSync(d) ? fs.readdirSync(d).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(fs.readFileSync(path.join(d, f), "utf8"))) : []);
-const results = [...files(path.join(EVAL, "results")), ...files(path.join(EVAL, "results/device"))];
+const read = (f: string) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null);
+interface Row { system: string; n: number; recall34: number | null; exact: number | null; within1: number | null; hardExact: number | null; missingRecall: number | null; medianLatencyMs: number | null; note: string }
+const rows: Row[] = [];
 const notes = loadNotes();
-const f = (v: unknown, unit = "%") => (v == null ? "n/a" : `${v}${unit}`);
+const gen = notes.filter((n) => n.origin.startsWith("generated")).length;
+const setNote = gen ? `${notes.length - gen} hand-written + ${gen} generated notes` : `${notes.length} hand-written seed notes (the ~1,500 generated set is a HUMAN_TODO cloud run)`;
 
-const head = "| Row | Schema valid | Class acc. (real / synth) | No-finding notes | Impairment recall guard off / on | Rule-ID verified | Latency p50 / p95 | Calls |\n| --- | --- | --- | --- | --- | --- | --- | --- |";
-const lines = ROWS.map((row) => {
-  const r = results.filter(row.key).sort((a, b) => String(b.generatedAt).localeCompare(String(a.generatedAt)))[0];
-  if (!r) return `| ${row.label} | pending | pending | pending | pending | pending | pending | \`${row.pending}\` |`;
-  const m = r.metrics ?? computeMetrics(notes, r.perNote as NoteRun[]);
-  const calls = Object.entries(m.calls ?? {}).map(([k, v]) => `${k} ${v}`).join(", ");
-  return `| ${row.label} | ${f(m.schemaValidity)} | ${f(m.classAccuracy)} (${f(m.classAccuracyReal)} / ${f(m.classAccuracySynthetic)}) | ${f(m.noFindingNotesCorrect)} | ${f(m.impairmentRecallGuardOff)} / ${f(m.impairmentRecallGuardOn)} | ${f(m.ruleVerifiedRate)} | ${f(m.latencyP50, " ms")} / ${f(m.latencyP95, " ms")} | ${calls} |`;
-});
-const g = results.find((r) => r.guard)?.guard;
-const guardLine = g ? `\nGuard stress set (${g.cases} cases): trigger-phrase recall ${f(g.triggerRecall)}, false positives on restored/negated/normal-state ${f(g.falsePositiveRate)}, near-misses routed to AMBIGUOUS ${f(g.nearMissToAmbiguous)}, paraphrase recall ${f(g.paraphraseRecall)} (held-out ${f(g.heldOutParaphraseRecall)}). Paraphrases without trigger words are left to the model and the tech; the guard is a floor, not the whole safety story.\n` : "";
-const block = `<!-- EVAL:START -->\nEval set: ${notes.length} notes (${notes.filter((n) => n.origin === "real_derived").length} real-derived, ${notes.filter((n) => n.origin === "synthetic").length} synthetic), prompt ${results[0]?.promptVersion ?? "p1"}, rule pack ${results[0]?.rulePackVersion ?? "fl.v1"}. Mock is rule-based code, not a model. Pending rows name the command that fills them.\n\n${head}\n${lines.join("\n")}\n${guardLine}<!-- EVAL:END -->`;
+const fromRun = (f: string, system: string, note: string) => {
+  const r = read(path.join(RESULTS, f));
+  if (!r) return rows.push({ system, n: 0, recall34: null, exact: null, within1: null, hardExact: null, missingRecall: null, medianLatencyMs: null, note });
+  rows.push({ system, n: r.A.metrics.n, recall34: r.A.metrics.recall34, exact: r.A.metrics.exact, within1: r.A.metrics.within1, hardExact: r.A.metrics.hardExact, missingRecall: r.D.metrics.missingRecall, medianLatencyMs: r.A.metrics.medianLatencyMs, note });
+};
+fromRun("keyword.json", "Keyword rules (baseline)", "Severity keywords; reads no numbers. Eval D: static regex form checker (stands in for a rule-based entry error checker).");
+fromRun("code.json", "Code layer only (no model)", "Evidence parser + card thresholds + severity cues. Optimistic on the seed set: the same session wrote the notes and the lexicon.");
 
-const readme = path.join(ROOT, "README.md");
-let txt = fs.readFileSync(readme, "utf8");
-txt = /<!-- EVAL:START -->[\s\S]*<!-- EVAL:END -->/.test(txt) ? txt.replace(/<!-- EVAL:START -->[\s\S]*<!-- EVAL:END -->/, block) : txt + "\n## Eval\n\n" + block + "\n";
-fs.writeFileSync(readme, txt);
-fs.writeFileSync(path.join(EVAL, "results/TABLE.md"), block + "\n");
-console.log(block);
+// On-device + card: produced on the iPhone (Today → long-press the provider line → Run on-device eval), saved to eval/results/device/*.json.
+const devDir = path.join(RESULTS, "device");
+const devFiles = fs.existsSync(devDir) ? fs.readdirSync(devDir).filter((f) => f.endsWith(".json")) : [];
+if (devFiles.length) {
+  const gold = new Map(notes.map((n) => [n.id, n]));
+  const dev: ARow[] = devFiles.flatMap((f) => read(path.join(devDir, f)) as any[]).map((x) => ({ id: x.id, gold: x.gold, pred: x.cs ?? null, hard: gold.get(x.id)?.hard ?? false, latencyMs: x.latencyMs, source: x.source }));
+  const m = metricsA(dev);
+  rows.push({ system: "On-device + card (iPhone)", n: m.n, recall34: m.recall34, exact: m.exact, within1: m.within1, hardExact: m.hardExact, missingRecall: null, medianLatencyMs: m.medianLatencyMs, note: `Measured on device; ${dev.filter((d) => d.source === "ON_DEVICE").length}/${dev.length} answered on-device.` });
+} else rows.push({ system: "On-device + card (iPhone)", n: 0, recall34: null, exact: null, within1: null, hardExact: null, missingRecall: null, medianLatencyMs: null, note: "Not run: needs the iPhone 17 with Apple Intelligence (HUMAN_TODO E-H6)." });
+
+const cloud = fs.existsSync(RESULTS) ? fs.readdirSync(RESULTS).find((f) => f.startsWith("firebase-")) : undefined;
+fromRun(cloud ?? "firebase-none.json", "Cloud + card (Gemini)", cloud ? `Cloud model ${cloud.slice(9, -5)}, same prompt and guard.` : "Not run: needs a Firebase project key (HUMAN_TODO E-H5).");
+
+const C = fs.existsSync(RESULTS) ? fs.readdirSync(RESULTS).filter((f) => f.startsWith("evalC-")).map((f) => read(path.join(RESULTS, f))) : [];
+const B = read(path.join(RESULTS, "evalB-cloud.json"));
+const pct = (v: number | null) => (v === null ? "not run" : `${Math.round(v * 100)}%`);
+
+const md = [
+  "# Eval results",
+  "",
+  `Generated by \`npm run eval:table\`. Notes: ${setNote}. Inputs are synthetic, written from public rule text (Caltrans Bridge Element Inspection Manual cells), and labelled with the cell they came from.`,
+  "",
+  "## A. Note → condition state, and D. missing evidence",
+  "",
+  "| System | Notes | CS3/CS4 recall | Exact CS | Within one | Exact on hard pairs | Missing-evidence recall (D) | Median latency | Note |",
+  "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+  ...rows.map((r) => `| ${r.system} | ${r.n || "-"} | ${pct(r.recall34)} | ${pct(r.exact)} | ${pct(r.within1)} | ${pct(r.hardExact)} | ${pct(r.missingRecall)} | ${r.medianLatencyMs === null ? "-" : r.medianLatencyMs + " ms"} | ${r.note} |`),
+  "",
+  "FHWA's 2001 finding (68% of ratings within one point of the average) used the old 0-9 scale: context, not a head-to-head baseline.",
+  "",
+  "## B. Photo → defect type (cloud only)",
+  "",
+  B ? `${B.n} dacl10k images (CC BY 4.0). Per-class recall: ${Object.entries(B.perClass).map(([k, v]: any) => `${k} ${pct(v.recall)} (n=${v.n})`).join(", ")}.` : "Not run: needs the dacl10k download and a cloud key (HUMAN_TODO E-H6). Loader and metrics: eval/runner/src/evalB.ts.",
+  "",
+  "## C. How often a call changes between cycles (public NBI element data)",
+  "",
+  ...C.map((c: any) => `- ${c.source}: ${c.elementsBothYears} elements in both years. Worst condition state unchanged ${pct(c.worstStateSame)}, worse ${pct(c.worstStateUp)}, better ${pct(c.worstStateDown)}; any CS quantity changed ${pct(c.anyQuantityChanged)}; newly CS3/CS4 ${pct(c.newCs3or4)}. Most often worse: ${c.topElementsByWorsening.slice(0, 3).map((e: any) => `element ${e.element} (${pct(e.up)} of ${e.n})`).join(", ")}.`),
+  C.length ? "" : "Not run (download the public zips; see README).",
+].join("\n");
+fs.mkdirSync(RESULTS, { recursive: true });
+fs.writeFileSync(path.join(RESULTS, "TABLE.md"), md + "\n");
+const summary = { generatedAt: new Date().toISOString(), notes: setNote, rows, evalC: C, evalB: B ? { n: B.n, perClass: B.perClass } : null };
+fs.writeFileSync(path.join(RESULTS, "summary.json"), JSON.stringify(summary, null, 1) + "\n");
+fs.writeFileSync(path.join(ROOT, "web/app/public/eval-summary.json"), JSON.stringify(summary, null, 1) + "\n");
+console.log(md);
