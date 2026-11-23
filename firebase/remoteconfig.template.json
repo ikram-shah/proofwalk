@@ -2,14 +2,14 @@
   "parameters": {
     "prompt_version": {
       "defaultValue": {
-        "value": "p1"
+        "value": "c1"
       },
-      "description": "Prompt template version",
+      "description": "Prompt template version (call.txt and cloud prompts)",
       "valueType": "STRING"
     },
     "rule_pack_version": {
       "defaultValue": {
-        "value": "fl.v1"
+        "value": "bridge.v1"
       },
       "description": "Rule pack version",
       "valueType": "STRING"
@@ -18,53 +18,43 @@
       "defaultValue": {
         "value": "gemini-3.5-flash-lite"
       },
-      "description": "Cloud model for routine structuring fallback",
+      "description": "Cloud model for the on-device fallback and card compile",
       "valueType": "STRING"
     },
     "model_review": {
       "defaultValue": {
         "value": "gemini-3.8-flash"
       },
-      "description": "Cloud model for second opinion and close check",
+      "description": "Cloud model for the re-check and record check",
       "valueType": "STRING"
-    },
-    "max_findings": {
-      "defaultValue": {
-        "value": "3"
-      },
-      "description": "Max findings per capture",
-      "valueType": "NUMBER"
     },
     "max_output_tokens": {
       "defaultValue": {
-        "value": "256"
+        "value": "32"
       },
-      "description": "On-device output token cap",
+      "description": "Output cap for the on-device call (about 20 tokens of codes)",
       "valueType": "NUMBER"
     },
-    "enable_close_check": {
+    "idle_ms": {
+      "defaultValue": {
+        "value": "700"
+      },
+      "description": "Typing pause before the on-device call runs",
+      "valueType": "NUMBER"
+    },
+    "enable_record_check": {
       "defaultValue": {
         "value": "true"
       },
-      "description": "Feature flag: close check",
+      "description": "Run the whole-bridge record check after sync",
       "valueType": "BOOLEAN"
     },
-    "enable_company_rules": {
+    "enable_card_compile": {
       "defaultValue": {
         "value": "true"
       },
-      "description": "Feature flag: company rules",
-      "valueType": "BOOLEAN"
-    },
-    "show_nfpa72_teaser": {
-      "defaultValue": {
-        "value": "true"
-      },
-      "description": "Show the NFPA 72 teaser once",
+      "description": "Compile cards in the cloud the night before (else code-compiled cards)",
       "valueType": "BOOLEAN"
     }
-  },
-  "version": {
-    "description": "RiserScribe v1 defaults"
   }
 }

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "elementcall/schema.record.json",
+  "title": "Cloud whole-bridge record check before certification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["issues", "narrative"],
+  "properties": {
+    "issues": {
+      "type": "array", "maxItems": 30,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["kind", "text"],
+        "properties": {
+          "kind": { "type": "string", "enum": ["QUANTITY", "NOT_INSPECTED", "UNEXPLAINED_CHANGE", "RECORD_BLANK"] },
+          "elementId": { "type": ["string", "null"] },
+          "item": { "type": ["string", "null"] },
+          "text": { "type": "string", "maxLength": 300 }
+        }
+      }
+    },
+    "narrative": { "type": "string", "maxLength": 2000, "description": "Draft report narrative" }
+  }
+}

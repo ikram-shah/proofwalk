@@ -1,4 +1,4 @@
-// Validates /spec: JSON parses, referenced files exist, rule IDs consistent, Remote Config parity.
+// Validates /spec: JSON parses, files exist, rule packs are internally consistent, Remote Config template matches defaults.
 import fs from "node:fs";
 import path from "node:path";
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
@@ -6,31 +6,42 @@ const S = (p) => path.join(root, "spec", p);
 const errs = [];
 const read = (p) => { try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch (e) { errs.push(`${p}: ${e.message}`); return null; } };
 for (const f of fs.readdirSync(S(""))) if (f.endsWith(".json")) read(S(f));
-for (const f of fs.readdirSync(S("golden"))) if (f.endsWith(".json")) read(S("golden/" + f));
+if (fs.existsSync(S("golden"))) for (const f of fs.readdirSync(S("golden"))) if (f.endsWith(".json")) read(S("golden/" + f));
 const spec = read(S("spec.json"));
-const files = [...Object.values(spec.files).filter((v) => typeof v === "string"), ...Object.values(spec.files.prompts)];
+const flat = (o) => Object.values(o).flatMap((v) => (typeof v === "string" ? [v] : flat(v)));
+const files = flat(spec.files);
 for (const f of files) if (!fs.existsSync(S(f))) errs.push(`missing spec file ${f}`);
-const rp = read(S(spec.files.rulePack));
-const ids = new Map(rp.rules.map((r) => [r.id, r]));
-if (ids.size !== rp.rules.length) errs.push("duplicate rule IDs");
-if (rp.rules.length < 20 || rp.rules.length > 30) errs.push(`rule pack has ${rp.rules.length} lines (want 20-30)`);
-const idRe = /^[A-Z]{2,3}-[A-Z0-9]{2,4}-[0-9]{2}$/;
-for (const r of rp.rules) {
-  if (!idRe.test(r.id)) errs.push(`bad rule id ${r.id}`);
-  if (!spec.enums.cls.includes(r.class)) errs.push(`${r.id}: bad class`);
-  if (!spec.enums.comp.includes(r.component)) errs.push(`${r.id}: bad component`);
+const ev = read(S(spec.files.evidence));
+for (const m of ev.measures) for (const p of m.patterns) { try { new RegExp(p); } catch (e) { errs.push(`evidence ${m.kind}: bad regex ${p}`); } if (/\(\?<[=!]/.test(p)) errs.push(`evidence: lookbehind not portable: ${p}`); }
+for (const p of ev.locations) { try { new RegExp(p); } catch { errs.push(`evidence: bad location regex ${p}`); } }
+let nDefects = 0, nElements = 0;
+for (const [name, file] of Object.entries(spec.files.packs)) {
+  const rp = read(S(file));
+  if (rp.pack !== name) errs.push(`${file}: pack name ${rp.pack} != ${name}`);
+  const evIds = new Set(rp.evidence.map((e) => e.id));
+  if (evIds.size !== rp.evidence.length) errs.push(`${name}: duplicate evidence ids`);
+  for (const e of rp.evidence) for (const k of e.detect.measure ?? []) if (!ev.measures.some((m) => m.kind === k)) errs.push(`${name}: evidence ${e.id} unknown measure ${k}`);
+  for (const id of [...rp.always, ...rp.changeEvidence, ...rp.priority]) if (!evIds.has(id)) errs.push(`${name}: unknown evidence id ${id}`);
+  if (rp.priority.length !== evIds.size) errs.push(`${name}: priority must list every evidence id`);
+  const dIds = new Map(rp.defects.map((d) => [d.id, d]));
+  if (dIds.size !== rp.defects.length) errs.push(`${name}: duplicate defect ids`);
+  for (const d of rp.defects) {
+    if (!/^[A-Z0-9]{1,6}$/.test(d.id)) errs.push(`${name}: bad defect id ${d.id}`);
+    for (const k of ["1", "2", "3", "4"]) if (typeof d.cells[k] !== "string") errs.push(`${name} ${d.id}: missing cell ${k}`);
+    if (typeof d.verified !== "boolean" || !d.cite) errs.push(`${name} ${d.id}: needs verified + cite`);
+    for (const [cs, ids] of Object.entries(d.evidence)) { if (!/^[1-4]$/.test(cs)) errs.push(`${name} ${d.id}: bad needs key ${cs}`); for (const id of ids) if (!evIds.has(id)) errs.push(`${name} ${d.id}: unknown evidence ${id}`); }
+    for (const m of d.measure) {
+      if (!ev.measures.some((x) => x.kind === m.kind)) errs.push(`${name} ${d.id}: unknown measure kind ${m.kind}`);
+      const last = m.bands[m.bands.length - 1];
+      if (last.below !== undefined || last.atMost !== undefined) errs.push(`${name} ${d.id}: last band must be open`);
+      let prev = -Infinity;
+      for (const b of m.bands.slice(0, -1)) { const v = b.below ?? b.atMost; if (!(v > prev)) errs.push(`${name} ${d.id}: bands not ascending`); prev = v; }
+    }
+    for (const c of d.cues) if (!(c.cs >= 1 && c.cs <= 4)) errs.push(`${name} ${d.id}: bad cue cs`);
+  }
+  for (const el of rp.elements) for (const d of el.defects) if (!dIds.has(d)) errs.push(`${name} element ${el.id}: unknown defect ${d}`);
+  nDefects += rp.defects.length; nElements += rp.elements.length;
 }
-const locked = { "NC-ESC-01": "noncritical", "IMP-CV-01": "impairment", "OBS-5YR-01": "observation" };
-for (const [id, cls] of Object.entries(locked)) if (ids.get(id)?.class !== cls) errs.push(`locked rule ${id} must be ${cls}`);
-for (const e of read(S(spec.files.fewshot)).examples) for (const f of e.output.f) {
-  const r = ids.get(f.rule);
-  if (!r) errs.push(`fewshot ${e.id}: unknown rule ${f.rule}`); else if (r.class !== f.cls) errs.push(`fewshot ${e.id}: class ${f.cls} != rule ${r.class}`);
-  if (f.text.split(/\s+/).length > 20) errs.push(`fewshot ${e.id}: text over 20 words`);
-  if (f.loc.split(/\s+/).filter(Boolean).length > 6) errs.push(`fewshot ${e.id}: loc over 6 words`);
-}
-const comps = read(S(spec.files.components));
-for (const r of Object.values(comps.guardCategoryToRule)) if (!ids.has(r)) errs.push(`components: unknown rule ${r}`);
-for (const m of read(S(spec.files.mock)).rules) if (!ids.has(m.rule)) errs.push(`mock: unknown rule ${m.rule}`);
 const rc = read(S(spec.files.remoteConfigDefaults));
 const tplPath = path.join(root, "firebase/remoteconfig.template.json");
 if (fs.existsSync(tplPath)) {
@@ -40,6 +51,7 @@ if (fs.existsSync(tplPath)) {
   for (const [k, v] of Object.entries(rc)) if (tpl.parameters?.[k]?.defaultValue?.value !== String(v)) errs.push(`Remote Config ${k}: template ${tpl.parameters?.[k]?.defaultValue?.value} != spec ${v}`);
 }
 if (rc.prompt_version !== spec.promptVersion || rc.rule_pack_version !== spec.rulePackVersion) errs.push("RC defaults versions differ from spec.json");
-if (/gemini-2\.5/.test(JSON.stringify(rc))) errs.push("Gemini 2.5 models are not allowed (D9)");
+if (rc.max_output_tokens !== spec.maxOutputTokens) errs.push("RC max_output_tokens differs from spec.json");
+if (/gemini-2\.5/.test(JSON.stringify(rc))) errs.push("Gemini 2.5 models are not allowed");
 if (errs.length) { console.error("spec-check FAILED\n" + errs.join("\n")); process.exit(1); }
-console.log(`spec-check: ok (${rp.rules.length} rules, ${files.length} files)`);
+console.log(`spec-check: ok (${nElements} elements, ${nDefects} defects, ${files.length} files)`);

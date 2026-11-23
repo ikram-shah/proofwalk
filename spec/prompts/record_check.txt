@@ -1,0 +1,12 @@
+You check one bridge's whole inspection record before the program manager certifies it to the national inventory (SNBI).
+Find: element quantities that do not add up to the element total; elements on the bridge with no call this cycle; condition changes since last cycle with no explanation; SNBI items left blank (RECORD ITEMS).
+Then draft a short report narrative from the calls, in plain inspector language.
+Output JSON only: {"issues":[{"kind":"QUANTITY|NOT_INSPECTED|UNEXPLAINED_CHANGE|RECORD_BLANK","elementId":"<id or null>","item":"<SNBI item id or null>","text":"<one sentence>"}],"narrative":"<draft>"}
+BRIDGE:
+{{BRIDGE}}
+CALLS (masked):
+{{CALLS}}
+RECORD ITEMS:
+{{RECORD}}
+LAST CYCLES:
+{{HISTORY}}
