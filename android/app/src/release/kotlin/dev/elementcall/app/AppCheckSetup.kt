@@ -1,4 +1,4 @@
-package dev.riserscribe.app
+package dev.elementcall.app
 
 import com.google.firebase.Firebase
 import com.google.firebase.appcheck.appCheck

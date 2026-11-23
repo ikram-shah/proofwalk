@@ -7,7 +7,7 @@ import type { CloudKind, InferenceMode, InferenceProvider, InferenceResult } fro
 const line = (text: string, re: RegExp) => re.exec(text)?.[1] ?? null;
 
 /** Rebuild the card the prompt carries (pack, element, unit, total, defects, fracture flag). */
-export function cardFromPrompt(prompt: string): Card | null {
+function cardFromPrompt(prompt: string): Card | null {
   const packName = line(prompt, /^PACK (\S+)/m);
   const el = /^ELEMENT (\S+) (.*?) \| unit (\S+) \| total ([0-9.]+) \| fracture critical: (yes|no)$/m.exec(prompt);
   if (!packName || !el) return null;
@@ -27,7 +27,7 @@ export function mockCall(prompt: string, note: string): { d: string; cs: number;
 const section = (text: string, start: string, end: string) => { const a = text.indexOf(start); if (a < 0) return ""; const b = text.indexOf(end, a + start.length); return text.slice(a + start.length, b < 0 ? undefined : b).trim(); };
 
 /** Re-runs the code call on the note and disagrees only when words or numbers support a higher state than the field call. */
-export function mockRecheck(payload: string) {
+function mockRecheck(payload: string) {
   let call: any = {};
   try { call = JSON.parse(section(payload, "FIELD CALL:\n", "\nNOTE (masked):")); } catch { /* keep empty */ }
   const note = section(payload, "NOTE (masked):\n", "\nFULL MANUAL TEXT:");

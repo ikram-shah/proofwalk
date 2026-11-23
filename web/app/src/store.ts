@@ -5,17 +5,17 @@ import {
   type Card, type CardInput, type LastCycle, type RecordIssue, type QueueStatus, type Outcome, type RecheckDoc, type InferenceProvider, type CsvRow,
 } from "@elementcall/core";
 
-export interface ElementRec { id: string; totalQty: number; fractureCritical: boolean }
-export interface Bridge { id: string; name: string; owner: string; status: string; routeOrder: number; pack: string; elements: ElementRec[]; record: Record<string, string>; demoNotes: { elementId: string; note: string }[] }
-export interface History { structureId: string; elementId: string; year: number; cs: number; qty: number; defect: string | null; note: string }
+interface ElementRec { id: string; totalQty: number; fractureCritical: boolean }
+interface Bridge { id: string; name: string; owner: string; status: string; routeOrder: number; pack: string; elements: ElementRec[]; record: Record<string, string>; demoNotes: { elementId: string; note: string }[] }
+interface History { structureId: string; elementId: string; year: number; cs: number; qty: number; defect: string | null; note: string }
 export interface Call {
   id: string; inspectionId: string; structureId: string; elementId: string; pack: string; note: string; defect: string | null; cs: number | null; q: number | null; unit: string;
   location: string | null; label: string; missing: number[]; source: string; modelId: string; latencyMs: number; edited: boolean; rev: number; createdAt: string;
   attachments: string[]; photoUrl: string | null; seeded: boolean;
 }
-export interface Recheck extends RecheckDoc { callId: string; modelId: string; source: string; baseRev: number; createdAt: string }
-export interface Decision { callId: string; choice: "FIELD" | "CLOUD"; cs: number | null; at: string }
-export interface Certification { structureId: string; at: string; calls: number }
+interface Recheck extends RecheckDoc { callId: string; modelId: string; source: string; baseRev: number; createdAt: string }
+interface Decision { callId: string; choice: "FIELD" | "CLOUD"; cs: number | null; at: string }
+interface Certification { structureId: string; at: string; calls: number }
 export interface State {
   orgId: string; bridges: Bridge[]; history: History[]; overrides: { elementId: string | null; text: string }[];
   calls: Call[]; rechecks: Recheck[]; decisions: Decision[]; certifications: Certification[]; online: boolean; source: string;
@@ -49,7 +49,7 @@ export function fromSeed(seed: { orgId: string; docs: Record<string, any> }): St
   return s;
 }
 
-export function lastCycle(s: State, sid: string, eid: string): LastCycle | null {
+function lastCycle(s: State, sid: string, eid: string): LastCycle | null {
   const h = s.history.filter((x) => x.structureId === sid && x.elementId === eid).sort((a, b) => b.year - a.year)[0];
   return h ? { year: h.year, cs: h.cs, qty: h.qty, defect: h.defect, note: h.note } : null;
 }
@@ -71,7 +71,7 @@ export function decisionOf(s: State, c: Call): Decision | null { return s.decisi
 /** A manager's decision settles a disagreement either way; the person certifies, not the cloud. */
 export function callOutcome(s: State, c: Call): Outcome | "DECIDED" { if (decisionOf(s, c)) return "DECIDED"; return outcome({ defect: c.defect, cs: c.cs }, recheckOf(s, c)); }
 
-export function issuesFor(s: State, sid: string): RecordIssue[] {
+function issuesFor(s: State, sid: string): RecordIssue[] {
   const b = s.bridges.find((x) => x.id === sid)!;
   const p = getPack(b.pack);
   const calls = latestCalls(s, sid).map((c) => ({ elementId: c.elementId, cs: decisionOf(s, c)?.cs ?? c.cs, q: c.q, changeExplained: !c.missing.some((m) => p.changeEvidence.includes(m)) }));

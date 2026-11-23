@@ -22,10 +22,10 @@ jobs:
       - run: scripts/spec-sync.sh --check
       - run: npm run typecheck
       - run: npm test
-      - run: npm run eval -- --provider guard --no-write && npm run eval -- --provider mock --no-write
+      - run: npm -w eval/runner run smoke
       - run: npm -w firebase/rules-tests test
       - run: npm -w web/app run build
-      - run: npx playwright install --with-deps chromium
+      - run: npm i --no-save playwright@1.56.1 && npx playwright install --with-deps chromium
       - run: npm -w web/app run smoke
   android:
     runs-on: ubuntu-24.04
@@ -37,13 +37,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: cd android && ./gradlew --no-daemon :core:test :app:testDebugUnitTest :app:assembleDebug
       - uses: actions/upload-artifact@v4
-        with: { name: riserscribe-debug-apk, path: android/app/build/outputs/apk/debug/app-debug.apk }
+        with: { name: elementcall-debug-apk, path: android/app/build/outputs/apk/debug/app-debug.apk }
   swift-core:
     runs-on: ubuntu-24.04
     container: swift:6.1-noble
     steps:
       - uses: actions/checkout@v4
-      - run: cd ios/RiserCore && swift test
+      - run: cd ios/ElementCore && swift test
   secrets:
     runs-on: ubuntu-24.04
     steps:

@@ -26,9 +26,13 @@ export const BUDGET = budget;
 export const MOCK = mock;
 export const RC_DEFAULTS = rcDefaults;
 export const SCHEMA_ONDEVICE = schemaOnDevice;
-export const SCHEMA_RECHECK = schemaRecheck;
-export const SCHEMA_RECORD = schemaRecord;
+const SCHEMA_RECHECK = schemaRecheck;
+const SCHEMA_RECORD = schemaRecord;
 export const SCHEMA_CARD = schemaCard;
+/** Enum values the cloud parsers accept, read from the cloud output schemas. */
+export const VERDICTS: string[] = SCHEMA_RECHECK.properties.v.enum;
+export const USED: string[] = SCHEMA_RECHECK.properties.used.items.enum;
+export const RECORD_KINDS: string[] = SCHEMA_RECORD.properties.issues.items.properties.kind.enum;
 export const PROMPTS = { call: callTpl, compileCard: compileTpl, recheck: recheckTpl, recordCheck: recordTpl };
 
 export const PACKS: Record<string, RulePack> = { bridge: bridge as unknown as RulePack, nspire: nspire as unknown as RulePack };

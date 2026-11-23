@@ -8,7 +8,7 @@ import { findPositive } from "./text";
 export interface BuiltCallPrompt { text: string; card: Card; budget: BudgetResult; promptVersion: string }
 
 /** Defects the note mentions (keyword or cue); all if none. */
-export function compactDefects(card: Card, note: string): Card {
+function compactDefects(card: Card, note: string): Card {
   const p = pack(card.pack);
   const ev = parseEvidence(note);
   const ids = card.defects.map((d) => d.id);
@@ -18,7 +18,7 @@ export function compactDefects(card: Card, note: string): Card {
 }
 
 /** Keep CS cells at and around the state the numbers or words point to (default CS2). */
-export function compactCells(card: Card, note: string): Card {
+function compactCells(card: Card, note: string): Card {
   const p = pack(card.pack);
   const ev = parseEvidence(note);
   return { ...card, defects: card.defects.map((cd) => {

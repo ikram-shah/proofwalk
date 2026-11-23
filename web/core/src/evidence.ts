@@ -34,7 +34,6 @@ export function maxOf(ms: Measurement[], kind: string): number | null {
   for (const m of ms) if (m.kind === kind && (best === null || m.value > best)) best = m.value;
   return best;
 }
-export function firstOf(ms: Measurement[], kinds: string[]): Measurement | null { return ms.find((m) => kinds.includes(m.kind)) ?? null; }
 
 export interface DetectContext { defectFound: boolean; attachments: string[] }
 

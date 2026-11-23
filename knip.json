@@ -1,0 +1,54 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": [
+        "scripts/*.mjs",
+        "firebase/seed/*.{ts,mjs}"
+      ],
+      "ignoreDependencies": []
+    },
+    "web/core": {
+      "entry": [
+        "src/providers/firebase.ts",
+        "scripts/*.ts",
+        "test/**/*.test.ts"
+      ],
+      "project": [
+        "src/**/*.ts",
+        "scripts/**/*.ts"
+      ]
+    },
+    "web/app": {
+      "entry": [
+        "src/main.tsx",
+        "tests/*.mjs"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx}"
+      ],
+      "ignoreDependencies": [
+        "playwright"
+      ]
+    },
+    "eval/runner": {
+      "entry": [
+        "src/{run,table,evalB,evalC,generate}.ts"
+      ],
+      "project": [
+        "src/**/*.ts"
+      ]
+    },
+    "firebase/rules-tests": {
+      "entry": [
+        "test/**/*.test.ts"
+      ]
+    }
+  },
+  "ignoreBinaries": [
+    "playwright"
+  ],
+  "ignoreDependencies": [
+    "firebase-admin"
+  ]
+}

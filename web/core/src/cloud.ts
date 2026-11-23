@@ -1,5 +1,5 @@
 // Cloud request builders (ONLY_IN_CLOUD) and parsers: card compile, re-check, record check.
-import { PROMPTS, SPEC, pack, defectOf, elementOf, levelName } from "./spec";
+import { PROMPTS, VERDICTS, USED, RECORD_KINDS, pack, defectOf, elementOf, levelName } from "./spec";
 import { mask, trustedConstant, type MaskedText } from "./mask";
 import { jsonObject } from "./parse";
 import { fmt } from "./text";
@@ -8,7 +8,7 @@ import type { Card, LastCycle } from "./card";
 const fill = (tpl: string, slots: Record<string, string>) => tpl.replace(/\{\{([A-Z_]+)\}\}/g, (_, k: string) => slots[k] ?? "");
 
 /** Full pack text for one element: every applicable defect, all cells, the source cite. App-generated, no user data. */
-export function manualText(packName: string, elementId: string): string {
+function manualText(packName: string, elementId: string): string {
   const p = pack(packName);
   const el = elementOf(p, elementId);
   if (!el) return "";
@@ -20,7 +20,7 @@ export function manualText(packName: string, elementId: string): string {
   }
   return L.join("\n");
 }
-export function historyText(packName: string, h: LastCycle[]): MaskedText {
+function historyText(packName: string, h: LastCycle[]): MaskedText {
   const p = pack(packName);
   return mask(h.length ? h.map((x) => `${x.year}: ${levelName(p, x.cs)} ${fmt(x.qty)}, defect ${x.defect ?? "none"}. ${x.note}`).join("\n") : "none").text;
 }
@@ -56,13 +56,13 @@ export interface RecheckDoc { v: "AGREE" | "DISAGREE" | "UNSURE"; d: string | nu
 export function parseRecheck(raw: string): { ok: boolean; doc: RecheckDoc | null; errors: string[] } {
   const o = jsonObject(raw) as any;
   if (!o || typeof o !== "object") return { ok: false, doc: null, errors: ["no JSON object"] };
-  if (!SPEC.enums.verdict.includes(o.v)) return { ok: false, doc: null, errors: ["bad v"] };
+  if (!VERDICTS.includes(o.v)) return { ok: false, doc: null, errors: ["bad v"] };
   const errors: string[] = [];
   const d = typeof o.d === "string" ? o.d.trim().toUpperCase() : typeof o.d === "number" && Number.isInteger(o.d) ? String(o.d) : null;
   const cs = Number.isInteger(o.cs) && o.cs >= 1 && o.cs <= 4 ? o.cs : null;
   if (o.cs != null && cs === null) errors.push("cs");
   const q = typeof o.q === "number" && Number.isFinite(o.q) ? o.q : null;
-  const used = Array.isArray(o.used) ? o.used.filter((u: unknown) => typeof u === "string" && SPEC.enums.used.includes(u)) : [];
+  const used = Array.isArray(o.used) ? o.used.filter((u: unknown) => typeof u === "string" && USED.includes(u)) : [];
   return { ok: errors.length === 0, doc: { v: o.v, d, cs, q, reason: typeof o.reason === "string" ? o.reason : "", used }, errors };
 }
 
@@ -81,7 +81,7 @@ export function parseRecord(raw: string): { ok: boolean; issues: RecordIssue[]; 
   const errors: string[] = [];
   const issues: RecordIssue[] = [];
   o.issues.forEach((x: any, i: number) => {
-    if (!x || !SPEC.enums.recordIssue.includes(x.kind) || typeof x.text !== "string") { errors.push(`issues[${i}]`); return; }
+    if (!x || !RECORD_KINDS.includes(x.kind) || typeof x.text !== "string") { errors.push(`issues[${i}]`); return; }
     issues.push({ kind: x.kind, elementId: typeof x.elementId === "string" ? x.elementId : null, item: typeof x.item === "string" ? x.item : null, text: x.text });
   });
   return { ok: errors.length === 0, issues, narrative: typeof o.narrative === "string" ? o.narrative : "", errors };

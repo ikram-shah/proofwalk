@@ -5,7 +5,7 @@ import type { Label } from "./types";
 export interface ConfidenceInput { schemaValid: boolean; defectOnCard: boolean; evidenceComplete: boolean; note: string; thresholdAgrees: boolean; cs: number | null; critical: boolean }
 export interface ConfidenceResult { checks: Record<string, boolean>; failed: number; label: Label }
 
-export function hasHedge(note: string): boolean {
+function hasHedge(note: string): boolean {
   const low = preNormalize(note);
   if (CONFIDENCE.hedges.chars.some((c) => low.includes(c))) return true;
   const toks = rawTokens(low);

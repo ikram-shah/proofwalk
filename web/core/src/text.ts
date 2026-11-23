@@ -31,7 +31,7 @@ export function findPhrases(toks: string[], phrases: string[]): PhraseMatch[] {
 }
 
 /** A match is negated if one of the three tokens before it is a negator. */
-export function isNegated(toks: string[], start: number): boolean {
+function isNegated(toks: string[], start: number): boolean {
   const neg = EVIDENCE.negators as string[];
   for (let k = 1; k <= 3; k++) if (start - k >= 0 && neg.includes(toks[start - k])) return true;
   return false;

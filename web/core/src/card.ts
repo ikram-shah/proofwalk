@@ -14,7 +14,7 @@ export interface Card {
   last: LastCycle | null; defects: CardDefect[]; evidence: { id: number; label: string }[]; overrides: string[];
 }
 
-export function bandsText(p: RulePack, kind: string, bands: Band[]): string {
+function bandsText(p: RulePack, kind: string, bands: Band[]): string {
   const unit = UNITS[kind] ?? "";
   const parts: string[] = [];
   let prev: number | null = null;

@@ -6,9 +6,9 @@ export const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname)
 export const EVAL = path.join(ROOT, "eval");
 export const RESULTS = path.join(EVAL, "results");
 
-export interface Note { id: string; pack: string; card: CardInput; note: string; cs: number; defect: string | null; cell: string; hard: boolean; remove: { id: number; text: string }[]; origin: string }
+interface Note { id: string; pack: string; card: CardInput; note: string; cs: number; defect: string | null; cell: string; hard: boolean; remove: { id: number; text: string }[]; origin: string }
 /** Eval D variant: one required evidence item deleted from a note. */
-export interface Variant { id: string; base: string; pack: string; card: CardInput; note: string; removed: number }
+interface Variant { id: string; base: string; pack: string; card: CardInput; note: string; removed: number }
 
 const jsonl = (f: string) => (fs.existsSync(f) ? fs.readFileSync(f, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []);
 /** Seed notes (committed, hand-written) plus the cloud-generated set when present (eval/notes/generated.jsonl). */

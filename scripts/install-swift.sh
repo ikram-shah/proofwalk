@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Optional (Linux): install a Swift toolchain without sudo into ~/.riserscribe-tools/swift so RiserCore runs `swift test`.
+# Optional (Linux): install a Swift toolchain without sudo into ~/.elementcall-tools/swift so ElementCore runs `swift test`.
 set -eu
 V="${SWIFT_VERSION:-6.4.2}"
-DEST="${RS_TOOLS:-$HOME/.riserscribe-tools}/swift"
+DEST="${EC_TOOLS:-$HOME/.elementcall-tools}/swift"
 [ -x "$DEST/usr/bin/swift" ] && { "$DEST/usr/bin/swift" --version | head -1; exit 0; }
 . /etc/os-release
 case "$VERSION_ID" in 24.04) P=ubuntu2404; T=ubuntu24.04;; 22.04) P=ubuntu2204; T=ubuntu22.04;; *) echo "unsupported distro $VERSION_ID"; exit 1;; esac
