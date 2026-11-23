@@ -1,79 +1,53 @@
-# RiserScribe: Devpost write-up (draft)
+# Element Call (Devpost draft)
 
-Placeholders in square brackets are for numbers and quotes only Ikram can supply.
+**Tagline:** The bridge condition call and its evidence, made at the element with no signal, re-checked by the cloud.
 
 ## Inspiration
+There are 624,193 bridges in the US National Bridge Inventory; 41,685 (6.7%) are rated poor (FHWA NBI 2025, via CRS R47194). Each is inspected at least every 24 months: roughly 300,000 routine inspections a year, or about a thousand on an inspection day (our arithmetic). Put the same bridge in front of 49 inspectors from 25 states and their ratings spread over up to five values (FHWA reliability study, 2001). And by March 15, 2028, every bridge record has to be recoded to the new national standard (SNBI) and verified, with no temporary codes (FHWA memo, May 2022).
 
-Fire sprinkler inspections happen in riser rooms and mechanical spaces: concrete, steel, no signal. The technician writes shorthand on a clipboard or a phone and types it up later. That note becomes the report the owner and the fire marshal read. When sprinklers fail to operate, the most common reason is that the system was shut off: 61% of the time [CITE-61]. A closed valve written as "vlv clsd" and found two days later is the failure that matters.
-
-Florida made the stakes sharper in March 2026. Rule 69A-46.041 now requires owner notice within 24 hours for critical deficiencies and impairments, AHJ notice at 72 hours for an uncorrected impairment, and no GREEN tag while deficiencies from a previous inspection remain.
-
-[QUOTE-1: practitioner, role]
+The judgment, the condition state of each element, is often made later at the office from photos and memory. If the call turns out to need a measurement nobody took (a CS3 section-loss call needs remaining thickness, not an estimate), that is another access day, and an under-bridge truck with operator runs $3,500 to $7,000 a day.
 
 ## What it does
+- **Night before (cloud):** the cloud compiles one card per element of tomorrow's bridges: the condition-state cells for its defects, the evidence each state needs, last cycle's call and district rules. Cards are cached on the iPhone.
+- **Under the bridge (on-device):** the inspector writes or dictates the note as they would on paper. A live checklist ticks as they type: defect, location, quantity, crack width, remaining thickness, photo with scale. The items depend on what the note implies: "some section loss at bottom flange" leans CS3, so "remaining thickness" and "photo with scale" turn amber while the lift is still under the span. On a pause, the on-device model (Apple's, via Firebase AI Logic `HybridModel`) returns about 20 tokens of codes; code applies the card's thresholds, so the model can raise a call but never lower it. Works in airplane mode.
+- **Back in coverage (cloud):** every call is re-read by cloud Gemini with the photo, the full element text and past cycles; whole-bridge checks catch quantities that don't add up, changes without evidence and SNBI items left blank. The program manager's web queue shows "ready to certify" per bridge and only the disagreements. A person certifies.
+- **Same engine, new card:** swap in a HUD NSPIRE bathroom card and "outlet by tub cover missing, wires showing" becomes Electrical: Outlet, Switch / Exposed conductor / Life-threatening.
 
-A tech sets the building context in three taps, then types or dictates a messy note. RiserScribe:
+## How we built it
+- One JSON spec (rule packs, evidence parser, schemas, prompts, token budget) drives a TypeScript reference engine, a Swift port and a Kotlin port; 123 golden vectors pass identically on all three.
+- iPhone (SwiftUI): Firebase AI Logic `HybridModel(primary: SystemLanguageModel.default, secondary: Gemini)`, a fresh session per call, 32-token output cap; the model label is read from the response. Offline state machine in a Swift package tested on Linux.
+- Web (React + Vite): `/try` field flow and `/review` queue, Firebase JS SDK `getGenerativeModel` with hybrid modes.
+- Firebase: Firestore (rules + 14 emulator tests: append-only re-checks tied to the call revision, only a manager certifies), Remote Config (model names, output cap, typing pause), App Check, Anonymous Auth. Spark plan only: photo thumbnails live in Firestore, no Storage bucket.
 
-- turns it into up to three structured findings on the phone, with no signal;
-- runs a deterministic impairment guard before and after the model (active, restored or test, ambiguous). The model can never lower it; only the tech's tap can;
-- labels every finding with confidence computed in code: Ready to file, Check this, or Needs your call;
-- shows a red card with a live clock for impairments: "AHJ notification deadline if uncorrected: 72:00:00. Notify owner immediately.";
-- asks at most one follow-up question, with big chips for gloved hands;
-- when signal returns, runs a masked cloud second opinion and one close check per inspection, which flags repeats from last year and blocks the GREEN tag;
-- exports a closeout pack (CSV, summary, owner and AHJ notice drafts from templates) through the native share sheet.
+## Why hybrid
+| Reason | Why it needs both |
+| --- | --- |
+| The access window | The call and its evidence must be settled at the element, under a rented lift. |
+| No signal under the deck | Combined with the access window, the call has to run on the phone. |
+| The rules don't fit on the phone | The manual and SNBI run to hundreds of pages; the cloud compiles a card that fits the ~4,000-token on-device window. |
+| A second reader for every call | The cloud re-checks 100% of calls with the photo; today a DOT reviews a portion. |
 
-It drafts, never decides. The licensed tech reviews and signs every entry.
+## Evaluation
+Synthetic notes written from the public Caltrans Bridge Element Inspection Manual cells, labelled with the cell they came from, 30% hard pairs near thresholds.
 
-## Why hybrid is forced
+| System | CS3/CS4 recall | Exact CS | Missing-evidence recall |
+| --- | --- | --- | --- |
+| Keyword rules (baseline) | 82% | 66% | 73% |
+| Code layer only (no model) | 100% | 95% | 99% |
+| On-device + card (iPhone 17) | [DEVICE] | [DEVICE] | [DEVICE] |
+| Cloud + card | [CLOUD] | [CLOUD] | [CLOUD] |
 
-- The on-device window is about 4,000 tokens (4,096 on iOS) and on-device output should stay under 256 tokens. Structuring one note fits: our token budget is enforced in code and trims few-shot examples, company rules and rule lines before it ever sends an over-budget request.
-- The Florida rule pack, company rules and last year's history together are several times that window. The second opinion and the close check are cloud by construction.
-- A contractor's fleet is mixed. Phones with Gemini Nano or Apple Intelligence run on-device; older phones get the same app through the SDK's automatic cloud fallback.
-
-## How we used Firebase
-
-- **Firebase AI Logic, hybrid**: Android `generativeModel(onDeviceConfig = OnDeviceConfig(PREFER_ON_DEVICE, maxOutputTokens = 256))` with `generateObject` structured output, `checkStatus`/`download`/`warmUp`, BUSY backoff and the battery-quota switch to cloud. iOS `HybridModel(primary: SystemLanguageModel.default, secondary: Gemini)` with a fresh session per call. Web `getGenerativeModel(ai, { mode })`. Separate `ONLY_IN_CLOUD` instances for review. File and line links: README, "Where Firebase AI Logic is called".
-- **Provenance** comes from the SDK response: `inferenceSource` on Android and web, `rawResponse.modelVersion` on iOS. The HUD shows source, model, latency and bytes sent; MOCK and FIXTURE are always labelled.
-- **App Check**: Play Integrity, App Attest, reCAPTCHA v3; debug providers only in debug builds.
-- **Auth**: anonymous, for the demo org.
-- **Firestore** with offline persistence: findings, cloud jobs with a `rev`/`baseRev` staleness check, proposals, company rules. Security rules enforce rev increments, unapproved job creation and senior-only company rules (15 emulator tests).
-- **Remote Config**: model names (`gemini-3.5-flash-lite` routine, `gemini-3.8-flash` review), prompt and rule-pack versions, feature flags.
-- Everything runs on the Spark plan: no Cloud Functions, no Storage.
-
-## Safety design
-
-- Three-state guard in code, with negation ("valve not closed"), normal-state exceptions ("aux drain closed after test"), near-misses ("cracked open", "position unknown") and restoration qualifiers. Ambiguous means a red-bordered confirmation card until the tech taps.
-- Confidence from five checks, not model self-report: schema valid, rule ID verified against the whitelist, no ambiguity words, not jurisdiction-sensitive, guard not ambiguous.
-- Masking before any cloud call (codes, PINs, phone numbers, emails, long digit runs). The cloud request builder accepts only a `MaskedText` type, and the tech approves the masked excerpt first. We claim nothing beyond these patterns.
-- Cloud results are proposals. A class increase shows as "Escalated by cloud review" and needs the tech's accept; a decrease is advice only; a stale proposal is never applied; the clock never resets.
-- One shared JSON spec drives TypeScript, Kotlin and Swift, and 192 golden vectors pass on all three.
-
-## Eval
-
-[Paste the README eval table here after H5/H6.]
-
-- 50 notes (25 derived from public San Francisco fire violation categories and rewritten as invented shorthand, 25 synthetic), self-labelled with a written rubric; [N] notes blind-checked by a practitioner.
-- Guard stress set (54 cases): trigger-phrase recall 100%, 0% false positives on restored, negated and normal-state cases, near-misses routed to confirmation 100%. Paraphrases with no trigger words: held-out recall 0/6. The guard is a floor; the model and the tech cover paraphrases, which is why the guard-off versus guard-on impairment recall rows matter.
-- On-device: [Gemini Nano row], [Apple Foundation Models row], latency p50 [x] ms.
-
-What we dropped: a second on-device self-consistency pass. It would double on-device calls per capture (latency and the per-app battery quota) for a signal that code checks already give, so confidence is computed in code instead.
+The code-layer row is on 61 hand-written seed notes and is optimistic (same authors as the lexicon); the generated ~1,500-note set ([AGREEMENT]% hand-check agreement on 300) is the real test. On-device speed on the iPhone 17: [IPHONE-SPEED]. Public NBI element data (Delaware, 2023 vs 2025) shows the worst condition state of an element changed between cycles for 11% of elements, so "was CS1 in 2024" is a meaningful flag, not noise. FHWA's 68%-within-one figure is on the old 0-9 scale: context, not a baseline.
 
 ## Challenges
-
-- Keeping three platforms identical: solved with one JSON spec and shared golden vectors, including the cloud-review accept flow.
-- Fitting a useful prompt in a 4K window: a conservative token estimator and a fixed trim order.
-- Not letting a model near the safety call: the guard and the deadlines are code, and the model can only raise a class.
+- Decode on device is slow, so the output is codes, not sentences: defect, CS, quantity, missing-evidence ids.
+- Numbers matter more than words near thresholds, so code applies the bands and the model only adds what text needs reading.
+- The on-device model on iPhone is text only: the photo is captured and read by the cloud re-check.
 
 ## What's next
+An SDK for the inspection apps states already run, and the compiled card plus 100% QC layer against SNBI ahead of the 2028 deadline.
 
-NFPA 72 fire alarm pack, more jurisdictions beyond Florida, and integrations with the platforms contractors already use.
+## Built with
+Firebase AI Logic (hybrid), Gemini, Apple Foundation Models via Firebase, Firestore, Remote Config, App Check, SwiftUI, React, Vite, Kotlin, TypeScript.
 
-[QUOTE-2: practitioner, role]
-
-## Disclosure
-
-The research, deck and site were made during the submission window. Rule lines are written in our own words with section references only; NFPA text is not reproduced. All building data is invented.
-
-## Disclaimer
-
-RiserScribe drafts, never decides. Every entry is reviewed and signed by the licensed technician.
+Demo data: every bridge, structure number and note is invented.

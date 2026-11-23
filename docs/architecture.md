@@ -1,26 +1,50 @@
 # Architecture
 
-## Capture flow (every platform)
+## One spec, three ports
 
-1. Context header once per inspection (system type, occupancy hazard, sprinklered).
-2. Note typed or dictated with the OS keyboard.
-3. Guard pre-pass on the raw note (spec/guard.json): per-sentence ACTIVE / RESTORED_OR_TEST / AMBIGUOUS / NONE.
-4. Prompt builder: system prompt, compact rule lines, top company rules, few-shot examples, context, note. Token budget (spec/budget.json): estimate = ceil(UTF-8 bytes / 3); trim few-shot → company rules → rule lines; split the note if still over. Never sends an over-budget request.
-5. Inference through the provider interface (Firebase hybrid, Fixture or Mock). At most 256 output tokens, at most 3 findings.
-6. Tolerant parse + strict validation (spec/schema.ondevice.json). No on-device retry; invalid output becomes Needs your call with the raw text kept.
-7. Guard post-pass: final class = more severe of model and guard. ACTIVE forces impairment; AMBIGUOUS forces a confirmation card; a missing impairment is injected as a guard finding.
-8. Confidence in code (spec/confidence.json): schema valid, rule ID verified, no ambiguity words, not jurisdiction-sensitive, guard not ambiguous.
-9. At most one follow-up: guard confirmation chips, then missing location, then the model's question. The answer re-runs as a new single-turn call.
-10. Findings stored locally (and in Firestore in live mode) with UUIDv7 IDs and a `rev` counter; cloud jobs queued as documents.
+```
+spec/                         JSON + prompt text, read by code on every platform
+  spec.json                   versions, file map, enums, labels
+  rulepack.bridge.v1.json     15 elements, 12 defects: CS cells, measurement bands, severity cues, evidence per CS
+  rulepack.nspire.v1.json     4 elements, 5 deficiencies (closing swap)
+  evidence.json               deterministic parser: units, measurement regexes, locations, negators
+  confidence.json budget.json mask.json mock.json remoteconfig.defaults.json
+  schema.{ondevice,recheck,record,card}.json
+  prompts/{call,compile_card,recheck,record_check}.txt
+  golden/*.json               123 vectors frozen from TypeScript (npm run golden:freeze)
 
-## Cloud jobs
+web/core (TS reference)  ──►  ios/ElementCore (Swift)  ──►  android/core (Kotlin)
+     same functions, same outputs; scripts/spec-sync.sh copies spec/ into the app bundles
+```
 
-A job stores `baseRev` and a masked payload built only from `MaskedText`. It runs only after the tech approves the excerpt and the device is online. Results become proposals. A proposal is stale if the finding's `rev` changed; stale proposals are shown, never applied. Class increases show as "Escalated by cloud review" and need the tech's accept; decreases are advice only. Deadlines on escalation are recomputed from the original finding time and the earlier due date is kept, so a clock never resets.
+## The call, step by step
 
-## Provider selection
+1. **Card** (`compileCard`, night before). From the rule pack and last cycle: element, unit, total quantity, fracture-critical flag, last cycle's CS/quantity/note, the element's defects with their cells, bands and the evidence each CS needs, plus district overrides. `cardText` renders it for the model (~300-500 tokens for most bridge elements). The cloud compile (`compile_card.txt`) may rewrite cells and overrides; numbers stay from the pack.
+2. **Live pass** (`liveCall`, every keystroke, no model). `parseEvidence` lowercases, applies replacements, extracts measurements in a fixed order (thickness, depth, diameter, width, area, length, count, percent; each match is blanked so it is not read twice), finds locations, and tokenizes. Defect = most non-negated keyword hits. Measured CS from the card's bands; cue floor from severity words (3-token negation: "does not warrant structural review" does not fire). Checklist = evidence for the CS the note implies, plus the change evidence when the CS rose since last cycle. One primary amber item.
+3. **Model call** (`runCall`, on a 700 ms pause or a sentence end). `buildCallPrompt` fits system + card + note + output within 4,096 tokens (compacts to mentioned defects, then to nearby cells). The provider answers `{"d","cs","q","m"}`. `parseCall` validates.
+4. **Guard in code** (`callElement`). Final CS = max(model CS, measured CS, cue floor). Quantity from the note beats the model's. Clear elements ("no defects") are CS1 for the whole quantity. Confidence: schema valid, defect on card, evidence complete, no hedge words, threshold agrees → Ready / Check this / Needs your call.
+5. **Sync** (iPhone `AppModel.sync`). Calls upload to Firestore (offline cache queues writes); a downscaled JPEG goes to `calls/{id}/photo/main`. The cloud re-check (`recheckPayload`, MaskedText only, photo inline) returns AGREE / DISAGREE / UNSURE with a reason.
+6. **Queue** (`/review`). `recordCheck` per bridge (quantities over the element total, elements not called, CS rises without the change evidence, SNBI items blank) and `queueRow` sort bridges into Disagreement, Record conflict, Waiting, Ready to certify. The manager keeps the field call or takes the cloud call, then certifies.
 
-FirebaseHybridProvider when real config is present (and `RS_AI_MODE` is not `mock`); otherwise FixtureProvider for prompts with a recording (key = sha256(promptVersion + model + input)); otherwise MockProvider. The HUD always shows which one answered.
+## Data model (Firestore, `firebase/firestore.rules`)
 
-## Backend
+| Path | Who writes | Notes |
+| --- | --- | --- |
+| `orgs/{org}/members/{uid}` | the user, once | role `inspector` or `manager` |
+| `orgs/{org}/bridges/{structureId}` | manager; inspectors only `record` (SNBI items) | elements, totals, record items |
+| `.../bridges/{id}/history/{elementId-year}` | nobody (inventory import) | last cycles |
+| `.../bridges/{id}/cards/{elementId}` | members | `compiledBy` = `code` or `cloud` |
+| `orgs/{org}/inspections/{id}/calls/{callId}` | members | `rev` starts at 0, +1 per edit |
+| `.../calls/{callId}/photo/main` | members, once | base64 JPEG < 1 MB (no Storage bucket on Spark) |
+| `.../calls/{callId}/rechecks/{id}` | members, append-only | carries the `baseRev` it read |
+| `orgs/{org}/certifications/{id}` | managers, as themselves, append-only | a person certifies |
+| `orgs/{org}/overrides/{id}` | managers | district rules merged into cards |
 
-Firestore paths under `orgs/{orgId}`: members, buildings (+ seeded read-only history), inspections (+ findings + proposals, jobs), companyRules. Rules: default deny, members only, history never client-writable, findings require rev 0 on create and rev+1 on update, jobs must be created unapproved with a string payload, company rules writable by seniors only. 15 emulator tests in firebase/rules-tests.
+## Providers
+
+Every platform has the same interface: `call(prompt, note, mode)` for the element call and `cloud(maskedPayload, kind, image?)` for re-check, record check and card compile. Selection: Firebase AI Logic when a config file is present, else Fixture replay when a recording matches the exact prompt, else Mock (the code layer answering in the model's format, labelled MOCK). The model label on screen comes from the response (`inferenceSource` / `modelVersion`), never from configuration.
+
+## Offline
+
+- iPhone: `FieldState` (ElementCore) holds the route, history, calls, cloud cards and the upload/re-check queue as one Codable file; Firestore's persistent cache queues writes. Cards compile in code on the phone if the cloud compile never ran.
+- Web: `/try` keeps calls in the tab and drains re-checks when the "no signal" toggle is turned off.
