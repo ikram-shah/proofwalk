@@ -1,7 +1,7 @@
 # XcodeGen project (no hand-edited pbxproj). Generate on a Mac: `xcodegen generate` (or `make ios` from the repo root).
-name: RiserScribe
+name: ElementCall
 options:
-  bundleIdPrefix: dev.riserscribe
+  bundleIdPrefix: dev.elementcall
   deploymentTarget:
     iOS: "26.0"
   createIntermediateGroups: true
@@ -12,30 +12,30 @@ packages:
   Firebase:
     url: https://github.com/firebase/firebase-ios-sdk
     from: 12.13.0
-  RiserCore:
-    path: RiserCore
+  ElementCore:
+    path: ElementCore
 targets:
-  RiserScribe:
+  ElementCall:
     type: application
     platform: iOS
     sources:
-      - path: RiserScribe/Sources
-      - path: RiserScribe/Resources/spec
+      - path: ElementCall/Sources
+      - path: ElementCall/Resources/spec
         type: folder
         buildPhase: resources
-      - path: RiserScribe/Resources/eval
+      - path: ElementCall/Resources/eval
         type: folder
         buildPhase: resources
-      - path: RiserScribe/Resources/seed.json
+      - path: ElementCall/Resources/seed.json
         buildPhase: resources
-      - path: RiserScribe/Resources/fixtures.json
+      - path: ElementCall/Resources/fixtures.json
         buildPhase: resources
         optional: true
-      - path: RiserScribe/GoogleService-Info.plist
+      - path: ElementCall/GoogleService-Info.plist
         buildPhase: resources
         optional: true
     dependencies:
-      - package: RiserCore
+      - package: ElementCore
       - package: Firebase
         product: FirebaseAILogic
       - package: Firebase
@@ -47,13 +47,13 @@ targets:
       - package: Firebase
         product: FirebaseRemoteConfig
     entitlements:
-      path: RiserScribe/RiserScribe.entitlements
+      path: ElementCall/ElementCall.entitlements
       properties:
         com.apple.developer.devicecheck.appattest-environment: production
     info:
-      path: RiserScribe/Info.plist
+      path: ElementCall/Info.plist
       properties:
-        CFBundleDisplayName: RiserScribe
+        CFBundleDisplayName: Element Call
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UILaunchScreen: {}
@@ -62,12 +62,12 @@ targets:
         ITSAppUsesNonExemptEncryption: false
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.riserscribe.app
+        PRODUCT_BUNDLE_IDENTIFIER: dev.elementcall.app
         MARKETING_VERSION: "1.0.0"
         CURRENT_PROJECT_VERSION: "1"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
 schemes:
-  RiserScribe:
-    build: { targets: { RiserScribe: all } }
+  ElementCall:
+    build: { targets: { ElementCall: all } }

@@ -1,0 +1,7 @@
+{
+  "version": "2",
+  "note": "MockProvider is code only: keyword defect match + measured bands + cue floors. Labelled MOCK, never passed off as a model.",
+  "modelId": "mock-rules-v2",
+  "defaultCs": 2,
+  "recheck": "Mock re-check re-runs the code call on the note and disagrees when the field CS differs from it."
+}

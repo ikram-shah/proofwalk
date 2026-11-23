@@ -100,6 +100,16 @@ describe("calls and re-checks", () => {
   });
 });
 
+describe("photo thumbnail", () => {
+  test("members add a JPEG thumbnail once; no edits", async () => {
+    const ph = `${CALL}/photo/main`;
+    await assertSucceeds(setDoc(doc(as("insp1"), ph), { jpegBase64: "AAAA", bytes: 3 }));
+    await assertFails(setDoc(doc(as("insp1"), `${CALL}/photo/other`), { jpeg: 1 }));
+    await assertFails(updateDoc(doc(as("insp1"), ph), { jpegBase64: "BBBB" }));
+    await assertFails(setDoc(doc(as("new1"), `${CALL}/photo/x`), { jpegBase64: "AAAA" }));
+  });
+});
+
 describe("certification and overrides", () => {
   test("only a manager certifies, as themselves, once", async () => {
     await assertFails(setDoc(doc(as("insp1"), `${ORG}/certifications/c1`), { by: "insp1", structureId: "33-0142" }));

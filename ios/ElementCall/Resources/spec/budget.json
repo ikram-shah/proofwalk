@@ -1,0 +1,18 @@
+{
+  "version": "2",
+  "bytesPerToken": 3,
+  "contextWindow": 4096,
+  "outputTokens": 32,
+  "schemaOverhead": 60,
+  "caps": { "system": 450, "card": 1400, "note": 400 },
+  "cardTarget": [800, 1200],
+  "algorithm": [
+    "estimate(text) = ceil(utf8Bytes(text) / 3).",
+    "total = system + card + note + schemaOverhead + outputTokens.",
+    "If system > caps.system: CONFIG_ERROR.",
+    "If note > caps.note: NOTE_TOO_LONG (the app asks for a shorter note per element).",
+    "If card > caps.card or total > contextWindow: compact the card to the defects the note mentions (keyword or cue match; all if none match). Record 'defects'. Recompute.",
+    "If still over: drop CS cells of the other states, keeping the cells at and around the measured or cue state. Record 'cells'. Recompute.",
+    "If still over: CONFIG_ERROR. Otherwise OK."
+  ]
+}

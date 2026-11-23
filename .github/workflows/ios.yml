@@ -11,6 +11,6 @@ jobs:
       - uses: actions/checkout@v4
       - run: brew install xcodegen
       - run: scripts/spec-sync.sh
-      - run: cd ios/RiserCore && swift test
+      - run: cd ios/ElementCore && swift test
       - run: cd ios && xcodegen generate
-      - run: cd ios && xcodebuild -project RiserScribe.xcodeproj -scheme RiserScribe -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+      - run: cd ios && xcodebuild -project ElementCall.xcodeproj -scheme ElementCall -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build

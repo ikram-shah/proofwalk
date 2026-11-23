@@ -1,0 +1,37 @@
+{
+  "specVersion": "2.0.0",
+  "product": "Element Call",
+  "promptVersion": "c1",
+  "rulePackVersion": "bridge.v1",
+  "defaultPack": "bridge",
+  "maxOutputTokens": 32,
+  "files": {
+    "schemaOnDevice": "schema.ondevice.json",
+    "schemaRecheck": "schema.recheck.json",
+    "schemaRecord": "schema.record.json",
+    "schemaCard": "schema.card.json",
+    "evidence": "evidence.json",
+    "mask": "mask.json",
+    "confidence": "confidence.json",
+    "budget": "budget.json",
+    "mock": "mock.json",
+    "remoteConfigDefaults": "remoteconfig.defaults.json",
+    "packs": { "bridge": "rulepack.bridge.v1.json", "nspire": "rulepack.nspire.v1.json" },
+    "prompts": {
+      "call": "prompts/call.txt",
+      "compileCard": "prompts/compile_card.txt",
+      "recheck": "prompts/recheck.txt",
+      "recordCheck": "prompts/record_check.txt"
+    }
+  },
+  "enums": {
+    "label": ["READY", "CHECK", "NEEDS_CALL"],
+    "source": ["ON_DEVICE", "IN_CLOUD", "MOCK", "FIXTURE", "RULES"],
+    "verdict": ["AGREE", "DISAGREE", "UNSURE"],
+    "queue": ["DISAGREEMENT", "RECORD_CONFLICT", "PENDING", "READY"],
+    "recordIssue": ["QUANTITY", "NOT_INSPECTED", "UNEXPLAINED_CHANGE", "RECORD_BLANK"],
+    "used": ["note", "photo", "manual", "history"]
+  },
+  "labels": { "READY": "Ready", "CHECK": "Check this", "NEEDS_CALL": "Needs your call" },
+  "queueLabels": { "DISAGREEMENT": "Disagreement", "RECORD_CONFLICT": "Record conflict", "PENDING": "Waiting for re-check", "READY": "Ready to certify" }
+}

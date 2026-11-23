@@ -1,0 +1,48 @@
+{
+  "version": "1",
+  "algorithm": [
+    "1. Lowercase the note. Apply preReplace pairs in order (literal substring replace). Call the result T.",
+    "2. Measurements: for each entry of measures in order, for each regex in its patterns in order: find all non-overlapping matches in T (left to right). For each match: value = parseFloat(group 1) * factor, rounded to 4 decimals; record {kind, value}; then overwrite the matched characters in T with spaces (same length). Output list order = discovery order.",
+    "3. Locations: on T after step 2, find all matches of every regex in locations; record {start, text: match trimmed}. Drop a match whose start lies inside an earlier-kept match (sort by start, ties longer first). location = kept texts in start order, joined with ', '; null if none.",
+    "4. Tokens: tokenize the lowercased, preReplaced note (not T) like text.rawTokens: split on [^a-z0-9']+, strip edge apostrophes, drop empties.",
+    "5. A phrase match at token i is negated if any of tokens i-1, i-2, i-3 is in negators.",
+    "6. Keyword or cue matching = non-negated contiguous token match of the phrase split on spaces.",
+    "7. Checklist detect: present if (defect and a defect was identified) or (location and a location was found) or (a measurement of a listed kind) or (an any phrase) or (the attachment was added); then, if requireAny is set, also need a requireAny phrase or the requireAttachment attachment."
+  ],
+  "preReplace": [
+    ["’", "'"], ["‘", "'"], ["”", "\""], ["“", "\""], ["″", "\""],
+    ["w/o", " without "], ["w/", " with "],
+    ["1/16", "0.0625"], ["1/8", "0.125"], ["3/16", "0.1875"], ["1/4", "0.25"], ["3/8", "0.375"], ["1/2", "0.5"], ["5/8", "0.625"], ["3/4", "0.75"],
+    ["build-up", "build up"], ["close-up", "close up"], ["mid-span", "midspan"], ["sq. ft", "sq ft"], ["sq.ft", "sq ft"]
+  ],
+  "measures": [
+    { "kind": "thickness", "factor": 1, "patterns": [
+      "(?:remaining|rem|thk|thickness)[^0-9.]{0,20}?(\\d+\\.\\d+|\\.\\d+|\\d+)\\s*(?:inches|inch|in\\b|\")",
+      "(\\d+\\.\\d+|\\.\\d+|\\d+)\\s*(?:inches|inch|in\\b|\")\\s*(?:remaining|rem\\b|thk|thick|left)"
+    ] },
+    { "kind": "depth", "factor": 1, "patterns": [
+      "(\\d+\\.\\d+|\\.\\d+|\\d+)\\s*(?:inches|inch|in\\b|\")\\s*(?:deep|depth)",
+      "(?:depth|deep)[^0-9.]{0,12}?(\\d+\\.\\d+|\\.\\d+|\\d+)\\s*(?:inches|inch|in\\b|\")"
+    ] },
+    { "kind": "diameter", "factor": 1, "patterns": [
+      "(\\d+\\.\\d+|\\.\\d+|\\d+)\\s*(?:inches|inch|in\\b|\")\\s*(?:dia\\b|diam|diameter|across|wide\\s+spall)",
+      "(?:diameter|dia\\b|across)[^0-9.]{0,12}?(\\d+\\.\\d+|\\.\\d+|\\d+)\\s*(?:inches|inch|in\\b|\")"
+    ] },
+    { "kind": "width", "factor": 1, "patterns": [
+      "(?:width|wide)[^0-9.]{0,12}?(\\d+\\.\\d+|\\.\\d+|\\d+)\\s*(?:inches|inch|in\\b|\")",
+      "(\\d+\\.\\d+|\\.\\d+|\\d+)\\s*(?:inches|inch|in\\b|\")"
+    ] },
+    { "kind": "width", "factor": 0.03937, "patterns": [ "(\\d+\\.\\d+|\\.\\d+|\\d+)\\s*mm\\b" ] },
+    { "kind": "area", "factor": 1, "patterns": [ "(\\d+\\.\\d+|\\.\\d+|\\d+)\\s*(?:sf\\b|sq\\s*ft|sqft|ft2|square\\s+feet|square\\s+foot)" ] },
+    { "kind": "length", "factor": 1, "patterns": [ "(\\d+\\.\\d+|\\.\\d+|\\d+)\\s*(?:lf\\b|lin\\s*ft|linear\\s+feet|ft\\b|feet|foot)" ] },
+    { "kind": "count", "factor": 1, "patterns": [ "(\\d+)\\s*(?:ea\\b|each\\b|places\\b|locations\\b)" ] },
+    { "kind": "pct", "factor": 1, "patterns": [ "(\\d+\\.\\d+|\\.\\d+|\\d+)\\s*(?:%|percent\\b|pct\\b)" ] }
+  ],
+  "locations": [
+    "\\b(?:span|spn|pier|bent|abutment|abut|abt|bay|panel point|panel|girder|gdr|beam|stringer|floorbeam|fb|joint|bearing|brg|column|col|unit|bedroom|room)\\s*(?:no\\.?\\s*|#\\s*)?\\d+[a-z]?\\b",
+    "\\b(?:north|south|east|west|nb|sb|eb|wb|upstream|downstream|northeast|northwest|southeast|southwest)\\b(?:\\s+(?:end|side|joint|abutment|abut|face|fascia|bay|edge|approach|span|wall|corner))?",
+    "\\b(?:near|at|over|under|above|below|by|next to|behind)\\s+(?:the\\s+)?(?:bearing|bearings|joint|abutment|pier|bent|midspan|support|deck drain|drain|scupper|tub|sink|toilet|shower|vanity|mirror|door|window)\\b(?:\\s*(?:no\\.?\\s*|#\\s*)?\\d+[a-z]?\\b)?",
+    "\\b(?:bottom flange|top flange|web|fascia|soffit|midspan|end diaphragm|diaphragm|curb|parapet|wingwall|wing wall|backwall|seat|beam seat)\\b"
+  ],
+  "negators": ["no", "not", "without", "none", "never", "isn't", "doesn't", "didn't", "free", "nothing"]
+}

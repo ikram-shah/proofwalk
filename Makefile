@@ -17,10 +17,10 @@ web:
 	npm -w web/app run build
 android:       ## unit tests + debug APK into dist/
 	cd android && ./gradlew --no-daemon :core:test :app:testDebugUnitTest :app:assembleDebug && mkdir -p ../dist && cp app/build/outputs/apk/debug/app-debug.apk ../dist/riserscribe-debug.apk
-ios-core:      ## RiserCore golden tests (Linux or macOS)
-	cd ios/RiserCore && swift test
+ios-core:      ## ElementCore golden + field-flow tests (Linux or macOS)
+	cd ios/ElementCore && swift test
 ios:           ## macOS only: generate the Xcode project and build for the simulator
-	scripts/spec-sync.sh && cd ios && xcodegen generate && xcodebuild -project RiserScribe.xcodeproj -scheme RiserScribe -destination 'generic/platform=iOS Simulator' build
+	scripts/spec-sync.sh && cd ios && xcodegen generate && xcodebuild -project ElementCall.xcodeproj -scheme ElementCall -destination 'generic/platform=iOS Simulator' build
 rules:         ## Firestore rules tests on the emulator
 	npm -w firebase/rules-tests test
 seed:          ## regenerate emulator import data and the web seed JSON

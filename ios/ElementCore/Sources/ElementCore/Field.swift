@@ -1,0 +1,112 @@
+import Foundation
+
+// Offline field state for the iPhone app: today's route, cached cards, local calls and the sync queue.
+// Pure Codable value types so the whole element flow works in airplane mode and is testable on Linux.
+
+public struct ElementRec: Codable, Hashable { public let id: String; public let totalQty: Double; public let fractureCritical: Bool }
+public struct DemoNote: Codable, Hashable { public let elementId: String; public let note: String }
+public struct BridgeRec: Codable, Identifiable, Hashable {
+    public let id, name, owner, status, pack: String; public let routeOrder: Int; public let elements: [ElementRec]
+    public var record: [String: String]; public let demoNotes: [DemoNote]
+}
+public struct HistoryRec: Codable, Hashable { public let structureId, elementId: String; public let year, cs: Int; public let qty: Double; public let defect: String?; public let note: String }
+public struct OverrideRec: Codable, Hashable { public let id: String; public let elementId: String?; public let text: String }
+public struct RecheckRec: Codable, Hashable {
+    public let v: String; public let d: String?; public let cs: Int?; public let reason: String; public let used: [String]; public let modelId: String; public let source: String; public let baseRev: Int; public let at: String
+}
+public struct CallRec: Codable, Identifiable, Hashable {
+    public let id, structureId, elementId, pack, note: String
+    public var attachments: [String]
+    public var defect: String?; public var cs: Int?; public var q: Double?; public let unit: String; public var location: String?
+    public var label: String; public var missing: [Int]; public let source, modelId: String; public let latencyMs: Int
+    public var edited: Bool; public var rev: Int; public let createdAt: String
+    public var uploaded: Bool; public var recheck: RecheckRec?
+    public var photoFile: String?
+}
+
+public struct FieldState: Codable {
+    public var orgId = "district-4"
+    public var bridges: [BridgeRec] = []
+    public var history: [HistoryRec] = []
+    public var overrides: [OverrideRec] = []
+    public var calls: [CallRec] = []
+    /// Card JSON from the cloud compile, keyed "structureId/elementId". Absent means the code-compiled card is used.
+    public var cloudCards: [String: String] = [:]
+    public var cardsCompiledAt: String?
+    public var cardsCompiledBy: String?
+    public init() {}
+
+    /// Build state from the shared seed.json (same file as web and the emulator).
+    public static func fromSeed(_ text: String) throws -> FieldState {
+        let seed = try JSON.parse(text)
+        var s = FieldState(); s.orgId = seed["orgId"]?.str ?? "district-4"
+        for (path, o) in seed["docs"]!.obj! {
+            let p = path.components(separatedBy: "/")
+            if p.count == 4 && p[2] == "bridges" {
+                s.bridges.append(BridgeRec(id: p[3], name: o["name"]!.str!, owner: o["owner"]?.str ?? "", status: o["status"]?.str ?? "", pack: o["pack"]?.str ?? "bridge",
+                                           routeOrder: o["routeOrder"]?.int ?? 0,
+                                           elements: (o["elements"]?.arr ?? []).map { ElementRec(id: $0["id"]!.str!, totalQty: $0["totalQty"]!.num!, fractureCritical: $0["fractureCritical"]?.bool ?? false) },
+                                           record: Dictionary((o["record"]?.obj ?? []).map { ($0.0, $0.1.str ?? "") }, uniquingKeysWith: { a, _ in a }),
+                                           demoNotes: (o["demoNotes"]?.arr ?? []).map { DemoNote(elementId: $0["elementId"]!.str!, note: $0["note"]!.str!) }))
+            }
+            if p.count == 6 && p[2] == "bridges" && p[4] == "history" {
+                s.history.append(HistoryRec(structureId: p[3], elementId: o["elementId"]!.str!, year: o["year"]!.int!, cs: o["cs"]!.int!, qty: o["qty"]!.num!, defect: o["defect"]?.str, note: o["note"]?.str ?? ""))
+            }
+            if p.count == 4 && p[2] == "overrides" { s.overrides.append(OverrideRec(id: p[3], elementId: o["elementId"]?.str, text: o["text"]!.str!)) }
+        }
+        s.bridges.sort { $0.routeOrder < $1.routeOrder }
+        return s
+    }
+
+    public var route: [BridgeRec] { bridges.filter { $0.status == "today" } }
+    public func bridge(_ id: String) -> BridgeRec? { bridges.first { $0.id == id } }
+    public func last(_ sid: String, _ eid: String) -> LastCycle? {
+        history.filter { $0.structureId == sid && $0.elementId == eid }.max { $0.year < $1.year }.map { LastCycle(year: $0.year, cs: $0.cs, qty: $0.qty, defect: $0.defect, note: $0.note) }
+    }
+    public func cardInput(_ sid: String, _ eid: String) -> CardInput? {
+        guard let b = bridge(sid), let e = b.elements.first(where: { $0.id == eid }) else { return nil }
+        return CardInput(structureId: b.id, bridgeName: b.name, elementId: e.id, totalQty: e.totalQty, fractureCritical: e.fractureCritical, last: last(sid, eid),
+                         overrides: overrides.filter { $0.elementId == nil || $0.elementId == eid }.map { $0.text })
+    }
+    /// Latest call per element on a bridge (a re-call of the same element replaces the earlier one in the record).
+    public func latestCalls(_ sid: String) -> [CallRec] {
+        var byEl: [String: CallRec] = [:]
+        for c in calls where c.structureId == sid { if let x = byEl[c.elementId], x.createdAt > c.createdAt { continue }; byEl[c.elementId] = c }
+        return bridge(sid)?.elements.compactMap { byEl[$0.id] } ?? []
+    }
+    public var pendingUploads: [CallRec] { calls.filter { !$0.uploaded } }
+    public var awaitingRecheck: [CallRec] { calls.filter { $0.recheck == nil } }
+
+    public mutating func add(_ c: CallRec) { calls.append(c) }
+    public mutating func update(_ id: String, _ fn: (inout CallRec) -> Void) { if let i = calls.firstIndex(where: { $0.id == id }) { fn(&calls[i]) } }
+
+    /// The person changes the call. Logged as edited; rev steps by one so an older re-check reads as stale.
+    public mutating func edit(_ id: String, cs: Int, q: Double?) { update(id) { $0.cs = cs; $0.q = q; $0.edited = true; $0.rev += 1; $0.recheck = nil; $0.uploaded = false } }
+
+    /// Deterministic record check for one bridge from the latest calls.
+    public func recordIssues(_ engine: Engine, _ sid: String) -> [RecordIssue] {
+        guard let b = bridge(sid), let p = engine.spec.packs[b.pack] else { return [] }
+        let calls = latestCalls(sid).map { c in RecordCall(elementId: c.elementId, cs: c.cs, q: c.q, changeExplained: !c.missing.contains { p.changeEvidence.contains($0) }) }
+        let els = b.elements.map { e in RecordElement(id: e.id, totalQty: e.totalQty, unit: p.element(e.id)?.unit ?? "", lastCs: last(sid, e.id)?.cs) }
+        return engine.records.check(b.pack, elements: els, calls: calls, record: b.record.mapValues { Optional($0) })
+    }
+
+    public func fieldCall(_ c: CallRec) -> FieldCall {
+        FieldCall(pack: c.pack, elementId: c.elementId, defect: c.defect, cs: c.cs, q: c.q, unit: c.unit, location: c.location, photo: c.attachments.contains("photo"), source: c.source)
+    }
+}
+
+extension Card {
+    /// Read a card back from its JSON (cloud compile result or the cache). Nil if the shape is wrong.
+    public static func from(_ j: JSON) -> Card? {
+        guard let pack = j["pack"]?.str, let sid = j["structureId"]?.str, let el = j["element"], let eid = el["id"]?.str, let name = el["name"]?.str, let unit = el["unit"]?.str,
+              let total = el["totalQty"]?.num, let ds = j["defects"]?.arr, let ev = j["evidence"]?.arr else { return nil }
+        let defects = ds.compactMap { d -> CardDefect? in
+            guard let id = d["id"]?.str, let n = d["name"]?.str else { return nil }
+            return CardDefect(id: id, name: n, cells: Dictionary((d["cells"]?.obj ?? []).compactMap { k, v in v.str.map { (k, $0) } }, uniquingKeysWith: { a, _ in a }),
+                              bands: d["bands"]?.str ?? "", needs: Dictionary((d["needs"]?.obj ?? []).map { k, v in (k, (v.arr ?? []).compactMap { $0.int }) }, uniquingKeysWith: { a, _ in a }))
+        }
+        return Card(pack: pack, structureId: sid, bridgeName: j["bridgeName"]?.str ?? "", element: CardElement(id: eid, name: name, unit: unit, totalQty: total, fractureCritical: el["fractureCritical"]?.bool ?? false),
+                    last: LastCycle.from(j["last"]), defects: defects, evidence: ev.compactMap { e in e["id"]?.int.flatMap { id in e["label"]?.str.map { (id, $0) } } }, overrides: j["overrides"]?.strings ?? [])
+    }
+}

@@ -2,7 +2,7 @@
 # Copy /spec into the Android and iOS bundles and record a hash. `--check` fails on drift.
 set -eu
 cd "$(git rev-parse --show-toplevel)"
-targets=(android/app/src/main/assets/spec ios/RiserScribe/Resources/spec)
+targets=(android/app/src/main/assets/spec ios/ElementCall/Resources/spec)
 hash_of() { (cd "$1" && find . -type f ! -name SPEC_HASH ! -path './golden/*' ! -name 'inputs.json' | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -d' ' -f1); }
 src_hash=$(hash_of spec)
 if [ "${1:-}" = "--check" ]; then
@@ -10,6 +10,11 @@ if [ "${1:-}" = "--check" ]; then
   for t in "${targets[@]}"; do
     [ -d "$(dirname "$t")" ] || continue
     if [ ! -d "$t" ] || [ "$(hash_of "$t")" != "$src_hash" ]; then echo "spec drift: $t (run scripts/spec-sync.sh)"; rc=1; fi
+  done
+  for d in android/app/src/main/assets ios/ElementCall/Resources; do
+    [ -d "$d" ] || continue
+    cmp -s web/app/public/seed.json "$d/seed.json" || { echo "seed drift: $d"; rc=1; }
+    [ ! -f eval/notes/seed.jsonl ] || cmp -s eval/notes/seed.jsonl "$d/eval/seed.jsonl" || { echo "eval drift: $d"; rc=1; }
   done
   [ $rc -eq 0 ] && echo "spec-sync: in sync ($src_hash)"
   exit $rc
@@ -21,10 +26,10 @@ for t in "${targets[@]}"; do
   echo "$src_hash" > "$t/SPEC_HASH"
   echo "synced $t"
 done
-# Seed data and eval notes ride along with the spec (same files as web and emulator).
-for d in android/app/src/main/assets ios/RiserScribe/Resources; do
+# Seed data and the Eval A seed notes ride along with the spec (same files as web and emulator).
+for d in android/app/src/main/assets ios/ElementCall/Resources; do
   [ -d "$(dirname "$d")" ] || continue
-  mkdir -p "$d/eval"; cp web/app/public/seed.json "$d/seed.json"; cp eval/notes/notes.jsonl "$d/eval/notes.jsonl"
-  cp eval/notes/notes.jsonl web/app/public/eval-notes.jsonl
+  mkdir -p "$d"; cp web/app/public/seed.json "$d/seed.json"
+  if [ -f eval/notes/seed.jsonl ]; then mkdir -p "$d/eval"; cp eval/notes/seed.jsonl "$d/eval/seed.jsonl"; fi
   if ls eval/fixtures/*.json >/dev/null 2>&1; then node -e 'const fs=require("fs");const a=[];for(const f of fs.readdirSync("eval/fixtures"))if(f.endsWith(".json"))a.push(...JSON.parse(fs.readFileSync("eval/fixtures/"+f)));fs.writeFileSync(process.argv[1],JSON.stringify(a))' "$d/fixtures.json"; fi
 done

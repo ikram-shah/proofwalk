@@ -1,0 +1,33 @@
+import ElementCore
+import SwiftUI
+
+@main
+struct ElementCallApp: App {
+    @StateObject private var model: AppModel
+
+    init() {
+        let live = FirebaseLive.configureIfPresent() && ProcessInfo.processInfo.environment["EC_AI_MODE"] != "mock"
+        let spec = try! Spec { name in try String(contentsOf: Bundle.main.url(forResource: "spec/" + name, withExtension: nil)!, encoding: .utf8) }
+        let rc = spec.rcDefaults
+        let provider = live ? FirebaseHybridProvider(routineModel: rc["model_routine"]!.str!, reviewModel: rc["model_review"]!.str!, maxOutputTokens: rc["max_output_tokens"]!.int!) : nil
+        _model = StateObject(wrappedValue: AppModel(firebase: provider))
+    }
+
+    var body: some Scene {
+        WindowGroup {
+            RootView().environmentObject(model).preferredColorScheme(.dark)
+                .task {
+                    guard let fb = model.firebase else { return }
+                    do {
+                        try await FirebaseLive.signInAndJoin(org: model.state.orgId)
+                        let defaults = Dictionary((model.spec.rcDefaults.obj ?? []).map { ($0.0, $0.1.str ?? $0.1.description) }, uniquingKeysWith: { a, _ in a })
+                        let rc = await FirebaseLive.remoteConfig(defaults: defaults)
+                        fb.routineModel = rc.routine; fb.reviewModel = rc.review; fb.maxOutputTokens = rc.maxOut
+                        model.liveConfig = rc
+                        model.mirror = FirestoreMirror(org: model.state.orgId)
+                        await model.sync()
+                    } catch { model.message = "Live setup: \(error.localizedDescription)" }
+                }
+        }
+    }
+}

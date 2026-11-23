@@ -1,13 +1,19 @@
 {
-  "version": "1",
+  "version": "2",
   "algorithm": [
     "Apply patterns in order to the progressively masked text. Regexes use only portable syntax (no lookbehind); flags: i = case-insensitive.",
     "Use non-capturing groups (?:) only, except the one secret group.",
     "For each match, the secret is capture group `group` (0 = whole match). Only the secret span is replaced.",
     "Tokens are [KIND-n]; n counts distinct secret values per kind, from 1, in order of first appearance. The same value reuses its token.",
-    "Masking claims are limited to these patterns. Free-text names are not masked and must not be claimed."
+    "Masking claims are limited to these patterns. Personal names are masked only after an honorific or role word (Mr, Ms, Dr, Inspector, Engineer, ...); other free-text names are not claimed."
   ],
   "patterns": [
+    {
+      "kind": "NAME",
+      "regex": "\\b(?:Mr|Mrs|Ms|Dr|Insp|Inspector|Engineer|Foreman|Operator)\\.?\\s+([A-Z][a-z]+(?:\\s+[A-Z][a-z]+)?)",
+      "flags": "",
+      "group": 1
+    },
     {
       "kind": "EMAIL",
       "regex": "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}",

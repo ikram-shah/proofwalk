@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "elementcall/schema.card.json",
+  "title": "Compiled element card (night before, cached on the phone)",
+  "type": "object",
+  "required": ["pack", "structureId", "element", "defects", "evidence"],
+  "properties": {
+    "pack": { "type": "string" },
+    "structureId": { "type": "string" },
+    "bridgeName": { "type": "string" },
+    "element": { "type": "object", "required": ["id", "name", "unit", "totalQty", "fractureCritical"], "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "unit": { "type": "string" }, "totalQty": { "type": "number" }, "fractureCritical": { "type": "boolean" } } },
+    "last": { "type": ["object", "null"], "properties": { "year": { "type": "integer" }, "cs": { "type": "integer" }, "qty": { "type": "number" }, "defect": { "type": ["string", "null"] }, "note": { "type": "string" } } },
+    "defects": { "type": "array", "items": { "type": "object", "required": ["id", "name", "cells", "needs"], "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "cells": { "type": "object" }, "bands": { "type": "string" }, "needs": { "type": "object" } } } },
+    "evidence": { "type": "array", "items": { "type": "object", "required": ["id", "label"], "properties": { "id": { "type": "integer" }, "label": { "type": "string" } } } },
+    "overrides": { "type": "array", "items": { "type": "string" } }
+  }
+}

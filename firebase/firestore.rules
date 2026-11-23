@@ -51,6 +51,12 @@ service cloud.firestore {
           allow create: if isMember(orgId) && request.resource.data.rev == 0 && request.resource.data.cs is int;
           allow update: if isMember(orgId) && request.resource.data.rev == resource.data.rev + 1;
           allow delete: if false;
+          // Photo thumbnail (downscaled JPEG, base64) so the reviewer sees it without a Storage bucket. Write once.
+          match /photo/{pId} {
+            allow read: if isMember(orgId);
+            allow create: if isMember(orgId) && request.resource.data.jpegBase64 is string && request.resource.data.jpegBase64.size() < 1000000;
+            allow update, delete: if false;
+          }
           // Cloud re-check results: append-only, tied to the call rev they read.
           match /rechecks/{rId} {
             allow read: if isMember(orgId);
