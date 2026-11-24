@@ -33,7 +33,11 @@ enum FirebaseLive {
         let user: User
         if let current = Auth.auth().currentUser { user = current } else { user = try await Auth.auth().signInAnonymously().user }
         let member = Firestore.firestore().document("orgs/\(org)/members/\(user.uid)")
-        if try await !member.getDocument().exists { try await member.setData(["role": "inspector", "joinedAt": Int(Date().timeIntervalSince1970 * 1000)]) }
+        // The rules let only members read member docs, so "permission denied" here means "not joined yet". Other errors still throw.
+        var joined = false
+        do { joined = try await member.getDocument().exists }
+        catch let e as NSError where e.domain == FirestoreErrorDomain && e.code == FirestoreErrorCode.Code.permissionDenied.rawValue { joined = false }
+        if !joined { try await member.setData(["role": "inspector", "joinedAt": Int(Date().timeIntervalSince1970 * 1000)]) }
     }
 
     /// Remote Config carries model names, versions and flags only.

@@ -30,17 +30,21 @@ final class FirebaseHybridProvider: InferenceProvider {
 
     func call(prompt: String, note: String, mode: InferenceMode) async throws -> InferenceResult {
         let cloud = ai.geminiModel(name: routineModel)
-        let session: GenerativeModelSession
-        switch mode {
-        case .onlyInCloud: session = ai.generativeModelSession(model: cloud)
-        case .onlyOnDevice: session = ai.generativeModelSession(model: FirebaseAI.SystemLanguageModel.default)
-        default: session = ai.generativeModelSession(model: HybridModel(primary: FirebaseAI.SystemLanguageModel.default, secondary: cloud))
-        }
-        let t0 = Date()
         // Output cap: about 20 tokens of codes are needed; decode is the slow part on device.
-        let response = try await session.respond(to: prompt, options: .hybrid(
-            gemini: GenerationConfig(temperature: 0.1, maxOutputTokens: maxOutputTokens, responseMIMEType: "application/json"),
-            foundationModels: FirebaseAI.GenerationOptions(temperature: 0.1, maximumResponseTokens: maxOutputTokens)))
+        // A fresh session per attempt, so a failed attempt leaves no history behind.
+        let (response, t0) = try await withRetry {
+            let session: GenerativeModelSession
+            switch mode {
+            case .onlyInCloud: session = self.ai.generativeModelSession(model: cloud)
+            case .onlyOnDevice: session = self.ai.generativeModelSession(model: FirebaseAI.SystemLanguageModel.default)
+            default: session = self.ai.generativeModelSession(model: HybridModel(primary: FirebaseAI.SystemLanguageModel.default, secondary: cloud))
+            }
+            let start = Date()
+            let r = try await session.respond(to: prompt, options: .hybrid(
+                gemini: GenerationConfig(temperature: 0.1, maxOutputTokens: self.maxOutputTokens, responseMIMEType: "application/json"),
+                foundationModels: FirebaseAI.GenerationOptions(temperature: 0.1, maximumResponseTokens: self.maxOutputTokens)))
+            return (r, start)
+        }
         let modelVersion = response.rawResponse.modelVersion
         // Provenance comes from the SDK response: the on-device model reports apple-foundation-models-...
         let onDevice = modelVersion.hasPrefix("apple-foundation-models")
@@ -51,15 +55,31 @@ final class FirebaseHybridProvider: InferenceProvider {
     func cloud(_ payload: MaskedText, kind: CloudKind, image: ImagePart?) async throws -> InferenceResult {
         let name = kind == .compile ? routineModel : reviewModel
         let model = ai.generativeModel(modelName: name, generationConfig: GenerationConfig(temperature: 0.1, maxOutputTokens: 4096, responseMIMEType: "application/json"))
-        let t0 = Date()
-        let response: GenerateContentResponse
-        if let img = image, kind == .recheck {
-            response = try await model.generateContent(payload.value, InlineDataPart(data: img.data, mimeType: img.mimeType))
-        } else {
-            response = try await model.generateContent(payload.value)
+        let (response, t0) = try await withRetry { () async throws -> (GenerateContentResponse, Date) in
+            let start = Date()
+            if let img = image, kind == .recheck {
+                return (try await model.generateContent(payload.value, InlineDataPart(data: img.data, mimeType: img.mimeType)), start)
+            }
+            return (try await model.generateContent(payload.value), start)
         }
         return InferenceResult(json: response.text ?? "", source: "IN_CLOUD", modelId: name, latencyMs: Int(Date().timeIntervalSince(t0) * 1000),
                                bytesSent: payload.value.utf8.count + (image?.data.count ?? 0), providerName: "FIREBASE")
+    }
+
+    /// Busy (500/503) and rate-limit (429) answers usually clear in seconds: retry twice, then throw so the engine falls back
+    /// to the code layer (the call shows "Code only") and a re-check stays waiting for the next sync.
+    private func withRetry<T>(_ body: () async throws -> T) async throws -> T {
+        var attempt = 0
+        while true {
+            do { return try await body() }
+            catch {
+                let text = "\(error)"
+                let transient = ["429", "500", "503", "RESOURCE_EXHAUSTED", "UNAVAILABLE", "high demand"].contains { text.contains($0) }
+                guard attempt < 2, transient else { throw error }
+                try await Task.sleep(nanoseconds: UInt64(1_500_000_000 * pow(2.5, Double(attempt))))
+                attempt += 1
+            }
+        }
     }
 }
 
