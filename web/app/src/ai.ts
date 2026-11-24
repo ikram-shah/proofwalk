@@ -3,6 +3,7 @@ import { MockProvider, FixtureProvider, RC_DEFAULTS, SPEC, type InferenceProvide
 
 const env = import.meta.env;
 export const LIVE = Boolean(env.VITE_FB_API_KEY && env.VITE_FB_PROJECT_ID && env.VITE_FB_APP_ID);
+export const HYBRID = env.VITE_HYBRID_ON_DEVICE === "true";
 
 /** Fixture when a recording matches the exact prompt, else Mock. */
 class OfflineProvider implements InferenceProvider {
@@ -23,7 +24,8 @@ export function getProvider() {
       const app = initializeApp({ apiKey: env.VITE_FB_API_KEY, authDomain: env.VITE_FB_AUTH_DOMAIN, projectId: env.VITE_FB_PROJECT_ID, appId: env.VITE_FB_APP_ID });
       // App Check. Dev server: debug provider; the SDK logs "Firebase App Check debug token: ..." to the browser console;
       // register it under Console > App Check > Apps > Manage debug tokens (never committed). Builds: reCAPTCHA v3 when a site key is set.
-      if (env.DEV) (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN: boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+      // VITE_APPCHECK_DEBUG_TOKEN (shell env, dev only) reuses a token that is already registered instead of minting a new one each browser profile.
+      if (env.DEV) (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN: string | boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN = env.VITE_APPCHECK_DEBUG_TOKEN || true;
       if (env.VITE_RECAPTCHA_SITE_KEY) initializeAppCheck(app, { provider: new ReCaptchaV3Provider(env.VITE_RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true });
       else if (env.DEV) initializeAppCheck(app, { provider: new CustomProvider({ getToken: () => Promise.reject(new Error("debug token only")) }), isTokenAutoRefreshEnabled: true });
       return {

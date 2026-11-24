@@ -23,7 +23,7 @@
     },
     "model_review": {
       "defaultValue": {
-        "value": "gemini-3.8-flash"
+        "value": "gemini-3.5-flash"
       },
       "description": "Cloud model for the re-check and record check",
       "valueType": "STRING"

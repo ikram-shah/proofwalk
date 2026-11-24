@@ -2,7 +2,7 @@
   "prompt_version": "c1",
   "rule_pack_version": "bridge.v1",
   "model_routine": "gemini-3.5-flash-lite",
-  "model_review": "gemini-3.8-flash",
+  "model_review": "gemini-3.5-flash",
   "max_output_tokens": 32,
   "idle_ms": 700,
   "enable_record_check": true,

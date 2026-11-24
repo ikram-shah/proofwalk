@@ -40,8 +40,17 @@ export class FirebaseHybridProvider implements InferenceProvider {
   }
 
   private async run(model: GenerativeModel, prompt: string, fallbackModelName: string, image?: ImagePart | null): Promise<InferenceResult> {
-    const t0 = performance.now();
-    const res = await model.generateContent(image ? [prompt, { inlineData: { mimeType: image.mimeType, data: image.base64 } } as never] : prompt);
+    // Busy (500/503) and rate-limit (429) answers are usually gone in seconds: retry twice before the caller falls back to rules.
+    const send = () => model.generateContent(image ? [prompt, { inlineData: { mimeType: image.mimeType, data: image.base64 } } as never] : prompt);
+    let t0 = performance.now();
+    let res: Awaited<ReturnType<typeof send>>;
+    for (let attempt = 0; ; attempt++) {
+      try { res = await send(); break; }
+      catch (e) {
+        if (attempt >= 2 || !/\b(429|500|503)\b/.test(String((e as Error).message))) throw e;
+        await new Promise((ok) => setTimeout(ok, 1500 * 2.5 ** attempt)); t0 = performance.now();
+      }
+    }
     const latencyMs = Math.round(performance.now() - t0);
     const r = res.response;
     const onDevice = r.inferenceSource === InferenceSource.ON_DEVICE;

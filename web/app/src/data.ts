@@ -9,16 +9,24 @@ export async function loadDistrict(): Promise<void> {
   try {
     const { app } = await getProvider();
     const { getAuth, signInAnonymously } = await import("firebase/auth");
-    const { getFirestore, collection, collectionGroup, doc, getDoc, getDocs, setDoc } = await import("firebase/firestore");
+    const { getFirestore, collection, doc, getDoc, getDocs, setDoc } = await import("firebase/firestore");
     const auth = getAuth(app as FirebaseApp); const user = auth.currentUser ?? (await signInAnonymously(auth)).user;
     const db = getFirestore(app as FirebaseApp); const org = seed.orgId as string;
     const me = doc(db, `orgs/${org}/members/${user.uid}`);
-    if (!(await getDoc(me)).exists()) await setDoc(me, { role: "manager", joinedAt: Date.now() });
+    // Non-members can't read their own member doc, so a failed read means "not joined yet": join, then read as a member.
+    const joined = await getDoc(me).then((d) => d.exists(), () => false);
+    if (!joined) await setDoc(me, { role: "manager", joinedAt: Date.now() });
     const docs: Record<string, unknown> = {};
     const add = (snap: { docs: { ref: { path: string }; data: () => unknown }[] }) => snap.docs.forEach((d) => { docs[d.ref.path] = d.data(); });
-    add(await getDocs(collection(db, `orgs/${org}/bridges`)));
+    // Walk the org's own paths: the rules match nested paths only, so an unfiltered collection-group query is denied.
+    const bridges = await getDocs(collection(db, `orgs/${org}/bridges`)); add(bridges);
     add(await getDocs(collection(db, `orgs/${org}/overrides`)));
-    for (const g of ["history", "calls", "rechecks"]) add(await getDocs(collectionGroup(db, g)));
+    await Promise.all(bridges.docs.map(async (b) => add(await getDocs(collection(db, `${b.ref.path}/history`)))));
+    const inspections = await getDocs(collection(db, `orgs/${org}/inspections`));
+    await Promise.all(inspections.docs.map(async (i) => {
+      const calls = await getDocs(collection(db, `${i.ref.path}/calls`)); add(calls);
+      await Promise.all(calls.docs.map(async (c) => add(await getDocs(collection(db, `${c.ref.path}/rechecks`)))));
+    }));
     const s: State = fromSeed({ orgId: org, docs: Object.fromEntries(Object.entries(docs).filter(([p]) => p.startsWith(`orgs/${org}/`))) });
     setState(() => ({ ...s, source: "live Firestore" }));
   } catch (e) {

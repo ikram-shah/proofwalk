@@ -99,13 +99,20 @@ export function queue(s: State): Row[] {
 }
 
 /** Back in coverage: the cloud re-reads every call this browser made (photo included when attached). */
+let recheckRunning = false;
 export async function runRechecks(provider: InferenceProvider) {
+  // One pass at a time: Accept and "signal back" can both start one, and two passes would re-check the same call twice.
+  if (recheckRunning) return; recheckRunning = true;
+  try { await recheckPass(provider); } finally { recheckRunning = false; }
+}
+async function recheckPass(provider: InferenceProvider) {
   const s = getState();
   for (const c of s.calls.filter((x) => !x.seeded && !recheckOf(s, x))) {
     const payload = recheckPayload(c.pack, { pack: c.pack, elementId: c.elementId, defect: c.defect, cs: c.cs, q: c.q, unit: c.unit, location: c.location, photo: c.attachments.includes("photo"), source: c.source },
       c.note, getState().history.filter((h) => h.structureId === c.structureId && h.elementId === c.elementId));
     const img = c.photoUrl ? { mimeType: c.photoUrl.slice(5, c.photoUrl.indexOf(";")), base64: c.photoUrl.slice(c.photoUrl.indexOf(",") + 1) } : null;
-    const res = await provider.cloud(payload, "RECHECK", img);
+    let res: Awaited<ReturnType<InferenceProvider["cloud"]>>;
+    try { res = await provider.cloud(payload, "RECHECK", img); } catch { continue; } // stays "Waiting"; the next online pass retries it
     const doc = parseRecheck(res.json).doc;
     if (doc) setState((st) => ({ ...st, rechecks: [...st.rechecks, { ...doc, callId: c.id, modelId: res.modelId, source: res.source, baseRev: c.rev, createdAt: now() }] }));
   }

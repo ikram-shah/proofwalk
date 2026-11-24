@@ -1,7 +1,7 @@
 // /try: the phone's element flow in a browser, on the same core. Live checklist on every keystroke, model call on a pause.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { compileCard, liveCall, runCall, parseCall, callElement, pack as getPack, levelLong, levelName, fmt, RC_DEFAULTS, type Card, type RunResult } from "@elementcall/core";
-import { getProvider } from "./ai";
+import { getProvider, LIVE, HYBRID } from "./ai";
 import { cardFor, getState, latestCalls, now, runRechecks, setState, uid, useStore, type Call } from "./store";
 
 const NSPIRE_CARD = compileCard("nspire", { structureId: "Unit 4B", bridgeName: "Building 12 (housing card, demo)", elementId: "OUTLET", totalQty: 6, fractureCritical: false, last: null, overrides: [] });
@@ -70,7 +70,10 @@ function ElementScreen({ card, sid, demo, save, onBack }: { card: Card; sid: str
   useEffect(() => {
     window.clearTimeout(timer.current);
     if (!note.trim()) { setRun(null); return; }
-    const go = async () => { setBusy(true); const { provider } = await getProvider(); const r = await runCall({ card, note, provider, attachments }); setRun({ note, r }); setBusy(false); };
+    const go = async () => {
+      // No signal and no on-device model in this browser: the code layer answers alone, no cloud call.
+      if (!getState().online && LIVE && !HYBRID) { setRun(null); return; }
+      setBusy(true); const { provider } = await getProvider(); const r = await runCall({ card, note, provider, attachments }); setRun({ note, r }); setBusy(false); };
     if (/[.\n]$/.test(note)) go(); else timer.current = window.setTimeout(go, RC_DEFAULTS.idle_ms);
     return () => window.clearTimeout(timer.current);
   }, [note]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -92,7 +95,7 @@ function ElementScreen({ card, sid, demo, save, onBack }: { card: Card; sid: str
   return (
     <section className="stack" data-testid="element">
       <div className="row"><button onClick={onBack}>◂ Route</button><span className="pill">{online ? "Online" : "Offline"}</span>
-        {busy ? <span className="pill info">Calling…</span> : current?.inference ? <span className="pill info" data-testid="model-label" title={current.inference.modelId}>{SRC[current.inference.source] ?? current.inference.source} · {(current.inference.latencyMs / 1000).toFixed(1)} s</span> : null}</div>
+        {busy ? <span className="pill info">Calling…</span> : !online && LIVE && !HYBRID && note.trim() ? <span className="pill" data-testid="model-label">Code layer (no signal)</span> : current?.inference ? <span className="pill info" data-testid="model-label" title={current.inference.modelId}>{SRC[current.inference.source] ?? current.inference.source} · {(current.inference.latencyMs / 1000).toFixed(1)} s</span> : null}</div>
       <div className="card">
         <strong>{sid} · {card.element.id} {card.element.name}</strong>
         <div className="small muted">{card.last ? `Last ${card.last.year}: ${levelName(p, card.last.cs)} ${fmt(card.last.qty)} ${card.element.unit}. ${card.last.note}` : "No call on record from last cycle."}</div>
