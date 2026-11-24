@@ -9,7 +9,7 @@ export default function Landing() {
   const pct = (v: number | null) => (v === null ? "not run" : `${Math.round(v * 100)}%`);
   return (
     <main>
-      <h1>Element Call</h1>
+      <h1>ProofWalk</h1>
       <p className="lead">A bridge inspection co-pilot. The phone makes the condition call at the element, with no signal, and asks for the one piece of evidence the call still depends on while the lift is still under the span. The cloud re-checks every call afterwards.</p>
       <div className="row"><a className="btn primary" href="/try" onClick={(e) => { e.preventDefault(); go("/try"); }}>Try the field flow</a><a className="btn" href="/review" onClick={(e) => { e.preventDefault(); go("/review"); }}>Open the review queue</a></div>
 

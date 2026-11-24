@@ -20,7 +20,7 @@ export default function App() {
   return (
     <>
       <nav className="top" aria-label="Main">
-        <span className="brand">Element Call</span>
+        <span className="brand">ProofWalk</span>
         {link("/", "Overview")}{link("/try", "Field flow")}{link("/review", "Review queue")}
       </nav>
       {!loaded && path !== "/" ? <main><p className="muted">Loading district data…</p></main> : path.startsWith("/try") ? <Try /> : path.startsWith("/review") ? <Review /> : <Landing />}

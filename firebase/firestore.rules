@@ -1,5 +1,5 @@
 rules_version = '2';
-// Element Call Firestore rules. Default deny. Anonymous Auth for the demo.
+// ProofWalk Firestore rules. Default deny. Anonymous Auth for the demo.
 // Data model: orgs/{org}/bridges/{structureId}/{history,cards}, orgs/{org}/inspections/{id}/calls/{id}/rechecks/{id},
 // orgs/{org}/certifications/{id}, orgs/{org}/overrides/{id}, orgs/{org}/members/{uid}.
 service cloud.firestore {
