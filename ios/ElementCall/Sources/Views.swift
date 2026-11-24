@@ -2,126 +2,230 @@ import ElementCore
 import PhotosUI
 import SwiftUI
 
-// Screens follow docs/element-call/mocks.html. Big targets: the inspector may be wearing gloves under a deck.
+// iOS 26 navigation (approved round 4 design):
+//   Tab bar with two tabs: Route (home) and Outbox. Bridge is pushed inside Route.
+//   Each element call is a sheet that zooms from its row, so it covers the tab bar and puts Accept in thumb reach.
+//   No stacked modals: Why expands in place, Override is a menu. A More menu replaces the hidden long-press.
+//   Large titles on the two tab roots only; the Outbox badge counts only things the inspector must fix.
 
-enum Tone { case ok, warn, bad, info, plain
-    // Light theme (demo-readable): pale fills, dark text. Matches web/app/src/styles.css.
-    var bg: Color { switch self { case .ok: return Color(red: 0.925, green: 0.992, blue: 0.953); case .warn: return Color(red: 1, green: 0.969, blue: 0.902)
-        case .bad: return Color(red: 0.992, green: 0.925, blue: 0.925); case .info: return Color(red: 0.933, green: 0.953, blue: 1); case .plain: return Color(white: 0.93) } }
-    var fg: Color { switch self { case .ok: return Color(red: 0.078, green: 0.325, blue: 0.176); case .warn: return Color(red: 0.486, green: 0.239, blue: 0.024)
-        case .bad: return Color(red: 0.541, green: 0.110, blue: 0.110); case .info: return Color(red: 0.118, green: 0.227, blue: 0.541); case .plain: return .primary } }
-}
-enum Theme {
-    static let accent = Color(red: 0.114, green: 0.306, blue: 0.847)   // #1d4ed8, same as web
-    static let fill = Color(white: 0.94)        // secondary buttons, photo picker
-    static let panel = Color(white: 0.965)      // note editor, call box
-}
-struct Pill: View { let text: String; let tone: Tone
-    var body: some View { Text(text).font(.caption.bold()).padding(.horizontal, 8).padding(.vertical, 3).background(tone.bg).foregroundStyle(tone.fg).clipShape(Capsule()) } }
-struct Banner: View { let text: String; let tone: Tone
-    var body: some View { Text(text).font(.callout).frame(maxWidth: .infinity, alignment: .leading).padding(12).background(tone.bg).foregroundStyle(tone.fg).clipShape(RoundedRectangle(cornerRadius: 12)) } }
-struct BigButton: View { let title: String; var primary = false; let action: () -> Void
-    var body: some View { Button(action: action) { Text(title).font(.headline).frame(maxWidth: .infinity, minHeight: 56) }
-        .background(primary ? Theme.accent : Theme.fill).foregroundStyle(primary ? Color.white : Color.primary).clipShape(RoundedRectangle(cornerRadius: 14)) } }
-
-struct NetPills: View { @EnvironmentObject var m: AppModel
-    var body: some View { HStack(spacing: 6) {
-        m.online ? Pill(text: "Online", tone: .ok) : Pill(text: "Offline", tone: .warn)
-        if m.syncing { Pill(text: "Syncing", tone: .info) }
-        let q = m.state.pendingUploads.count; if q > 0 { Pill(text: "\(q) queued", tone: .plain) }
-    } } }
+enum RootTab: Hashable { case route, outbox }
 
 struct RootView: View {
     @EnvironmentObject var m: AppModel
-    var body: some View { NavigationStack { TodayView() } }
+    @State private var tab: RootTab = .route
+    var body: some View {
+        TabView(selection: $tab) {
+            Tab("Route", systemImage: "map", value: RootTab.route) {
+                NavigationStack { RouteView() }
+            }
+            Tab("Outbox", systemImage: "tray", value: RootTab.outbox) {
+                NavigationStack { OutboxView() }
+            }
+            .badge(m.fixItems.count)
+        }
+        .tabBarMinimizeBehavior(.onScrollDown)
+        .tint(DS.ink)
+    }
 }
 
-// MARK: 1. Today
-struct TodayView: View {
+/// One thing the inspector should fix before the record is clean: a cloud disagreement or a record conflict.
+struct FixItem: Identifiable, Hashable { let id: String; let sid: String; let title: String; let detail: String }
+
+extension AppModel {
+    /// Disagreements, unsure re-checks and record conflicts on today's route. SNBI blanks and uncalled elements are not fixes.
+    var fixItems: [FixItem] {
+        var out: [FixItem] = []
+        for b in state.route {
+            for c in state.latestCalls(b.id) {
+                let o = outcome(c)
+                if o == "DISAGREE" || o == "UNSURE" {
+                    out.append(FixItem(id: "call-\(c.id)", sid: b.id, title: "\(c.elementId): the cloud \(o == "DISAGREE" ? "disagrees" : "is unsure")", detail: c.recheck?.reason ?? ""))
+                }
+            }
+            for i in state.recordIssues(engine, b.id) where i.kind != "NOT_INSPECTED" && i.kind != "RECORD_BLANK" {
+                out.append(FixItem(id: "issue-\(b.id)-\(i.text)", sid: b.id, title: i.text, detail: ""))
+            }
+        }
+        return out
+    }
+    var elementTotal: Int { state.route.reduce(0) { $0 + $1.elements.count } }
+}
+
+/// "6:58 AM" from a stored ISO timestamp.
+func clockTime(_ iso: String?) -> String? {
+    guard let iso, let d = isoFmt.date(from: iso) else { return nil }
+    return d.formatted(date: .omitted, time: .shortened)
+}
+
+// MARK: Route (home tab)
+struct RouteView: View {
     @EnvironmentObject var m: AppModel
     @State private var compiling = false
     @State private var showEval = false
+    @State private var confirmReset = false
     var body: some View {
         List {
-            Section {
-                NetPills()
-                if let note = m.firebase?.availabilityNote { Banner(text: note, tone: .warn) }
-                if let at = m.state.cardsCompiledAt {
-                    Banner(text: "Cards ready offline: \(m.cardsReady) elements · compiled by \(m.state.cardsCompiledBy ?? "code") · \(at.prefix(16).replacingOccurrences(of: "T", with: " ")) UTC", tone: .ok)
-                } else {
-                    Banner(text: "Compile tomorrow's cards while you have signal. They are cached for use under the bridge.", tone: .info)
-                }
-                BigButton(title: compiling ? "Compiling…" : "Compile cards for today's route", primary: m.state.cardsCompiledAt == nil) {
-                    compiling = true; Task { await m.compileCards(); compiling = false }
-                }.disabled(compiling).listRowSeparator(.hidden)
-            }
-            Section("Today's route") {
-                ForEach(m.state.route) { b in
-                    NavigationLink(value: b.id) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("\(b.id) · \(b.name)").font(.headline)
-                            let done = m.state.latestCalls(b.id).count
-                            Text("\(done) of \(b.elements.count) elements called · \(b.owner)").font(.subheadline).foregroundStyle(.secondary)
-                        }.padding(.vertical, 6)
+            if m.state.cardsCompiledAt == nil {
+                Section {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Get tonight's cards while you have signal. They stay on the phone for use under the bridge.")
+                            .font(.subheadline).foregroundStyle(.secondary)
+                        Button {
+                            compiling = true
+                            Task { await m.compileCards(); compiling = false }
+                        } label: {
+                            Text(compiling ? "Getting cards…" : "Get cards for today").frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.glassProminent).tint(DS.ink).controlSize(.large)
+                        .disabled(compiling)
+                        .accessibilityIdentifier("compileCards")
+                        Text("\(m.state.route.count) bridges · \(m.elementTotal) elements · needs signal once")
+                            .font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity)
                     }
+                    .padding(.vertical, 6)
                 }
             }
             Section {
-                NavigationLink("Synced and re-checked", value: "synced")
-                Text(m.providerLabel).font(.footnote).foregroundStyle(.secondary).onLongPressGesture { showEval = true }
-                Text("District data: \(m.districtSource)").font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("districtSource")
-                if let msg = m.message { Text(msg).font(.footnote).foregroundStyle(Tone.warn.fg) }
+                ForEach(m.state.route) { b in
+                    NavigationLink(value: b.id) { BridgeRow(b: b) }
+                        .accessibilityIdentifier("bridge-\(b.id)")
+                }
+            } footer: {
+                VStack(alignment: .leading, spacing: 4) {
+                    if let at = clockTime(m.state.cardsCompiledAt) {
+                        Text("\(m.elementTotal) cards on this phone · updated \(at)").accessibilityIdentifier("cardsReady")
+                    }
+                    if let note = m.firebase?.availabilityNote { Text(note).foregroundStyle(DS.needText) }
+                    if let msg = m.message { Text(msg).foregroundStyle(DS.needText) }
+                }
             }
         }
-        .navigationTitle("ProofWalk")
-        .navigationDestination(for: String.self) { v in if v == "synced" { SyncedView() } else { BridgeView(sid: v) } }
+        .navigationTitle("Route")
+        .navigationBarTitleDisplayMode(.large)
+        .navigationDestination(for: String.self) { sid in BridgeView(sid: sid) }
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                if !m.online {
+                    Image(systemName: "airplane").foregroundStyle(.secondary).accessibilityLabel("No signal")
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Section(m.providerLabel) {
+                        Button { Task { await m.compileCards() } } label: { Label("Refresh cards", systemImage: "arrow.clockwise") }
+                            .disabled(!m.online)
+                        Button { showEval = true } label: { Label("On-device eval", systemImage: "gauge.with.dots.needle.33percent") }
+                    }
+                    Section("District data: \(m.districtSource)") {
+                        Button(role: .destructive) { confirmReset = true } label: { Label("Reset demo", systemImage: "arrow.counterclockwise") }
+                    }
+                } label: {
+                    Label("More", systemImage: "ellipsis")
+                }
+                .accessibilityIdentifier("more")
+            }
+        }
+        .confirmationDialog("Reset the demo?", isPresented: $confirmReset, titleVisibility: .visible) {
+            Button("Reset demo", role: .destructive) { m.resetDemo() }
+        } message: {
+            Text("This removes the calls made on this phone and starts the route from the seed.")
+        }
         .sheet(isPresented: $showEval) { EvalView() }
     }
 }
 
-// MARK: 2. Bridge
-struct ElementTarget: Hashable { let sid: String; let eid: String }
+struct BridgeRow: View {
+    @EnvironmentObject var m: AppModel
+    let b: BridgeRec
+    var body: some View {
+        let done = m.state.latestCalls(b.id).count
+        HStack(spacing: 14) {
+            ProgressRing(done: done, total: b.elements.count)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(b.id).font(.body.monospaced())
+                Text(b.name).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+            }
+            Spacer(minLength: 8)
+            Text("\(done)/\(b.elements.count)").font(.subheadline).monospacedDigit().foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+// MARK: Bridge (pushed inside Route)
+struct ElementTarget: Identifiable, Hashable { let sid: String; let eid: String; var id: String { "\(sid)/\(eid)" } }
+
 struct BridgeView: View {
     @EnvironmentObject var m: AppModel
     let sid: String
+    @State private var target: ElementTarget?
+    @Namespace private var zoom
     var body: some View {
         let b = m.state.bridge(sid)
         List {
             if let b {
-                Section { NetPills(); Text("\(b.owner) owner · \(b.elements.count) elements").foregroundStyle(.secondary) }
-                Section("Elements") {
+                Section {
                     ForEach(b.elements, id: \.id) { e in
-                        NavigationLink(value: ElementTarget(sid: sid, eid: e.id)) { ElementRow(sid: sid, e: e) }
+                        Button { target = ElementTarget(sid: sid, eid: e.id) } label: { ElementRow(sid: sid, e: e) }
+                            .tint(Color.primary)
+                            .matchedTransitionSource(id: "\(sid)/\(e.id)", in: zoom)
+                            .accessibilityIdentifier("element-\(e.id)")
                     }
+                } footer: {
+                    Text("\(b.owner) owner · \(b.elements.count) elements")
                 }
-                let issues = m.state.recordIssues(m.engine, sid).filter { $0.kind == "RECORD_BLANK" }
-                if !issues.isEmpty { Section("Still blank on this bridge (SNBI)") { ForEach(issues, id: \.text) { Text($0.text).font(.callout) } } }
+                let blanks = m.state.recordIssues(m.engine, sid).filter { $0.kind == "RECORD_BLANK" }
+                if !blanks.isEmpty {
+                    Section("Still blank on this bridge (SNBI)") { ForEach(blanks, id: \.text) { Text($0.text).font(.subheadline) } }
+                }
             }
         }
-        .navigationTitle(b.map { "\($0.id)" } ?? sid)
-        .navigationDestination(for: ElementTarget.self) { t in ElementView(sid: t.sid, eid: t.eid) }
+        .navigationTitle(sid)
+        .navigationSubtitle(b?.name ?? "")
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $target) { t in
+            ElementSheet(sid: t.sid, eid: t.eid)
+                .navigationTransition(.zoom(sourceID: t.id, in: zoom))
+        }
     }
 }
+
 struct ElementRow: View {
     @EnvironmentObject var m: AppModel
-    let sid: String; let e: ElementRec
+    let sid: String
+    let e: ElementRec
     var body: some View {
         let card = m.card(sid, e.id)
         let p = m.spec.packs[card?.pack ?? "bridge"]
         let call = m.state.latestCalls(sid).first { $0.elementId == e.id }
-        VStack(alignment: .leading, spacing: 4) {
-            Text("\(e.id) · \(card?.element.name ?? "")").font(.headline)
-            if let l = card?.last { Text("Last \(String(l.year)): \(p?.levelName(l.cs) ?? "CS\(l.cs)") \(fmt(l.qty)) \(card?.element.unit ?? "")").font(.subheadline).foregroundStyle(.secondary) }
-            if let c = call, let cs = c.cs { Pill(text: "Called: \(p?.levelName(cs) ?? "CS\(cs)") \(c.q.map { fmt($0) } ?? "") \(c.unit)", tone: .ok) }
-        }.padding(.vertical, 6)
+        HStack(spacing: 12) {
+            CSGlyph(cs: call?.cs)
+            Text(e.id).font(.subheadline.monospaced()).foregroundStyle(.secondary).frame(minWidth: 34, alignment: .leading)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(card?.element.name.components(separatedBy: ",").first ?? e.id).font(.body)
+                if let c = call, let cs = c.cs {
+                    Text("\(p?.levelLong(cs) ?? "CS\(cs)")\(c.q.map { " · \(fmt($0)) \(c.unit)" } ?? "")").font(.subheadline).foregroundStyle(.secondary)
+                } else if let l = card?.last {
+                    Text("Last \(String(l.year)): \(p?.levelName(l.cs) ?? "CS\(l.cs)")").font(.subheadline).foregroundStyle(.secondary)
+                } else {
+                    Text("No prior call").font(.subheadline).foregroundStyle(.secondary)
+                }
+            }
+            Spacer(minLength: 8)
+            if call != nil { Image(systemName: "checkmark").font(.subheadline.weight(.semibold)).foregroundStyle(DS.c1).accessibilityLabel("Called") }
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+        }
+        .padding(.vertical, 4)
+        .contentShape(Rectangle())
     }
 }
 
-// MARK: 3. Element (the main screen)
-struct ElementView: View {
+// MARK: Element call (sheet)
+struct ElementSheet: View {
     @EnvironmentObject var m: AppModel
     @Environment(\.dismiss) private var dismiss
-    let sid: String; let eid: String
+    let sid: String
+    let eid: String
     @State private var note = ""
     @State private var run: RunResult?
     @State private var runNote = ""
@@ -129,189 +233,375 @@ struct ElementView: View {
     @State private var photoItem: PhotosPickerItem?
     @State private var photo: Data?
     @State private var scaleInShot = false
-    @State private var editing = false
     @State private var savedId: String?
+    @State private var showWhy = false
+    @State private var confirmDiscard = false
     @FocusState private var noteFocused: Bool
 
     var attachments: [String] { (photo != nil ? ["photo"] : []) + (scaleInShot ? ["scale"] : []) }
+    var unsaved: Bool { savedId == nil && !note.trimmingCharacters(in: .whitespaces).isEmpty }
 
     var body: some View {
-        if let card = m.card(sid, eid) {
-            let pack = m.spec.packs[card.pack]!
-            let live = m.engine.live(card, note, attachments: attachments)
-            // The model answer applies only to the note it read; until then the live code pass shows.
-            // Attachments added after the answer are re-applied in code (photo, scale).
-            let modelRun = runNote == note ? run : nil
-            let r = modelRun.map { m.engine.caller.call(card, note, parseCall($0.rawText).call, attachments: attachments) } ?? live
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack { NetPills(); Spacer(); ModelLabel(run: modelRun, running: running) }
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("\(card.element.id) · \(card.element.name)").font(.title3.bold())
-                        if let l = card.last { Text("Last \(String(l.year)): \(pack.levelName(l.cs)) \(fmt(l.qty)) \(card.element.unit). \(l.note)").font(.subheadline).foregroundStyle(.secondary) }
-                    }
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Your note (type, or tap the mic on the keyboard)").font(.caption).foregroundStyle(.secondary)
-                        TextEditor(text: $note).focused($noteFocused).frame(minHeight: 110).padding(8).scrollContentBackground(.hidden).background(Theme.panel).clipShape(RoundedRectangle(cornerRadius: 12))
-                        let demos = m.state.bridge(sid)?.demoNotes.filter { $0.elementId == eid } ?? []
-                        if !demos.isEmpty && note.isEmpty { ForEach(demos, id: \.note) { d in Button("Demo note: \(d.note)") { note = d.note }.font(.footnote) } }
-                    }
-                    ChecklistView(pack: pack, result: r)
-                    CallBox(pack: pack, card: card, result: r)
-                    HStack(spacing: 10) {
-                        PhotosPicker(selection: $photoItem, matching: .images) { Label(photo == nil ? "Attach photo" : "Photo attached", systemImage: "camera").frame(maxWidth: .infinity, minHeight: 52) }
-                            .background(Theme.fill).clipShape(RoundedRectangle(cornerRadius: 14))
-                        Toggle("Scale in shot", isOn: $scaleInShot).toggleStyle(.button).frame(minHeight: 52)
-                    }
-                    if savedId == nil {
-                        HStack(spacing: 10) {
-                            BigButton(title: "Accept", primary: true) { savedId = m.accept(sid: sid, card: card, note: note, attachments: attachments, run: modelRun, photo: photo) }
-                                .disabled(note.trimmingCharacters(in: .whitespaces).isEmpty)
-                            BigButton(title: "Edit") { editing = true }.disabled(r.cs == nil)
+        NavigationStack {
+            if let card = m.card(sid, eid), let pack = m.spec.packs[card.pack] {
+                let live = m.engine.live(card, note, attachments: attachments)
+                // The model answer applies only to the note it read; until then the live code pass shows.
+                // Attachments added after the answer are re-applied in code (photo, scale).
+                let modelRun = runNote == note ? run : nil
+                let r = modelRun.map { m.engine.caller.call(card, note, parseCall($0.rawText).call, attachments: attachments) } ?? live
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 18) {
+                        context(card, pack)
+                        noteField(card)
+                        evidence(pack, r)
+                        CallCard(pack: pack, result: r, run: modelRun, running: running, showWhy: $showWhy)
+                        if savedId != nil {
+                            Notice(text: m.online ? "Saved. Uploading and queued for the cloud re-check." : "Saved on the phone. It syncs and gets re-checked when you are back in coverage.",
+                                   systemImage: "checkmark.circle.fill", tone: .ok)
                         }
-                    } else {
-                        Banner(text: m.online ? "Saved. Uploading and queued for the cloud re-check." : "Saved on the phone. It syncs and gets re-checked when you are back in coverage.", tone: .ok)
-                        BigButton(title: "Back to bridge", primary: true) { dismiss() }
                     }
-                }.padding(16)
+                    .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 24)
+                }
+                .scrollDismissesKeyboard(.interactively)
+                .safeAreaInset(edge: .bottom) {
+                    // The keyboard covers the toolbar while typing; Accept comes back with Done.
+                    if !noteFocused { bottomBar(card, pack, r, modelRun) }
+                }
+                .navigationTitle("\(card.element.id) \(card.element.name.components(separatedBy: ",").first ?? "")")
+                .navigationSubtitle("\(sid) · \(card.bridgeName)")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button { if unsaved { confirmDiscard = true } else { dismiss() } } label: { Image(systemName: "xmark") }
+                            .accessibilityLabel("Close")
+                    }
+                    ToolbarItemGroup(placement: .keyboard) {
+                        Spacer()
+                        Button("Done") { noteFocused = false }.fontWeight(.semibold)
+                    }
+                }
+                .confirmationDialog("Discard this note?", isPresented: $confirmDiscard, titleVisibility: .visible) {
+                    Button("Discard note", role: .destructive) { dismiss() }
+                } message: {
+                    Text("The call has not been saved.")
+                }
+                // On a pause (idle_ms) or right away at a sentence end. task(id:) cancels the previous wait as you type.
+                .task(id: note) {
+                    let t = note.trimmingCharacters(in: .whitespaces)
+                    guard !t.isEmpty else { run = nil; return }
+                    let sentenceEnd = note.hasSuffix(".") || note.hasSuffix("\n")
+                    if !sentenceEnd { try? await Task.sleep(nanoseconds: UInt64(m.idleMs) * 1_000_000) }
+                    if Task.isCancelled { return }
+                    running = true
+                    let res = await m.run(card, note: note, attachments: attachments)
+                    if !Task.isCancelled { run = res; runNote = note }
+                    running = false
+                }
+                .onChange(of: photoItem) { _, item in Task { photo = try? await item?.loadTransferable(type: Data.self) } }
+            } else {
+                ContentUnavailableView("No card for this element", systemImage: "doc.questionmark")
             }
-            .navigationTitle(sid)
-            .navigationBarTitleDisplayMode(.inline)
-            .scrollDismissesKeyboard(.interactively)
-            .toolbar { ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("Done") { noteFocused = false } } }
-            // On a pause (idle_ms) or right away at a sentence end. task(id:) cancels the previous wait as you type.
-            .task(id: note) {
-                let t = note.trimmingCharacters(in: .whitespaces)
-                guard !t.isEmpty else { run = nil; return }
-                let sentenceEnd = note.hasSuffix(".") || note.hasSuffix("\n")
-                if !sentenceEnd { try? await Task.sleep(nanoseconds: UInt64(m.idleMs) * 1_000_000) }
-                if Task.isCancelled { return }
-                running = true
-                let res = await m.run(card, note: note, attachments: attachments)
-                if !Task.isCancelled { run = res; runNote = note }
-                running = false
+        }
+        .interactiveDismissDisabled(unsaved)
+        .presentationDragIndicator(.visible)
+    }
+
+    @ViewBuilder func context(_ card: Card, _ pack: RulePack) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let l = card.last {
+                Text("Last \(String(l.year)): \(pack.levelName(l.cs)) \(fmt(l.qty)) \(card.element.unit). \(l.note)")
+            } else {
+                Text("No call on record from last cycle.")
             }
-            .onChange(of: photoItem) { _, item in Task { photo = try? await item?.loadTransferable(type: Data.self) } }
-            .sheet(isPresented: $editing) { EditSheet(pack: pack, cs: r.cs ?? 2, q: r.q, unit: card.element.unit) { cs, q in
-                let id = savedId ?? m.accept(sid: sid, card: card, note: note, attachments: attachments, run: modelRun, photo: photo)
-                m.edit(id, cs: cs, q: q); savedId = id
-            } }
-        } else { Text("No card for this element.") }
+            ForEach(card.overrides, id: \.self) { o in Text("Rule: \(o)") }
+        }
+        .font(.subheadline).foregroundStyle(.secondary)
+    }
+
+    @ViewBuilder func noteField(_ card: Card) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ZStack(alignment: .topLeading) {
+                if note.isEmpty {
+                    Text("Write it the way you would on paper, or tap the mic on the keyboard")
+                        .foregroundStyle(.tertiary).padding(.horizontal, 14).padding(.vertical, 12).allowsHitTesting(false)
+                }
+                TextEditor(text: $note)
+                    .focused($noteFocused)
+                    .scrollContentBackground(.hidden)
+                    .padding(.horizontal, 9).padding(.vertical, 4)
+                    .frame(minHeight: 104)
+                    .accessibilityLabel("Field note")
+            }
+            .background(DS.fill, in: RoundedRectangle(cornerRadius: 14))
+            let demos = m.state.bridge(sid)?.demoNotes.filter { $0.elementId == eid } ?? []
+            if !demos.isEmpty && note.isEmpty {
+                ForEach(demos, id: \.note) { d in
+                    Button("Use demo note") { note = d.note }.font(.footnote).tint(DS.ai)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder func evidence(_ pack: RulePack, _ r: CallResult) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Evidence")
+                Spacer()
+                if !r.checklist.isEmpty { Text("\(r.checklist.filter { $0.present }.count) of \(r.checklist.count)").monospacedDigit() }
+            }
+            .font(.footnote).foregroundStyle(.secondary)
+            if r.checklist.isEmpty {
+                Text(r.cs == 1 ? "Nothing to prove: no defects noted." : "The evidence this call needs appears as you type.")
+                    .font(.subheadline).foregroundStyle(.secondary)
+            } else {
+                FlowLayout(spacing: 6) {
+                    ForEach(r.checklist, id: \.id) { c in
+                        EvidenceChip(label: c.label, present: c.present, needed: !c.present && c.id == r.primary)
+                    }
+                }
+            }
+            if let p = r.primary, let item = r.checklist.first(where: { $0.id == p && !$0.present }),
+               let why = pack.evidence.first(where: { $0.id == item.id })?.why {
+                Label(why, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(DS.needText)
+            }
+            Toggle(isOn: $scaleInShot) { Label("Scale in shot", systemImage: "ruler") }
+                .toggleStyle(.button).buttonStyle(.bordered).controlSize(.small).tint(scaleInShot ? DS.c1 : .secondary)
+        }
+    }
+
+    @ViewBuilder func bottomBar(_ card: Card, _ pack: RulePack, _ r: CallResult, _ modelRun: RunResult?) -> some View {
+        HStack(spacing: 10) {
+            if savedId == nil {
+                PhotosPicker(selection: $photoItem, matching: .images) {
+                    Image(systemName: photo == nil ? "camera" : "camera.fill").frame(width: 24, height: 24)
+                }
+                .buttonStyle(.glass).controlSize(.large)
+                .accessibilityLabel(photo == nil ? "Attach photo" : "Photo attached")
+                Menu {
+                    ForEach(1...4, id: \.self) { k in
+                        Button(pack.levelLong(k)) { override(card, k, r, modelRun) }
+                    }
+                } label: {
+                    Text("Override")
+                }
+                .buttonStyle(.glass).controlSize(.large)
+                .disabled(r.cs == nil || note.trimmingCharacters(in: .whitespaces).isEmpty)
+                Spacer(minLength: 0)
+                Button {
+                    savedId = m.accept(sid: sid, card: card, note: note, attachments: attachments, run: modelRun, photo: photo)
+                } label: {
+                    Text("Accept").fontWeight(.semibold).padding(.horizontal, 10)
+                }
+                .buttonStyle(.glassProminent).tint(DS.ink).controlSize(.large)
+                .disabled(note.trimmingCharacters(in: .whitespaces).isEmpty)
+            } else {
+                Spacer(minLength: 0)
+                Button { dismiss() } label: { Text("Done").fontWeight(.semibold).padding(.horizontal, 10) }
+                    .buttonStyle(.glassProminent).tint(DS.ink).controlSize(.large)
+                    .accessibilityIdentifier("savedDone")
+            }
+        }
+        .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 4)
+    }
+
+    func override(_ card: Card, _ cs: Int, _ r: CallResult, _ modelRun: RunResult?) {
+        let id = savedId ?? m.accept(sid: sid, card: card, note: note, attachments: attachments, run: modelRun, photo: photo)
+        m.edit(id, cs: cs, q: r.q)
+        savedId = id
     }
 }
 
-struct ModelLabel: View {
-    let run: RunResult?; let running: Bool
+struct CallCard: View {
+    let pack: RulePack
+    let result: CallResult
+    let run: RunResult?
+    let running: Bool
+    @Binding var showWhy: Bool
     var body: some View {
-        if running { Pill(text: "Calling…", tone: .info) }
-        else if let inf = run?.inference {
+        VStack(alignment: .leading, spacing: 10) {
+            if let cs = result.cs {
+                HStack(spacing: 10) {
+                    CSGlyph(cs: cs, large: true)
+                    Text(pack.levelLong(cs)).font(.title3.weight(.semibold))
+                    Spacer(minLength: 8)
+                    if result.change.status == "UP", let from = result.change.fromCs {
+                        Label("was \(pack.levelName(from))", systemImage: "arrow.up.right").font(.footnote).foregroundStyle(DS.needText)
+                    }
+                }
+                let facts = [result.defect.map { "\($0) \(result.defectName ?? "")" }, result.q.map { "\(fmt($0)) \(result.unit)" }, result.location].compactMap { $0 }
+                if !facts.isEmpty { Text(facts.joined(separator: " · ")).font(.subheadline) }
+                if result.change.status == "UP" { Notice(text: result.change.text + " Take a close-up with a scale before you leave.", systemImage: "camera", tone: .warn) }
+                if result.critical { Notice(text: "Critical finding: notify the engineer before you leave the site.", systemImage: "exclamationmark.octagon.fill", tone: .bad) }
+                if result.raised {
+                    Text("Raised by the numbers or words in your note (the model said \(pack.levelName(result.modelCs ?? 1))).").font(.footnote).foregroundStyle(DS.ai)
+                }
+                HStack {
+                    ModelLabel(run: run, running: running)
+                    Spacer()
+                    Button { withAnimation(.snappy) { showWhy.toggle() } } label: {
+                        HStack(spacing: 3) { Text("Why"); Image(systemName: showWhy ? "chevron.up" : "chevron.down") }
+                    }
+                    .font(.footnote).foregroundStyle(.secondary)
+                }
+                if showWhy {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(confidence(result.confidence.label)).fontWeight(.medium)
+                        if !result.reasons.isEmpty { Text("Decided by: " + result.reasons.joined(separator: "; ")) }
+                        if result.change.status == "SAME" { Text(result.change.text) }
+                        Text("The model can raise a call, never lower it below what the numbers and words say.")
+                    }
+                    .font(.footnote).foregroundStyle(.secondary)
+                    .transition(.opacity)
+                }
+            } else {
+                HStack {
+                    Text("No call yet").font(.body).foregroundStyle(.secondary)
+                    Spacer()
+                    ModelLabel(run: run, running: running)
+                }
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 18))
+        .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(result.critical ? DS.c4 : DS.hairline, lineWidth: result.critical ? 1.5 : 0.5))
+        .shadow(color: .black.opacity(0.04), radius: 2, y: 1)
+    }
+    func confidence(_ l: String) -> String { ["READY": "Ready", "CHECK": "Check this", "NEEDS_CALL": "Needs your call"][l] ?? l }
+}
+
+struct ModelLabel: View {
+    let run: RunResult?
+    let running: Bool
+    var body: some View {
+        if running {
+            AIBadge(text: "Calling…", systemImage: "ellipsis")
+        } else if let inf = run?.inference {
             // Which model answered comes from the SDK response, never hardcoded.
-            let tone: Tone = inf.source == "ON_DEVICE" ? .info : inf.source == "IN_CLOUD" ? .ok : .warn
-            Pill(text: "\(label(inf.source)) · \(String(format: "%.1f", Double(inf.latencyMs) / 1000)) s", tone: tone).accessibilityLabel("Answered by \(inf.modelId)")
-        } else if run != nil { Pill(text: "Code only", tone: .warn) }
+            AIBadge(text: "\(label(inf.source)) · \(String(format: "%.1f", Double(inf.latencyMs) / 1000)) s", systemImage: inf.source == "IN_CLOUD" ? "cloud" : "iphone")
+                .accessibilityLabel("Answered by \(inf.modelId)")
+        } else if run != nil {
+            TagView(text: "Code only", tone: .warn)
+        }
     }
     func label(_ s: String) -> String { ["ON_DEVICE": "On-device", "IN_CLOUD": "Cloud", "MOCK": "MOCK", "FIXTURE": "Fixture"][s] ?? s }
 }
 
-struct ChecklistView: View {
-    let pack: RulePack; let result: CallResult
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("What this call needs (ticks as you type)").font(.caption).foregroundStyle(.secondary).padding(.bottom, 4)
-            if result.checklist.isEmpty { Text(result.cs == 1 ? "Nothing to prove: no defects noted." : "Start the note.").font(.callout).foregroundStyle(.secondary) }
-            ForEach(result.checklist, id: \.id) { c in
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack { Text(c.label); Spacer(); c.present ? Pill(text: "✓", tone: .ok) : Pill(text: "Missing", tone: c.id == result.primary ? .warn : .plain) }
-                    if !c.present && c.id == result.primary, let why = pack.evidence.first(where: { $0.id == c.id })?.why { Text(why).font(.footnote).foregroundStyle(Tone.warn.fg) }
-                }.padding(.vertical, 8)
-                Divider()
-            }
-        }
-    }
-}
-
-struct CallBox: View {
-    let pack: RulePack; let card: Card; let result: CallResult
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if let cs = result.cs {
-                Text("\(pack.levelLong(cs))").font(.system(size: 30, weight: .heavy))
-                Text([result.defect.map { "\($0) \(result.defectName ?? "")" }, result.q.map { "\(fmt($0)) \(result.unit)" }, result.location].compactMap { $0 }.joined(separator: " · ")).font(.headline)
-                if !result.reasons.isEmpty { Text("Decided by: " + result.reasons.joined(separator: "; ")).font(.footnote).foregroundStyle(.secondary) }
-                if result.change.status == "UP" { Banner(text: result.change.text + " Take a close-up with a scale before you leave.", tone: .warn) }
-                else if result.change.status != "NEW" { Text(result.change.text).font(.footnote).foregroundStyle(.secondary) }
-                if result.critical { Banner(text: "Critical finding: notify the engineer before you leave the site.", tone: .bad) }
-                if result.raised { Banner(text: "Raised by the numbers or words in your note (the model said \(pack.levelName(result.modelCs ?? 1))).", tone: .info) }
-                Text(m(result.confidence.label)).font(.caption.bold()).foregroundStyle(.secondary)
-            } else { Text("No call yet").font(.title3).foregroundStyle(.secondary) }
-        }.frame(maxWidth: .infinity, alignment: .leading).padding(14).background(Theme.panel).clipShape(RoundedRectangle(cornerRadius: 14))
-    }
-    func m(_ l: String) -> String { ["READY": "Ready", "CHECK": "Check this", "NEEDS_CALL": "Needs your call"][l] ?? l }
-}
-
-struct EditSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    let pack: RulePack; @State var cs: Int; @State var q: Double?; let unit: String
-    let onSave: (Int, Double?) -> Void
-    @State private var qText = ""
-    var body: some View {
-        NavigationStack {
-            Form {
-                Picker("Condition state", selection: $cs) { ForEach(1...4, id: \.self) { Text(pack.levelLong($0)).tag($0) } }.pickerStyle(.inline)
-                TextField("Quantity (\(unit))", text: $qText).keyboardType(.decimalPad)
-                Text("Your call is saved as edited. The cloud re-check still reads it, and the program manager sees both.").font(.footnote).foregroundStyle(.secondary)
-            }
-            .navigationTitle("Edit call")
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Save") { onSave(cs, Double(qText) ?? q); dismiss() } }
-                       ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
-            .onAppear { qText = q.map { fmt($0) } ?? "" }
-        }
-    }
-}
-
-// MARK: 4. Synced
-struct SyncedView: View {
+// MARK: Outbox (second tab)
+struct OutboxView: View {
     @EnvironmentObject var m: AppModel
     var body: some View {
+        let fixes = m.fixItems
+        let bridgesWithCalls = m.state.route.filter { !m.state.latestCalls($0.id).isEmpty }
         List {
-            Section { NetPills(); if !m.online { Banner(text: "No signal. Calls are safe on the phone and sync when you are back in coverage.", tone: .warn) }
-                BigButton(title: m.syncing ? "Syncing…" : "Sync now", primary: true) { Task { await m.sync() } }.disabled(!m.online || m.syncing).listRowSeparator(.hidden)
-                if let msg = m.message { Text(msg).font(.footnote).foregroundStyle(Tone.warn.fg).accessibilityIdentifier("syncMessage") } }
-            ForEach(m.state.route) { b in
-                let calls = m.state.latestCalls(b.id)
-                if !calls.isEmpty {
-                    Section("\(b.id) · \(b.name)") {
-                        ForEach(calls) { c in
-                            let o = m.outcome(c)
-                            VStack(alignment: .leading, spacing: 4) {
-                                HStack { Text("\(c.elementId) · \(c.cs.map { "CS\($0)" } ?? "-")\(c.q.map { " \(fmt($0)) \(c.unit)" } ?? "")").font(.headline); Spacer()
-                                    Pill(text: o == "AGREE" ? "Agrees" : o == "DISAGREE" ? "Disagrees" : o == "UNSURE" ? "Unsure" : "Waiting", tone: o == "AGREE" ? .ok : o == "PENDING" ? .plain : o == "UNSURE" ? .warn : .bad) }
-                                if let r = c.recheck { Text(r.reason).font(.footnote).foregroundStyle(.secondary); Text("Re-check by \(r.source == "MOCK" ? "MOCK" : r.modelId)").font(.caption2).foregroundStyle(.secondary) }
-                                Text(c.uploaded ? "Uploaded" : "On the phone, queued").font(.caption2).foregroundStyle(.secondary)
-                            }.padding(.vertical, 4)
+            Section {
+                status
+                if let msg = m.message { Text(msg).font(.footnote).foregroundStyle(DS.needText).accessibilityIdentifier("syncMessage") }
+            }
+            if !fixes.isEmpty {
+                Section("Needs a fix") {
+                    ForEach(fixes) { f in
+                        HStack(alignment: .top, spacing: 12) {
+                            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(DS.need)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(f.title).font(.subheadline)
+                                Text(f.detail.isEmpty ? f.sid : "\(f.sid) · \(f.detail)").font(.footnote).foregroundStyle(.secondary)
+                            }
                         }
-                        ForEach(m.state.recordIssues(m.engine, b.id).filter { $0.kind != "NOT_INSPECTED" }, id: \.text) { i in Text(i.text).font(.footnote).foregroundStyle(Tone.warn.fg) }
+                        .padding(.vertical, 2)
                     }
                 }
             }
-        }.navigationTitle("Synced")
+            ForEach(bridgesWithCalls) { b in
+                Section {
+                    ForEach(m.state.latestCalls(b.id)) { c in OutboxRow(c: c) }
+                } header: {
+                    Text("\(b.id) · \(b.name)")
+                }
+            }
+            if bridgesWithCalls.isEmpty {
+                ContentUnavailableView("No calls yet", systemImage: "tray", description: Text("Calls you accept on the route land here and sync when you have signal."))
+                    .listRowBackground(Color.clear)
+            }
+        }
+        .navigationTitle("Outbox")
+        .navigationBarTitleDisplayMode(.large)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { Task { await m.sync() } } label: { Label("Sync now", systemImage: "arrow.triangle.2.circlepath") }
+                    .disabled(!m.online || m.syncing)
+            }
+        }
+        .refreshable { await m.sync() }
+    }
+
+    @ViewBuilder var status: some View {
+        let queued = m.state.pendingUploads.count
+        if !m.online {
+            Label(queued > 0 ? "No signal. \(queued) on the phone, they sync when you are back in coverage." : "No signal. Calls are safe on the phone.", systemImage: "airplane")
+                .font(.subheadline).foregroundStyle(.secondary)
+        } else if m.syncing {
+            HStack(spacing: 8) { ProgressView(); Text("Syncing…") }.font(.subheadline).foregroundStyle(.secondary)
+        } else {
+            let model = m.state.calls.compactMap { $0.recheck }.sorted { $0.at < $1.at }.last.map { $0.source == "MOCK" ? "MOCK" : $0.modelId }
+            HStack(spacing: 8) {
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(DS.c1)
+                Text(m.lastSync.map { "Synced \($0.formatted(date: .omitted, time: .shortened))" } ?? (queued > 0 ? "\(queued) waiting to sync" : "Up to date"))
+                Spacer(minLength: 8)
+                if let model { AIBadge(text: model, systemImage: "cloud") }
+            }
+            .font(.subheadline)
+        }
     }
 }
 
-// MARK: Hidden: on-device eval and speed (long-press the provider line on Today)
+struct OutboxRow: View {
+    @EnvironmentObject var m: AppModel
+    let c: CallRec
+    var body: some View {
+        let o = m.outcome(c)
+        let p = m.spec.packs[c.pack]
+        let name = p?.element(c.elementId)?.name.components(separatedBy: ",").first ?? ""
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 10) {
+                CSGlyph(cs: c.cs)
+                Text("\(c.elementId) \(name)").font(.body)
+                Spacer(minLength: 8)
+                TagView(text: o == "AGREE" ? "Agrees" : o == "DISAGREE" ? "Disagrees" : o == "UNSURE" ? "Unsure" : "Waiting",
+                        tone: o == "AGREE" ? .ok : o == "PENDING" ? .plain : o == "UNSURE" ? .warn : .bad)
+            }
+            Text("\(c.cs.flatMap { p?.levelLong($0) } ?? "-")\(c.q.map { " · \(fmt($0)) \(c.unit)" } ?? "")\(c.edited ? " · edited" : "")")
+                .font(.subheadline).foregroundStyle(.secondary)
+            if let r = c.recheck {
+                Text(r.reason).font(.footnote).foregroundStyle(.secondary)
+            }
+            Text(c.uploaded ? "Uploaded" : "On the phone, queued").font(.caption).foregroundStyle(.tertiary)
+        }
+        .padding(.vertical, 2)
+    }
+}
+
+// MARK: On-device eval and speed (More menu on Route)
 struct EvalView: View {
     @EnvironmentObject var m: AppModel
+    @Environment(\.dismiss) private var dismiss
     @State private var rows: [String] = []
     @State private var running = false
     @State private var summary = ""
     var body: some View {
         NavigationStack {
             List {
-                Section { Text("Runs the bundled Eval A seed notes through the same prompt with ONLY_ON_DEVICE, and records CS, latency and which model answered. Share the JSON and save it to eval/results/device/.").font(.footnote)
-                    BigButton(title: running ? "Running…" : "Run on-device eval", primary: true) { Task { await runEval() } }.disabled(running) }
+                Section {
+                    Text("Runs the bundled Eval A seed notes through the same prompt with ONLY_ON_DEVICE, and records CS, latency and which model answered. Share the JSON and save it to eval/results/device/.").font(.footnote)
+                    Button { Task { await runEval() } } label: { Text(running ? "Running…" : "Run on-device eval").frame(maxWidth: .infinity) }
+                        .buttonStyle(.glassProminent).tint(DS.ink).controlSize(.large).disabled(running)
+                }
                 if !summary.isEmpty { Section("Summary") { Text(summary) } }
                 if !rows.isEmpty { Section { ShareLink(item: "[" + rows.joined(separator: ",\n") + "]") { Label("Share results JSON", systemImage: "square.and.arrow.up") } } }
-            }.navigationTitle("On-device eval")
+            }
+            .navigationTitle("On-device eval")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button { dismiss() } label: { Image(systemName: "xmark") }.accessibilityLabel("Close") } }
         }
     }
     func runEval() async {

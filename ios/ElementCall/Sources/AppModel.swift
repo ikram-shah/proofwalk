@@ -4,11 +4,13 @@ import Network
 import SwiftUI
 import UIKit
 
-/// App logic for Today → Bridge → Element → Synced. The state machine lives in ElementCore (FieldState), tested on Linux.
+/// App logic for Route → Bridge → element call → Outbox. The state machine lives in ElementCore (FieldState), tested on Linux.
 @MainActor final class AppModel: ObservableObject {
     @Published var state = FieldState()
     @Published var online = false
     @Published var syncing = false
+    /// When the last sync pass finished without an error (shown on Outbox).
+    @Published var lastSync: Date?
     @Published var message: String? { didSet { if let message { NSLog("ProofWalk: %@", message) } } }
     @Published var liveConfig: LiveConfig?
     /// Where the route and history came from: the bundled seed, or the live pull from Firestore.
@@ -153,6 +155,7 @@ import UIKit
                 try? await mirror?.recheck(c, inspection: inspectionId(c.structureId), rec)
             } catch { message = "Re-check paused: \(cloudErrorText(error))"; return }
         }
+        lastSync = Date()
     }
     func outcome(_ c: CallRec) -> String {
         guard let r = c.recheck else { return "PENDING" }
