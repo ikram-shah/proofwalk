@@ -33,7 +33,7 @@ npm -w web/app run build && npm -w web/app run preview   # http://localhost:4173
 ```
 - `/try`: the field flow in a browser (route → element → note → live checklist → call), with an airplane-mode toggle and the NSPIRE swap.
 - `/review`: District 4's queue of 41 invented bridges: ready to certify, disagreements, record conflicts; field call vs cloud call, decide, certify, CSV.
-- iPhone app: `make ios` on a Mac (see HUMAN_TODO E-H8). Android: `make android` (compiles; not the demo).
+- iPhone app: `make ios` on a Mac (see HUMAN_TODO E-H8). It runs `scripts/spec-sync.sh` before `xcodegen generate`; run that script first if you generate the project yourself. Android: `make android` (compiles; not the demo).
 
 Without Firebase config everything runs on the MOCK provider (rule-based, labelled "MOCK" on screen, never passed off as a model) or on recorded fixtures. With config, the label shows what answered, read from the SDK response.
 

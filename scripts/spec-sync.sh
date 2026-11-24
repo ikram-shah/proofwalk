@@ -3,7 +3,8 @@
 set -eu
 cd "$(git rev-parse --show-toplevel)"
 targets=(android/app/src/main/assets/spec ios/ElementCall/Resources/spec)
-hash_of() { (cd "$1" && find . -type f ! -name SPEC_HASH ! -path './golden/*' ! -name 'inputs.json' | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -d' ' -f1); }
+sha() { if command -v sha256sum >/dev/null; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }  # macOS ships shasum
+hash_of() { (cd "$1" && find . -type f ! -name SPEC_HASH ! -path './golden/*' ! -name 'inputs.json' | LC_ALL=C sort | while IFS= read -r f; do sha "$f"; done | sha | cut -d' ' -f1); }
 src_hash=$(hash_of spec)
 if [ "${1:-}" = "--check" ]; then
   rc=0
@@ -22,7 +23,7 @@ fi
 for t in "${targets[@]}"; do
   [ -d "$(dirname "$(dirname "$t")")" ] || continue
   rm -rf "$t"; mkdir -p "$t"
-  (cd spec && find . -type f ! -path './golden/*' ! -name 'inputs.json' -print0 | xargs -0 -I{} cp --parents {} "../$t/")
+  (cd spec && find . -type f ! -path './golden/*' ! -name 'inputs.json' | while IFS= read -r f; do mkdir -p "../$t/$(dirname "$f")"; cp "$f" "../$t/$f"; done)
   echo "$src_hash" > "$t/SPEC_HASH"
   echo "synced $t"
 done
@@ -31,5 +32,6 @@ for d in android/app/src/main/assets ios/ElementCall/Resources; do
   [ -d "$(dirname "$d")" ] || continue
   mkdir -p "$d"; cp web/app/public/seed.json "$d/seed.json"
   if [ -f eval/notes/seed.jsonl ]; then mkdir -p "$d/eval"; cp eval/notes/seed.jsonl "$d/eval/seed.jsonl"; fi
-  if ls eval/fixtures/*.json >/dev/null 2>&1; then node -e 'const fs=require("fs");const a=[];for(const f of fs.readdirSync("eval/fixtures"))if(f.endsWith(".json"))a.push(...JSON.parse(fs.readFileSync("eval/fixtures/"+f)));fs.writeFileSync(process.argv[1],JSON.stringify(a))' "$d/fixtures.json"; fi
+  # fixtures.json always exists (the iOS project lists it); [] when nothing is recorded yet.
+  if ! ls eval/fixtures/*.json >/dev/null 2>&1; then echo '[]' > "$d/fixtures.json"; else node -e 'const fs=require("fs");const a=[];for(const f of fs.readdirSync("eval/fixtures"))if(f.endsWith(".json"))a.push(...JSON.parse(fs.readFileSync("eval/fixtures/"+f)));fs.writeFileSync(process.argv[1],JSON.stringify(a))' "$d/fixtures.json"; fi
 done
