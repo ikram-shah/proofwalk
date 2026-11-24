@@ -40,7 +40,7 @@ fun ElementScreen(app: ElementCallApp) {
         run = note to app.engine.run(card, note, app.provider)
     }
     Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Element Call", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Text("ProofWalk", fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Text(if (app.live) "Firebase AI Logic (hybrid)" else "Offline demo: fixture or MOCK", fontSize = 12.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { route.forEach { b -> FilterChip(selected = b.id == sid, onClick = { sid = b.id; eid = b.elements.first().id; note = "" }, label = { Text(b.id) }) } }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { route.firstOrNull { it.id == sid }?.elements?.forEach { e -> FilterChip(selected = e.id == eid, onClick = { eid = e.id; note = "" }, label = { Text(e.id) }) } }

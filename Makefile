@@ -1,4 +1,4 @@
-# Element Call make targets. Nothing here publishes or deploys anything.
+# ProofWalk make targets. Nothing here publishes or deploys anything.
 .PHONY: ci spec-sync spec-check eval eval-table web android ios ios-core rules seed preflight
 
 ci:            ## local CI gate (everything that exists on this machine)

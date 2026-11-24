@@ -66,7 +66,7 @@ struct TodayView: View {
                 if let msg = m.message { Text(msg).font(.footnote).foregroundStyle(.orange) }
             }
         }
-        .navigationTitle("Element Call")
+        .navigationTitle("ProofWalk")
         .navigationDestination(for: String.self) { v in if v == "synced" { SyncedView() } else { BridgeView(sid: v) } }
         .sheet(isPresented: $showEval) { EvalView() }
     }

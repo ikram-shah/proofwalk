@@ -1,4 +1,4 @@
-# Element Call
+# ProofWalk
 
 **A bridge inspection co-pilot built on Firebase AI Logic hybrid inference.** The phone makes the element condition call under the bridge, with no signal, and asks for the one piece of evidence the call still depends on while the lift is still under the span. The cloud compiles the rules the night before and re-checks every call afterwards. A person decides and certifies.
 

@@ -15,7 +15,7 @@ try {
   page.setDefaultTimeout(8000);
   const errors = []; page.on("pageerror", (e) => errors.push(String(e)));
   await page.goto(BASE + "/");
-  check(await page.getByRole("heading", { name: "Element Call" }).isVisible(), "landing renders");
+  check(await page.getByRole("heading", { name: "ProofWalk" }).isVisible(), "landing renders");
 
   // Field flow: deck crack on 33-0142, offline.
   await page.goto(BASE + "/try");
