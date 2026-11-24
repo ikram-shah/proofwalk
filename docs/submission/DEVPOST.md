@@ -2,6 +2,8 @@
 
 **Tagline:** The bridge condition call and its evidence, made at the element with no signal, re-checked by the cloud.
 
+**Subheading (proposed, not final):** Settle each bridge element's condition call under the bridge, offline, and have the cloud re-read every one.
+
 ## Inspiration
 There are 624,193 bridges in the US National Bridge Inventory; 41,685 (6.7%) are rated poor (FHWA NBI 2025, via CRS R47194). Each is inspected at least every 24 months: roughly 300,000 routine inspections a year, or about a thousand on an inspection day (our arithmetic). Put the same bridge in front of 49 inspectors from 25 states and their ratings spread over up to five values (FHWA reliability study, 2001). And by March 15, 2028, every bridge record has to be recoded to the new national standard (SNBI) and verified, with no temporary codes (FHWA memo, May 2022).
 
@@ -35,14 +37,19 @@ Synthetic notes written from the public Caltrans Bridge Element Inspection Manua
 | Keyword rules (baseline) | 82% | 66% | 73% |
 | Code layer only (no model) | 100% | 95% | 99% |
 | On-device + card (iPhone 17) | [DEVICE] | [DEVICE] | [DEVICE] |
-| Cloud + card | [CLOUD] | [CLOUD] | [CLOUD] |
+| Cloud + card (gemini-3.5-flash-lite) | 100% | 98% | 99% |
 
-The code-layer row is on 61 hand-written seed notes and is optimistic (same authors as the lexicon); the generated ~1,500-note set ([AGREEMENT]% hand-check agreement on 300) is the real test. On-device speed on the iPhone 17: [IPHONE-SPEED]. Public NBI element data (Delaware, 2023 vs 2025) shows the worst condition state of an element changed between cycles for 11% of elements, so "was CS1 in 2024" is a meaningful flag, not noise. FHWA's 68%-within-one figure is on the old 0-9 scale: context, not a baseline.
+Every row is on the same 61 hand-written seed notes (27 rated CS3/CS4, 18 hard pairs near thresholds) and 70 one-item-removed variants for missing evidence. The cloud row ran through Firebase AI Logic on the live project: all 131 calls answered in the cloud, 100% within one condition state, 94% exact on the hard pairs, median 690 ms per call. The code-layer row is optimistic (the same session wrote the notes and the lexicon); the generated ~1,500-note set with a 300-note hand check is the real test and is not run yet. On-device speed on the iPhone 17: [IPHONE-SPEED]. Public NBI element data (Delaware, 2023 vs 2025) shows the worst condition state of an element changed between cycles for 11% of elements, so "was CS1 in 2024" is a meaningful flag, not noise. FHWA's 68%-within-one figure is on the old 0-9 scale: context, not a baseline.
+
+## Demo media
+- Web reviewer and browser field flow, recorded on the live project: `submission/web/web-demo.mp4` (1:44) and 12 screenshots in `submission/web/`.
+- iPhone app in the simulator: `submission/ios/` (screenshots and video).
 
 ## Challenges
 - Decode on device is slow, so the output is codes, not sentences: defect, CS, quantity, missing-evidence ids.
 - Numbers matter more than words near thresholds, so code applies the bands and the model only adds what text needs reading.
 - The on-device model on iPhone is text only: the photo is captured and read by the cloud re-check.
+- Free-tier quotas are real constraints on a Spark project: gemini-3.8-flash allows 20 calls a day, so the re-check runs on gemini-3.5-flash, and the client retries 429/500 answers before falling back to the code layer.
 
 ## What's next
 An SDK for the inspection apps states already run, and the compiled card plus 100% QC layer against SNBI ahead of the 2028 deadline.
