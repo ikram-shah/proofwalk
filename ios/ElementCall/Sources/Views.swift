@@ -125,6 +125,7 @@ struct ElementView: View {
     @State private var scaleInShot = false
     @State private var editing = false
     @State private var savedId: String?
+    @FocusState private var noteFocused: Bool
 
     var attachments: [String] { (photo != nil ? ["photo"] : []) + (scaleInShot ? ["scale"] : []) }
 
@@ -145,7 +146,7 @@ struct ElementView: View {
                     }
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Your note (type, or tap the mic on the keyboard)").font(.caption).foregroundStyle(.secondary)
-                        TextEditor(text: $note).frame(minHeight: 110).padding(8).background(Color(white: 0.13)).clipShape(RoundedRectangle(cornerRadius: 12))
+                        TextEditor(text: $note).focused($noteFocused).frame(minHeight: 110).padding(8).background(Color(white: 0.13)).clipShape(RoundedRectangle(cornerRadius: 12))
                         let demos = m.state.bridge(sid)?.demoNotes.filter { $0.elementId == eid } ?? []
                         if !demos.isEmpty && note.isEmpty { ForEach(demos, id: \.note) { d in Button("Demo note: \(d.note)") { note = d.note }.font(.footnote) } }
                     }
@@ -170,6 +171,8 @@ struct ElementView: View {
             }
             .navigationTitle(sid)
             .navigationBarTitleDisplayMode(.inline)
+            .scrollDismissesKeyboard(.interactively)
+            .toolbar { ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("Done") { noteFocused = false } } }
             // On a pause (idle_ms) or right away at a sentence end. task(id:) cancels the previous wait as you type.
             .task(id: note) {
                 let t = note.trimmingCharacters(in: .whitespaces)
@@ -266,7 +269,8 @@ struct SyncedView: View {
     var body: some View {
         List {
             Section { NetPills(); if !m.online { Banner(text: "No signal. Calls are safe on the phone and sync when you are back in coverage.", tone: .warn) }
-                BigButton(title: m.syncing ? "Syncing…" : "Sync now", primary: true) { Task { await m.sync() } }.disabled(!m.online || m.syncing).listRowSeparator(.hidden) }
+                BigButton(title: m.syncing ? "Syncing…" : "Sync now", primary: true) { Task { await m.sync() } }.disabled(!m.online || m.syncing).listRowSeparator(.hidden)
+                if let msg = m.message { Text(msg).font(.footnote).foregroundStyle(.orange).accessibilityIdentifier("syncMessage") } }
             ForEach(m.state.route) { b in
                 let calls = m.state.latestCalls(b.id)
                 if !calls.isEmpty {

@@ -79,13 +79,16 @@ import UIKit
     /// Compile tomorrow's cards. In the cloud when there is signal and the flag is on; else in code. Either way they are cached for offline use.
     func compileCards() async {
         var cloudCount = 0
+        var cloudError: String?
         for b in state.route { for e in b.elements {
             guard let input = state.cardInput(b.id, e.id), let draft = try? engine.caller.cards.compile(b.pack, input) else { continue }
             var json = draft.json.description; var by = "code"
             if online, live, liveConfig?.compile ?? true {
                 let history = state.history.filter { $0.structureId == b.id && $0.elementId == e.id }.map { LastCycle(year: $0.year, cs: $0.cs, qty: $0.qty, defect: $0.defect, note: $0.note) }
-                if let r = try? await provider.cloud(engine.cloud.compilePayload(draft, history: history), kind: .compile, image: nil),
-                   let parsed = jsonObject(r.json), let c = Card.from(parsed), c.element.id == e.id, c.pack == draft.pack {
+                var r: InferenceResult?
+                do { r = try await provider.cloud(engine.cloud.compilePayload(draft, history: history), kind: .compile, image: nil) }
+                catch { cloudError = cloudErrorText(error) }
+                if let r, let parsed = jsonObject(r.json), let c = Card.from(parsed), c.element.id == e.id, c.pack == draft.pack {
                     // Numbers stay from the rule pack: the cloud may rewrite cells and overrides, never bands.
                     var merged = c; merged.defects = c.defects.filter { d in draft.defects.contains { $0.id == d.id } }
                     json = merged.json.description; by = "cloud"; cloudCount += 1
@@ -95,6 +98,7 @@ import UIKit
             mirror?.card(b.id, e.id, json: json, by: by)
         } }
         state.cardsCompiledAt = nowIso(); state.cardsCompiledBy = cloudCount > 0 ? "cloud (\(cloudCount))" : "code"
+        if cloudCount == 0, let cloudError { message = "Cloud compile unavailable, cards compiled in code: \(cloudError)" }
         save()
     }
 
@@ -147,12 +151,19 @@ import UIKit
                 let rec = RecheckRec(v: doc.v, d: doc.d, cs: doc.cs, reason: doc.reason, used: doc.used, modelId: res.modelId, source: res.source, baseRev: c.rev, at: nowIso())
                 state.update(c.id) { $0.recheck = rec }
                 try? await mirror?.recheck(c, inspection: inspectionId(c.structureId), rec)
-            } catch { message = "Re-check paused: \(error.localizedDescription)"; return }
+            } catch { message = "Re-check paused: \(cloudErrorText(error))"; return }
         }
     }
     func outcome(_ c: CallRec) -> String {
         guard let r = c.recheck else { return "PENDING" }
         return Cloud.outcome(defect: c.defect, cs: c.cs, RecheckDoc(v: r.v, d: r.d, cs: r.cs, q: nil, reason: r.reason, used: r.used))
+    }
+
+    /// Short, readable cloud error (the SDK's localizedDescription is just "error 0").
+    func cloudErrorText(_ error: Error) -> String {
+        let d = String(describing: error)
+        if let r = d.range(of: "message: \""), let e = d[r.upperBound...].firstIndex(of: "\"") { return String(d[r.upperBound..<e]) }
+        return String(d.prefix(200))
     }
 
     func downscale(_ data: Data, maxSide: CGFloat = 1024) -> Data? {

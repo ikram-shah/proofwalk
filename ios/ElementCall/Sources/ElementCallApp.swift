@@ -27,6 +27,13 @@ struct ElementCallApp: App {
                         model.liveConfig = rc
                         model.mirror = FirestoreMirror(org: model.state.orgId)
                         await model.sync()
+                        #if DEBUG
+                        // Diagnostics: one tiny cloud call, full error in the log (launch with -cloudProbe).
+                        if ProcessInfo.processInfo.arguments.contains("-cloudProbe") {
+                            do { let r = try await fb.cloud(MaskedText.trusted("Reply with {\"ok\":true}"), kind: .compile, image: nil); NSLog("ProofWalk probe OK: %@ %@", r.modelId, r.json) }
+                            catch { NSLog("ProofWalk probe error: %@", String(describing: error)) }
+                        }
+                        #endif
                     } catch { model.message = "Live setup: \(error.localizedDescription)" }
                 }
         }

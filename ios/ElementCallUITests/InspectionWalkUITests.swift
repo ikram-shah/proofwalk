@@ -31,7 +31,7 @@ final class InspectionWalkUITests: XCTestCase {
             shot("\(name)-note\(i + 1)")
         }
         // Hide the keyboard so Accept is reachable.
-        app.staticTexts["What this call needs (ticks as you type)"].firstMatch.tap()
+        if app.buttons["Done"].exists { app.buttons["Done"].tap() }
         pause(1)
         let accept = app.buttons["Accept"]
         if !accept.isHittable { app.swipeUp() }
@@ -49,6 +49,8 @@ final class InspectionWalkUITests: XCTestCase {
 
     func testWalkOneInspection() {
         app.launchArguments += ["-resetDemo"]
+        // A debug token registered in the console for the iOS app (TEST_RUNNER_APPCHECK_DEBUG_TOKEN); never logged.
+        if let t = ProcessInfo.processInfo.environment["APPCHECK_DEBUG_TOKEN"], !t.isEmpty { app.launchEnvironment["FIRAAppCheckDebugToken"] = t }
         app.launch()
         XCTAssertTrue(app.staticTexts["ProofWalk"].waitForExistence(timeout: 20))
         pause(6) // sign-in, Remote Config, district pull
@@ -68,5 +70,7 @@ final class InspectionWalkUITests: XCTestCase {
         let deadline = Date().addingTimeInterval(90)
         while app.staticTexts["Waiting"].exists && Date() < deadline { pause(2) }
         pause(2); shot("rechecked")
+        let msg = app.staticTexts["syncMessage"]
+        if msg.exists { print("SYNC MESSAGE: \(msg.label)") }
     }
 }
