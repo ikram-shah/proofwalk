@@ -15,6 +15,7 @@ public struct BridgeSummary {
 }
 public struct RecheckDoc: Equatable {
     public let v: String; public let d: String?; public let cs: Int?; public let q: Double?; public let reason: String; public let used: [String]
+    public init(v: String, d: String?, cs: Int?, q: Double?, reason: String, used: [String]) { self.v = v; self.d = d; self.cs = cs; self.q = q; self.reason = reason; self.used = used }
     public var json: JSON { .object([("v", .string(v)), ("d", d.map { .string($0) } ?? .null), ("cs", cs.map { .number(Double($0)) } ?? .null), ("q", q.map { .number($0) } ?? .null), ("reason", .string(reason)), ("used", .array(used.map { .string($0) }))]) }
 }
 public struct RecordIssue: Equatable {

@@ -30,7 +30,8 @@ enum FirebaseLive {
     }
 
     static func signInAndJoin(org: String) async throws {
-        let user = try await Auth.auth().currentUser ?? Auth.auth().signInAnonymously().user
+        let user: User
+        if let current = Auth.auth().currentUser { user = current } else { user = try await Auth.auth().signInAnonymously().user }
         let member = Firestore.firestore().document("orgs/\(org)/members/\(user.uid)")
         if try await !member.getDocument().exists { try await member.setData(["role": "inspector", "joinedAt": Int(Date().timeIntervalSince1970 * 1000)]) }
     }

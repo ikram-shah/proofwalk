@@ -13,6 +13,9 @@ public struct HistoryRec: Codable, Hashable { public let structureId, elementId:
 public struct OverrideRec: Codable, Hashable { public let id: String; public let elementId: String?; public let text: String }
 public struct RecheckRec: Codable, Hashable {
     public let v: String; public let d: String?; public let cs: Int?; public let reason: String; public let used: [String]; public let modelId: String; public let source: String; public let baseRev: Int; public let at: String
+    public init(v: String, d: String?, cs: Int?, reason: String, used: [String], modelId: String, source: String, baseRev: Int, at: String) {
+        self.v = v; self.d = d; self.cs = cs; self.reason = reason; self.used = used; self.modelId = modelId; self.source = source; self.baseRev = baseRev; self.at = at
+    }
 }
 public struct CallRec: Codable, Identifiable, Hashable {
     public let id, structureId, elementId, pack, note: String
@@ -22,6 +25,14 @@ public struct CallRec: Codable, Identifiable, Hashable {
     public var edited: Bool; public var rev: Int; public let createdAt: String
     public var uploaded: Bool; public var recheck: RecheckRec?
     public var photoFile: String?
+    public init(id: String, structureId: String, elementId: String, pack: String, note: String, attachments: [String], defect: String?, cs: Int?, q: Double?, unit: String,
+                location: String?, label: String, missing: [Int], source: String, modelId: String, latencyMs: Int,
+                edited: Bool, rev: Int, createdAt: String, uploaded: Bool, recheck: RecheckRec?, photoFile: String?) {
+        self.id = id; self.structureId = structureId; self.elementId = elementId; self.pack = pack; self.note = note; self.attachments = attachments
+        self.defect = defect; self.cs = cs; self.q = q; self.unit = unit; self.location = location; self.label = label; self.missing = missing
+        self.source = source; self.modelId = modelId; self.latencyMs = latencyMs; self.edited = edited; self.rev = rev; self.createdAt = createdAt
+        self.uploaded = uploaded; self.recheck = recheck; self.photoFile = photoFile
+    }
 }
 
 public struct FieldState: Codable {
