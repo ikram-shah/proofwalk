@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { RC_DEFAULTS, trustedConstant, jsonObject } from "@elementcall/core";
-import { ROOT, RESULTS, readEnvLocal } from "./data";
+import { ROOT, RESULTS, readEnvLocal, appCheckDebug } from "./data";
 
 /** dacl10k labels -> the defect families the bridge pack uses. Others (graffiti, bearing, drainage, ...) are ignored. */
 export const CLASS_MAP: Record<string, string> = { Crack: "cracks", ACrack: "cracks", Spalling: "spalling", ExposedRebars: "exposed_rebar", Rust: "rust", Efflorescence: "efflorescence" };
@@ -35,6 +35,7 @@ if (import.meta.url.endsWith(process.argv[1] ?? "") || args.length) {
     const { initializeApp } = await import("firebase/app");
     const { FirebaseHybridProvider } = await import("@elementcall/core/src/providers/firebase");
     const app = initializeApp({ apiKey: env.VITE_FB_API_KEY, authDomain: env.VITE_FB_AUTH_DOMAIN, projectId: env.VITE_FB_PROJECT_ID, appId: env.VITE_FB_APP_ID }, "evalB");
+    await appCheckDebug(app);
     const p = new FirebaseHybridProvider({ app, routineModel: RC_DEFAULTS.model_routine, reviewModel: RC_DEFAULTS.model_review, maxOutputTokens: 256, allowOnDevice: false });
     const rows: { id: string; gold: string[]; pred: string[] }[] = [];
     for (const it of items.filter((i) => i.gold.length).slice(0, limit)) {

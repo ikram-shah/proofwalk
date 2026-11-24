@@ -19,6 +19,15 @@ export function loadNotes(set: "seed" | "all" = "all"): Note[] {
 export function variants(notes: Note[]): Variant[] {
   return notes.flatMap((n) => n.remove.map((r, k) => ({ id: `${n.id}-D${k + 1}`, base: n.id, pack: n.pack, card: n.card, note: n.note.replace(r.text, "").replace(/\s+,/g, ",").trim(), removed: r.id })));
 }
+/** App Check is enforced on AI Logic. Node can't attest, so cloud runs send a registered debug token from APPCHECK_DEBUG_TOKEN (env only, never in git). */
+export async function appCheckDebug(app: import("firebase/app").FirebaseApp): Promise<void> {
+  const token = process.env.APPCHECK_DEBUG_TOKEN;
+  if (!token) { console.warn("APPCHECK_DEBUG_TOKEN not set: cloud calls will be rejected while App Check is enforced"); return; }
+  (globalThis as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN: string }).FIREBASE_APPCHECK_DEBUG_TOKEN = token;
+  const { initializeAppCheck, CustomProvider } = await import("firebase/app-check");
+  initializeAppCheck(app, { provider: new CustomProvider({ getToken: () => Promise.reject(new Error("debug token only")) }), isTokenAutoRefreshEnabled: false });
+}
+
 export function readEnvLocal(): Record<string, string> | null {
   const f = path.join(ROOT, "web/app/.env.local");
   if (!fs.existsSync(f)) return null;

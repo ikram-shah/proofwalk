@@ -44,6 +44,8 @@ Firebase AI Logic has App Check enforced, so each dev build needs a registered d
 
 Register each under Firebase console > App Check > Apps > (the app's menu) > Manage debug tokens. Tokens never go in git.
 
+Cloud eval (`npm run eval:cloud`, `npm run eval:generate`) runs in Node and can't attest. It uses the web app's config, so export the registered web token first: `export APPCHECK_DEBUG_TOKEN=<web token>`.
+
 ## Evaluation
 
 Run `make eval`. Current table ([eval/results/TABLE.md](eval/results/TABLE.md)):

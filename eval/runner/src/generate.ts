@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pack, RC_DEFAULTS, trustedConstant, jsonObject, fmt, levelName } from "@elementcall/core";
-import { EVAL, readEnvLocal } from "./data";
+import { EVAL, readEnvLocal, appCheckDebug } from "./data";
 
 const args = process.argv.slice(2);
 const per = args.includes("--per-cell") ? Number(args[args.indexOf("--per-cell") + 1]) : 40;
@@ -42,6 +42,7 @@ const env = readEnvLocal(); if (!env?.VITE_FB_API_KEY) { console.error("needs we
 const { initializeApp } = await import("firebase/app");
 const { FirebaseHybridProvider } = await import("@elementcall/core/src/providers/firebase");
 const app = initializeApp({ apiKey: env.VITE_FB_API_KEY, authDomain: env.VITE_FB_AUTH_DOMAIN, projectId: env.VITE_FB_PROJECT_ID, appId: env.VITE_FB_APP_ID }, "generate");
+await appCheckDebug(app);
 const prov = new FirebaseHybridProvider({ app, routineModel: RC_DEFAULTS.model_review, reviewModel: RC_DEFAULTS.model_review, maxOutputTokens: 4096, allowOnDevice: false });
 const out = fs.createWriteStream(path.join(EVAL, "notes/generated.jsonl"));
 let i = 0;

@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { compileCard, callElement, liveCall, runCall, MockProvider, sha256, SPEC, RC_DEFAULTS, type InferenceProvider, type InferenceResult, type InferenceMode } from "@elementcall/core";
-import { loadNotes, variants, readEnvLocal, RESULTS, EVAL } from "./data";
+import { loadNotes, variants, readEnvLocal, appCheckDebug, RESULTS, EVAL } from "./data";
 import { keywordCs, regexMissing } from "./baselines";
 import { metricsA, metricsD, type ARow, type DRow } from "./metrics";
 
@@ -30,6 +30,7 @@ async function firebase(model: string): Promise<InferenceProvider> {
   const { initializeApp } = await import("firebase/app");
   const { FirebaseHybridProvider } = await import("@elementcall/core/src/providers/firebase");
   const app = initializeApp({ apiKey: env.VITE_FB_API_KEY, authDomain: env.VITE_FB_AUTH_DOMAIN, projectId: env.VITE_FB_PROJECT_ID, appId: env.VITE_FB_APP_ID }, `eval-${model}`);
+  await appCheckDebug(app);
   return new Cached(new FirebaseHybridProvider({ app, routineModel: model, reviewModel: RC_DEFAULTS.model_review, maxOutputTokens: RC_DEFAULTS.max_output_tokens, allowOnDevice: false }), model, path.join(EVAL, "cache", model));
 }
 
