@@ -1,5 +1,7 @@
 # Submission media (first draft, Nov 24)
 
+Nov 24: the apps switched to a light theme. The screenshots and videos below still show the dark theme until `docs/submission/LIGHT_THEME_MAC_PROMPT.md` is run on the Mac.
+
 | What | Where | How it was made |
 | --- | --- | --- |
 | Devpost story | `docs/submission/DEVPOST.md` | Draft; `[DEVICE]` and `[IPHONE-SPEED]` wait for the iPhone run. Subheading proposed, not final. |

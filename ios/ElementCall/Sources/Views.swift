@@ -5,10 +5,16 @@ import SwiftUI
 // Screens follow docs/element-call/mocks.html. Big targets: the inspector may be wearing gloves under a deck.
 
 enum Tone { case ok, warn, bad, info, plain
-    var bg: Color { switch self { case .ok: return Color(red: 0.07, green: 0.19, blue: 0.12); case .warn: return Color(red: 0.23, green: 0.17, blue: 0.05)
-        case .bad: return Color(red: 0.24, green: 0.08, blue: 0.07); case .info: return Color(red: 0.07, green: 0.16, blue: 0.27); case .plain: return Color(white: 0.17) } }
-    var fg: Color { switch self { case .ok: return Color(red: 0.61, green: 0.89, blue: 0.71); case .warn: return Color(red: 1, green: 0.82, blue: 0.48)
-        case .bad: return Color(red: 1, green: 0.67, blue: 0.64); case .info: return Color(red: 0.66, green: 0.80, blue: 0.98); case .plain: return .primary } }
+    // Light theme (demo-readable): pale fills, dark text. Matches web/app/src/styles.css.
+    var bg: Color { switch self { case .ok: return Color(red: 0.925, green: 0.992, blue: 0.953); case .warn: return Color(red: 1, green: 0.969, blue: 0.902)
+        case .bad: return Color(red: 0.992, green: 0.925, blue: 0.925); case .info: return Color(red: 0.933, green: 0.953, blue: 1); case .plain: return Color(white: 0.93) } }
+    var fg: Color { switch self { case .ok: return Color(red: 0.078, green: 0.325, blue: 0.176); case .warn: return Color(red: 0.486, green: 0.239, blue: 0.024)
+        case .bad: return Color(red: 0.541, green: 0.110, blue: 0.110); case .info: return Color(red: 0.118, green: 0.227, blue: 0.541); case .plain: return .primary } }
+}
+enum Theme {
+    static let accent = Color(red: 0.114, green: 0.306, blue: 0.847)   // #1d4ed8, same as web
+    static let fill = Color(white: 0.94)        // secondary buttons, photo picker
+    static let panel = Color(white: 0.965)      // note editor, call box
 }
 struct Pill: View { let text: String; let tone: Tone
     var body: some View { Text(text).font(.caption.bold()).padding(.horizontal, 8).padding(.vertical, 3).background(tone.bg).foregroundStyle(tone.fg).clipShape(Capsule()) } }
@@ -16,7 +22,7 @@ struct Banner: View { let text: String; let tone: Tone
     var body: some View { Text(text).font(.callout).frame(maxWidth: .infinity, alignment: .leading).padding(12).background(tone.bg).foregroundStyle(tone.fg).clipShape(RoundedRectangle(cornerRadius: 12)) } }
 struct BigButton: View { let title: String; var primary = false; let action: () -> Void
     var body: some View { Button(action: action) { Text(title).font(.headline).frame(maxWidth: .infinity, minHeight: 56) }
-        .background(primary ? Color(white: 0.92) : Color(white: 0.17)).foregroundStyle(primary ? Color.black : Color.primary).clipShape(RoundedRectangle(cornerRadius: 14)) } }
+        .background(primary ? Theme.accent : Theme.fill).foregroundStyle(primary ? Color.white : Color.primary).clipShape(RoundedRectangle(cornerRadius: 14)) } }
 
 struct NetPills: View { @EnvironmentObject var m: AppModel
     var body: some View { HStack(spacing: 6) {
@@ -64,7 +70,7 @@ struct TodayView: View {
                 NavigationLink("Synced and re-checked", value: "synced")
                 Text(m.providerLabel).font(.footnote).foregroundStyle(.secondary).onLongPressGesture { showEval = true }
                 Text("District data: \(m.districtSource)").font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("districtSource")
-                if let msg = m.message { Text(msg).font(.footnote).foregroundStyle(.orange) }
+                if let msg = m.message { Text(msg).font(.footnote).foregroundStyle(Tone.warn.fg) }
             }
         }
         .navigationTitle("ProofWalk")
@@ -146,7 +152,7 @@ struct ElementView: View {
                     }
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Your note (type, or tap the mic on the keyboard)").font(.caption).foregroundStyle(.secondary)
-                        TextEditor(text: $note).focused($noteFocused).frame(minHeight: 110).padding(8).background(Color(white: 0.13)).clipShape(RoundedRectangle(cornerRadius: 12))
+                        TextEditor(text: $note).focused($noteFocused).frame(minHeight: 110).padding(8).scrollContentBackground(.hidden).background(Theme.panel).clipShape(RoundedRectangle(cornerRadius: 12))
                         let demos = m.state.bridge(sid)?.demoNotes.filter { $0.elementId == eid } ?? []
                         if !demos.isEmpty && note.isEmpty { ForEach(demos, id: \.note) { d in Button("Demo note: \(d.note)") { note = d.note }.font(.footnote) } }
                     }
@@ -154,7 +160,7 @@ struct ElementView: View {
                     CallBox(pack: pack, card: card, result: r)
                     HStack(spacing: 10) {
                         PhotosPicker(selection: $photoItem, matching: .images) { Label(photo == nil ? "Attach photo" : "Photo attached", systemImage: "camera").frame(maxWidth: .infinity, minHeight: 52) }
-                            .background(Color(white: 0.17)).clipShape(RoundedRectangle(cornerRadius: 14))
+                            .background(Theme.fill).clipShape(RoundedRectangle(cornerRadius: 14))
                         Toggle("Scale in shot", isOn: $scaleInShot).toggleStyle(.button).frame(minHeight: 52)
                     }
                     if savedId == nil {
@@ -238,7 +244,7 @@ struct CallBox: View {
                 if result.raised { Banner(text: "Raised by the numbers or words in your note (the model said \(pack.levelName(result.modelCs ?? 1))).", tone: .info) }
                 Text(m(result.confidence.label)).font(.caption.bold()).foregroundStyle(.secondary)
             } else { Text("No call yet").font(.title3).foregroundStyle(.secondary) }
-        }.frame(maxWidth: .infinity, alignment: .leading).padding(14).background(Color(white: 0.13)).clipShape(RoundedRectangle(cornerRadius: 14))
+        }.frame(maxWidth: .infinity, alignment: .leading).padding(14).background(Theme.panel).clipShape(RoundedRectangle(cornerRadius: 14))
     }
     func m(_ l: String) -> String { ["READY": "Ready", "CHECK": "Check this", "NEEDS_CALL": "Needs your call"][l] ?? l }
 }
@@ -270,7 +276,7 @@ struct SyncedView: View {
         List {
             Section { NetPills(); if !m.online { Banner(text: "No signal. Calls are safe on the phone and sync when you are back in coverage.", tone: .warn) }
                 BigButton(title: m.syncing ? "Syncing…" : "Sync now", primary: true) { Task { await m.sync() } }.disabled(!m.online || m.syncing).listRowSeparator(.hidden)
-                if let msg = m.message { Text(msg).font(.footnote).foregroundStyle(.orange).accessibilityIdentifier("syncMessage") } }
+                if let msg = m.message { Text(msg).font(.footnote).foregroundStyle(Tone.warn.fg).accessibilityIdentifier("syncMessage") } }
             ForEach(m.state.route) { b in
                 let calls = m.state.latestCalls(b.id)
                 if !calls.isEmpty {

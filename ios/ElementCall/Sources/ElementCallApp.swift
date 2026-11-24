@@ -15,7 +15,7 @@ struct ElementCallApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView().environmentObject(model).preferredColorScheme(.dark)
+            RootView().environmentObject(model).preferredColorScheme(.light)
                 .task {
                     guard let fb = model.firebase else { return }
                     do {
