@@ -18,11 +18,14 @@ export function getProvider() {
   cached ??= (async () => {
     if (LIVE) {
       const { initializeApp } = await import("firebase/app");
-      const { initializeAppCheck, ReCaptchaV3Provider } = await import("firebase/app-check");
+      const { initializeAppCheck, ReCaptchaV3Provider, CustomProvider } = await import("firebase/app-check");
       const { FirebaseHybridProvider } = await import("@elementcall/core/src/providers/firebase");
       const app = initializeApp({ apiKey: env.VITE_FB_API_KEY, authDomain: env.VITE_FB_AUTH_DOMAIN, projectId: env.VITE_FB_PROJECT_ID, appId: env.VITE_FB_APP_ID });
-      // App Check with reCAPTCHA v3. The localhost debug token comes from self.FIREBASE_APPCHECK_DEBUG_TOKEN (never committed).
+      // App Check. Dev server: debug provider; the SDK logs "Firebase App Check debug token: ..." to the browser console;
+      // register it under Console > App Check > Apps > Manage debug tokens (never committed). Builds: reCAPTCHA v3 when a site key is set.
+      if (env.DEV) (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN: boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
       if (env.VITE_RECAPTCHA_SITE_KEY) initializeAppCheck(app, { provider: new ReCaptchaV3Provider(env.VITE_RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true });
+      else if (env.DEV) initializeAppCheck(app, { provider: new CustomProvider({ getToken: () => Promise.reject(new Error("debug token only")) }), isTokenAutoRefreshEnabled: true });
       return {
         app,
         provider: new FirebaseHybridProvider({ app, routineModel: RC_DEFAULTS.model_routine, reviewModel: RC_DEFAULTS.model_review, maxOutputTokens: RC_DEFAULTS.max_output_tokens, allowOnDevice: env.VITE_HYBRID_ON_DEVICE === "true" }),

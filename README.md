@@ -37,6 +37,13 @@ npm -w web/app run build && npm -w web/app run preview   # http://localhost:4173
 
 Without Firebase config everything runs on the MOCK provider (rule-based, labelled "MOCK" on screen, never passed off as a model) or on recorded fixtures. With config, the label shows what answered, read from the SDK response.
 
+### App Check debug tokens
+Firebase AI Logic has App Check enforced, so each dev build needs a registered debug token (free on Spark):
+- iPhone (Debug build from Xcode): the Xcode console prints `App Check debug token: '...'` on first launch.
+- Web (`npm -w web/app run dev`): the browser console prints `Firebase App Check debug token: ...` on load.
+
+Register each under Firebase console > App Check > Apps > (the app's menu) > Manage debug tokens. Tokens never go in git.
+
 ## Evaluation
 
 Run `make eval`. Current table ([eval/results/TABLE.md](eval/results/TABLE.md)):
