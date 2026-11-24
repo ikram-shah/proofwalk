@@ -27,8 +27,9 @@ import UIKit
         spec = try! Spec { name in try String(contentsOf: Bundle.main.url(forResource: "spec/" + name, withExtension: nil)!, encoding: .utf8) }
         engine = Engine(spec)
         let rc = spec.rcDefaults
+        let pv = spec.promptVersion
         let fixtures = Bundle.main.url(forResource: "fixtures", withExtension: "json").flatMap { try? String(contentsOf: $0, encoding: .utf8) }.map {
-            FixtureProvider(FixtureProvider.parse($0), promptVersion: spec.promptVersion, routineModel: rc["model_routine"]!.str!, reviewModel: rc["model_review"]!.str!) }
+            FixtureProvider(FixtureProvider.parse($0), promptVersion: pv, routineModel: rc["model_routine"]!.str!, reviewModel: rc["model_review"]!.str!) }
         self.firebase = firebase
         provider = firebase ?? OfflineProvider(fixtures: fixtures, mock: MockProvider(engine.caller))
         state = load()
