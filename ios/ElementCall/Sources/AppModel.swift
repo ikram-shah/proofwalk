@@ -9,8 +9,10 @@ import UIKit
     @Published var state = FieldState()
     @Published var online = false
     @Published var syncing = false
-    @Published var message: String?
+    @Published var message: String? { didSet { if let message { NSLog("ProofWalk: %@", message) } } }
     @Published var liveConfig: LiveConfig?
+    /// Where the route and history came from: the bundled seed, or the live pull from Firestore.
+    @Published var districtSource = "bundled seed" { didSet { NSLog("ProofWalk district: %@", districtSource) } }
 
     let spec: Spec; let engine: Engine
     var provider: InferenceProvider
@@ -32,6 +34,8 @@ import UIKit
             FixtureProvider(FixtureProvider.parse($0), promptVersion: pv, routineModel: rc["model_routine"]!.str!, reviewModel: rc["model_review"]!.str!) }
         self.firebase = firebase
         provider = firebase ?? OfflineProvider(fixtures: fixtures, mock: MockProvider(engine.caller))
+        // UI tests and demo recordings start from the seed: -resetDemo drops this phone's saved state.
+        if ProcessInfo.processInfo.arguments.contains("-resetDemo") { try? FileManager.default.removeItem(at: file) }
         state = load()
         monitor.pathUpdateHandler = { [weak self] p in
             Task { @MainActor in
@@ -52,6 +56,17 @@ import UIKit
     func save() { if let d = try? JSONEncoder().encode(state) { try? d.write(to: file, options: .atomic) } }
     func resetDemo() { try? FileManager.default.removeItem(at: file); state = load(); save() }
     func inspectionId(_ sid: String) -> String { "\(sid)-\(String(state.bridges.first { $0.id == sid }?.routeOrder ?? 0))-\(isoDay())" }
+
+    /// Live mode: refresh route, history and overrides from Firestore orgs/{org}; calls made on this phone stay.
+    func pullDistrict() async {
+        do {
+            let docs = try await FirebaseLive.pullDistrict(org: state.orgId)
+            let fresh = FieldState.fromDocs(orgId: state.orgId, docs: docs)
+            if fresh.route.isEmpty { districtSource = "bundled seed (Firestore returned no route bridges)"; return }
+            state.mergeDistrict(fresh); save()
+            districtSource = "Firestore orgs/\(state.orgId) · \(fresh.bridges.count) bridges"
+        } catch { districtSource = "bundled seed (Firestore: \(error.localizedDescription))" }
+    }
 
     // MARK: cards (night before)
     func card(_ sid: String, _ eid: String) -> Card? {
@@ -113,6 +128,8 @@ import UIKit
         guard online, !syncing else { return }
         syncing = true; defer { syncing = false; save() }
         for c in state.pendingUploads {
+            // Live mode without a Firestore mirror (setup failed): keep the call queued rather than claim it uploaded.
+            if live && mirror == nil { break }
             do {
                 if let m = mirror {
                     try await m.call(c, inspection: inspectionId(c.structureId))
@@ -126,7 +143,7 @@ import UIKit
             let image = photoData(c).flatMap { downscale($0) }.map { ImagePart(mimeType: "image/jpeg", data: $0) }
             do {
                 let res = try await provider.cloud(payload, kind: .recheck, image: image)
-                guard let doc = engine.cloud.parseRecheck(res.json).doc else { continue }
+                guard let doc = engine.cloud.parseRecheck(res.json).doc else { message = "Re-check for \(c.elementId): unreadable answer from \(res.modelId)"; continue }
                 let rec = RecheckRec(v: doc.v, d: doc.d, cs: doc.cs, reason: doc.reason, used: doc.used, modelId: res.modelId, source: res.source, baseRev: c.rev, at: nowIso())
                 state.update(c.id) { $0.recheck = rec }
                 try? await mirror?.recheck(c, inspection: inspectionId(c.structureId), rec)

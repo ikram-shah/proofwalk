@@ -68,6 +68,21 @@ targets:
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
+  ElementCallUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: ElementCallUITests
+    dependencies:
+      - target: ElementCall
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.proofwalk.app.uitests
+        TEST_TARGET_NAME: ElementCall
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Automatic
 schemes:
   ElementCall:
-    build: { targets: { ElementCall: all } }
+    build: { targets: { ElementCall: all, ElementCallUITests: [test] } }
+    test: { targets: [ElementCallUITests] }

@@ -38,4 +38,23 @@ final class FieldTests: XCTestCase {
         XCTAssertEqual(engine.caller.cards.text(again), engine.caller.cards.text(card))
         XCTAssertTrue(try XCTUnwrap(s.bridge("33-0201")).record["B.C.08"]!.isEmpty)
     }
+
+    /// The live pull of orgs/{org} replaces district data but keeps the phone's own calls; an empty pull changes nothing.
+    func testMergeDistrictKeepsLocalCalls() throws {
+        let text = try String(contentsOf: FieldTests.root.appendingPathComponent("web/app/public/seed.json"), encoding: .utf8)
+        var s = try FieldState.fromSeed(text)
+        s.add(CallRec(id: "c1", structureId: "33-0142", elementId: "12", pack: "bridge", note: "n", attachments: [], defect: nil, cs: 1, q: nil, unit: "sf",
+                      location: nil, label: "READY", missing: [], source: "RULES", modelId: "code", latencyMs: 0, edited: false, rev: 0, createdAt: "2026-11-23T00:00:00.000Z",
+                      uploaded: false, recheck: nil, photoFile: nil))
+        let seed = try JSON.parse(text)
+        let docs = (seed["docs"]?.obj ?? []).filter { !$0.0.contains("/history/") || $0.0.contains("33-0142") }
+        let fresh = FieldState.fromDocs(orgId: "district-4", docs: docs)
+        s.mergeDistrict(fresh)
+        XCTAssertEqual(s.calls.count, 1)
+        XCTAssertEqual(s.route.count, 4)
+        XCTAssertTrue(s.history.allSatisfy { $0.structureId == "33-0142" })
+        let before = s.history.count
+        s.mergeDistrict(FieldState())
+        XCTAssertEqual(s.history.count, before)
+    }
 }

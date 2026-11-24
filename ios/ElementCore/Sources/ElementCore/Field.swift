@@ -50,8 +50,13 @@ public struct FieldState: Codable {
     /// Build state from the shared seed.json (same file as web and the emulator).
     public static func fromSeed(_ text: String) throws -> FieldState {
         let seed = try JSON.parse(text)
-        var s = FieldState(); s.orgId = seed["orgId"]?.str ?? "district-4"
-        for (path, o) in seed["docs"]!.obj! {
+        return fromDocs(orgId: seed["orgId"]?.str ?? "district-4", docs: seed["docs"]?.obj ?? [])
+    }
+
+    /// Build state from Firestore-shaped docs (full path → data). Used for seed.json and for the live pull of orgs/{org}.
+    public static func fromDocs(orgId: String, docs: [(String, JSON)]) -> FieldState {
+        var s = FieldState(); s.orgId = orgId
+        for (path, o) in docs {
             let p = path.components(separatedBy: "/")
             if p.count == 4 && p[2] == "bridges" {
                 s.bridges.append(BridgeRec(id: p[3], name: o["name"]!.str!, owner: o["owner"]?.str ?? "", status: o["status"]?.str ?? "", pack: o["pack"]?.str ?? "bridge",
@@ -67,6 +72,13 @@ public struct FieldState: Codable {
         }
         s.bridges.sort { $0.routeOrder < $1.routeOrder }
         return s
+    }
+
+    /// Replace district data (bridges, history, overrides) with a fresher copy, keeping this phone's calls and cached cards.
+    /// An empty pull (no access, empty org) changes nothing.
+    public mutating func mergeDistrict(_ fresh: FieldState) {
+        guard !fresh.route.isEmpty else { return }
+        bridges = fresh.bridges; history = fresh.history; overrides = fresh.overrides; orgId = fresh.orgId
     }
 
     public var route: [BridgeRec] { bridges.filter { $0.status == "today" } }

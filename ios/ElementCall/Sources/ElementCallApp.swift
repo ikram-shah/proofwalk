@@ -20,6 +20,7 @@ struct ElementCallApp: App {
                     guard let fb = model.firebase else { return }
                     do {
                         try await FirebaseLive.signInAndJoin(org: model.state.orgId)
+                        await model.pullDistrict()
                         let defaults = Dictionary((model.spec.rcDefaults.obj ?? []).map { ($0.0, $0.1.str ?? $0.1.description) }, uniquingKeysWith: { a, _ in a })
                         let rc = await FirebaseLive.remoteConfig(defaults: defaults)
                         fb.routineModel = rc.routine; fb.reviewModel = rc.review; fb.maxOutputTokens = rc.maxOut

@@ -63,6 +63,7 @@ struct TodayView: View {
             Section {
                 NavigationLink("Synced and re-checked", value: "synced")
                 Text(m.providerLabel).font(.footnote).foregroundStyle(.secondary).onLongPressGesture { showEval = true }
+                Text("District data: \(m.districtSource)").font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("districtSource")
                 if let msg = m.message { Text(msg).font(.footnote).foregroundStyle(.orange) }
             }
         }
@@ -104,7 +105,7 @@ struct ElementRow: View {
         let call = m.state.latestCalls(sid).first { $0.elementId == e.id }
         VStack(alignment: .leading, spacing: 4) {
             Text("\(e.id) · \(card?.element.name ?? "")").font(.headline)
-            if let l = card?.last { Text("Last \(l.year): \(p?.levelName(l.cs) ?? "CS\(l.cs)") \(fmt(l.qty)) \(card?.element.unit ?? "")").font(.subheadline).foregroundStyle(.secondary) }
+            if let l = card?.last { Text("Last \(String(l.year)): \(p?.levelName(l.cs) ?? "CS\(l.cs)") \(fmt(l.qty)) \(card?.element.unit ?? "")").font(.subheadline).foregroundStyle(.secondary) }
             if let c = call, let cs = c.cs { Pill(text: "Called: \(p?.levelName(cs) ?? "CS\(cs)") \(c.q.map { fmt($0) } ?? "") \(c.unit)", tone: .ok) }
         }.padding(.vertical, 6)
     }
@@ -140,7 +141,7 @@ struct ElementView: View {
                     HStack { NetPills(); Spacer(); ModelLabel(run: modelRun, running: running) }
                     VStack(alignment: .leading, spacing: 2) {
                         Text("\(card.element.id) · \(card.element.name)").font(.title3.bold())
-                        if let l = card.last { Text("Last \(l.year): \(pack.levelName(l.cs)) \(fmt(l.qty)) \(card.element.unit). \(l.note)").font(.subheadline).foregroundStyle(.secondary) }
+                        if let l = card.last { Text("Last \(String(l.year)): \(pack.levelName(l.cs)) \(fmt(l.qty)) \(card.element.unit). \(l.note)").font(.subheadline).foregroundStyle(.secondary) }
                     }
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Your note (type, or tap the mic on the keyboard)").font(.caption).foregroundStyle(.secondary)
@@ -273,7 +274,7 @@ struct SyncedView: View {
                         ForEach(calls) { c in
                             let o = m.outcome(c)
                             VStack(alignment: .leading, spacing: 4) {
-                                HStack { Text("\(c.elementId) · \(c.cs.map { "CS\($0)" } ?? "-") \(c.q.map { fmt($0) } ?? "") \(c.unit)").font(.headline); Spacer()
+                                HStack { Text("\(c.elementId) · \(c.cs.map { "CS\($0)" } ?? "-")\(c.q.map { " \(fmt($0)) \(c.unit)" } ?? "")").font(.headline); Spacer()
                                     Pill(text: o == "AGREE" ? "Agrees" : o == "DISAGREE" ? "Disagrees" : o == "UNSURE" ? "Unsure" : "Waiting", tone: o == "AGREE" ? .ok : o == "PENDING" ? .plain : o == "UNSURE" ? .warn : .bad) }
                                 if let r = c.recheck { Text(r.reason).font(.footnote).foregroundStyle(.secondary); Text("Re-check by \(r.source == "MOCK" ? "MOCK" : r.modelId)").font(.caption2).foregroundStyle(.secondary) }
                                 Text(c.uploaded ? "Uploaded" : "On the phone, queued").font(.caption2).foregroundStyle(.secondary)

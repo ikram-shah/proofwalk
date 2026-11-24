@@ -33,11 +33,42 @@ enum FirebaseLive {
         let user: User
         if let current = Auth.auth().currentUser { user = current } else { user = try await Auth.auth().signInAnonymously().user }
         let member = Firestore.firestore().document("orgs/\(org)/members/\(user.uid)")
-        // The rules let only members read member docs, so "permission denied" here means "not joined yet". Other errors still throw.
-        var joined = false
-        do { joined = try await member.getDocument().exists }
-        catch let e as NSError where e.domain == FirestoreErrorDomain && e.code == FirestoreErrorCode.Code.permissionDenied.rawValue { joined = false }
+        // Rules let only members read member docs, so a new user's read of its own doc is denied: that means "not joined yet".
+        let joined: Bool
+        do { joined = try await member.getDocument(source: .server).exists }
+        catch let e as NSError where e.domain == FirestoreErrorDomain && e.code == FirestoreErrorCode.permissionDenied.rawValue { joined = false }
         if !joined { try await member.setData(["role": "inspector", "joinedAt": Int(Date().timeIntervalSince1970 * 1000)]) }
+    }
+
+    /// Pull the district from Firestore: bridges, overrides and the route bridges' history (orgs/{org}/...).
+    /// Returns Firestore-shaped docs (path → data) for FieldState.fromDocs. Served from the offline cache when there is no signal.
+    static func pullDistrict(org: String) async throws -> [(String, JSON)] {
+        let db = Firestore.firestore()
+        var out: [(String, JSON)] = []
+        func add(_ snap: QuerySnapshot) { for d in snap.documents { if let j = json(d.data()) { out.append((d.reference.path, j)) } } }
+        let bridges = try await db.collection("orgs/\(org)/bridges").getDocuments()
+        add(bridges)
+        add(try await db.collection("orgs/\(org)/overrides").getDocuments())
+        for b in bridges.documents where (b.data()["status"] as? String) == "today" {
+            add(try await b.reference.collection("history").getDocuments())
+        }
+        return out
+    }
+
+    /// Firestore values to ElementCore JSON (timestamps become ISO strings).
+    static func json(_ data: [String: Any]) -> JSON? {
+        func clean(_ v: Any) -> Any {
+            switch v {
+            case let t as Timestamp: return ISO8601DateFormatter().string(from: t.dateValue())
+            case let d as Date: return ISO8601DateFormatter().string(from: d)
+            case let m as [String: Any]: return m.mapValues(clean)
+            case let a as [Any]: return a.map(clean)
+            case is NSNull, is String, is NSNumber: return v
+            default: return String(describing: v)
+            }
+        }
+        guard let bytes = try? JSONSerialization.data(withJSONObject: clean(data)), let text = String(data: bytes, encoding: .utf8) else { return nil }
+        return try? JSON.parse(text)
     }
 
     /// Remote Config carries model names, versions and flags only.
