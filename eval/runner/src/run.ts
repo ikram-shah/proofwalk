@@ -13,6 +13,7 @@ const system = opt("provider") ?? "code";
 const set = (opt("set") ?? "all") as "seed" | "all";
 const write = !args.includes("--no-write");
 
+const GAP_MS = Number(process.env.EVAL_CLOUD_GAP_MS ?? 4500);
 /** Cache cloud answers by sha256(promptVersion + model + prompt) so a rerun costs nothing without a change. */
 class Cached implements InferenceProvider {
   readonly name: InferenceProvider["name"];
@@ -20,7 +21,12 @@ class Cached implements InferenceProvider {
   async call(prompt: string, note: string, mode: InferenceMode): Promise<InferenceResult> {
     const f = path.join(this.dir, sha256(SPEC.promptVersion + "\n" + this.model + "\n" + prompt) + ".json");
     if (fs.existsSync(f)) return JSON.parse(fs.readFileSync(f, "utf8"));
-    const r = await this.inner.call(prompt, note, mode); fs.writeFileSync(f, JSON.stringify(r)); await new Promise((s) => setTimeout(s, 1200)); return r;
+    // The free tier allows about 15 requests a minute, so space calls and back off on 429 instead of falling back to rules.
+    for (let attempt = 0; ; attempt++) {
+      await new Promise((s) => setTimeout(s, GAP_MS));
+      try { const r = await this.inner.call(prompt, note, mode); fs.writeFileSync(f, JSON.stringify(r)); return r; }
+      catch (e) { if (attempt >= 4 || !/429/.test(String((e as Error).message))) throw e; await new Promise((s) => setTimeout(s, 15000 * 2 ** attempt)); }
+    }
   }
   cloud(p: any, k: any, i?: any) { return this.inner.cloud(p, k, i); }
 }
@@ -38,6 +44,8 @@ const notes = loadNotes(set);
 const vs = variants(notes);
 const card = (n: { pack: string; card: any }) => compileCard(n.pack, n.card);
 const A: ARow[] = []; const D: DRow[] = [];
+const errors = new Map<string, number>();
+const tally = (e?: string) => { if (e) errors.set(e.slice(0, 160), (errors.get(e.slice(0, 160)) ?? 0) + 1); };
 let model = system;
 
 if (system === "keyword") {
@@ -50,10 +58,13 @@ if (system === "keyword") {
 } else {
   const provider: InferenceProvider = system === "mock" ? new MockProvider() : await firebase((model = opt("model") ?? RC_DEFAULTS.model_routine));
   const mode: InferenceMode = system === "firebase" ? "ONLY_IN_CLOUD" : "PREFER_ON_DEVICE";
-  for (const n of notes) { const r = await runCall({ card: card(n), note: n.note, provider, mode }); A.push({ id: n.id, gold: n.cs, pred: r.result.cs, hard: n.hard, source: r.inference?.source, latencyMs: system === "firebase" ? r.inference?.latencyMs ?? null : null }); }
-  for (const v of vs) { const r = await runCall({ card: card(v), note: v.note, provider, mode }); D.push({ id: v.id, removed: v.removed, flagged: r.result.checklist.filter((c) => !c.present).map((c) => c.id) }); }
+  for (const n of notes) { const r = await runCall({ card: card(n), note: n.note, provider, mode }); tally(r.error); A.push({ id: n.id, gold: n.cs, pred: r.result.cs, hard: n.hard, source: r.inference?.source, latencyMs: system === "firebase" ? r.inference?.latencyMs ?? null : null }); }
+  for (const v of vs) { const r = await runCall({ card: card(v), note: v.note, provider, mode }); tally(r.error); D.push({ id: v.id, removed: v.removed, flagged: r.result.checklist.filter((c) => !c.present).map((c) => c.id) }); }
 }
 
 const out = { system, model, promptVersion: SPEC.promptVersion, rulePackVersion: SPEC.rulePackVersion, set, generatedAt: new Date().toISOString(), A: { metrics: metricsA(A), rows: A }, D: { metrics: metricsD(D), rows: D } };
 console.log(system, JSON.stringify({ A: out.A.metrics, D: out.D.metrics }));
+// A model call that failed falls back to the deterministic layer, so say how many did: a cloud score with fallbacks isn't a cloud score.
+for (const [e, k] of errors) console.warn(`model call failed ${k}x: ${e}`);
+if (errors.size && system === "firebase") { console.error("not writing results: some cloud calls failed"); process.exit(1); }
 if (write) { fs.mkdirSync(RESULTS, { recursive: true }); fs.writeFileSync(path.join(RESULTS, `${system}${system === "firebase" ? "-" + model : ""}.json`), JSON.stringify(out, null, 1) + "\n"); }

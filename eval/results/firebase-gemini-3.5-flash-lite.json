@@ -1,0 +1,1018 @@
+{
+ "system": "firebase",
+ "model": "gemini-3.5-flash-lite",
+ "promptVersion": "c1",
+ "rulePackVersion": "bridge.v1",
+ "set": "all",
+ "generatedAt": "2026-11-24T07:43:53.411Z",
+ "A": {
+  "metrics": {
+   "n": 61,
+   "severe": 27,
+   "recall34": 1,
+   "exact": 0.984,
+   "within1": 1,
+   "hardExact": 0.944,
+   "hardN": 18,
+   "overcall": 0.016,
+   "undercall": 0,
+   "medianLatencyMs": 690
+  },
+  "rows": [
+   {
+    "id": "A01",
+    "gold": 2,
+    "pred": 2,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 1030
+   },
+   {
+    "id": "A02",
+    "gold": 2,
+    "pred": 2,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 612
+   },
+   {
+    "id": "A03",
+    "gold": 3,
+    "pred": 3,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 693
+   },
+   {
+    "id": "A04",
+    "gold": 2,
+    "pred": 2,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 987
+   },
+   {
+    "id": "A05",
+    "gold": 3,
+    "pred": 3,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 575
+   },
+   {
+    "id": "A06",
+    "gold": 1,
+    "pred": 2,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 577
+   },
+   {
+    "id": "A07",
+    "gold": 2,
+    "pred": 2,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 696
+   },
+   {
+    "id": "A08",
+    "gold": 3,
+    "pred": 3,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 622
+   },
+   {
+    "id": "A09",
+    "gold": 2,
+    "pred": 2,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 660
+   },
+   {
+    "id": "A10",
+    "gold": 3,
+    "pred": 3,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 619
+   },
+   {
+    "id": "A11",
+    "gold": 3,
+    "pred": 3,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 713
+   },
+   {
+    "id": "A12",
+    "gold": 2,
+    "pred": 2,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 591
+   },
+   {
+    "id": "A13",
+    "gold": 2,
+    "pred": 2,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 727
+   },
+   {
+    "id": "A14",
+    "gold": 2,
+    "pred": 2,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 739
+   },
+   {
+    "id": "A15",
+    "gold": 3,
+    "pred": 3,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 566
+   },
+   {
+    "id": "A16",
+    "gold": 2,
+    "pred": 2,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 834
+   },
+   {
+    "id": "A17",
+    "gold": 3,
+    "pred": 3,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 1403
+   },
+   {
+    "id": "A18",
+    "gold": 2,
+    "pred": 2,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 1963
+   },
+   {
+    "id": "A19",
+    "gold": 1,
+    "pred": 1,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 1518
+   },
+   {
+    "id": "A20",
+    "gold": 4,
+    "pred": 4,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 1231
+   },
+   {
+    "id": "A21",
+    "gold": 2,
+    "pred": 2,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 560
+   },
+   {
+    "id": "A22",
+    "gold": 3,
+    "pred": 3,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 2437
+   },
+   {
+    "id": "A23",
+    "gold": 2,
+    "pred": 2,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 695
+   },
+   {
+    "id": "A24",
+    "gold": 3,
+    "pred": 3,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 805
+   },
+   {
+    "id": "B01",
+    "gold": 3,
+    "pred": 3,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 614
+   },
+   {
+    "id": "B02",
+    "gold": 2,
+    "pred": 2,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 643
+   },
+   {
+    "id": "B03",
+    "gold": 3,
+    "pred": 3,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 567
+   },
+   {
+    "id": "B04",
+    "gold": 2,
+    "pred": 2,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 649
+   },
+   {
+    "id": "B05",
+    "gold": 2,
+    "pred": 2,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 818
+   },
+   {
+    "id": "B06",
+    "gold": 4,
+    "pred": 4,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 731
+   },
+   {
+    "id": "B07",
+    "gold": 3,
+    "pred": 3,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 547
+   },
+   {
+    "id": "B08",
+    "gold": 2,
+    "pred": 2,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 806
+   },
+   {
+    "id": "B09",
+    "gold": 3,
+    "pred": 3,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 492
+   },
+   {
+    "id": "B10",
+    "gold": 2,
+    "pred": 2,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 707
+   },
+   {
+    "id": "C01",
+    "gold": 2,
+    "pred": 2,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 608
+   },
+   {
+    "id": "C02",
+    "gold": 3,
+    "pred": 3,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 690
+   },
+   {
+    "id": "C03",
+    "gold": 3,
+    "pred": 3,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 675
+   },
+   {
+    "id": "C04",
+    "gold": 2,
+    "pred": 2,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 562
+   },
+   {
+    "id": "C05",
+    "gold": 2,
+    "pred": 2,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 681
+   },
+   {
+    "id": "C06",
+    "gold": 2,
+    "pred": 2,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 838
+   },
+   {
+    "id": "C07",
+    "gold": 3,
+    "pred": 3,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 587
+   },
+   {
+    "id": "C08",
+    "gold": 2,
+    "pred": 2,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 730
+   },
+   {
+    "id": "C09",
+    "gold": 3,
+    "pred": 3,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 587
+   },
+   {
+    "id": "C10",
+    "gold": 3,
+    "pred": 3,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 639
+   },
+   {
+    "id": "D01",
+    "gold": 2,
+    "pred": 2,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 644
+   },
+   {
+    "id": "D02",
+    "gold": 3,
+    "pred": 3,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 697
+   },
+   {
+    "id": "D03",
+    "gold": 4,
+    "pred": 4,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 1072
+   },
+   {
+    "id": "D04",
+    "gold": 2,
+    "pred": 2,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 642
+   },
+   {
+    "id": "D05",
+    "gold": 2,
+    "pred": 2,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 1328
+   },
+   {
+    "id": "E01",
+    "gold": 2,
+    "pred": 2,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 842
+   },
+   {
+    "id": "E02",
+    "gold": 3,
+    "pred": 3,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 816
+   },
+   {
+    "id": "E03",
+    "gold": 3,
+    "pred": 3,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 704
+   },
+   {
+    "id": "E04",
+    "gold": 2,
+    "pred": 2,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 596
+   },
+   {
+    "id": "E05",
+    "gold": 1,
+    "pred": 1,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 613
+   },
+   {
+    "id": "E06",
+    "gold": 3,
+    "pred": 3,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 634
+   },
+   {
+    "id": "F01",
+    "gold": 2,
+    "pred": 2,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 592
+   },
+   {
+    "id": "F02",
+    "gold": 3,
+    "pred": 3,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 1323
+   },
+   {
+    "id": "F03",
+    "gold": 3,
+    "pred": 3,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 534
+   },
+   {
+    "id": "F04",
+    "gold": 2,
+    "pred": 2,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 579
+   },
+   {
+    "id": "F05",
+    "gold": 1,
+    "pred": 1,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 762
+   },
+   {
+    "id": "G01",
+    "gold": 2,
+    "pred": 2,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 820
+   }
+  ]
+ },
+ "D": {
+  "metrics": {
+   "n": 70,
+   "missingRecall": 0.986,
+   "flagsPerNote": 1.114
+  },
+  "rows": [
+   {
+    "id": "A01-D1",
+    "removed": 4,
+    "flagged": [
+     4
+    ]
+   },
+   {
+    "id": "A01-D2",
+    "removed": 2,
+    "flagged": [
+     2
+    ]
+   },
+   {
+    "id": "A01-D3",
+    "removed": 3,
+    "flagged": [
+     3
+    ]
+   },
+   {
+    "id": "A02-D1",
+    "removed": 4,
+    "flagged": [
+     4
+    ]
+   },
+   {
+    "id": "A02-D2",
+    "removed": 3,
+    "flagged": [
+     3
+    ]
+   },
+   {
+    "id": "A03-D1",
+    "removed": 4,
+    "flagged": [
+     4
+    ]
+   },
+   {
+    "id": "A03-D2",
+    "removed": 2,
+    "flagged": [
+     2
+    ]
+   },
+   {
+    "id": "A03-D3",
+    "removed": 6,
+    "flagged": [
+     6
+    ]
+   },
+   {
+    "id": "A04-D1",
+    "removed": 4,
+    "flagged": [
+     4
+    ]
+   },
+   {
+    "id": "A05-D1",
+    "removed": 4,
+    "flagged": [
+     4
+    ]
+   },
+   {
+    "id": "A06-D1",
+    "removed": 4,
+    "flagged": []
+   },
+   {
+    "id": "A07-D1",
+    "removed": 4,
+    "flagged": [
+     4
+    ]
+   },
+   {
+    "id": "A08-D1",
+    "removed": 2,
+    "flagged": [
+     2
+    ]
+   },
+   {
+    "id": "A09-D1",
+    "removed": 2,
+    "flagged": [
+     2
+    ]
+   },
+   {
+    "id": "A10-D1",
+    "removed": 7,
+    "flagged": [
+     7
+    ]
+   },
+   {
+    "id": "A10-D2",
+    "removed": 6,
+    "flagged": [
+     6
+    ]
+   },
+   {
+    "id": "A12-D1",
+    "removed": 2,
+    "flagged": [
+     2
+    ]
+   },
+   {
+    "id": "A12-D2",
+    "removed": 3,
+    "flagged": [
+     3
+    ]
+   },
+   {
+    "id": "A14-D1",
+    "removed": 2,
+    "flagged": [
+     2
+    ]
+   },
+   {
+    "id": "A14-D2",
+    "removed": 3,
+    "flagged": [
+     3
+    ]
+   },
+   {
+    "id": "A15-D1",
+    "removed": 6,
+    "flagged": [
+     6
+    ]
+   },
+   {
+    "id": "A16-D1",
+    "removed": 2,
+    "flagged": [
+     2
+    ]
+   },
+   {
+    "id": "A16-D2",
+    "removed": 3,
+    "flagged": [
+     3
+    ]
+   },
+   {
+    "id": "A17-D1",
+    "removed": 6,
+    "flagged": [
+     6
+    ]
+   },
+   {
+    "id": "A17-D2",
+    "removed": 3,
+    "flagged": [
+     3
+    ]
+   },
+   {
+    "id": "A18-D1",
+    "removed": 3,
+    "flagged": [
+     3
+    ]
+   },
+   {
+    "id": "A20-D1",
+    "removed": 8,
+    "flagged": [
+     8
+    ]
+   },
+   {
+    "id": "A21-D1",
+    "removed": 4,
+    "flagged": [
+     4
+    ]
+   },
+   {
+    "id": "A21-D2",
+    "removed": 2,
+    "flagged": [
+     2
+    ]
+   },
+   {
+    "id": "A22-D1",
+    "removed": 7,
+    "flagged": [
+     7
+    ]
+   },
+   {
+    "id": "A23-D1",
+    "removed": 3,
+    "flagged": [
+     3
+    ]
+   },
+   {
+    "id": "A24-D1",
+    "removed": 4,
+    "flagged": [
+     4
+    ]
+   },
+   {
+    "id": "B01-D1",
+    "removed": 5,
+    "flagged": [
+     5
+    ]
+   },
+   {
+    "id": "B01-D2",
+    "removed": 6,
+    "flagged": [
+     6
+    ]
+   },
+   {
+    "id": "B01-D3",
+    "removed": 3,
+    "flagged": [
+     3
+    ]
+   },
+   {
+    "id": "B02-D1",
+    "removed": 3,
+    "flagged": [
+     3
+    ]
+   },
+   {
+    "id": "B03-D1",
+    "removed": 5,
+    "flagged": [
+     5
+    ]
+   },
+   {
+    "id": "B04-D1",
+    "removed": 3,
+    "flagged": [
+     3
+    ]
+   },
+   {
+    "id": "B05-D1",
+    "removed": 3,
+    "flagged": [
+     3,
+     5,
+     6
+    ]
+   },
+   {
+    "id": "B06-D1",
+    "removed": 8,
+    "flagged": [
+     8
+    ]
+   },
+   {
+    "id": "B06-D2",
+    "removed": 6,
+    "flagged": [
+     6
+    ]
+   },
+   {
+    "id": "B07-D1",
+    "removed": 6,
+    "flagged": [
+     6
+    ]
+   },
+   {
+    "id": "B07-D2",
+    "removed": 3,
+    "flagged": [
+     3,
+     6
+    ]
+   },
+   {
+    "id": "B08-D1",
+    "removed": 6,
+    "flagged": [
+     6
+    ]
+   },
+   {
+    "id": "B09-D1",
+    "removed": 3,
+    "flagged": [
+     3,
+     5,
+     6
+    ]
+   },
+   {
+    "id": "B10-D1",
+    "removed": 3,
+    "flagged": [
+     3
+    ]
+   },
+   {
+    "id": "C01-D1",
+    "removed": 4,
+    "flagged": [
+     4
+    ]
+   },
+   {
+    "id": "C01-D2",
+    "removed": 3,
+    "flagged": [
+     3
+    ]
+   },
+   {
+    "id": "C02-D1",
+    "removed": 4,
+    "flagged": [
+     4
+    ]
+   },
+   {
+    "id": "C03-D1",
+    "removed": 7,
+    "flagged": [
+     7
+    ]
+   },
+   {
+    "id": "C04-D1",
+    "removed": 3,
+    "flagged": [
+     3
+    ]
+   },
+   {
+    "id": "C05-D1",
+    "removed": 3,
+    "flagged": [
+     3
+    ]
+   },
+   {
+    "id": "C07-D1",
+    "removed": 6,
+    "flagged": [
+     5,
+     6
+    ]
+   },
+   {
+    "id": "C08-D1",
+    "removed": 4,
+    "flagged": [
+     4
+    ]
+   },
+   {
+    "id": "C09-D1",
+    "removed": 4,
+    "flagged": [
+     2,
+     4
+    ]
+   },
+   {
+    "id": "C10-D1",
+    "removed": 3,
+    "flagged": [
+     3
+    ]
+   },
+   {
+    "id": "D01-D1",
+    "removed": 3,
+    "flagged": [
+     3
+    ]
+   },
+   {
+    "id": "D01-D2",
+    "removed": 2,
+    "flagged": [
+     2
+    ]
+   },
+   {
+    "id": "D02-D1",
+    "removed": 6,
+    "flagged": [
+     6
+    ]
+   },
+   {
+    "id": "D03-D1",
+    "removed": 6,
+    "flagged": [
+     6
+    ]
+   },
+   {
+    "id": "D04-D1",
+    "removed": 3,
+    "flagged": [
+     3
+    ]
+   },
+   {
+    "id": "D05-D1",
+    "removed": 3,
+    "flagged": [
+     2,
+     3
+    ]
+   },
+   {
+    "id": "E01-D1",
+    "removed": 6,
+    "flagged": [
+     6
+    ]
+   },
+   {
+    "id": "E02-D1",
+    "removed": 6,
+    "flagged": [
+     6
+    ]
+   },
+   {
+    "id": "E03-D1",
+    "removed": 6,
+    "flagged": [
+     6
+    ]
+   },
+   {
+    "id": "E04-D1",
+    "removed": 6,
+    "flagged": [
+     6
+    ]
+   },
+   {
+    "id": "E06-D1",
+    "removed": 5,
+    "flagged": [
+     5
+    ]
+   },
+   {
+    "id": "F01-D1",
+    "removed": 4,
+    "flagged": [
+     4,
+     6
+    ]
+   },
+   {
+    "id": "F02-D1",
+    "removed": 4,
+    "flagged": [
+     4
+    ]
+   },
+   {
+    "id": "F03-D1",
+    "removed": 7,
+    "flagged": [
+     7
+    ]
+   }
+  ]
+ }
+}

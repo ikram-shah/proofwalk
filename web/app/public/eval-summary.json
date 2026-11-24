@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-23T06:00:40.555Z",
+ "generatedAt": "2026-11-24T07:43:59.008Z",
  "notes": "61 hand-written seed notes (the ~1,500 generated set is a HUMAN_TODO cloud run)",
  "rows": [
   {
@@ -37,14 +37,14 @@
   },
   {
    "system": "Cloud + card (Gemini)",
-   "n": 0,
-   "recall34": null,
-   "exact": null,
-   "within1": null,
-   "hardExact": null,
-   "missingRecall": null,
-   "medianLatencyMs": null,
-   "note": "Not run: needs a Firebase project key (HUMAN_TODO E-H5)."
+   "n": 61,
+   "recall34": 1,
+   "exact": 0.984,
+   "within1": 1,
+   "hardExact": 0.944,
+   "missingRecall": 0.986,
+   "medianLatencyMs": 690,
+   "note": "Cloud model gemini-3.5-flash-lite, same prompt and guard."
   }
  ],
  "evalC": [
