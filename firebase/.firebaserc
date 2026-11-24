@@ -1,1 +1,7 @@
-{ "projects": { "default": "demo-elementcall" } }
+{
+  "projects": {
+    "default": "proofwalk"
+  },
+  "targets": {},
+  "etags": {}
+}
