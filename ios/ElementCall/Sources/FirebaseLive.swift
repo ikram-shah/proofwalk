@@ -109,6 +109,8 @@ final class FirestoreMirror {
     private let db = Firestore.firestore(); let org: String
     init(org: String) { self.org = org }
     private func doc(_ p: String) -> DocumentReference { db.document("orgs/\(org)/\(p)") }
+    /// The signed-in (anonymous) uid. In the public demo org, Firestore rules let only this uid change the inspection it created.
+    private var me: String { Auth.auth().currentUser?.uid ?? "" }
 
     func card(_ sid: String, _ eid: String, json: String, by: String) {
         guard let obj = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any] else { return }
@@ -119,7 +121,7 @@ final class FirestoreMirror {
                                 "source": c.source, "modelId": c.modelId, "latencyMs": c.latencyMs, "edited": c.edited, "rev": c.rev, "createdAt": c.createdAt,
                                 "photo": c.attachments.contains("photo"), "attachments": c.attachments]
         d["defect"] = c.defect ?? NSNull(); d["cs"] = c.cs ?? 0; d["q"] = c.q ?? NSNull(); d["location"] = c.location ?? NSNull()
-        try await doc("inspections/\(inspection)").setData(["structureId": c.structureId, "syncedAt": Date()], merge: true)
+        try await doc("inspections/\(inspection)").setData(["structureId": c.structureId, "by": me, "syncedAt": Date()], merge: true)
         try await doc("inspections/\(inspection)/calls/\(c.id)").setData(d)
     }
     /// Spark-plan friendly: a downscaled JPEG (under 900 KB) in a Firestore doc, no Cloud Storage bucket needed.
@@ -134,7 +136,7 @@ final class FirestoreMirror {
     /// The finished visit and its report on the inspection doc (same shape as web/app/src/store.ts Visit), which the district view reads and the manager signs off.
     func visit(inspection: String, sid: String, doneAt: String, report: VisitReport, source: String, modelId: String) async throws {
         let obj = (try? JSONSerialization.jsonObject(with: Data(report.stored.utf8))) ?? [:]
-        try await doc("inspections/\(inspection)").setData(["structureId": sid, "doneAt": doneAt, "report": obj, "reportBy": ["source": source, "modelId": modelId, "at": nowIso()], "syncedAt": Date()], merge: true)
+        try await doc("inspections/\(inspection)").setData(["structureId": sid, "by": me, "doneAt": doneAt, "report": obj, "reportBy": ["source": source, "modelId": modelId, "at": nowIso()], "syncedAt": Date()], merge: true)
     }
     func record(_ sid: String, _ record: [String: String]) async throws { try await doc("bridges/\(sid)").updateData(["record": record]) }
 }

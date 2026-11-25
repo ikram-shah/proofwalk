@@ -1,5 +1,9 @@
 rules_version = '2';
 // ProofWalk Firestore rules. Default deny. Anonymous Auth for the demo.
+// An open org (open == true) is the public demo district: anyone signed in may join and read it, but no client may
+// change the district itself (bridges, history, cards, overrides, certifications). A visitor's own visits are
+// sandboxed: an inspection carries by == the writer's uid, and only that uid may change it or add calls under it.
+// Orgs that are not open keep the role rules below; their members are added by an admin, never by a client.
 // Data model: orgs/{org}/bridges/{structureId}/{history,cards}, orgs/{org}/inspections/{id}/calls/{id}/rechecks/{id},
 // orgs/{org}/certifications/{id}, orgs/{org}/overrides/{id}, orgs/{org}/members/{uid}.
 service cloud.firestore {
@@ -10,6 +14,13 @@ service cloud.firestore {
     function isMember(orgId) { return signedIn() && exists(memberPath(orgId)); }
     function isManager(orgId) { return isMember(orgId) && get(memberPath(orgId)).data.role == 'manager'; }
     function orgOpen(orgId) { return get(orgPath(orgId)).data.open == true; }
+    function managed(orgId) { return !orgOpen(orgId); }
+    function inspectionPath(orgId, iId) { return /databases/$(database)/documents/orgs/$(orgId)/inspections/$(iId); }
+    // In the public demo, only the visitor who created an inspection may write under it.
+    function ownsInspection(orgId, iId) { return get(inspectionPath(orgId, iId)).data.get('by', null) == request.auth.uid; }
+    function writesUnder(orgId, iId) { return isMember(orgId) && (managed(orgId) || ownsInspection(orgId, iId)); }
+    // A spoken or typed note for one part: a string of at most 4000 characters (the prompt budget caps it lower).
+    function noteOk() { return !('note' in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() <= 4000); }
 
     match /orgs/{orgId} {
       allow get: if isMember(orgId) || (signedIn() && resource.data.open == true);
@@ -31,36 +42,42 @@ service cloud.firestore {
       match /bridges/{sId} {
         allow read: if isMember(orgId);
         // Inspectors may fill SNBI record items; only managers change the bridge itself.
-        allow update: if isManager(orgId) || (isMember(orgId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['record']));
-        allow create, delete: if isManager(orgId);
+        allow update: if managed(orgId) && (isManager(orgId) || (isMember(orgId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['record'])));
+        allow create, delete: if managed(orgId) && isManager(orgId);
         // Past cycles come from the inventory (seed / admin import). Never written by clients.
         match /history/{hId} { allow read: if isMember(orgId); allow write: if false; }
         // Night-before cards: compiled on the phone (code, or cloud compile) and cached for offline use.
         match /cards/{elementId} {
           allow read: if isMember(orgId);
-          allow write: if isMember(orgId) && request.resource.data.card is map && request.resource.data.compiledBy in ['code', 'cloud'];
+          allow write: if managed(orgId) && isMember(orgId) && request.resource.data.card is map && request.resource.data.compiledBy in ['code', 'cloud'];
         }
       }
 
       match /inspections/{iId} {
-        allow read, create, update: if isMember(orgId);
+        allow read: if isMember(orgId);
+        // Public demo: you create your own visit (by == you, known fields only) and only you change it.
+        allow create: if isMember(orgId) && (managed(orgId) || (request.resource.data.by == request.auth.uid
+          && request.resource.data.keys().hasOnly(['structureId', 'by', 'syncedAt', 'doneAt', 'report', 'reportBy'])));
+        allow update: if isMember(orgId) && (managed(orgId) || (resource.data.get('by', null) == request.auth.uid
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.keys().hasOnly(['structureId', 'by', 'syncedAt', 'doneAt', 'report', 'reportBy'])));
         allow delete: if false;
         match /calls/{cId} {
           allow read: if isMember(orgId);
           // rev starts at 0 and must increase by exactly 1 on every update (a re-check of an older rev is stale).
-          allow create: if isMember(orgId) && request.resource.data.rev == 0 && request.resource.data.cs is int;
-          allow update: if isMember(orgId) && request.resource.data.rev == resource.data.rev + 1;
+          allow create: if writesUnder(orgId, iId) && request.resource.data.rev == 0 && request.resource.data.cs is int && noteOk();
+          allow update: if writesUnder(orgId, iId) && request.resource.data.rev == resource.data.rev + 1 && noteOk();
           allow delete: if false;
           // Photo thumbnail (downscaled JPEG, base64) so the reviewer sees it without a Storage bucket. Write once.
           match /photo/{pId} {
             allow read: if isMember(orgId);
-            allow create: if isMember(orgId) && request.resource.data.jpegBase64 is string && request.resource.data.jpegBase64.size() < 1000000;
+            allow create: if writesUnder(orgId, iId) && request.resource.data.jpegBase64 is string && request.resource.data.jpegBase64.size() < 1000000;
             allow update, delete: if false;
           }
           // Cloud re-check results: append-only, tied to the call rev they read.
           match /rechecks/{rId} {
             allow read: if isMember(orgId);
-            allow create: if isMember(orgId) && request.resource.data.baseRev is int
+            allow create: if writesUnder(orgId, iId) && request.resource.data.baseRev is int
               && request.resource.data.v in ['AGREE', 'DISAGREE', 'UNSURE'];
             allow update, delete: if false;
           }
@@ -70,14 +87,14 @@ service cloud.firestore {
       // A person certifies; the cloud never does. Append-only, signed by the manager who certified.
       match /certifications/{certId} {
         allow read: if isMember(orgId);
-        allow create: if isManager(orgId) && request.resource.data.by == request.auth.uid;
+        allow create: if managed(orgId) && isManager(orgId) && request.resource.data.by == request.auth.uid;
         allow update, delete: if false;
       }
 
       // State or district overrides merged into cards.
       match /overrides/{oId} {
         allow read: if isMember(orgId);
-        allow write: if isManager(orgId);
+        allow write: if managed(orgId) && isManager(orgId);
       }
     }
   }

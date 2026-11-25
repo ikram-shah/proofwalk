@@ -219,11 +219,11 @@ type Phase = "talk" | "ask" | "rated";
 
 const MEAS: [string, string][] = [["width", "wide"], ["thickness", "left"], ["depth", "deep"], ["diameter", "across"]];
 /** What the phone read from the note, as chips, and where the reading ran ("On this phone · 1.2 s"). No model names. */
-function Read({ nm, r, by, need }: { nm: string; r: CallResult; by: { source: string; latencyMs: number } | null; need?: string }) {
+function Read({ nm, r, by, need }: { nm: string; r: CallResult; by: { source: string; latencyMs: number; modelId?: string } | null; need?: string }) {
   const chips = [nm, r.defectName?.replace(/\s*\(.*\)$/, ""), r.q !== null ? `${r.q} ${r.unit}` : null,
     ...MEAS.map(([k, w]) => { const v = maxOf(r.measurements ?? [], k); return v === null ? null : `${v} in ${w}`; }), r.location].filter((x): x is string => !!x);
   const t = by ? `${(by.latencyMs / 1000).toFixed(1)} s` : "";
-  const where = !by || by.source === "RULES" ? "Worked out in code" : by.source === "ON_DEVICE" ? `On this phone · ${t}` : by.source === "IN_CLOUD" ? `In the cloud · ${t}` : by.source === "FIXTURE" ? `Recorded answer · ${t}` : "Demo answer, no model";
+  const where = !by || by.source === "RULES" ? "Worked out in code" : by.source === "ON_DEVICE" ? `On this phone · ${t}` : by.source === "IN_CLOUD" ? `In the cloud · ${t}` : by.source === "FIXTURE" ? `${by.modelId?.includes("IN_CLOUD") ? "Saved cloud answer" : "Saved answer"} · ${t}` : "Demo answer, no model";
   return <div className="read" data-testid="read">
     <div className="rch">{chips.map((c) => <span key={c}>{c}</span>)}{need && <span className="need">{need.toLowerCase()}</span>}</div>
     <div className="rby" data-testid="read-by"><Icon n={by?.source === "IN_CLOUD" ? "cloud" : "phone"} />{where}</div>
@@ -274,7 +274,7 @@ function PartScreen({ sid, eid, back }: { sid: string; eid: string; back: () => 
     <div className="cnt" data-testid="part">
       <div className="prev">{last ? <>Last time, {last.year}: <b className={"cw k" + last.cs}>{condWord(last.cs, b.pack)}</b>. {last.note}</> : "No past inspection on record for this part."}</div>
       {phase !== "rated" ? <>
-        <textarea ref={txRef} className="txin" aria-label="What you see" data-testid="note" value={note + (talk.interim ? (note ? " " : "") + talk.interim : "")}
+        <textarea ref={txRef} className="txin" aria-label="What you see" data-testid="note" maxLength={2000} value={note + (talk.interim ? (note ? " " : "") + talk.interim : "")}
           onChange={(e) => { talk.stop(); setNote(e.target.value); }} placeholder={talk.on ? "Listening. Say what you see." : "Say or type what you see."} />
         {phase === "ask" && rated && <Read nm={nm} r={rated.r} by={rated} need={firstMissing?.label} />}
         {!note && demo.map((d) => <button key={d} className="demo" onClick={() => { talk.stop(); setNote(d); }}>Use the demo note: “{d}”</button>)}

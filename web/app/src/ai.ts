@@ -1,5 +1,5 @@
 // Provider selection: Firebase AI Logic when a real config is present, else Fixture, else Mock. Always labelled.
-import { MockProvider, FixtureProvider, RC_DEFAULTS, SPEC, type InferenceProvider, type FixtureRecord, type InferenceMode, type MaskedText, type CloudKind, type ImagePart } from "@elementcall/core";
+import { MockProvider, FixtureProvider, GuardedProvider, CallBudget, TRY_PAGE_BUDGET, RC_DEFAULTS, SPEC, type InferenceProvider, type FixtureRecord, type InferenceMode, type MaskedText, type CloudKind, type ImagePart } from "@elementcall/core";
 
 const env = import.meta.env;
 export const LIVE = Boolean(env.VITE_FB_API_KEY && env.VITE_FB_PROJECT_ID && env.VITE_FB_APP_ID);
@@ -14,6 +14,26 @@ class OfflineProvider implements InferenceProvider {
 }
 
 let cached: Promise<{ provider: InferenceProvider; label: string; app: unknown }> | null = null;
+
+/** Saved real answers (web/app/public/fixtures.json, written by tests/record-sample.mjs), or null when none are shipped. */
+async function loadFixtures(): Promise<FixtureProvider | null> {
+  try {
+    const r = await fetch("/fixtures.json");
+    if (r.ok) return new FixtureProvider((await r.json()) as FixtureRecord[], SPEC.promptVersion, RC_DEFAULTS.model_routine, RC_DEFAULTS.model_review);
+  } catch { /* none shipped */ }
+  return null;
+}
+/** The live model's call budget lives in localStorage, so a reload does not refill it. */
+const budgetStore = {
+  get: () => { try { return localStorage.getItem("pw-call-budget"); } catch { return null; } },
+  set: (v: string) => { try { localStorage.setItem("pw-call-budget", v); } catch { /* private mode: the limit holds for this page */ } },
+};
+/** ?record=1 keeps every real answer in window.__pwRecorded so tests/record-sample.mjs can save them as fixtures. */
+const recorder = (): ((r: FixtureRecord) => void) | undefined => {
+  if (!new URLSearchParams(location.search).has("record")) return undefined;
+  const w = self as unknown as { __pwRecorded?: FixtureRecord[] }; w.__pwRecorded = [];
+  return (r) => { w.__pwRecorded!.push(r); };
+};
 
 export function getProvider() {
   cached ??= (async () => {
@@ -31,17 +51,17 @@ export function getProvider() {
       }
       if (env.VITE_RECAPTCHA_SITE_KEY) initializeAppCheck(app, { provider: new ReCaptchaV3Provider(env.VITE_RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true });
       else if (env.DEV) initializeAppCheck(app, { provider: new CustomProvider({ getToken: () => Promise.reject(new Error("debug token only")) }), isTokenAutoRefreshEnabled: true });
+      const live = new FirebaseHybridProvider({ app, routineModel: RC_DEFAULTS.model_routine, reviewModel: RC_DEFAULTS.model_review, maxOutputTokens: RC_DEFAULTS.max_output_tokens, allowOnDevice: env.VITE_HYBRID_ON_DEVICE === "true" });
+      // Public page: a rate limit that stops scripted loops, and saved real answers when the limit or the daily quota is hit.
+      const guarded = new GuardedProvider(live, { budget: new CallBudget(TRY_PAGE_BUDGET, budgetStore), fixtures: await loadFixtures(), onRecord: recorder(),
+        promptVersion: SPEC.promptVersion, routineModel: RC_DEFAULTS.model_routine, reviewModel: RC_DEFAULTS.model_review });
       return {
         app,
-        provider: new FirebaseHybridProvider({ app, routineModel: RC_DEFAULTS.model_routine, reviewModel: RC_DEFAULTS.model_review, maxOutputTokens: RC_DEFAULTS.max_output_tokens, allowOnDevice: env.VITE_HYBRID_ON_DEVICE === "true" }),
+        provider: guarded,
         label: "Firebase AI Logic" + (env.VITE_HYBRID_ON_DEVICE === "true" ? " (hybrid, Chrome on-device preferred)" : " (cloud)"),
       };
     }
-    let fixtures: FixtureProvider | null = null;
-    try {
-      const r = await fetch("/fixtures.json");
-      if (r.ok) fixtures = new FixtureProvider((await r.json()) as FixtureRecord[], SPEC.promptVersion, RC_DEFAULTS.model_routine, RC_DEFAULTS.model_review);
-    } catch { /* no fixtures recorded yet */ }
+    const fixtures = await loadFixtures();
     return { app: null, provider: new OfflineProvider(fixtures), label: fixtures ? "Offline: fixture replay, else MOCK" : "Offline: MOCK (rule-based, not a model)" };
   })();
   return cached;

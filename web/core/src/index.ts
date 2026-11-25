@@ -17,3 +17,4 @@ export * from "./sha256";
 export * from "./providers/types";
 export * from "./providers/mock";
 export * from "./providers/fixture";
+export * from "./providers/guard";

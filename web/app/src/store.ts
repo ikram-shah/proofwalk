@@ -119,7 +119,11 @@ export async function runVisitReports(provider: InferenceProvider) {
           report = parseVisit(res.json).report; by = { source: res.source, modelId: res.modelId, at: now() };
           // Code record checks always stand; the model adds what code cannot see.
           if (report) report = { ...report, issues: [...issues, ...report.issues.filter((i) => !issues.some((x) => x.kind === i.kind && x.elementId === i.elementId && x.item === i.item))] };
-        } catch { continue; } // stays "waiting for signal"; the next online pass retries it
+        } catch {
+          // The model or the daily quota is unavailable and no saved answer matches: never leave the visit waiting.
+          // The same report is worked out in code and labelled so.
+          report = draftVisit(b.pack, calls, hist, issues); by = { source: "RULES", modelId: "worked out in code (the cloud model was unavailable)", at: now() };
+        }
       }
       if (report) setState((st) => ({ ...st, visits: st.visits.map((x) => (x === v ? { ...x, report, reportBy: by } : x)) }));
     }
