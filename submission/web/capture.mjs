@@ -54,12 +54,12 @@ await p.getByRole('link', { name: 'Open the district view' }).click(); await p.g
 const top = await p.locator('.top').innerText();
 check(DEMO ? top.includes('Demo') : top.includes('Live data'), DEMO ? 'district says it is demo data' : 'district reads live Firestore');
 await shot('10-district'); await shot('10-district-full', true);
-await p.getByTestId('row-33-0338').click(); await pause(1500); await shot('11-severe-report', true);
+await p.getByTestId('all-bridges').click(); await p.getByTestId('row-33-0338').click(); await pause(1500); await shot('11-severe-report', true);
 check((await p.getByTestId('report').innerText()).includes('Notify engineer'), 'Severe bridge asks for the engineer');
 await p.getByRole('button', { name: 'Notify engineer' }).click(); await p.getByTestId('sign').click(); await pause(1000);
 check((await p.getByTestId('signbar').innerText()).includes('Signed off'), 'manager signs off');
 await shot('12-signed');
-await p.getByRole('link', { name: /District 4/ }).click(); await p.getByTestId('row-33-0142').click(); await pause(1500);
+await p.getByRole('link', { name: /District 4/ }).click(); await p.getByTestId('all-bridges').click(); await p.getByTestId('row-33-0142').click(); await pause(1500);
 const rep = await p.getByTestId('report').innerText();
 check(rep.includes('map cracking'), "the phone's visit reached the district");
 const by = (await p.locator('.by').innerText().catch(() => '')) || '';

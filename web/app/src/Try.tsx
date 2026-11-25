@@ -29,6 +29,8 @@ export default function Try() {
   useEffect(() => { getProvider().then((p) => setLabel(p.label)); }, []);
   const route = getState().bridges.filter((b) => b.status === "today");
   const waiting = getState().visits.filter((v) => !v.seeded && !v.report).length;
+  const lastIn = getState().visits.filter((v) => !v.seeded && v.report).sort((a, b) => (a.doneAt < b.doneAt ? 1 : -1))[0];
+  const justIn = lastIn ? getState().bridges.find((b) => b.id === lastIn.structureId)?.name : null;
   const nextPart = () => {
     const s = getState();
     const b = route.find((x) => !visitOf(s, x.id) && latestCalls(s, x.id).length < x.elements.length);
@@ -56,18 +58,24 @@ export default function Try() {
       <div className="ph" data-testid="phone">
         <div className="isl" />
         <div className="sbar" aria-hidden="true"><span>9:41</span><Icon n={online ? "sig" : "nosig"} /></div>
+        {(!online || waiting > 0) && <div className={"net" + (online ? " up" : "")} data-testid="net">{online ? <><i className="spin" />Sending {waiting === 1 ? "1 visit" : `${waiting} visits`}</> : <><Icon n="nosig" />No signal · saved on this phone{waiting > 0 ? ` · ${waiting} to send` : ""}</>}</div>}
         {body}
       </div>
       <aside className="try-side">
         <h1>Try the inspector's phone</h1>
-        <p>Talk about each part the way you would to a colleague. The phone rates it on the spot, with or without signal, and asks for the one detail the rating still needs. When the bridge is done, one call reads the visit against past inspections and writes the report the manager signs.</p>
+        <ol className="steps">
+          <li><b>Turn on No signal.</b> The phone rates each part by itself.</li>
+          <li><b>Say what you see.</b> It asks for the one detail still missing.</li>
+          <li><b>Finish the bridge, then turn signal back on.</b> One cloud call writes the visit report, and the district view updates.</li>
+        </ol>
         <div className="ctl">
           <label className="sw" title="Like airplane mode: ratings still work, the visit waits to send">
             <input type="checkbox" role="switch" aria-label="No signal" checked={!online} onChange={(e) => setState((s) => ({ ...s, online: !e.target.checked }))} /><i />No signal
           </label>
           <a className="b line" href="/district" onClick={nav("/district")}>Open the district view</a>
         </div>
-        <p className="engine">Ratings in this browser: {label || "…"}. The phone never tells the inspector which model ran, because it doesn't change what they do next.</p>
+        <p className="engine">Ratings in this browser: {label || "…"}.</p>
+        {justIn && <a className="landed" href="/district" onClick={nav("/district")} data-testid="landed"><Icon n="check" />Report in for {justIn}. See it on the district view<Icon n="chev" /></a>}
       </aside>
     </div>
   );
@@ -94,6 +102,7 @@ function TodayScreen({ route, open }: { route: Bridge[]; open: (sid: string) => 
           );
         })}
       </div>
+      {done < route.length && <p className="hint">Tap the mic and say what you see.</p>}
     </div>
   );
 }
@@ -156,7 +165,6 @@ function PartScreen({ sid, eid, back }: { sid: string; eid: string; back: () => 
   const [asked, setAsked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [pick, setPick] = useState<number | null>(null);
-  const [changing, setChanging] = useState(false);
   const talk = useTalk((t) => setNote((n) => (n ? n.replace(/\s*$/, " ") : "") + t));
   const txRef = useRef<HTMLTextAreaElement>(null);
   useEffect(() => { if (talk.available) talk.start(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -219,25 +227,27 @@ function PartScreen({ sid, eid, back }: { sid: string; eid: string; back: () => 
           </div>
         </>}
       </> : <div data-testid="rated">
+        <div className="sug">{pick && pick !== shown.cs ? "Your rating" : "Suggested rating"}</div>
         <div className="rate"><CondBar cs={cs} /><b className={"cw k" + cs}>{condWord(cs, b.pack)}</b></div>
         <div className="sh">{[shown.defectName, shown.q !== null && `${shown.q} ${shown.unit}`, shown.location].filter(Boolean).join(" · ")}</div>
         {last && cs ? <div className="sh" style={{ marginTop: 4 }}>{cs > last.cs ? `Worse than ${last.year}, when it was ${condWord(last.cs, b.pack)}.` : cs < last.cs ? `Better than ${last.year}, when it was ${condWord(last.cs, b.pack)}.` : `Same as ${last.year}.`}</div> : null}
         {shown.critical && <div className="pcard crit"><Icon n="alert" /> Tell the engineer before you leave the site.</div>}
         {missing.length > 0 && <div className="pcard"><div className="k">Saved without</div><p>{missing.map((m) => m.label).join(", ")}. The report shows it as missing.</p></div>}
-        {changing && <div className="ans" role="group" aria-label="Change the rating">
-          {[1, 2, 3, 4].map((k) => <button key={k} onClick={() => { setPick(k === shown.cs ? null : k); setChanging(false); }}>{condWord(k, b.pack)}<CondBar cs={k} /></button>)}
-        </div>}
       </div>}
     </div>
     <div className="pbar">
-      {phase === "rated" ? <>
-        <button className="pbtn" onClick={() => setChanging(!changing)} aria-expanded={changing}>Change</button>
-        <button className="pbtn p" onClick={save} data-testid="save">Save</button>
-      </> : talk.on ? (
+      {phase === "rated" ? <div className="savebar">
+        <div className="who">{pick && pick !== shown.cs ? `You changed it from ${condWord(shown.cs, b.pack)}.` : "Suggested on this phone. You decide."}</div>
+        <div className="pick" role="radiogroup" aria-label="Your rating">
+          {[1, 2, 3, 4].map((k) => <button key={k} role="radio" aria-checked={cs === k} className={"k" + k + (cs === k ? " on" : "")} onClick={() => setPick(k === shown.cs ? null : k)}>{condWord(k, b.pack)}</button>)}
+        </div>
+        <button className="pbtn p" onClick={save} data-testid="save">Save as {condWord(cs, b.pack)}</button>
+      </div> : talk.on ? (
         <button className="pbtn rec" onClick={rate} aria-label="Stop and rate"><span className="rd" /><span className="tm">{talk.time}</span><span className="wv">{Array.from({ length: 28 }, (_, i) => <i key={i} style={{ animationDelay: `${(i % 7) * 0.12}s` }} />)}</span><span className="stop"><i /></span></button>
       ) : <>
-        <button className="pbtn sq" aria-label={talk.available ? "Talk" : "Type"} onClick={() => (talk.available ? talk.start() : txRef.current?.focus())}><Icon n={talk.available ? "mic" : "kb"} /></button>
-        <button className="pbtn p" disabled={!note.trim() || busy} onClick={rate} data-testid="rate">{busy ? "Rating…" : "Rate it"}</button>
+        <span className="mspace" />
+        <button className="bigmic" aria-label={talk.available ? "Talk" : "Type"} onClick={() => (talk.available ? talk.start() : txRef.current?.focus())}><Icon n={talk.available ? "mic" : "kb"} /></button>
+        <button className="pbtn p rt" disabled={!note.trim() || busy} onClick={rate} data-testid="rate">{busy ? "Rating…" : "Rate it"}</button>
       </>}
     </div>
     {phase === "ask" && q && (
@@ -247,7 +257,7 @@ function PartScreen({ sid, eid, back }: { sid: string; eid: string; back: () => 
         <div className="sh">{plain(p.evidence.find((e) => e.id === firstMissing!.id)?.why ?? "", b.pack)}</div>
         {firstMissing!.key === "engineer_notified" && <div className="ans"><button onClick={() => reopen("Engineer notified.")}>Yes, I told the engineer</button></div>}
         <button className="pbtn p" style={{ width: "100%", marginTop: 16 }} onClick={answer} data-testid="answer"><Icon n="mic" />Answer</button>
-        <button className="qbtn" onClick={() => setPhase("rated")} data-testid="skip">Skip, rate it as is</button>
+        <button className="qlink" onClick={() => setPhase("rated")} data-testid="skip">Skip, save it as not recorded</button>
       </div>
     )}
   </>;

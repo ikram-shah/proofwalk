@@ -62,7 +62,7 @@ export function cardFor(s: State, sid: string, eid: string): Card | null {
   return compileCard(b.pack, input);
 }
 /** Plain part name: "Deck", "Joint", "Girder". */
-export function partName(packName: string, eid: string): string { return (getPack(packName).elements.find((e) => e.id === eid)?.name ?? eid).split(",")[0].replace(/^Open /, "").split("/")[0]; }
+export function partName(packName: string, eid: string): string { return (getPack(packName).elements.find((e) => e.id === eid)?.name ?? eid).split(",")[0].replace(/^Open /, "").split("/")[0].replace(/^./, (c) => c.toUpperCase()); }
 
 /** Latest call per element; a newer call on the same element replaces the older one in the record. */
 export function latestCalls(s: State, sid: string): Call[] {
@@ -127,7 +127,9 @@ export async function runVisitReports(provider: InferenceProvider) {
 }
 
 export function signOff(sid: string) { setState((st) => ({ ...st, signoffs: [...st.signoffs, { structureId: sid, at: now(), calls: latestCalls(st, sid).length, by: "you" }] })); }
-export function notifyEngineer(sid: string) { setState((st) => ({ ...st, notified: [...st.notified, sid] })); }
+/** When the manager notified the engineer, per bridge (this browser only). */
+export const notifiedAt: Record<string, string> = {};
+export function notifyEngineer(sid: string) { notifiedAt[sid] = now(); setState((st) => ({ ...st, notified: [...st.notified, sid] })); }
 
 export function csvFor(s: State, sid: string): string {
   const so = s.signoffs.filter((c) => c.structureId === sid).pop();

@@ -62,15 +62,20 @@ try {
   // District: the new visit waits for sign-off; a Severe bridge asks for the engineer.
   await page.getByRole("link", { name: "Open the district view" }).click();
   await page.getByTestId("district").waitFor(); await snap("district", true);
-  check((await page.getByTestId("sec-SIGN").innerText()).includes("Story Rd over Coyote Creek"), "the phone's visit waits for sign-off");
-  check((await page.getByTestId("sec-SIGN").innerText()).includes("Julian St over Caltrain"), "Severe bridge waits for sign-off");
+  const brief = await page.getByTestId("briefing").innerText();
+  check(brief.includes("Story Rd over Coyote Creek") && brief.includes("Just in"), "the phone's visit waits for sign-off, marked just in");
+  check((await page.getByTestId("hero").innerText()).includes("Julian St over Caltrain"), "Severe bridge leads the briefing");
+  await page.getByTestId("all-bridges").click();
   await page.getByTestId("row-33-0338").click();
   const rep = await page.getByTestId("report").innerText();
   check(rep.includes("Severe") && rep.includes("Notify engineer") && rep.includes("Repairs, most urgent first"), "report: Severe part, engineer button, ranked repairs");
   await snap("report", true);
   await page.getByTestId("sign").click();
+  check((await page.getByTestId("signbar").innerText()).includes("Sign off anyway"), "signing a Severe bridge before telling the engineer asks first");
+  await page.getByTestId("sign-anyway").click();
   check((await page.getByTestId("signbar").innerText()).includes("Signed off"), "manager signs off");
   await page.getByRole("link", { name: "District 4" }).click();
+  await page.getByTestId("all-bridges").click();
   await page.getByTestId("row-33-0142").click();
   check((await page.getByTestId("parts").innerText()).includes("map cracking"), "the phone's call reached the district report");
   await snap("report-new", true);
@@ -84,7 +89,7 @@ try {
     await page.getByRole("button", { name: "Talk about the Deck" }).click();
     await page.getByRole("button", { name: /Use the demo note/ }).first().click(); await snap("dark-part");
     await page.goto(BASE + "/district?theme=dark"); await page.getByTestId("district").waitFor(); await snap("dark-district");
-    await page.getByTestId("row-33-0338").click(); await snap("dark-report", true);
+    await page.getByTestId("all-bridges").click(); await page.getByTestId("row-33-0338").click(); await snap("dark-report", true);
   }
   check(errors.length === 0, "no page errors" + (errors.length ? ": " + errors.join("; ") : ""));
   console.log("smoke: PASS");
