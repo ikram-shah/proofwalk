@@ -152,7 +152,10 @@ export function draftVisit(packName: string, calls: { elementId: string; cs: num
     changes.push({ elementId: c.elementId, dir, text: `${name(c.elementId)}: ${path}.${more}${crackTrend(past, c.note)}` });
   }
   const links: VisitLink[] = [];
-  const joint = calls.find((c) => /joint/i.test(name(c.elementId)) && (c.cs ?? 0) >= 2);
+  // Only a leaking joint puts water on the parts below it: leakage (2310), or no defect named and the note says it leaks.
+  // A joint with debris only, or one the note calls dry, is no cause.
+  const leaks = (c: { defect?: string | null; note: string }) => c.defect === "2310" || (!c.defect && /\b(leak\w*|water|wet|drip\w*|seep\w*)\b/i.test(c.note) && !/\b(no|not|without)\s+(\w+\s+)?(leak\w*|water|wet|drip\w*|seep\w*)\b/i.test(c.note));
+  const joint = calls.find((c) => /joint/i.test(name(c.elementId)) && (c.cs ?? 0) >= 2 && leaks(c));
   if (joint) {
     const below = calls.filter((c) => c !== joint && (c.cs ?? 0) >= 2 && /bearing|girder|beam|cap|abutment|pier|column/i.test(name(c.elementId)));
     if (below.length) links.push({ elements: [joint.elementId, ...below.map((b) => b.elementId)], text: `The ${name(joint.elementId).toLowerCase()} lets water onto the ${below.map((b) => name(b.elementId).toLowerCase()).join(" and ")} below it. Fixing the joint first slows both.` });
@@ -173,7 +176,8 @@ export function draftVisit(packName: string, calls: { elementId: string; cs: num
       const why = `${word(c.cs!)} today${worse ? ", getting worse" : ""}${isCause ? ", and it is the cause of damage below" : ""}.`;
       return { elementId: c.elementId, action, why, when, cs: c.cs ?? 0, cause: isCause };
     })
-    .sort((a, b) => RANK[a.when] - RANK[b.when] || Number(b.cause) - Number(a.cause) || b.cs - a.cs)
+    // A Severe part comes before the cause of a link, even at the same urgency.
+    .sort((a, b) => RANK[a.when] - RANK[b.when] || Number(b.cs >= 4) - Number(a.cs >= 4) || Number(b.cause) - Number(a.cause) || b.cs - a.cs)
     .map(({ elementId, action, why, when }) => ({ elementId, action, why, when }));
   const worst = calls.reduce((m, c) => Math.max(m, c.cs ?? 0), 0);
   const narrative = `${calls.length} parts rated. Worst: ${worst ? word(worst) : "none"}. ${changes.filter((c) => c.dir === "WORSE").length} getting worse since the last inspection.`;

@@ -1966,6 +1966,154 @@
      }
     ]
    }
+  },
+  {
+   "id": "G61",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "T",
+     "bridgeName": "T",
+     "elementId": "215",
+     "totalQty": 240,
+     "fractureCritical": false,
+     "last": null,
+     "overrides": []
+    },
+    "note": "shrinkage cracks, abut 2 near wingwall, 0.2 mm wide, 12 ft",
+    "modelRaw": "{\"d\": \"1130\", \"cs\": 3, \"q\": null, \"m\": []}"
+   },
+   "expected": {
+    "cs": 1,
+    "defect": "1130",
+    "label": "CHECK",
+    "ask": null,
+    "measurements": [
+     {
+      "kind": "width",
+      "value": 0.0079,
+      "tok": 6,
+      "flag": ""
+     },
+     {
+      "kind": "length",
+      "value": 12,
+      "tok": 10,
+      "flag": ""
+     }
+    ]
+   }
+  },
+  {
+   "id": "G62",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "T",
+     "bridgeName": "T",
+     "elementId": "215",
+     "totalQty": 240,
+     "fractureCritical": false,
+     "last": null,
+     "overrides": []
+    },
+    "note": "fine cracks, w=0.2mm, 12 sf",
+    "modelRaw": "{\"d\": \"1130\", \"cs\": 3, \"q\": null, \"m\": []}"
+   },
+   "expected": {
+    "cs": 1,
+    "defect": "1130",
+    "label": "CHECK",
+    "ask": null,
+    "measurements": [
+     {
+      "kind": "width",
+      "value": 0.0079,
+      "tok": 3,
+      "flag": ""
+     },
+     {
+      "kind": "area",
+      "value": 12,
+      "tok": 5,
+      "flag": ""
+     }
+    ]
+   }
+  },
+  {
+   "id": "G63",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "T",
+     "bridgeName": "T",
+     "elementId": "215",
+     "totalQty": 240,
+     "fractureCritical": false,
+     "last": null,
+     "overrides": []
+    },
+    "note": "shrinkage cracks, 0.2 in wide, 12 ft",
+    "modelRaw": "{\"d\": \"1130\", \"cs\": 3, \"q\": null, \"m\": []}"
+   },
+   "expected": {
+    "cs": 3,
+    "defect": "1130",
+    "label": "CHECK",
+    "ask": null,
+    "measurements": [
+     {
+      "kind": "width",
+      "value": 0.2,
+      "tok": 2,
+      "flag": ""
+     },
+     {
+      "kind": "length",
+      "value": 12,
+      "tok": 6,
+      "flag": ""
+     }
+    ]
+   }
+  },
+  {
+   "id": "G64",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "T",
+     "bridgeName": "T",
+     "elementId": "215",
+     "totalQty": 240,
+     "fractureCritical": false,
+     "last": null,
+     "overrides": []
+    },
+    "note": "vertical cracks, w=1 mm, 60 sf",
+    "modelRaw": "{\"d\": \"1130\", \"cs\": 3, \"q\": null, \"m\": []}"
+   },
+   "expected": {
+    "cs": 2,
+    "defect": "1130",
+    "label": "NEEDS_CALL",
+    "ask": null,
+    "measurements": [
+     {
+      "kind": "width",
+      "value": 0.0394,
+      "tok": 3,
+      "flag": ""
+     },
+     {
+      "kind": "area",
+      "value": 60,
+      "tok": 5,
+      "flag": ""
+     }
+    ]
+   }
   }
  ]
 }

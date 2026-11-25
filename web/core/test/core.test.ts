@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { askOf, parseCall, parseVisit, visitHistory, draftVisit, compileCard, liveCall, runCall, MockProvider, FixtureProvider, fixtureKey, sha256, mask, trustedConstant, buildCallPrompt, SPEC, RC_DEFAULTS, PACKS, type InferenceProvider } from "../src";
+import { askOf, callElement, parseCall, parseVisit, visitHistory, draftVisit, compileCard, liveCall, runCall, MockProvider, FixtureProvider, fixtureKey, sha256, mask, trustedConstant, buildCallPrompt, SPEC, RC_DEFAULTS, PACKS, type InferenceProvider } from "../src";
 
 const deck = compileCard("bridge", { structureId: "33-0142", bridgeName: "County Rd 18", elementId: "12", totalQty: 4200, fractureCritical: false, last: { year: 2024, cs: 1, qty: 0, defect: null, note: "No cracking noted." }, overrides: [] });
 
@@ -85,7 +85,7 @@ describe("visit report and follow-up question", () => {
     expect(h.map((x) => x.note)).toEqual(["[12] a", "[12] b"]);
   });
   test("draftVisit finds the trend, the joint link and ranks repairs", () => {
-    const calls = [{ elementId: "12", cs: 2, q: 40, note: "" }, { elementId: "300", cs: 3, q: 20, note: "" }, { elementId: "310", cs: 2, q: 1, note: "" }];
+    const calls = [{ elementId: "12", cs: 2, q: 40, note: "" }, { elementId: "300", cs: 3, q: 20, note: "Seal torn, leaking" }, { elementId: "310", cs: 2, q: 1, note: "" }];
     const hist = [{ elementId: "12", year: 2020, cs: 1, qty: 0, defect: null, note: "" }, { elementId: "12", year: 2022, cs: 1, qty: 0, defect: null, note: "" }, { elementId: "300", year: 2022, cs: 2, qty: 10, defect: null, note: "" }];
     const v = draftVisit("bridge", calls, hist, []);
     expect(v.changes.find((c) => c.elementId === "12")?.dir).toBe("WORSE");
@@ -93,6 +93,25 @@ describe("visit report and follow-up question", () => {
     expect(v.links[0]?.elements[0]).toBe("300");
     expect(v.repairs[0].elementId).toBe("300");
     expect(v.repairs[0].when).toBe("SOON");
+  });
+});
+
+describe("draftVisit: only a leaking joint is a cause, and a Severe part comes first", () => {
+  test("a joint with debris only, or a dry one, links nothing", () => {
+    const below = { elementId: "215", cs: 3, q: 26, note: "Cracks wider, dry, look like settlement", defect: "1130" };
+    for (const joint of [{ elementId: "300", cs: 2, q: 20, note: "Debris in the joint, seal intact", defect: "2350" },
+      { elementId: "300", cs: 2, q: 20, note: "Seal torn, no water below", defect: null }]) {
+      const v = draftVisit("bridge", [joint, below], [], []);
+      expect(v.links.length).toBe(0);
+      expect(v.repairs[0].elementId).toBe("215");
+    }
+  });
+  test("a leaking joint over a Severe girder: the girder ranks first, the joint next", () => {
+    const calls = [{ elementId: "300", cs: 2, q: 12, note: "Seal torn, leaking onto the girder end", defect: "2310" },
+      { elementId: "109", cs: 4, q: 12, note: "Large spall, two strands broken", defect: "1080" }];
+    const v = draftVisit("bridge", calls, [], []);
+    expect(v.links[0]?.elements).toEqual(["300", "109"]);
+    expect(v.repairs.map((r) => [r.elementId, r.when])).toEqual([["109", "NOW"], ["300", "NOW"]]);
   });
 });
 
@@ -109,5 +128,23 @@ describe("draftVisit for the video's bridge (Story Rd)", () => {
     expect(v.repairs.map((r) => r.elementId)).toEqual(["300", "215", "310"]);
     expect(v.repairs[0].action).toBe("Reseal the joint");
     expect(v.repairs[0].when).toBe("SOON");
+  });
+});
+
+describe("a crack width in millimetres settles an over-rated call", () => {
+  const card = compileCard("bridge", { structureId: "T", bridgeName: "T", elementId: "215", totalQty: 240, fractureCritical: false, last: null, overrides: [] });
+  const model = { d: "1130", cs: 3, q: null, m: [], a: "" };
+  test("0.2 mm is a hairline crack: the model's Poor comes down to Good, as CHECK", () => {
+    for (const note of ["shrinkage cracks, abut 2 near wingwall, 0.2 mm wide, 12 ft", "fine cracks, w=0.2mm, 12 sf"]) {
+      const r = callElement(card, note, model);
+      expect(r.cs).toBe(1);
+      expect(r.lowered).toBe(true);
+      expect(r.confidence.label).not.toBe("READY");
+    }
+  });
+  test("an inch width, a severity word or a wider mm reading keeps the model's call", () => {
+    expect(callElement(card, "shrinkage cracks, 0.2 in wide, 12 ft", model).cs).toBe(3);
+    expect(callElement(card, "cracks 0.2 mm wide with rust staining and efflorescence, 12 ft", model).cs).toBe(3);
+    expect(callElement(card, "cracks 2 mm wide, 12 ft", model).cs).toBe(3);
   });
 });

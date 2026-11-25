@@ -193,7 +193,19 @@ export function callElement(card: Card, note: string, model: ModelCall | null, a
     const kindWords = (m: Record<string, string>) => Object.keys(m).filter((k) => m[k] !== "other");
     const known = new Set<string>([...SC.plain, ...kindWords(SC.kindAfter), ...kindWords(SC.kindBefore), ...(ev.location ?? "").split(/[^a-z0-9']+/), ...d.keywords.flatMap((k) => k.split(" "))]);
     const plainOnly = ev.tokens.every((w) => /^\d/.test(w) || known.has(w));
-    if (measured?.complete && !measured.edge && model.cs === 3 && measured.cs <= 2 && allFloors <= 2 && !severe && !noChange && plainOnly) {
+    // A crack width given in millimetres ("0.2 mm", "w=0.2mm"): models read the number as inches and rate it too high,
+    // so code's converted reading settles it, at most from Poor, never below another floor in the note.
+    const metricAt = (tok: number) => {
+      let j = tok;
+      while (j < ev.tokens.length && j < tok + 3 && /^\d/.test(ev.tokens[j])) { if (/\dmm$/.test(ev.tokens[j])) return true; j++; }
+      return /^(mm|millimet)/.test(ev.tokens[j] ?? "");
+    };
+    const metricWidth = d.measure.some((m) => m.kind === "width") && ev.measurements.some((x) => x.kind === "width" && !x.flag && metricAt(x.tok));
+    if (measured?.complete && !measured.edge && metricWidth && model.cs <= 3 && model.cs > measured.cs && allFloors <= measured.cs && !severe && !noChange) {
+      cs = measured.cs; lowered = true;
+      warn.push(`model said ${levelName(p, model.cs)}, the width in mm, ${measured.why.split(" → ")[0]}, says ${levelName(p, cs)}`);
+    }
+    else if (measured?.complete && !measured.edge && model.cs === 3 && measured.cs <= 2 && allFloors <= 2 && !severe && !noChange && plainOnly) {
       cs = 2; lowered = true;
       warn.push(`model said ${levelName(p, model.cs)}, the measured ${measured.why.split(" → ")[0]} says ${levelName(p, cs)}`);
     }

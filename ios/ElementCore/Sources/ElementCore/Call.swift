@@ -237,7 +237,19 @@ public final class Caller {
             for w in (ev.location ?? "").components(separatedBy: CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyz0123456789'").inverted) { known.insert(w) }
             for k in d!.keywords { for w in k.components(separatedBy: " ") { known.insert(w) } }
             let plainOnly = ev.tokens.allSatisfy { RX.test("^\\d", $0) || known.contains($0) }
-            if let me = measured, me.complete, !me.edge, m.cs == 3, me.cs <= 2, allFloors <= 2, !severe, !noChange, plainOnly {
+            // A crack width given in millimetres ("0.2 mm", "w=0.2mm"): models read the number as inches and rate it too high,
+            // so code's converted reading settles it, at most from Poor, never below another floor in the note.
+            func metricAt(_ tok: Int) -> Bool {
+                var j = tok
+                while j < ev.tokens.count && j < tok + 3 && RX.test("^\\d", ev.tokens[j]) { if RX.test("\\dmm$", ev.tokens[j]) { return true }; j += 1 }
+                return j < ev.tokens.count && RX.test("^(mm|millimet)", ev.tokens[j])
+            }
+            let metricWidth = d!.measure.contains { $0.kind == "width" } && ev.measurements.contains { $0.kind == "width" && $0.flag.isEmpty && metricAt($0.tok) }
+            if let me = measured, me.complete, !me.edge, metricWidth, m.cs <= 3, m.cs > me.cs, allFloors <= me.cs, !severe, !noChange {
+                cs = me.cs; lowered = true
+                warn.append("model said \(p.levelName(m.cs)), the width in mm, \(me.why.components(separatedBy: " → ")[0]), says \(p.levelName(me.cs))")
+            }
+            else if let me = measured, me.complete, !me.edge, m.cs == 3, me.cs <= 2, allFloors <= 2, !severe, !noChange, plainOnly {
                 cs = 2; lowered = true
                 warn.append("model said \(p.levelName(m.cs)), the measured \(me.why.components(separatedBy: " → ")[0]) says \(p.levelName(2))")
             }

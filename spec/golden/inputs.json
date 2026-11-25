@@ -2745,6 +2745,70 @@
    "Abutment one, vertical cracks, longer than last time, about twenty-five feet. Water staining from the joint above. Widest is zero point zero six.",
    "{\"d\": \"1130\", \"cs\": 2, \"q\": 25, \"m\": []}",
    3
+  ],
+  [
+   "G61",
+   "bridge",
+   {
+    "structureId": "T",
+    "bridgeName": "T",
+    "elementId": "215",
+    "totalQty": 240,
+    "fractureCritical": false,
+    "last": null,
+    "overrides": []
+   },
+   "shrinkage cracks, abut 2 near wingwall, 0.2 mm wide, 12 ft",
+   "{\"d\": \"1130\", \"cs\": 3, \"q\": null, \"m\": []}",
+   1
+  ],
+  [
+   "G62",
+   "bridge",
+   {
+    "structureId": "T",
+    "bridgeName": "T",
+    "elementId": "215",
+    "totalQty": 240,
+    "fractureCritical": false,
+    "last": null,
+    "overrides": []
+   },
+   "fine cracks, w=0.2mm, 12 sf",
+   "{\"d\": \"1130\", \"cs\": 3, \"q\": null, \"m\": []}",
+   1
+  ],
+  [
+   "G63",
+   "bridge",
+   {
+    "structureId": "T",
+    "bridgeName": "T",
+    "elementId": "215",
+    "totalQty": 240,
+    "fractureCritical": false,
+    "last": null,
+    "overrides": []
+   },
+   "shrinkage cracks, 0.2 in wide, 12 ft",
+   "{\"d\": \"1130\", \"cs\": 3, \"q\": null, \"m\": []}",
+   3
+  ],
+  [
+   "G64",
+   "bridge",
+   {
+    "structureId": "T",
+    "bridgeName": "T",
+    "elementId": "215",
+    "totalQty": 240,
+    "fractureCritical": false,
+    "last": null,
+    "overrides": []
+   },
+   "vertical cracks, w=1 mm, 60 sf",
+   "{\"d\": \"1130\", \"cs\": 3, \"q\": null, \"m\": []}",
+   2
   ]
  ]
 }

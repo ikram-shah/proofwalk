@@ -90,7 +90,14 @@ extension Cloud {
         }
 
         var links: [VisitLink] = []
-        if let joint = calls.first(where: { has(name($0.elementId), "joint") && ($0.cs ?? 0) >= 2 }) {
+        // Only a leaking joint puts water on the parts below it: leakage (2310), or no defect named and the note says it leaks.
+        // A joint with debris only, or one the note calls dry, is no cause.
+        func leaks(_ c: VisitCall) -> Bool {
+            if c.defect == "2310" { return true }
+            guard (c.defect ?? "").isEmpty else { return false }
+            return has(c.note, "\\b(leak\\w*|water|wet|drip\\w*|seep\\w*)\\b") && !has(c.note, "\\b(no|not|without)\\s+(\\w+\\s+)?(leak\\w*|water|wet|drip\\w*|seep\\w*)\\b")
+        }
+        if let joint = calls.first(where: { has(name($0.elementId), "joint") && ($0.cs ?? 0) >= 2 && leaks($0) }) {
             let below = calls.filter { $0.elementId != joint.elementId && ($0.cs ?? 0) >= 2 && has(name($0.elementId), "bearing|girder|beam|cap|abutment|pier|column") }
             if !below.isEmpty {
                 links.append(VisitLink(elements: [joint.elementId] + below.map { $0.elementId },
@@ -123,6 +130,8 @@ extension Cloud {
         let repairs = ranked.enumerated().sorted { a, b in
             let (x, y) = (a.element, b.element)
             if rank[x.0.when]! != rank[y.0.when]! { return rank[x.0.when]! < rank[y.0.when]! }
+            // A Severe part comes before the cause of a link, even at the same urgency.
+            if (x.1 >= 4) != (y.1 >= 4) { return x.1 >= 4 }
             if x.2 != y.2 { return x.2 }
             if x.1 != y.1 { return x.1 > y.1 }
             return a.offset < b.offset // stable, like Array.prototype.sort

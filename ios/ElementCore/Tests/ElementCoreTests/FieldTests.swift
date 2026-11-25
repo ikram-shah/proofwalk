@@ -73,9 +73,26 @@ final class FieldTests: XCTestCase {
         XCTAssertEqual(v.repairs.first?.when, "SOON")
     }
 
+    /// Same cases as web/core: only a leaking joint is a cause, and a Severe part ranks before the cause.
+    func testDraftVisitLeakOnly() throws {
+        let below = VisitCall(elementId: "215", cs: 3, q: 26, note: "Cracks wider, dry, look like settlement", defect: "1130")
+        for joint in [VisitCall(elementId: "300", cs: 2, q: 20, note: "Debris in the joint, seal intact", defect: "2350"),
+                      VisitCall(elementId: "300", cs: 2, q: 20, note: "Seal torn, no water below", defect: nil)] {
+            let v = engine.cloud.draftVisit("bridge", calls: [joint, below], history: [], issues: [])
+            XCTAssertTrue(v.links.isEmpty)
+            XCTAssertEqual(v.repairs.first?.elementId, "215")
+        }
+        let calls = [VisitCall(elementId: "300", cs: 2, q: 12, note: "Seal torn, leaking onto the girder end", defect: "2310"),
+                     VisitCall(elementId: "109", cs: 4, q: 12, note: "Large spall, two strands broken", defect: "1080")]
+        let v = engine.cloud.draftVisit("bridge", calls: calls, history: [], issues: [])
+        XCTAssertEqual(v.links.first?.elements, ["300", "109"])
+        XCTAssertEqual(v.repairs.map { $0.elementId }, ["109", "300"])
+        XCTAssertEqual(v.repairs.map { $0.when }, ["NOW", "NOW"])
+    }
+
     /// Same case as web/core's draftVisit test: the deck trend, the joint over the bearing, and the repair order.
     func testDraftVisitMatchesWeb() throws {
-        let calls = [VisitCall(elementId: "12", cs: 2, q: 40, note: "", defect: nil), VisitCall(elementId: "300", cs: 3, q: 20, note: "", defect: nil), VisitCall(elementId: "310", cs: 2, q: 1, note: "", defect: nil)]
+        let calls = [VisitCall(elementId: "12", cs: 2, q: 40, note: "", defect: nil), VisitCall(elementId: "300", cs: 3, q: 20, note: "Seal torn, leaking", defect: nil), VisitCall(elementId: "310", cs: 2, q: 1, note: "", defect: nil)]
         let hist = [PartCycle(elementId: "12", cycle: LastCycle(year: 2020, cs: 1, qty: 0, defect: nil, note: "")), PartCycle(elementId: "12", cycle: LastCycle(year: 2022, cs: 1, qty: 0, defect: nil, note: "")),
                     PartCycle(elementId: "300", cycle: LastCycle(year: 2022, cs: 2, qty: 10, defect: nil, note: ""))]
         let v = engine.cloud.draftVisit("bridge", calls: calls, history: hist, issues: [])
