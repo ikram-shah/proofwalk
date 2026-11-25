@@ -1,3 +1,5 @@
+> Superseded on Nov 25, 2026. This is the old Element Call script (cloud re-checks every call). The current video script and shot list, built on the frozen ProofWalk story, is the Claude Doc "ProofWalk demo video script": https://claude.ai/artifact/BpCJGBWmEg9RauMep9gXyw
+
 # Demo script (about 3 minutes)
 
 Devices: iPhone 17 in airplane mode (field app), MacBook with the web queue (`/review`). Rehearse per HUMAN_TODO E-H7.
