@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-25T04:03:47.625Z",
+ "generatedAt": "2026-11-25T04:20:53.081Z",
  "splits": {
   "test": {
    "keyword": {
@@ -259,7 +259,21 @@
       1
      ]
     },
-    "modelOnly": null
+    "modelOnly": null,
+    "labels": {
+     "READY": {
+      "n": 0,
+      "k": 0
+     },
+     "CHECK": {
+      "n": 0,
+      "k": 0
+     },
+     "NEEDS_CALL": {
+      "n": 348,
+      "k": 265
+     }
+    }
    }
   },
   "dev": {
@@ -343,6 +357,20 @@
      "n": 175,
      "exact": 0.9371428571428572,
      "sevK": 89
+    },
+    "labels": {
+     "READY": {
+      "n": 57,
+      "k": 57
+     },
+     "CHECK": {
+      "n": 104,
+      "k": 102
+     },
+     "NEEDS_CALL": {
+      "n": 14,
+      "k": 3
+     }
     }
    },
    "gemini-3.5-flash-lite": {
@@ -424,6 +452,20 @@
      "n": 175,
      "exact": 0.96,
      "sevK": 92
+    },
+    "labels": {
+     "READY": {
+      "n": 59,
+      "k": 59
+     },
+     "CHECK": {
+      "n": 107,
+      "k": 104
+     },
+     "NEEDS_CALL": {
+      "n": 9,
+      "k": 1
+     }
     }
    },
    "keyword": {
@@ -616,7 +658,21 @@
       2
      ]
     },
-    "modelOnly": null
+    "modelOnly": null,
+    "labels": {
+     "READY": {
+      "n": 0,
+      "k": 0
+     },
+     "CHECK": {
+      "n": 0,
+      "k": 0
+     },
+     "NEEDS_CALL": {
+      "n": 175,
+      "k": 139
+     }
+    }
    },
    "paired_pred": {
     "a": "gemini-3.1-flash-lite",

@@ -39,6 +39,12 @@ Exact match by note type:
 | shorthand | 11/48 | 9/48 |
 | units | 6/15 | 13/15 |
 
+Confidence label (READY = shown as ready, CHECK = inspector should look, NEEDS_CALL = no usable model answer): share of notes, and exact accuracy within the label.
+
+| system | READY | CHECK | NEEDS_CALL | CS3/CS4 labelled READY | prompt tokens (mean / max) |
+|---|---|---|---|---|---|
+| Code layer only | 0 | 0 | 100% of notes, 76.1% [71%-80%] right | 0 | - |
+
 Confusion, Code layer only (rows gold, columns called, as shipped):
 
 | gold \ called | CS1 | CS2 | CS3 | CS4 | none |
@@ -95,6 +101,14 @@ Paired comparison (same notes):
 
 - As shipped: Gemini 3.1 Flash-Lite minus Gemini 3.5 Flash-Lite = -1.1% (95% CI -4.0% to 1.7%); only Gemini 3.1 Flash-Lite right on 2, only Gemini 3.5 Flash-Lite right on 4; exact McNemar p = 0.69.
 - Model only: Gemini 3.1 Flash-Lite minus Gemini 3.5 Flash-Lite = -2.3% (95% CI -5.1% to 0.0%); only Gemini 3.1 Flash-Lite right on 1, only Gemini 3.5 Flash-Lite right on 5; exact McNemar p = 0.22.
+
+Confidence label (READY = shown as ready, CHECK = inspector should look, NEEDS_CALL = no usable model answer): share of notes, and exact accuracy within the label.
+
+| system | READY | CHECK | NEEDS_CALL | CS3/CS4 labelled READY | prompt tokens (mean / max) |
+|---|---|---|---|---|---|
+| Gemini 3.1 Flash-Lite | 33% of notes, 100.0% [94%-100%] right | 59% of notes, 98.1% [93%-99%] right | 8% of notes, 21.4% [8%-48%] right | 0 | 739 / 837 |
+| Gemini 3.5 Flash-Lite | 34% of notes, 100.0% [94%-100%] right | 61% of notes, 97.2% [92%-99%] right | 5% of notes, 11.1% [2%-43%] right | 0 | 739 / 837 |
+| Code layer only | 0 | 0 | 100% of notes, 79.4% [73%-85%] right | 0 | - |
 
 Confusion, Gemini 3.1 Flash-Lite (rows gold, columns called, as shipped):
 

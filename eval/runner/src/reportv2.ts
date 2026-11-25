@@ -84,6 +84,17 @@ for (const split of ["test", "dev"]) {
       summary.splits[split][`paired_${field}`] = { a: a.model, b: b.model, diff, lo, hi, bOnly, cOnly, p: t.p };
     }
   }
+  // Confidence labels: how often the phone can show a call as ready, and how often a ready call is right.
+  const labelled = rs.filter((r) => r.A.some((x: any) => x.label));
+  if (labelled.length) {
+    L.push("", "Confidence label (READY = shown as ready, CHECK = inspector should look, NEEDS_CALL = no usable model answer): share of notes, and exact accuracy within the label.", "", "| system | READY | CHECK | NEEDS_CALL | CS3/CS4 labelled READY | prompt tokens (mean / max) |", "|---|---|---|---|---|---|");
+    for (const r of labelled) {
+      const A = r.A.filter((x: any) => !x.ambiguous); const cell = (lab: string) => { const s = A.filter((x: any) => x.label === lab); const k = s.filter((x: any) => x.pred === x.gold).length; return s.length ? `${pct(s.length / A.length, 0)} of notes, ${ci(k, s.length)} right` : "0"; };
+      const pt = A.map((x: any) => x.promptTokens).filter((x: any) => typeof x === "number");
+      L.push(`| ${name(r)} | ${cell("READY")} | ${cell("CHECK")} | ${cell("NEEDS_CALL")} | ${A.filter((x: any) => x.gold >= 3 && x.label === "READY").length} | ${pt.length ? `${Math.round(pt.reduce((a: number, b: number) => a + b, 0) / pt.length)} / ${Math.max(...pt)}` : "-"} |`);
+      summary.splits[split][r.model].labels = Object.fromEntries(["READY", "CHECK", "NEEDS_CALL"].map((lab) => { const s = A.filter((x: any) => x.label === lab); return [lab, { n: s.length, k: s.filter((x: any) => x.pred === x.gold).length }]; }));
+    }
+  }
   // Confusion matrices
   for (const r of rs.filter((x) => x.system !== "keyword")) {
     const m = confusion(r);

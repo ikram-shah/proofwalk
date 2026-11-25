@@ -36,11 +36,11 @@ const tick = () => { if (++done % 25 === 0 || done === total) process.stderr.wri
 for (const n of notes) {
   const base = { id: n.id, gold: n.cs, goldDefect: n.defect, hard: n.hard, hardType: n.hardType, ambiguous: blind.get(n.id)?.ambiguous ?? false };
   if (system === "keyword") A.push({ ...base, pred: keywordCs(n.note) });
-  else if (system === "code") { const r = liveCall(card(n), n.note); A.push({ ...base, pred: r.cs, predDefect: r.defect }); }
+  else if (system === "code") { const r = liveCall(card(n), n.note); A.push({ ...base, pred: r.cs, predDefect: r.defect, label: r.confidence.label }); }
   else {
     const r = await runCall({ card: card(n), note: n.note, provider: provider!, mode: "ONLY_IN_CLOUD" });
     const raw = rawCall(r.rawText);
-    A.push({ ...base, pred: r.result.cs, predDefect: r.result.defect, modelCs: r.result.modelCs, modelDefect: raw?.d ?? null, status: r.status, schemaValid: r.schemaValid, parseErrors: r.parseErrors, error: r.error ?? null, source: r.inference?.source ?? null, latencyMs: r.inference?.latencyMs ?? null, raw: r.rawText });
+    A.push({ ...base, pred: r.result.cs, predDefect: r.result.defect, modelCs: r.result.modelCs, modelDefect: raw?.d ?? null, label: r.result.confidence.label, promptTokens: r.prompt.budget.total, status: r.status, schemaValid: r.schemaValid, parseErrors: r.parseErrors, error: r.error ?? null, source: r.inference?.source ?? null, latencyMs: r.inference?.latencyMs ?? null, raw: r.rawText });
   }
   tick();
 }
