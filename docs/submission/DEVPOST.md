@@ -5,7 +5,7 @@
 **Subheading (proposed, not final):** Settle each bridge element's condition call under the bridge, offline, and have the cloud re-read every one.
 
 ## Inspiration
-There are 624,193 bridges in the US National Bridge Inventory; 41,685 (6.7%) are rated poor (FHWA NBI 2025, via CRS R47194). Each is inspected at least every 24 months: roughly 300,000 routine inspections a year, or about a thousand on an inspection day (our arithmetic). Put the same bridge in front of 49 inspectors from 25 states and their ratings spread over up to five values (FHWA reliability study, 2001). And by March 15, 2028, every bridge record has to be recoded to the new national standard (SNBI) and verified, with no temporary codes (FHWA memo, May 2022).
+There are 624,193 bridges in the US National Bridge Inventory; 41,685 (6.7%) are rated poor (FHWA, Bridge Condition by Highway System 2025, as of June 15, 2025). Federal rules require each one to be inspected at intervals not to exceed 24 months (23 CFR 650.311), usually by someone standing under it, often with no signal. Put the same bridge in front of 49 inspectors from 25 states and their ratings spread over up to five values (FHWA reliability study, 2001). And by March 15, 2028, every bridge record has to be recoded to the new national standard (SNBI) and verified, with no temporary codes (FHWA memo, May 2022).
 
 The judgment, the condition state of each element, is often made later at the office from photos and memory. If the call turns out to need a measurement nobody took (a CS3 section-loss call needs remaining thickness, not an estimate), that is another access day, and an under-bridge truck with operator runs $3,500 to $7,000 a day.
 
