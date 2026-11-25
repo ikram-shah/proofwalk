@@ -21,12 +21,11 @@ export async function loadDistrict(): Promise<void> {
     // Walk the org's own paths: the rules match nested paths only, so an unfiltered collection-group query is denied.
     const bridges = await getDocs(collection(db, `orgs/${org}/bridges`)); add(bridges);
     add(await getDocs(collection(db, `orgs/${org}/overrides`)));
+    add(await getDocs(collection(db, `orgs/${org}/certifications`)));
     await Promise.all(bridges.docs.map(async (b) => add(await getDocs(collection(db, `${b.ref.path}/history`)))));
     const inspections = await getDocs(collection(db, `orgs/${org}/inspections`));
-    await Promise.all(inspections.docs.map(async (i) => {
-      const calls = await getDocs(collection(db, `${i.ref.path}/calls`)); add(calls);
-      await Promise.all(calls.docs.map(async (c) => add(await getDocs(collection(db, `${c.ref.path}/rechecks`)))));
-    }));
+    add(inspections);
+    await Promise.all(inspections.docs.map(async (i) => add(await getDocs(collection(db, `${i.ref.path}/calls`)))));
     const s: State = fromSeed({ orgId: org, docs: Object.fromEntries(Object.entries(docs).filter(([p]) => p.startsWith(`orgs/${org}/`))) });
     setState(() => ({ ...s, source: "live Firestore" }));
   } catch (e) {

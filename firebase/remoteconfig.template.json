@@ -2,7 +2,7 @@
   "parameters": {
     "prompt_version": {
       "defaultValue": {
-        "value": "c1"
+        "value": "c2"
       },
       "description": "Prompt template version (call.txt and cloud prompts)",
       "valueType": "STRING"
@@ -30,9 +30,9 @@
     },
     "max_output_tokens": {
       "defaultValue": {
-        "value": "32"
+        "value": "128"
       },
-      "description": "Output cap for the on-device call (about 20 tokens of codes)",
+      "description": "Output cap for the on-device call (codes plus one follow-up question)",
       "valueType": "NUMBER"
     },
     "idle_ms": {

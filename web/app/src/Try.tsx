@@ -1,187 +1,328 @@
-// /try: Route, the phone's element flow in a browser on the same core. Live evidence check on every keystroke, model call on a pause.
+// /try: the inspector's iPhone, drawn at true size and run on the same core as the app.
+// Talk about a part, the phone rates it (no signal needed) and asks for the one missing detail; Done with this bridge sends the visit.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { compileCard, liveCall, runCall, parseCall, callElement, pack as getPack, levelLong, levelName, fmt, RC_DEFAULTS, type Card, type RunResult } from "@elementcall/core";
+import { liveCall, runCall, parseCall, callElement, askOf, pack as getPack, type CallResult } from "@elementcall/core";
 import { getProvider, LIVE, HYBRID } from "./ai";
-import { BRIDGE_EVENT } from "./App";
-import { cardFor, getState, latestCalls, now, runRechecks, setState, uid, useStore, type Call } from "./store";
-import { Glyph, Icon } from "./ui";
+import { nav } from "./App";
+import { cardFor, finishVisit, getState, latestCalls, now, partName, pastCycles, runVisitReports, setState, uid, useStore, visitOf, type Bridge, type Call } from "./store";
+import { CondBar, Icon, Ring, condWord, partIcon, plain } from "./ui";
 
-const NSPIRE_CARD = compileCard("nspire", { structureId: "Unit 4B", bridgeName: "Building 12 (housing card, demo)", elementId: "OUTLET", totalQty: 6, fractureCritical: false, last: null, overrides: [] });
-const NSPIRE_NOTE = "outlet by tub cover missing, wires showing";
-const SRC: Record<string, string> = { ON_DEVICE: "On-device", IN_CLOUD: "Cloud", MOCK: "MOCK (not a model)", FIXTURE: "Fixture replay" };
+const PHOTO = 6; // the pack's "Photo with scale" item; this voice-only app never asks for a photo
+type Scr = { s: "today" } | { s: "bridge"; sid: string } | { s: "part"; sid: string; eid: string } | { s: "sent" } | { s: "report"; sid: string };
+
+/** The plain question for a missing detail when the model wrote none. */
+function fallbackAsk(key: string, part: string): string {
+  const p = part.toLowerCase();
+  return ({
+    defect: `What do you see on the ${p}?`, location: `Where on the ${p} is it?`, quantity: `How much of the ${p} does it cover?`,
+    crack_width: "How wide is the widest crack?", remaining_thickness: "What thickness of steel is left?", spall_size: "How deep or wide is the spall?", engineer_notified: "Have you told the engineer?",
+  } as Record<string, string>)[key] ?? `Can you add the ${key.replace(/_/g, " ")}?`;
+}
+
+function sendAfter() { if (getState().online) getProvider().then(({ provider }) => runVisitReports(provider)); }
 
 export default function Try() {
-  const bridges = useStore((s) => s.bridges.filter((b) => b.status === "today"));
   const online = useStore((s) => s.online);
-  useStore((s) => s.calls); // re-render when a call lands so the route rows tick
-  const [sid, setSid] = useState<string | null>(null);
-  const [eid, setEid] = useState<string | null>(null);
-  const [nspire, setNspire] = useState(false);
+  useStore((s) => s.calls); useStore((s) => s.visits);
+  const [scr, setScr] = useState<Scr>({ s: "today" });
   const [label, setLabel] = useState("");
   useEffect(() => { getProvider().then((p) => setLabel(p.label)); }, []);
-  useEffect(() => {
-    const f = (e: Event) => { const id = (e as CustomEvent<string>).detail; setEid(null); setNspire(false); requestAnimationFrame(() => document.getElementById("b-" + id)?.scrollIntoView({ block: "start", behavior: "smooth" })); };
-    addEventListener(BRIDGE_EVENT, f); return () => removeEventListener(BRIDGE_EVENT, f);
-  }, []);
-  const card = nspire ? NSPIRE_CARD : sid && eid ? cardFor(getState(), sid, eid) : null;
-  const toRoute = () => { setEid(null); setNspire(false); };
-  const elementCount = bridges.reduce((n, b) => n + b.elements.length, 0);
+  const route = getState().bridges.filter((b) => b.status === "today");
+  const waiting = getState().visits.filter((v) => !v.seeded && !v.report).length;
+  const nextPart = () => {
+    const s = getState();
+    const b = route.find((x) => !visitOf(s, x.id) && latestCalls(s, x.id).length < x.elements.length);
+    const e = b?.elements.find((x) => !latestCalls(s, b.id).some((c) => c.elementId === x.id));
+    if (b && e) setScr({ s: "part", sid: b.id, eid: e.id });
+  };
+
+  let body;
+  if (scr.s === "part") body = <PartScreen key={scr.sid + scr.eid} sid={scr.sid} eid={scr.eid} back={() => setScr({ s: "bridge", sid: scr.sid })} />;
+  else if (scr.s === "bridge") body = <BridgeScreen sid={scr.sid} back={() => setScr({ s: "today" })} open={(eid) => setScr({ s: "part", sid: scr.sid, eid })}
+    done={() => { finishVisit(scr.sid); sendAfter(); setScr({ s: "today" }); }} />;
+  else if (scr.s === "report") body = <ReportScreen sid={scr.sid} back={() => setScr({ s: "sent" })} />;
+  else body = <>
+    {scr.s === "today" ? <TodayScreen route={route} open={(sid) => setScr({ s: "bridge", sid })} /> : <SentScreen open={(sid) => setScr({ s: "report", sid })} />}
+    <nav className="dock" aria-label="Phone tabs">
+      <button className={"tab" + (scr.s === "today" ? " on" : "")} onClick={() => setScr({ s: "today" })}><span className="ic"><Icon n="today" /></span>Today</button>
+      <button className="mic" aria-label="Talk about the next part" data-testid="dock-mic" onClick={nextPart}><Icon n="mic" /></button>
+      <button className={"tab" + (scr.s === "sent" ? " on" : "")} onClick={() => setScr({ s: "sent" })} data-testid="tab-sent">
+        <span className="ic"><Icon n="sent" />{waiting > 0 && <span className="bdg">{waiting}</span>}</span>Sent</button>
+    </nav>
+  </>;
 
   return (
-    <main className="main">
-      <div className="tb">
-        {card ? (
-          <span className="crumb"><button className="crumb-link" onClick={toRoute} aria-label="Back to route">Route</button><span className="sep">/</span><b><span className="mono">{nspire ? card.structureId : sid}</span> · {card.element.id} {card.element.name.split(",")[0]}</b></span>
-        ) : <h1 className="crumb"><b>Route</b><span className="sub num">{bridges.length} bridges · {elementCount} elements</span></h1>}
-        <span className="sp" />
-        <label className="sw" title="Airplane mode for the demo: calls stay in this tab and sync when signal returns">
-          <input type="checkbox" role="switch" aria-label="Simulate no signal (airplane mode)" checked={!online} onChange={(e) => setState((s) => ({ ...s, online: !e.target.checked }))} /><i />No signal
-        </label>
-        <span className="seg" role="group" aria-label="Card">
-          <button className={!nspire ? "on" : ""} aria-pressed={!nspire} onClick={toRoute}>Bridges</button>
-          <button className={nspire ? "on" : ""} aria-pressed={nspire} onClick={() => setNspire(true)}>NSPIRE unit</button>
-        </span>
+    <div className="try">
+      <div className="ph" data-testid="phone">
+        <div className="isl" />
+        <div className="sbar" aria-hidden="true"><span>9:41</span><Icon n={online ? "sig" : "nosig"} /></div>
+        {body}
       </div>
-      {!online && <div className="offbar"><Icon n="plane" />No signal. Calls stay in this tab and sync when signal returns.</div>}
-      {!card && (
-        <div className="route">
-          {bridges.map((b) => {
-            const calls = latestCalls(getState(), b.id);
-            return (
-              <section key={b.id} id={"b-" + b.id} className="rb" data-testid={`bridge-${b.id}`}>
-                <div className="gh"><span className="mono strong">{b.id}</span><span className="grow">{b.name}</span><span className="c num">{calls.length}/{b.elements.length}</span></div>
-                {b.elements.map((e) => {
-                  const c = calls.find((x) => x.elementId === e.id);
-                  const cd = cardFor(getState(), b.id, e.id);
-                  const p = getPack(b.pack);
-                  const nm = cd?.element.name.split(",")[0] ?? "";
-                  return (
-                    <button key={e.id} className="er" aria-label={`${e.id} ${nm}${c ? `, called ${c.cs ? levelName(p, c.cs) : ""}` : ""}`} onClick={() => { setSid(b.id); setEid(e.id); }}>
-                      <Glyph cs={c?.cs} /><span className="mono">{e.id}</span><span className="grow">{cd?.element.name}</span>
-                      <span className="last">{c ? <>{c.cs ? levelLong(p, c.cs) : "Called"} <Icon n="check" className="t-ok" /></> : cd?.last ? `${cd.last.year}: ${levelName(p, cd.last.cs)}` : "No prior call"}</span>
-                      <Icon n="chev" className="t-3" />
-                    </button>
-                  );
-                })}
-              </section>
-            );
-          })}
-          <div className="swap">
-            <div><b>Same engine, new card.</b> Swap the bridge card for a HUD NSPIRE housing card (bathroom outlet). Nothing else changes.</div>
-            <button className="b" onClick={() => setNspire(true)}>Swap to NSPIRE bathroom card</button>
-          </div>
-          <div className="prov">{label || "…"}</div>
+      <aside className="try-side">
+        <h1>Try the inspector's phone</h1>
+        <p>Talk about each part the way you would to a colleague. The phone rates it on the spot, with or without signal, and asks for the one detail the rating still needs. When the bridge is done, one call reads the visit against past inspections and writes the report the manager signs.</p>
+        <div className="ctl">
+          <label className="sw" title="Like airplane mode: ratings still work, the visit waits to send">
+            <input type="checkbox" role="switch" aria-label="No signal" checked={!online} onChange={(e) => setState((s) => ({ ...s, online: !e.target.checked }))} /><i />No signal
+          </label>
+          <a className="b line" href="/district" onClick={nav("/district")}>Open the district view</a>
         </div>
-      )}
-      {card && <ElementScreen key={`${nspire}-${sid}-${eid}`} card={card} sid={nspire ? "Unit 4B" : sid!} demo={nspire ? [NSPIRE_NOTE] : getState().bridges.find((b) => b.id === sid)?.demoNotes.filter((d) => d.elementId === eid).map((d) => d.note) ?? []}
-        save={!nspire} />}
-    </main>
+        <p className="engine">Ratings in this browser: {label || "…"}. The phone never tells the inspector which model ran, because it doesn't change what they do next.</p>
+      </aside>
+    </div>
   );
 }
 
-function ElementScreen({ card, sid, demo, save }: { card: Card; sid: string; demo: string[]; save: boolean }) {
-  const p = getPack(card.pack);
-  const online = useStore((s) => s.online);
-  const [note, setNote] = useState("");
-  const [photo, setPhoto] = useState<string | null>(null);
-  const [scale, setScale] = useState(false);
-  const [run, setRun] = useState<{ note: string; r: RunResult } | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [saved, setSaved] = useState<string | null>(null);
-  const [edit, setEdit] = useState<number | null>(null);
-  const [why, setWhy] = useState(false);
-  const attachments = [...(photo ? ["photo"] : []), ...(scale ? ["scale"] : [])];
-  const timer = useRef<number | undefined>(undefined);
-  const noteRef = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => { noteRef.current?.focus(); }, []);
-
-  // On a pause (idle_ms) or right away at a sentence end: the on-device call. No per-keystroke inference.
-  useEffect(() => {
-    window.clearTimeout(timer.current);
-    if (!note.trim()) { setRun(null); return; }
-    const go = async () => {
-      // No signal and no on-device model in this browser: the code layer answers alone, no cloud call.
-      if (!getState().online && LIVE && !HYBRID) { setRun(null); return; }
-      setBusy(true); const { provider } = await getProvider(); const r = await runCall({ card, note, provider, attachments }); setRun({ note, r }); setBusy(false); };
-    if (/[.\n]$/.test(note)) go(); else timer.current = window.setTimeout(go, RC_DEFAULTS.idle_ms);
-    return () => window.clearTimeout(timer.current);
-  }, [note]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const live = useMemo(() => liveCall(card, note, attachments), [card, note, photo, scale]); // eslint-disable-line react-hooks/exhaustive-deps
-  const current = run && run.note === note ? run.r : null;
-  const r = current ? callElement(card, note, parseCall(current.rawText).call, attachments) : live;
-  const have = r.checklist.filter((c) => c.present).length;
-  const primary = r.checklist.find((c) => !c.present && c.id === r.primary);
-
-  const accept = () => {
-    const id = uid();
-    const c: Call = { id, inspectionId: `web-${sid}`, structureId: sid, elementId: card.element.id, pack: card.pack, note, defect: r.defect, cs: edit ?? r.cs, q: r.q, unit: r.unit, location: r.location,
-      label: r.confidence.label, missing: r.checklist.filter((x) => !x.present).map((x) => x.id), source: current?.inference?.source ?? "RULES", modelId: current?.inference?.modelId ?? "code only",
-      latencyMs: current?.inference?.latencyMs ?? 0, edited: edit !== null && edit !== r.cs, rev: 0, createdAt: now(), attachments, photoUrl: photo, seeded: false };
-    if (save) setState((s) => ({ ...s, calls: [...s.calls, c] }));
-    setSaved(id);
-    if (save && getState().online) getProvider().then(({ provider }) => runRechecks(provider));
-  };
-
-  const badge = busy ? <span className="ai pulse">Calling…</span>
-    : !online && LIVE && !HYBRID && note.trim() ? <span className="ai" data-testid="model-label">Code layer (no signal)</span>
-    : current?.inference ? <span className="ai" data-testid="model-label" title={current.inference.modelId}><Icon n={current.inference.source === "IN_CLOUD" ? "cloud" : "phone"} />{SRC[current.inference.source] ?? current.inference.source} · {(current.inference.latencyMs / 1000).toFixed(1)} s</span> : null;
-
+function TodayScreen({ route, open }: { route: Bridge[]; open: (sid: string) => void }) {
+  const s = getState();
+  const done = route.filter((b) => visitOf(s, b.id)).length;
   return (
-    <div className="split" data-testid="element">
-      <div className="pane">
-        <div className="ctx">
-          {card.last ? <>Last {card.last.year}: <b>{levelName(p, card.last.cs)}</b> {fmt(card.last.qty)} {card.element.unit}. {card.last.note}</> : "No call on record from last cycle."}
-          {card.overrides.map((o) => <div key={o}>Rule: {o}</div>)}
-        </div>
-        <textarea id="note" ref={noteRef} className="wnote" aria-label="Field note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Write it the way you would on paper" />
-        {!note && demo.map((d) => <button key={d} className="demo" onClick={() => setNote(d)}>Use demo note: “{d}”</button>)}
-        <div data-testid="checklist">
-          <div className="lbl"><span>Evidence</span>{r.checklist.length > 0 && <span className="num">{have} of {r.checklist.length}</span>}</div>
-          {r.checklist.length === 0 && <div className="quiet">{r.cs === 1 ? "Nothing to prove: no defects noted." : "The evidence this call needs appears as you type."}</div>}
-          <div className="wchips">
-            {r.checklist.map((c) => (
-              <span key={c.id} className={"wchip" + (c.present ? " ok" : c.id === r.primary ? " need" : "")} data-key={c.key} data-present={c.present}>
-                {c.present && <Icon n="check" />}{c.label}<span className="sr">{c.present ? " (present)" : " (missing)"}</span>
-              </span>
-            ))}
-          </div>
-          {primary && <div className="hint"><Icon n="alert" />{p.evidence.find((e) => e.id === primary.id)?.why}</div>}
-        </div>
-        <div className="row">
-          <label className="b file"><Icon n="camera" />{photo ? "Photo attached" : "Attach photo"}<input type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (!f) return; const fr = new FileReader(); fr.onload = () => setPhoto(String(fr.result)); fr.readAsDataURL(f); }} /></label>
-          <label className={"b" + (scale ? " on" : "")}><input type="checkbox" className="sr" checked={scale} onChange={(e) => setScale(e.target.checked)} /><Icon n="ruler" />Scale in shot</label>
-        </div>
-      </div>
-      <div className="pane rp">
-        <div className={"wcall" + (r.critical ? " crit" : "")} data-testid="call">
-          {r.cs !== null ? (<>
-            <div className="ch"><Glyph cs={r.cs} large /><span className="st">{levelLong(p, r.cs)}</span>
-              {r.change.status === "UP" && <span className="dl t-warn"><Icon n="up" />{r.change.text.replace(/\.$/, "")}</span>}</div>
-            <div className="facts">{[r.defect && `${r.defect} ${r.defectName}`, r.q !== null && `${fmt(r.q)} ${r.unit}`, r.location].filter(Boolean).join(" · ")}</div>
-            {r.change.status === "SAME" && <div className="quiet">{r.change.text}</div>}
-            {r.change.status === "UP" && <div className="wb"><Icon n="camera" />Take a close-up with a scale before you leave.</div>}
-            {r.critical && <div className="bb"><Icon n="alert" />Critical finding: notify the engineer before you leave the site.</div>}
-            {r.raised && <div className="ib2">Raised by the numbers or words in the note (the model said {levelName(p, r.modelCs ?? 1)}).</div>}
-            <div className="foot">{badge ?? <span />}<button className="why" aria-expanded={why} onClick={() => setWhy(!why)}>Why<Icon n="chevd" /></button></div>
-            {why && <div className="whyb">
-              <div>{({ READY: "Ready", CHECK: "Check this", NEEDS_CALL: "Needs your call" } as Record<string, string>)[r.confidence.label]}</div>
-              {r.reasons.length > 0 && <div>Decided by: {r.reasons.join("; ")}</div>}
-              <div>The model can raise a call, never lower it below what the numbers and words say.</div>
-            </div>}
-          </>) : <><div className="quiet">No call yet. Start the note.</div>{badge && <div className="foot">{badge}</div>}</>}
-        </div>
-        {!saved ? (
-          <div className="acts end">
-            <select className="b" aria-label="Override condition state" value={edit ?? ""} onChange={(e) => setEdit(e.target.value ? Number(e.target.value) : null)}>
-              <option value="">Override…</option>{[1, 2, 3, 4].map((k) => <option key={k} value={k}>{levelLong(p, k)}</option>)}
-            </select>
-            <button className="b p" disabled={!note.trim()} onClick={accept}>{edit === null ? "Accept" : `Accept as ${levelName(p, edit)}`}</button>
-          </div>
-        ) : (
-          <div className="okb" data-testid="saved"><Icon n="check" />{save ? (online ? "Saved. Re-checked by the cloud now; see Review." : "Saved in this tab. It syncs and gets re-checked when signal returns.") : "Demo card: not saved to the district."}</div>
-        )}
+    <div className="cnt" data-testid="today">
+      <div className="lt">Today</div>
+      <div className="sh">{route.length} bridges · {done} done</div>
+      <div className="hd">Route</div>
+      <div className="grp">
+        {route.map((b) => {
+          const calls = latestCalls(s, b.id); const v = visitOf(s, b.id);
+          const sub = v ? (v.report ? "Done and sent" : "Done, sends when there's signal") : `${b.id} · ${calls.length} of ${b.elements.length} parts`;
+          return (
+            <button key={b.id} className="rw" data-testid={`bridge-${b.id}`} onClick={() => open(b.id)}>
+              <Ring done={v ? b.elements.length : calls.length} total={b.elements.length} />
+              <span className="m"><b>{b.name}</b><span>{sub}</span></span>
+              <Icon n="chev" className="chev" />
+            </button>
+          );
+        })}
       </div>
     </div>
   );
+}
+
+function BridgeScreen({ sid, back, open, done }: { sid: string; back: () => void; open: (eid: string) => void; done: () => void }) {
+  const s = getState(); const b = s.bridges.find((x) => x.id === sid)!;
+  const calls = latestCalls(s, sid); const v = visitOf(s, sid);
+  const stillGood = (eid: string, totalQty: number) => {
+    const e = getPack(b.pack).elements.find((x) => x.id === eid)!;
+    const c: Call = { id: uid(), inspectionId: `web-${sid}`, structureId: sid, elementId: eid, pack: b.pack, note: "Still good, no change since last time.", defect: null, cs: 1, q: totalQty, unit: e.unit,
+      location: null, label: "READY", missing: [], source: "RULES", modelId: "code only", latencyMs: 0, edited: false, rev: 0, createdAt: now(), seeded: false };
+    setState((st) => ({ ...st, calls: [...st.calls, c] }));
+  };
+  return <>
+    <div className="ib"><button className="bk" onClick={back}><Icon n="back" />Today</button><span className="tt" /><span /></div>
+    <div className="cnt" data-testid="bridge">
+      <div className="lt">{b.name}</div>
+      <div className="sh">{b.id} · {calls.length} of {b.elements.length} parts</div>
+      <div className="hd">Parts</div>
+      <div className="tiles">
+        {b.elements.map((e) => {
+          const nm = partName(b.pack, e.id); const c = calls.find((x) => x.elementId === e.id); const last = pastCycles(s, sid, e.id).pop();
+          if (c) return (
+            <div key={e.id} className="tile dn" data-testid={`part-${e.id}`}>
+              <button className="open" aria-label={`Redo the ${nm}`} onClick={() => open(e.id)} />
+              <Icon n={partIcon(nm)} /><b>{nm}</b><span><i className={"tdot k" + c.cs} />{condWord(c.cs, b.pack)}</span>
+            </div>
+          );
+          return (
+            <div key={e.id} className="tile" data-testid={`part-${e.id}`}>
+              <button className="open" aria-label={`Talk about the ${nm}`} onClick={() => open(e.id)} />
+              <Icon n={partIcon(nm)} /><b>{nm}</b>
+              {last?.cs === 1 ? <button className="q1" onClick={() => stillGood(e.id, e.totalQty)} data-testid={`good-${e.id}`}><Icon n="check" />Still Good</button>
+                : <span>{last ? `${condWord(last.cs, b.pack)} in ${last.year}` : "First inspection"}</span>}
+            </div>
+          );
+        })}
+      </div>
+      {calls.length < b.elements.length && calls.length > 0 && !v && <div className="helper">Parts you skip are listed as not inspected.</div>}
+    </div>
+    <div className="pbar">
+      {v ? <div className="pbtn" aria-live="polite"><Icon n="check" />{v.report ? "Done and sent" : "Done, sends when there's signal"}</div>
+        : <button className="pbtn p" disabled={calls.length === 0} onClick={done} data-testid="finish">Done with this bridge</button>}
+    </div>
+  </>;
+}
+
+type Phase = "talk" | "ask" | "rated";
+interface Rated { r: CallResult; raw: string; source: string; modelId: string; latencyMs: number }
+
+function PartScreen({ sid, eid, back }: { sid: string; eid: string; back: () => void }) {
+  const s = getState(); const b = s.bridges.find((x) => x.id === sid)!;
+  const card = useMemo(() => cardFor(s, sid, eid)!, [sid, eid]); // eslint-disable-line react-hooks/exhaustive-deps
+  const p = getPack(card.pack); const nm = partName(b.pack, eid);
+  const last = pastCycles(s, sid, eid).pop();
+  const demo = b.demoNotes.filter((d) => d.elementId === eid).map((d) => d.note);
+  const [note, setNote] = useState("");
+  const [phase, setPhase] = useState<Phase>("talk");
+  const [rated, setRated] = useState<Rated | null>(null);
+  const [asked, setAsked] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [pick, setPick] = useState<number | null>(null);
+  const [changing, setChanging] = useState(false);
+  const talk = useTalk((t) => setNote((n) => (n ? n.replace(/\s*$/, " ") : "") + t));
+  const txRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => { if (talk.available) talk.start(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const shown = rated?.r ?? liveCall(card, note);
+  const items = shown.checklist.filter((c) => c.id !== PHOTO);
+  const missing = items.filter((c) => !c.present);
+  const firstMissing = p.priority.map((id) => missing.find((m) => m.id === id)).find(Boolean) ?? null;
+
+  const rate = async () => {
+    talk.stop(); if (!note.trim()) return; setBusy(true);
+    let out: Rated;
+    if (!getState().online && LIVE && !HYBRID) out = { r: liveCall(card, note), raw: "", source: "RULES", modelId: "code only", latencyMs: 0 };
+    else {
+      const { provider } = await getProvider();
+      const run = await runCall({ card, note, provider });
+      out = { r: run.inference ? callElement(card, note, parseCall(run.rawText).call) : run.result, raw: run.rawText, source: run.inference?.source ?? "RULES", modelId: run.inference?.modelId ?? "code only", latencyMs: run.inference?.latencyMs ?? 0 };
+    }
+    setRated(out); setBusy(false);
+    const need = out.r.checklist.some((c) => c.id !== PHOTO && !c.present);
+    setPhase(need && !asked ? "ask" : "rated");
+  };
+  const reopen = (extra = "") => { setAsked(true); setPhase("talk"); setRated(null); if (extra) setNote((n) => n.replace(/\s*$/, " ") + extra); };
+  const answer = () => { reopen(); if (talk.available) talk.start(); else setTimeout(() => txRef.current?.focus(), 0); };
+  const save = () => {
+    const r = rated!.r; const cs = pick ?? r.cs;
+    const c: Call = { id: uid(), inspectionId: `web-${sid}`, structureId: sid, elementId: eid, pack: card.pack, note, defect: r.defect, cs, q: r.q, unit: r.unit, location: r.location,
+      label: r.confidence.label, missing: r.checklist.filter((x) => !x.present && x.id !== PHOTO).map((x) => x.id), source: rated!.source, modelId: rated!.modelId,
+      latencyMs: rated!.latencyMs, edited: pick !== null && pick !== r.cs, rev: 0, createdAt: now(), seeded: false };
+    setState((st) => ({ ...st, calls: [...st.calls, c] }));
+    back();
+  };
+
+  // The phone model writes the follow-up question; code falls back to a plain one. Never a photo request.
+  const q = (() => {
+    if (!rated || !firstMissing) return null;
+    const m = askOf(rated.raw);
+    return m && !/photo|picture|camera|shot/i.test(m) ? plain(m, b.pack) : fallbackAsk(firstMissing.key, nm);
+  })();
+  const cs = pick ?? shown.cs;
+
+  return <>
+    <div className="ib"><button className="bk" onClick={() => { talk.stop(); back(); }}><Icon n="back" />Parts</button><span className="tt">{nm}</span><span /></div>
+    <div className="cnt" data-testid="part">
+      <div className="prev">{last ? <>Last time, {last.year}: <b className={"cw k" + last.cs}>{condWord(last.cs, b.pack)}</b>. {last.note}</> : "No past inspection on record for this part."}</div>
+      {phase !== "rated" ? <>
+        <textarea ref={txRef} className="txin" aria-label="What you see" data-testid="note" value={note + (talk.interim ? (note ? " " : "") + talk.interim : "")}
+          onChange={(e) => { talk.stop(); setNote(e.target.value); }} placeholder={talk.on ? "Listening. Say what you see." : "Say or type what you see."} />
+        {!note && demo.map((d) => <button key={d} className="demo" onClick={() => { talk.stop(); setNote(d); }}>Use the demo note: “{d}”</button>)}
+        {note.trim() && <>
+          <div className="hd">What I have so far</div>
+          <div className="grp" data-testid="checklist">
+            {items.length === 0 && <div className="ck">Nothing more needed.</div>}
+            {items.map((c) => (
+              <div key={c.id} className="ck" data-present={c.present}>
+                {c.present ? <span className="ok"><Icon n="check" /></span> : <span className="no" />}{c.label}
+                {!c.present && c === firstMissing && <small><span className="hv">Still needed</span></small>}
+              </div>
+            ))}
+          </div>
+        </>}
+      </> : <div data-testid="rated">
+        <div className="rate"><CondBar cs={cs} /><b className={"cw k" + cs}>{condWord(cs, b.pack)}</b></div>
+        <div className="sh">{[shown.defectName, shown.q !== null && `${shown.q} ${shown.unit}`, shown.location].filter(Boolean).join(" · ")}</div>
+        {last && cs ? <div className="sh" style={{ marginTop: 4 }}>{cs > last.cs ? `Worse than ${last.year}, when it was ${condWord(last.cs, b.pack)}.` : cs < last.cs ? `Better than ${last.year}, when it was ${condWord(last.cs, b.pack)}.` : `Same as ${last.year}.`}</div> : null}
+        {shown.critical && <div className="pcard crit"><Icon n="alert" /> Tell the engineer before you leave the site.</div>}
+        {missing.length > 0 && <div className="pcard"><div className="k">Saved without</div><p>{missing.map((m) => m.label).join(", ")}. The report shows it as missing.</p></div>}
+        {changing && <div className="ans" role="group" aria-label="Change the rating">
+          {[1, 2, 3, 4].map((k) => <button key={k} onClick={() => { setPick(k === shown.cs ? null : k); setChanging(false); }}>{condWord(k, b.pack)}<CondBar cs={k} /></button>)}
+        </div>}
+      </div>}
+    </div>
+    <div className="pbar">
+      {phase === "rated" ? <>
+        <button className="pbtn" onClick={() => setChanging(!changing)} aria-expanded={changing}>Change</button>
+        <button className="pbtn p" onClick={save} data-testid="save">Save</button>
+      </> : talk.on ? (
+        <button className="pbtn rec" onClick={rate} aria-label="Stop and rate"><span className="rd" /><span className="tm">{talk.time}</span><span className="wv">{Array.from({ length: 28 }, (_, i) => <i key={i} style={{ animationDelay: `${(i % 7) * 0.12}s` }} />)}</span><span className="stop"><i /></span></button>
+      ) : <>
+        <button className="pbtn sq" aria-label={talk.available ? "Talk" : "Type"} onClick={() => (talk.available ? talk.start() : txRef.current?.focus())}><Icon n={talk.available ? "mic" : "kb"} /></button>
+        <button className="pbtn p" disabled={!note.trim() || busy} onClick={rate} data-testid="rate">{busy ? "Rating…" : "Rate it"}</button>
+      </>}
+    </div>
+    {phase === "ask" && q && (
+      <div className="sheet" role="dialog" aria-label="One more detail" data-testid="ask">
+        <div className="grab" />
+        <div className="q">{q}</div>
+        <div className="sh">{plain(p.evidence.find((e) => e.id === firstMissing!.id)?.why ?? "", b.pack)}</div>
+        {firstMissing!.key === "engineer_notified" && <div className="ans"><button onClick={() => reopen("Engineer notified.")}>Yes, I told the engineer</button></div>}
+        <button className="pbtn p" style={{ width: "100%", marginTop: 16 }} onClick={answer} data-testid="answer"><Icon n="mic" />Answer</button>
+        <button className="qbtn" onClick={() => setPhase("rated")} data-testid="skip">Skip, rate it as is</button>
+      </div>
+    )}
+  </>;
+}
+
+/** Web Speech where the browser has it; otherwise the keyboard. Each final phrase is appended to the note. */
+function useTalk(onFinal: (t: string) => void) {
+  type SR = { start(): void; stop(): void; continuous: boolean; interimResults: boolean; lang: string; onresult: ((e: any) => void) | null; onend: (() => void) | null };
+  const Ctor = (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition;
+  const rec = useRef<SR | null>(null);
+  const [on, setOn] = useState(false); const [interim, setInterim] = useState(""); const [t0, setT0] = useState(0); const [, tick] = useState(0);
+  useEffect(() => { if (!on) return; const i = setInterval(() => tick((x) => x + 1), 500); return () => clearInterval(i); }, [on]);
+  useEffect(() => () => rec.current?.stop(), []);
+  const sec = on ? Math.floor((Date.now() - t0) / 1000) : 0;
+  return {
+    available: !!Ctor, on, interim, time: `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`,
+    start() {
+      if (!Ctor || rec.current) return;
+      const r: SR = new Ctor(); r.continuous = true; r.interimResults = true; r.lang = "en-US";
+      r.onresult = (e) => {
+        let mid = "";
+        for (let i = e.resultIndex; i < e.results.length; i++) { const x = e.results[i]; if (x.isFinal) onFinal(x[0].transcript.trim()); else mid += x[0].transcript; }
+        setInterim(mid.trim());
+      };
+      r.onend = () => { rec.current = null; setOn(false); setInterim(""); };
+      rec.current = r; setT0(Date.now()); setOn(true);
+      try { r.start(); } catch { rec.current = null; setOn(false); }
+    },
+    stop() { rec.current?.stop(); rec.current = null; setOn(false); setInterim(""); },
+  };
+}
+
+function SentScreen({ open }: { open: (sid: string) => void }) {
+  const s = getState(); const mine = s.visits.filter((v) => !v.seeded).sort((a, b) => (a.doneAt < b.doneAt ? 1 : -1));
+  return (
+    <div className="cnt" data-testid="sent">
+      <div className="lt">Sent</div>
+      {mine.length === 0 ? <div className="sh" style={{ marginTop: 8 }}>Nothing yet. Finish a bridge and it shows here.</div> : <>
+        <div className="hd">Bridges</div>
+        <div className="grp">
+          {mine.map((v) => {
+            const b = s.bridges.find((x) => x.id === v.structureId)!;
+            return (
+              <button key={v.inspectionId} className="rw" onClick={() => v.report && open(b.id)} disabled={!v.report} data-testid={`sent-${b.id}`}>
+                <Icon n={v.report ? "check" : "sent"} />
+                <span className="m"><b>{b.name}</b><span>{v.report ? "Sent. Tap to see the report." : s.online ? "Sending…" : "Waiting for signal"}</span></span>
+                {v.report && <Icon n="chev" className="chev" />}
+              </button>
+            );
+          })}
+        </div>
+      </>}
+    </div>
+  );
+}
+
+function ReportScreen({ sid, back }: { sid: string; back: () => void }) {
+  const s = getState(); const b = s.bridges.find((x) => x.id === sid)!; const rep = visitOf(s, sid)?.report;
+  const when: Record<string, string> = { NOW: "Now", SOON: "Soon", PLAN: "Plan" };
+  return <>
+    <div className="ib"><button className="bk" onClick={back}><Icon n="back" />Sent</button><span className="tt" /><span /></div>
+    <div className="cnt" data-testid="phone-report">
+      <div className="bt">{b.name}</div>
+      <div className="sh">{b.id}</div>
+      {rep && <div className="pcard ch">
+        <div className="k"><Icon n="cloud" />Checked against past inspections</div>
+        {rep.changes.filter((c) => c.dir !== "SAME").map((c) => <p key={c.elementId}>{c.text}</p>)}
+        {rep.links.map((l) => <p key={l.elements.join()}>{l.text}</p>)}
+        {rep.changes.every((c) => c.dir === "SAME") && rep.links.length === 0 && <p>No change since last time.</p>}
+      </div>}
+      {rep && rep.repairs.length > 0 && <div className="pcard">
+        <div className="k"><Icon n="wrench" />Repairs, most urgent first</div>
+        {rep.repairs.map((x, i) => <div className="prk" key={i}><span className="no">{i + 1}</span><span>{x.action}</span><span className="w">{when[x.when]}</span></div>)}
+      </div>}
+      <div className="helper">Your manager reads this and signs it off.</div>
+    </div>
+  </>;
 }

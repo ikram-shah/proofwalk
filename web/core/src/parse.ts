@@ -32,3 +32,10 @@ export function parseCall(raw: string): CallParse {
   if (d === null || cs === null) return { ok: false, call: null, errors };
   return { ok: errors.length === 0, call: { d, cs, q, m }, errors };
 }
+
+/** The model's follow-up question ("a"), when it wrote one. Codes are parsed by parseCall; this is display text only. */
+export function askOf(raw: string): string | null {
+  const o = jsonObject(raw) as Record<string, unknown> | null;
+  const a = o && typeof o.a === "string" ? o.a.trim() : "";
+  return a && a.length <= 160 ? a : null;
+}

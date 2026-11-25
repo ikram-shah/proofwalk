@@ -71,7 +71,8 @@ export class FirebaseHybridProvider implements InferenceProvider {
 
   /** Re-check, record check and card compile: cloud only, MaskedText only, optional photo for the re-check. */
   async cloud(masked: MaskedText, kind: CloudKind, image?: ImagePart | null): Promise<InferenceResult> {
-    const name = kind === "COMPILE" ? this.cfg.routineModel : this.cfg.reviewModel;
+    // The visit report (RECORD) and card compile run on the routine model (Flash-Lite): one call per visit.
+    const name = kind === "RECHECK" ? this.cfg.reviewModel : this.cfg.routineModel;
     return this.run(this.model("ONLY_IN_CLOUD", name, 4096), masked, name, kind === "RECHECK" ? image : null);
   }
 }

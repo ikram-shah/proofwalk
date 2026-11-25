@@ -86,3 +86,77 @@ export function parseRecord(raw: string): { ok: boolean; issues: RecordIssue[]; 
   });
   return { ok: errors.length === 0, issues, narrative: typeof o.narrative === "string" ? o.narrative : "", errors };
 }
+
+// Visit report: the one cloud call per bridge visit (RECORD kind, record_check.txt). Extends the record check with
+// what is changing across past inspections, links between parts and a ranked repair list.
+export interface VisitChange { elementId: string; dir: "WORSE" | "BETTER" | "SAME"; text: string }
+export interface VisitLink { elements: string[]; text: string }
+export interface VisitRepair { elementId: string; action: string; why: string; when: "NOW" | "SOON" | "PLAN" }
+export interface VisitReport { changes: VisitChange[]; links: VisitLink[]; issues: RecordIssue[]; repairs: VisitRepair[]; narrative: string }
+const DIRS = ["WORSE", "BETTER", "SAME"], WHEN = ["NOW", "SOON", "PLAN"];
+export function parseVisit(raw: string): { ok: boolean; report: VisitReport | null; errors: string[] } {
+  const base = parseRecord(raw);
+  const o = jsonObject(raw) as any;
+  if (!o || typeof o !== "object") return { ok: false, report: null, errors: ["no JSON object"] };
+  const errors = [...base.errors];
+  const arr = (k: string) => (Array.isArray(o[k]) ? o[k] : []) as any[];
+  const str = (v: unknown) => (typeof v === "string" ? v : "");
+  const changes = arr("changes").filter((x) => x && typeof x.elementId === "string" && typeof x.text === "string")
+    .map((x) => ({ elementId: x.elementId, dir: (DIRS.includes(x.dir) ? x.dir : "SAME") as VisitChange["dir"], text: x.text }));
+  const links = arr("links").filter((x) => x && Array.isArray(x.elements) && typeof x.text === "string")
+    .map((x) => ({ elements: x.elements.filter((e: unknown) => typeof e === "string"), text: x.text }));
+  const repairs = arr("repairs").filter((x) => x && typeof x.elementId === "string" && typeof x.action === "string")
+    .map((x) => ({ elementId: x.elementId, action: x.action, why: str(x.why), when: (WHEN.includes(x.when) ? x.when : "PLAN") as VisitRepair["when"] }));
+  return { ok: errors.length === 0, report: { changes, links, issues: base.issues, repairs, narrative: base.narrative }, errors };
+}
+
+/** History for the visit payload: every past inspection of every part, each line tagged with the part id. */
+export function visitHistory(h: (LastCycle & { elementId: string })[]): LastCycle[] {
+  return [...h].sort((a, b) => (a.elementId === b.elementId ? a.year - b.year : a.elementId < b.elementId ? -1 : 1))
+    .map((x) => ({ year: x.year, cs: x.cs, qty: x.qty, defect: x.defect, note: `[${x.elementId}] ${x.note}` }));
+}
+
+/**
+ * The visit report worked out in code from the same inputs, used when no model is connected (demo and tests).
+ * It finds the plain cases only: condition going up across cycles, a leaking joint over a worse part, the worst parts first.
+ */
+export function draftVisit(packName: string, calls: { elementId: string; cs: number | null; q: number | null; note: string; defect?: string | null }[], history: (LastCycle & { elementId: string })[], issues: RecordIssue[]): VisitReport {
+  const p = pack(packName);
+  const word = (cs: number) => p.levels[String(cs)] ?? String(cs);
+  const name = (id: string) => { const n = (elementOf(p, id)?.name ?? id).split(",")[0].replace(/^Open /, "").split("/")[0]; return n[0].toUpperCase() + n.slice(1); };
+  const changes: VisitChange[] = [];
+  for (const c of calls) {
+    if (!c.cs) continue;
+    const past = history.filter((h) => h.elementId === c.elementId).sort((a, b) => a.year - b.year);
+    if (!past.length) continue;
+    const last = past[past.length - 1];
+    // Against the last inspection first; at the same condition, a quantity up by more than a fifth also counts as worse.
+    const grew = c.q !== null && last.qty > 0 && c.q > last.qty * 1.2;
+    const dir = c.cs > last.cs || (c.cs === last.cs && grew) ? "WORSE" : c.cs < last.cs ? "BETTER" : "SAME";
+    const path = [...past.map((h) => `${word(h.cs)} in ${h.year}`), `${word(c.cs)} today`].join(", ");
+    const more = dir === "WORSE" && c.cs === last.cs ? ` More of it than in ${last.year}.` : "";
+    changes.push({ elementId: c.elementId, dir, text: `${name(c.elementId)}: ${path}.${more}` });
+  }
+  const links: VisitLink[] = [];
+  const joint = calls.find((c) => /joint/i.test(name(c.elementId)) && (c.cs ?? 0) >= 2);
+  if (joint) {
+    const below = calls.filter((c) => c !== joint && (c.cs ?? 0) >= 2 && /bearing|girder|beam|cap|abutment|pier|column/i.test(name(c.elementId)));
+    if (below.length) links.push({ elements: [joint.elementId, ...below.map((b) => b.elementId)], text: `The ${name(joint.elementId).toLowerCase()} lets water onto the ${below.map((b) => name(b.elementId).toLowerCase()).join(" and ")} below it. Fixing the joint first slows both.` });
+  }
+  const RANK = { NOW: 0, SOON: 1, PLAN: 2 };
+  const linked = new Set(links.flatMap((l) => l.elements));
+  const repairs: VisitRepair[] = calls.filter((c) => (c.cs ?? 0) >= 2)
+    .map((c) => {
+      const worse = changes.some((x) => x.elementId === c.elementId && x.dir === "WORSE");
+      const when: VisitRepair["when"] = (c.cs ?? 0) >= 4 ? "NOW" : (c.cs ?? 0) === 3 || worse ? "SOON" : "PLAN";
+      const d = c.defect ? defectOf(p, c.defect)?.name.split(/[(,/]/)[0].trim().toLowerCase() : null;
+      const action = d ? `Fix the ${d} on the ${name(c.elementId).toLowerCase()}` : `Repair the ${name(c.elementId).toLowerCase()}`;
+      const why = `${word(c.cs!)} today${worse ? ", getting worse" : ""}${links.length && linked.has(c.elementId) && links[0].elements[0] === c.elementId ? ", and it is the cause of damage below" : ""}.`;
+      return { elementId: c.elementId, action, why, when, cs: c.cs ?? 0, cause: links.length > 0 && links[0].elements[0] === c.elementId };
+    })
+    .sort((a, b) => RANK[a.when] - RANK[b.when] || Number(b.cause) - Number(a.cause) || b.cs - a.cs)
+    .map(({ elementId, action, why, when }) => ({ elementId, action, why, when }));
+  const worst = calls.reduce((m, c) => Math.max(m, c.cs ?? 0), 0);
+  const narrative = `${calls.length} parts rated. Worst: ${worst ? word(worst) : "none"}. ${changes.filter((c) => c.dir === "WORSE").length} getting worse since the last inspection.`;
+  return { changes, links, issues, repairs, narrative };
+}

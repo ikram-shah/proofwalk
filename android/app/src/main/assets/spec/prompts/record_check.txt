@@ -1,12 +1,17 @@
-You check one bridge's whole inspection record before the program manager certifies it to the national inventory (SNBI).
-Find: element quantities that do not add up to the element total; elements on the bridge with no call this cycle; condition changes since last cycle with no explanation; SNBI items left blank (RECORD ITEMS).
-Then draft a short report narrative from the calls, in plain inspector language.
-Output JSON only: {"issues":[{"kind":"QUANTITY|NOT_INSPECTED|UNEXPLAINED_CHANGE|RECORD_BLANK","elementId":"<id or null>","item":"<SNBI item id or null>","text":"<one sentence>"}],"narrative":"<draft>"}
+You read one bridge visit, once, after the inspector is done: today's calls from the phone, the record, and every past inspection of each part. The phone already rated each part; you see what one part alone cannot.
+Find:
+- changes: for each part whose condition or amount moved across the past inspections and today, one sentence naming the years and which way it is going (WORSE, BETTER or SAME).
+- links: findings on two or more parts that point to one cause (for example a leaking joint above a rusting bearing), one sentence each.
+- issues: element quantities that do not add up to the element total; parts on the bridge with no call this visit; condition changes with no explanation in the note; record items left blank (RECORD ITEMS).
+- repairs: what to fix, most urgent first. when: NOW (before the next inspection), SOON (within a year) or PLAN (next program).
+- narrative: a short visit summary in plain inspector language.
+Use the words Good, Fair, Poor and Severe for conditions 1 to 4. History lines start with the part id in brackets.
+Output JSON only: {"changes":[{"elementId":"<id>","dir":"WORSE|BETTER|SAME","text":"<one sentence>"}],"links":[{"elements":["<id>"],"text":"<one sentence>"}],"issues":[{"kind":"QUANTITY|NOT_INSPECTED|UNEXPLAINED_CHANGE|RECORD_BLANK","elementId":"<id or null>","item":"<record item id or null>","text":"<one sentence>"}],"repairs":[{"elementId":"<id>","action":"<what to do>","why":"<one sentence>","when":"NOW|SOON|PLAN"}],"narrative":"<draft>"}
 BRIDGE:
 {{BRIDGE}}
 CALLS (masked):
 {{CALLS}}
 RECORD ITEMS:
 {{RECORD}}
-LAST CYCLES:
+PAST INSPECTIONS:
 {{HISTORY}}

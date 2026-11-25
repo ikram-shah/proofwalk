@@ -1,10 +1,10 @@
 {
   "specVersion": "2.0.0",
   "product": "ProofWalk",
-  "promptVersion": "c1",
+  "promptVersion": "c2",
   "rulePackVersion": "bridge.v1",
   "defaultPack": "bridge",
-  "maxOutputTokens": 32,
+  "maxOutputTokens": 128,
   "cloudMaxOutputTokens": 128,
   "files": {
     "schemaOnDevice": "schema.ondevice.json",

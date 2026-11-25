@@ -1,23 +1,148 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "elementcall/schema.record.json",
-  "title": "Cloud whole-bridge record check before certification",
+  "title": "Cloud visit report: one call per bridge visit (trends, links between parts, record check, ranked repairs)",
   "type": "object",
   "additionalProperties": false,
-  "required": ["issues", "narrative"],
+  "required": [
+    "issues",
+    "narrative"
+  ],
   "properties": {
     "issues": {
-      "type": "array", "maxItems": 30,
+      "type": "array",
+      "maxItems": 30,
       "items": {
-        "type": "object", "additionalProperties": false, "required": ["kind", "text"],
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "text"
+        ],
         "properties": {
-          "kind": { "type": "string", "enum": ["QUANTITY", "NOT_INSPECTED", "UNEXPLAINED_CHANGE", "RECORD_BLANK"] },
-          "elementId": { "type": ["string", "null"] },
-          "item": { "type": ["string", "null"] },
-          "text": { "type": "string", "maxLength": 300 }
+          "kind": {
+            "type": "string",
+            "enum": [
+              "QUANTITY",
+              "NOT_INSPECTED",
+              "UNEXPLAINED_CHANGE",
+              "RECORD_BLANK"
+            ]
+          },
+          "elementId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "item": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 300
+          }
         }
       }
     },
-    "narrative": { "type": "string", "maxLength": 2000, "description": "Draft report narrative" }
+    "narrative": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "Draft report narrative"
+    },
+    "changes": {
+      "type": "array",
+      "maxItems": 20,
+      "description": "What is changing across past inspections",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "elementId",
+          "text"
+        ],
+        "properties": {
+          "elementId": {
+            "type": "string"
+          },
+          "dir": {
+            "type": "string",
+            "enum": [
+              "WORSE",
+              "BETTER",
+              "SAME"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "links": {
+      "type": "array",
+      "maxItems": 10,
+      "description": "Findings on two or more parts that point to one cause",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "elements",
+          "text"
+        ],
+        "properties": {
+          "elements": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 6
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "repairs": {
+      "type": "array",
+      "maxItems": 15,
+      "description": "Repair list, most urgent first",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "elementId",
+          "action",
+          "when"
+        ],
+        "properties": {
+          "elementId": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "why": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "when": {
+            "type": "string",
+            "enum": [
+              "NOW",
+              "SOON",
+              "PLAN"
+            ]
+          }
+        }
+      }
+    }
   }
 }

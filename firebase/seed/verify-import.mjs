@@ -8,7 +8,7 @@ await env.withSecurityRulesDisabled(async (ctx) => {
   const db = ctx.firestore();
   const b = await getDoc(doc(db, "orgs/district-4/bridges/33-0142"));
   const hist = await getDocs(collection(db, "orgs/district-4/bridges/33-0142/history"));
-  ok = b.exists() && b.data().name === "County Rd 18 over Mill Creek" && hist.size === 4;
+  ok = b.exists() && b.data().name === "Story Rd over Coyote Creek" && hist.size === 4;
   console.log(`import check: bridge=${b.exists()} history=${hist.size}`);
 });
 await env.cleanup();

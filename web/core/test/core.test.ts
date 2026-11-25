@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { compileCard, liveCall, runCall, MockProvider, FixtureProvider, fixtureKey, sha256, mask, trustedConstant, buildCallPrompt, SPEC, RC_DEFAULTS, PACKS, type InferenceProvider } from "../src";
+import { askOf, parseCall, parseVisit, visitHistory, draftVisit, compileCard, liveCall, runCall, MockProvider, FixtureProvider, fixtureKey, sha256, mask, trustedConstant, buildCallPrompt, SPEC, RC_DEFAULTS, PACKS, type InferenceProvider } from "../src";
 
 const deck = compileCard("bridge", { structureId: "33-0142", bridgeName: "County Rd 18", elementId: "12", totalQty: 4200, fractureCritical: false, last: { year: 2024, cs: 1, qty: 0, defect: null, note: "No cracking noted." }, overrides: [] });
 
@@ -61,4 +61,37 @@ describe("fixtures and masking", () => {
   });
   test("names after a role word are masked", () => { expect(mask("Inspector Jordan Lee").text).toBe("Inspector [NAME-1]"); });
   test("packs load", () => { expect(Object.keys(PACKS)).toEqual(["bridge", "nspire"]); });
+});
+
+describe("visit report and follow-up question", () => {
+  test("askOf reads the model's question, ignores junk", () => {
+    expect(askOf('{"d":"1130","cs":2,"q":40,"m":[3],"a":"How wide is the widest crack in span 2?"}')).toBe("How wide is the widest crack in span 2?");
+    expect(askOf('{"d":"1130","cs":2,"q":40,"m":[]}')).toBeNull();
+    expect(askOf('{"a":""}')).toBeNull();
+    expect(parseCall('{"d":"1130","cs":2,"q":40,"m":[3],"a":"x"}').ok).toBe(true);
+  });
+  test("parseVisit keeps record issues and adds changes, links, repairs", () => {
+    const r = parseVisit(JSON.stringify({ changes: [{ elementId: "12", dir: "WORSE", text: "Deck: Good in 2020, Fair today." }, { bad: 1 }], links: [{ elements: ["300", "310"], text: "Joint leaks on bearing." }],
+      issues: [{ kind: "RECORD_BLANK", elementId: null, item: "B.C.08", text: "Blank." }], repairs: [{ elementId: "300", action: "Reseal joint", why: "Leaking.", when: "SOON" }, { elementId: "12", action: "Seal deck", when: "LATER" }], narrative: "ok" }));
+    expect(r.ok).toBe(true);
+    expect(r.report!.changes).toHaveLength(1);
+    expect(r.report!.links[0].elements).toEqual(["300", "310"]);
+    expect(r.report!.issues).toHaveLength(1);
+    expect(r.report!.repairs.map((x) => x.when)).toEqual(["SOON", "PLAN"]);
+    expect(parseVisit("nope").report).toBeNull();
+  });
+  test("visitHistory tags each line with its part", () => {
+    const h = visitHistory([{ elementId: "12", year: 2024, cs: 2, qty: 10, defect: null, note: "b" }, { elementId: "12", year: 2020, cs: 1, qty: 0, defect: null, note: "a" }]);
+    expect(h.map((x) => x.note)).toEqual(["[12] a", "[12] b"]);
+  });
+  test("draftVisit finds the trend, the joint link and ranks repairs", () => {
+    const calls = [{ elementId: "12", cs: 2, q: 40, note: "" }, { elementId: "300", cs: 3, q: 20, note: "" }, { elementId: "310", cs: 2, q: 1, note: "" }];
+    const hist = [{ elementId: "12", year: 2020, cs: 1, qty: 0, defect: null, note: "" }, { elementId: "12", year: 2022, cs: 1, qty: 0, defect: null, note: "" }, { elementId: "300", year: 2022, cs: 2, qty: 10, defect: null, note: "" }];
+    const v = draftVisit("bridge", calls, hist, []);
+    expect(v.changes.find((c) => c.elementId === "12")?.dir).toBe("WORSE");
+    expect(v.changes.find((c) => c.elementId === "12")?.text).toContain("Good in 2020");
+    expect(v.links[0]?.elements[0]).toBe("300");
+    expect(v.repairs[0].elementId).toBe("300");
+    expect(v.repairs[0].when).toBe("SOON");
+  });
 });

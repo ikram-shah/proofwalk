@@ -1,9 +1,9 @@
 {
-  "prompt_version": "c1",
+  "prompt_version": "c2",
   "rule_pack_version": "bridge.v1",
   "model_routine": "gemini-3.5-flash-lite",
   "model_review": "gemini-3.5-flash",
-  "max_output_tokens": 32,
+  "max_output_tokens": 128,
   "idle_ms": 700,
   "enable_record_check": true,
   "enable_card_compile": true
