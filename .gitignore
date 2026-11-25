@@ -26,6 +26,7 @@ data/raw/
 # build outputs
 node_modules/
 web/app/dist/
+web/app/dist-mock/
 web/core/dist/
 coverage/
 build/

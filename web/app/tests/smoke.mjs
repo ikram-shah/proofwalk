@@ -1,11 +1,13 @@
 // Playwright smoke: the phone flow and the district sign-off on the mock provider against `vite preview`. No network beyond localhost.
+// `npm run smoke` first builds the mock app into dist-mock (`vite build --mode mock`, which exposes no env variables to the app), then
+// previews that build, so live Firebase keys in .env.local can never make this test rate or save against live data.
 // SMOKE_SHOTS=<dir> also saves a screenshot at each step. PW_CHROMIUM=<path> uses that Chromium binary.
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const PORT = 4173, BASE = `http://127.0.0.1:${PORT}`;
-const server = spawn("npx", ["vite", "preview", "--port", String(PORT), "--strictPort", "--host", "127.0.0.1"], { cwd: new URL("..", import.meta.url).pathname, stdio: "ignore", detached: true });
+const server = spawn("npx", ["vite", "preview", "--mode", "mock", "--port", String(PORT), "--strictPort", "--host", "127.0.0.1"], { cwd: new URL("..", import.meta.url).pathname, stdio: "ignore", detached: true });
 const wait = async () => { for (let i = 0; i < 60; i++) { try { const r = await fetch(BASE + "/try"); if (r.ok) return; } catch {} await new Promise((r) => setTimeout(r, 500)); } throw new Error("preview did not start"); };
 const check = (cond, msg) => { if (!cond) throw new Error("FAIL: " + msg); console.log("ok  " + msg); };
 const SHOTS = process.env.SMOKE_SHOTS; let shot = 0;
@@ -18,6 +20,7 @@ try {
   const snap = async (name, full = false) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${String(++shot).padStart(2, "0")}-${name}.png`, fullPage: full, animations: "disabled" }); };
   const errors = []; page.on("pageerror", (e) => errors.push(String(e)));
   await page.goto(BASE + "/");
+  check((await page.getByText("Live data").count()) === 0, "mock build, not live data");
   check(await page.getByRole("heading", { name: "Talk through the bridge. Leave with the report." }).isVisible(), "landing renders");
   await snap("landing", true);
 

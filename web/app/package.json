@@ -6,8 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit -p . && vite build",
+    "build:mock": "vite build --mode mock",
     "preview": "vite preview --port 4173 --strictPort",
-    "smoke": "node tests/smoke.mjs"
+    "smoke": "vite build --mode mock && node tests/smoke.mjs"
   },
   "dependencies": {
     "@elementcall/core": "1.0.0",
