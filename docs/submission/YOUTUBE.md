@@ -1,0 +1,50 @@
+# YouTube upload (draft)
+
+Fill the bracketed placeholders after the final runs. Chapters follow the shot times in the "ProofWalk demo video script" doc; re-time them against the final cut (YouTube needs the first at 0:00 and each at least 10 seconds long).
+
+## Title (pick one, under 100 characters)
+1. **Bridge inspectors often have no signal. This phone rates each part offline. #BuildHybridAI** (recommended: it opens on the situation, like the description and the video)
+2. ProofWalk: every bridge part rated on the phone, one cloud call for the report | #BuildHybridAI
+
+## Description
+```
+Under a bridge deck there is usually no signal. ProofWalk lets a bridge inspector talk through each part: the phone rates it on the spot with its own model, asks for the one detail the rating still needs, and works in airplane mode. When the bridge is done and signal is back, one Gemini call reads the visit against past inspections, links problems between parts and ranks the repairs for the manager to sign.
+
+Built for #BuildHybridAI on Firebase AI Logic hybrid inference: Apple's on-device model on iPhone, Chrome's built-in Gemini Nano on the web, Gemini Flash-Lite in the cloud.
+
+Try it in your browser: [HOSTED-URL]/try (press "Run a sample bridge")
+Code (Apache-2.0): [REPO-URL]
+
+Chapters
+0:00 Under the bridge, no signal
+0:12 Why the rating matters
+0:30 Airplane mode on: the phone rates a part
+1:08 The rest of the bridge
+1:20 One cloud call for the whole visit
+1:59 The district view and sign-off
+2:20 Does it get the rating right?
+2:38 How it's built
+
+How it splits
+- On the phone (PREFER_ON_DEVICE; with no signal, only the phone's model or code answers): the part, the defect, how much, the condition, and one follow-up question.
+- In the cloud (ONLY_IN_CLOUD, one call per visit): trends across past inspections, links between parts, record checks, ranked repairs.
+- Code has the last word on thresholds: the model can raise a rating, never lower it.
+
+Results (held-out test, 348 synthetic notes from the public Caltrans element manual): code layer alone 85.3% exact rating, keyword rules 48.0%. On-device: [DEVICE]. Details and limits: [REPO-URL]/blob/main/eval/results/v2/TABLES.md
+
+Sources
+- Bridge count: FHWA, Bridge Condition by Highway System 2025 (as of June 15, 2025)
+- Inspection interval: 23 CFR 650.311
+- Rating spread across 49 inspectors: FHWA reliability study (2001)
+- SNBI recoding deadline, March 15, 2028: FHWA memo (May 2022)
+- Lift truck cost: Roads & Bridges (May 2025)
+- Rating rules: Caltrans Bridge Element Inspection Manual (2017)
+
+Demo data: the San Jose roads and waterways are real; every bridge, structure number, note and rating is invented. The app suggests; a certified inspector makes the call and a manager signs off.
+```
+
+## Upload settings
+- Visibility: Public. Check it in a signed-out window after upload (rules: publicly visible on YouTube).
+- Captions: upload the edited .srt as English, besides the burned-in captions.
+- Thumbnail: the phone's question card "How wide is the widest crack?" with "No signal" in the status bar. No third-party logos (rules).
+- Paste the video link into Devpost.
