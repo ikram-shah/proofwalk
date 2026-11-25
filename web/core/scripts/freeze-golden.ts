@@ -27,6 +27,11 @@ write("call", inp.call.map(([id, pack, input, note, raw, attachments, hand]: any
   return { id, input: { pack, card: input, note, modelRaw: raw, attachments }, expected: r };
 }));
 write("prompt", inp.prompt.map(([id, pack, input, note]: any) => { const p = buildCallPrompt(compileCard(pack, input), note); return { id, input: { pack, card: input, note }, expected: { text: p.text, budget: p.budget, defects: p.card.defects.map((d) => d.id) } }; }));
+write("reading", inp.reading.map(([id, pack, input, note, raw, want]: any) => {
+  const r = callElement(compileCard(pack, input), note, raw === null ? null : parseCall(raw).call);
+  check(id, r.cs, want);
+  return { id, input: { pack, card: input, note, modelRaw: raw }, expected: { cs: r.cs, defect: r.defect, label: r.confidence.label, ask: r.ask, measurements: r.measurements } };
+}));
 write("parse", inp.parse.map(([id, raw]: [string, string]) => ({ id, input: { raw }, expected: parseCall(raw) })));
 write("mock", inp.mock.map(([id, pack, input, note]: any) => { const p = buildCallPrompt(compileCard(pack, input), note); return { id, input: { pack, card: input, note }, expected: mockCall(p.text, note) }; }));
 write("mockCloud", inp.mockCloud.map(([id, kind, call, note]: any) => ({ id, input: { kind, call, note }, expected: mockCloud(recheckPayload(call.pack, call, note, []), kind) })));

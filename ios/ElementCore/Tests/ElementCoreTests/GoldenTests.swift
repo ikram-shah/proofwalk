@@ -23,6 +23,10 @@ final class GoldenTests: XCTestCase {
         case "call":
             let model = i["modelRaw"]!.str.flatMap { parseCall($0).call }
             return engine.caller.call(card(i), i["note"]!.str!, model, attachments: i["attachments"]!.strings).json
+        case "reading":
+            let model = i["modelRaw"]!.str.flatMap { parseCall($0).call }
+            let r = engine.caller.call(card(i), i["note"]!.str!, model)
+            return .object([("cs", r.cs.map { n($0) } ?? .null), ("defect", s(r.defect)), ("label", .string(r.confidence.label)), ("ask", s(r.ask)), ("measurements", .array(r.measurements.map { $0.json }))])
         case "prompt":
             let p = engine.prompts.build(card(i), i["note"]!.str!)
             return .object([("text", .string(p.text)), ("budget", p.budget.json), ("defects", .array(p.card.defects.map { .string($0.id) }))])

@@ -40,6 +40,7 @@
      "why": "\"map cracking\" → CS2"
     },
     "raised": false,
+    "lowered": false,
     "reasons": [
      "\"map cracking\" → CS2"
     ],
@@ -47,7 +48,9 @@
     "measurements": [
      {
       "kind": "area",
-      "value": 40
+      "value": 40,
+      "tok": 9,
+      "flag": ""
      }
     ],
     "checklist": [
@@ -105,7 +108,8 @@
      },
      "failed": 4,
      "label": "NEEDS_CALL"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -146,6 +150,7 @@
      "why": "\"map cracking\" → CS2"
     },
     "raised": false,
+    "lowered": false,
     "reasons": [
      "model → CS2",
      "\"map cracking\" → CS2"
@@ -154,7 +159,9 @@
     "measurements": [
      {
       "kind": "area",
-      "value": 40
+      "value": 40,
+      "tok": 9,
+      "flag": ""
      }
     ],
     "checklist": [
@@ -212,7 +219,8 @@
      },
      "failed": 1,
      "label": "CHECK"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -256,6 +264,7 @@
      "why": "\"map cracking\" → CS2"
     },
     "raised": false,
+    "lowered": false,
     "reasons": [
      "model → CS2",
      "width 0.02 in → CS2",
@@ -264,12 +273,16 @@
     "location": "span 2, north joint",
     "measurements": [
      {
-      "kind": "width",
-      "value": 0.02
+      "kind": "area",
+      "value": 40,
+      "tok": 8,
+      "flag": ""
      },
      {
-      "kind": "area",
-      "value": 40
+      "kind": "width",
+      "value": 0.02,
+      "tok": 11,
+      "flag": ""
      }
     ],
     "checklist": [
@@ -327,7 +340,8 @@
      },
      "failed": 1,
      "label": "CHECK"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -374,6 +388,7 @@
      "why": "\"map cracking\" → CS2"
     },
     "raised": false,
+    "lowered": false,
     "reasons": [
      "model → CS2",
      "width 0.02 in → CS2",
@@ -382,12 +397,16 @@
     "location": "span 2, north joint",
     "measurements": [
      {
-      "kind": "width",
-      "value": 0.02
+      "kind": "area",
+      "value": 40,
+      "tok": 8,
+      "flag": ""
      },
      {
-      "kind": "area",
-      "value": 40
+      "kind": "width",
+      "value": 0.02,
+      "tok": 11,
+      "flag": ""
      }
     ],
     "checklist": [
@@ -445,7 +464,8 @@
      },
      "failed": 0,
      "label": "READY"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -489,6 +509,7 @@
      "why": "\"map cracking\" → CS2"
     },
     "raised": false,
+    "lowered": false,
     "reasons": [
      "model → CS2",
      "width 0.02 in → CS2",
@@ -497,12 +518,16 @@
     "location": "span 2",
     "measurements": [
      {
-      "kind": "width",
-      "value": 0.02
+      "kind": "area",
+      "value": 40,
+      "tok": 4,
+      "flag": ""
      },
      {
-      "kind": "area",
-      "value": 40
+      "kind": "width",
+      "value": 0.02,
+      "tok": 7,
+      "flag": ""
      }
     ],
     "checklist": [
@@ -560,7 +585,8 @@
      },
      "failed": 0,
      "label": "READY"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -606,6 +632,7 @@
      "why": "\"map cracking\" → CS2"
     },
     "raised": false,
+    "lowered": false,
     "reasons": [
      "model → CS2",
      "width 0.02 in → CS2",
@@ -614,12 +641,16 @@
     "location": "span 2",
     "measurements": [
      {
-      "kind": "width",
-      "value": 0.02
+      "kind": "area",
+      "value": 40,
+      "tok": 4,
+      "flag": ""
      },
      {
-      "kind": "area",
-      "value": 40
+      "kind": "width",
+      "value": 0.02,
+      "tok": 7,
+      "flag": ""
      }
     ],
     "checklist": [
@@ -677,7 +708,8 @@
      },
      "failed": 1,
      "label": "CHECK"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -715,6 +747,7 @@
      "why": "\"map cracking\" → CS2"
     },
     "raised": false,
+    "lowered": false,
     "reasons": [
      "model → CS2",
      "width 0.02 in → CS2",
@@ -723,12 +756,16 @@
     "location": "span 2",
     "measurements": [
      {
-      "kind": "width",
-      "value": 0.02
+      "kind": "area",
+      "value": 40,
+      "tok": 4,
+      "flag": ""
      },
      {
-      "kind": "area",
-      "value": 40
+      "kind": "width",
+      "value": 0.02,
+      "tok": 7,
+      "flag": ""
      }
     ],
     "checklist": [
@@ -779,7 +816,8 @@
      },
      "failed": 0,
      "label": "READY"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -820,6 +858,7 @@
     },
     "cue": null,
     "raised": true,
+    "lowered": false,
     "reasons": [
      "model → CS2",
      "width 0.08 in → CS3"
@@ -828,11 +867,15 @@
     "measurements": [
      {
       "kind": "width",
-      "value": 0.08
+      "value": 0.08,
+      "tok": 4,
+      "flag": ""
      },
      {
       "kind": "area",
-      "value": 30
+      "value": 30,
+      "tok": 8,
+      "flag": ""
      }
     ],
     "checklist": [
@@ -890,7 +933,8 @@
      },
      "failed": 2,
      "label": "NEEDS_CALL"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -931,6 +975,7 @@
     },
     "cue": null,
     "raised": false,
+    "lowered": false,
     "reasons": [
      "model → CS2",
      "width 0.005 in → CS1"
@@ -939,11 +984,15 @@
     "measurements": [
      {
       "kind": "width",
-      "value": 0.005
+      "value": 0.005,
+      "tok": 4,
+      "flag": ""
      },
      {
       "kind": "area",
-      "value": 30
+      "value": 30,
+      "tok": 7,
+      "flag": ""
      }
     ],
     "checklist": [
@@ -1001,7 +1050,8 @@
      },
      "failed": 2,
      "label": "NEEDS_CALL"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -1042,6 +1092,7 @@
      "why": "\"section loss\" → CS3"
     },
     "raised": false,
+    "lowered": false,
     "reasons": [
      "\"section loss\" → CS3"
     ],
@@ -1102,7 +1153,8 @@
      },
      "failed": 4,
      "label": "NEEDS_CALL"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -1143,6 +1195,7 @@
      "why": "\"section loss\" → CS3"
     },
     "raised": true,
+    "lowered": false,
     "reasons": [
      "model → CS1",
      "\"section loss\" → CS3"
@@ -1204,7 +1257,8 @@
      },
      "failed": 2,
      "label": "NEEDS_CALL"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -1245,6 +1299,7 @@
      "why": "\"section loss\" → CS3"
     },
     "raised": false,
+    "lowered": false,
     "reasons": [
      "model → CS3",
      "\"section loss\" → CS3"
@@ -1252,12 +1307,16 @@
     "location": "at bearing, bottom flange, span 3",
     "measurements": [
      {
-      "kind": "thickness",
-      "value": 0.38
+      "kind": "length",
+      "value": 6,
+      "tok": 11,
+      "flag": ""
      },
      {
-      "kind": "length",
-      "value": 6
+      "kind": "thickness",
+      "value": 0.38,
+      "tok": 15,
+      "flag": ""
      }
     ],
     "checklist": [
@@ -1315,7 +1374,8 @@
      },
      "failed": 0,
      "label": "CHECK"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -1356,6 +1416,7 @@
      "why": "\"pack rust\" → CS3"
     },
     "raised": false,
+    "lowered": false,
     "reasons": [
      "model → CS3",
      "\"pack rust\" → CS3"
@@ -1364,7 +1425,9 @@
     "measurements": [
      {
       "kind": "length",
-      "value": 4
+      "value": 4,
+      "tok": 7,
+      "flag": ""
      }
     ],
     "checklist": [
@@ -1422,7 +1485,8 @@
      },
      "failed": 1,
      "label": "CHECK"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -1463,15 +1527,19 @@
      "why": "\"freckled rust\" → CS2"
     },
     "raised": false,
+    "lowered": false,
     "reasons": [
      "model → CS2",
-     "\"freckled rust\" → CS2"
+     "\"freckled rust\" → CS2",
+     "\"section loss\" is ruled out in the note"
     ],
     "location": "span 1, top flange",
     "measurements": [
      {
       "kind": "length",
-      "value": 20
+      "value": 20,
+      "tok": 9,
+      "flag": ""
      }
     ],
     "checklist": [
@@ -1515,7 +1583,8 @@
      },
      "failed": 0,
      "label": "READY"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -1556,6 +1625,7 @@
      "why": "\"warrants structural review\" → CS4"
     },
     "raised": false,
+    "lowered": false,
     "reasons": [
      "model → CS4",
      "\"warrants structural review\" → CS4"
@@ -1564,7 +1634,9 @@
     "measurements": [
      {
       "kind": "length",
-      "value": 3
+      "value": 3,
+      "tok": 14,
+      "flag": ""
      }
     ],
     "checklist": [
@@ -1622,7 +1694,8 @@
      },
      "failed": 0,
      "label": "CHECK"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -1660,14 +1733,18 @@
     "measured": null,
     "cue": null,
     "raised": false,
+    "lowered": false,
     "reasons": [
-     "model → CS2"
+     "model → CS2",
+     "\"structural review\" is ruled out in the note"
     ],
     "location": "web, span 2",
     "measurements": [
      {
       "kind": "length",
-      "value": 3
+      "value": 3,
+      "tok": 8,
+      "flag": ""
      }
     ],
     "checklist": [
@@ -1711,7 +1788,8 @@
      },
      "failed": 0,
      "label": "READY"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -1752,6 +1830,7 @@
      "why": "\"free flow\" → CS4"
     },
     "raised": true,
+    "lowered": false,
     "reasons": [
      "model → CS3",
      "\"free flow\" → CS4"
@@ -1760,7 +1839,9 @@
     "measurements": [
      {
       "kind": "length",
-      "value": 88
+      "value": 88,
+      "tok": 7,
+      "flag": ""
      }
     ],
     "checklist": [
@@ -1811,7 +1892,8 @@
      },
      "failed": 2,
      "label": "NEEDS_CALL"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -1852,6 +1934,7 @@
      "why": "\"dripping\" → CS2"
     },
     "raised": false,
+    "lowered": false,
     "reasons": [
      "model → CS2",
      "\"dripping\" → CS2"
@@ -1860,7 +1943,9 @@
     "measurements": [
      {
       "kind": "length",
-      "value": 88
+      "value": 88,
+      "tok": 5,
+      "flag": ""
      }
     ],
     "checklist": [
@@ -1904,7 +1989,8 @@
      },
      "failed": 0,
      "label": "READY"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -1948,6 +2034,7 @@
      "why": "\"bulging\" → CS2"
     },
     "raised": false,
+    "lowered": false,
     "reasons": [
      "model → CS3",
      "pct 15% → CS3",
@@ -1956,12 +2043,16 @@
     "location": "bearing 3",
     "measurements": [
      {
-      "kind": "count",
-      "value": 1
+      "kind": "pct",
+      "value": 15,
+      "tok": 4,
+      "flag": ""
      },
      {
-      "kind": "pct",
-      "value": 15
+      "kind": "count",
+      "value": 1,
+      "tok": 5,
+      "flag": ""
      }
     ],
     "checklist": [
@@ -2012,7 +2103,8 @@
      },
      "failed": 2,
      "label": "NEEDS_CALL"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -2050,6 +2142,7 @@
      "why": "\"spall\" → CS2"
     },
     "raised": true,
+    "lowered": false,
     "reasons": [
      "model → CS2",
      "depth 1.5 in → CS3",
@@ -2059,11 +2152,15 @@
     "measurements": [
      {
       "kind": "depth",
-      "value": 1.5
+      "value": 1.5,
+      "tok": 3,
+      "flag": ""
      },
      {
       "kind": "count",
-      "value": 1
+      "value": 1,
+      "tok": 7,
+      "flag": ""
      }
     ],
     "checklist": [
@@ -2121,7 +2218,8 @@
      },
      "failed": 2,
      "label": "NEEDS_CALL"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -2161,6 +2259,7 @@
      "why": "\"spall\" → CS2"
     },
     "raised": false,
+    "lowered": false,
     "reasons": [
      "model → CS2",
      "depth 0.5 in → CS2",
@@ -2169,16 +2268,22 @@
     "location": "north abutment",
     "measurements": [
      {
-      "kind": "depth",
-      "value": 0.5
+      "kind": "diameter",
+      "value": 4,
+      "tok": 1,
+      "flag": ""
      },
      {
-      "kind": "diameter",
-      "value": 4
+      "kind": "depth",
+      "value": 0.5,
+      "tok": 4,
+      "flag": ""
      },
      {
       "kind": "length",
-      "value": 2
+      "value": 2,
+      "tok": 11,
+      "flag": ""
      }
     ],
     "checklist": [
@@ -2229,7 +2334,8 @@
      },
      "failed": 0,
      "label": "READY"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -2264,6 +2370,7 @@
     },
     "cue": null,
     "raised": true,
+    "lowered": false,
     "reasons": [
      "model → CS2",
      "width 0.012 in → CS3"
@@ -2272,11 +2379,15 @@
     "measurements": [
      {
       "kind": "width",
-      "value": 0.012
+      "value": 0.012,
+      "tok": 4,
+      "flag": ""
      },
      {
       "kind": "length",
-      "value": 2
+      "value": 2,
+      "tok": 8,
+      "flag": ""
      }
     ],
     "checklist": [
@@ -2334,7 +2445,8 @@
      },
      "failed": 2,
      "label": "NEEDS_CALL"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -2375,6 +2487,7 @@
      "why": "\"map cracking\" → CS2"
     },
     "raised": false,
+    "lowered": false,
     "reasons": [
      "\"map cracking\" → CS2"
     ],
@@ -2382,7 +2495,9 @@
     "measurements": [
      {
       "kind": "area",
-      "value": 40
+      "value": 40,
+      "tok": 4,
+      "flag": ""
      }
     ],
     "checklist": [
@@ -2440,7 +2555,8 @@
      },
      "failed": 4,
      "label": "NEEDS_CALL"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -2481,6 +2597,7 @@
      "why": "\"map cracking\" → CS2"
     },
     "raised": false,
+    "lowered": false,
     "reasons": [
      "model → CS2",
      "\"map cracking\" → CS2"
@@ -2489,7 +2606,9 @@
     "measurements": [
      {
       "kind": "area",
-      "value": 40
+      "value": 40,
+      "tok": 4,
+      "flag": ""
      }
     ],
     "checklist": [
@@ -2547,7 +2666,8 @@
      },
      "failed": 2,
      "label": "NEEDS_CALL"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -2585,8 +2705,9 @@
     "measured": null,
     "cue": null,
     "raised": false,
+    "lowered": false,
     "reasons": [
-     "model → CS1",
+     "model → no defect",
      "\"nothing to report\" → CS1 (whole element)"
     ],
     "location": null,
@@ -2610,7 +2731,8 @@
      },
      "failed": 0,
      "label": "READY"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -2648,6 +2770,7 @@
     "measured": null,
     "cue": null,
     "raised": false,
+    "lowered": false,
     "reasons": [
      "\"no defects\" → CS1 (whole element)"
     ],
@@ -2672,7 +2795,8 @@
      },
      "failed": 3,
      "label": "NEEDS_CALL"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -2710,10 +2834,11 @@
     "measured": null,
     "cue": null,
     "raised": false,
+    "lowered": false,
     "reasons": [
-     "model → CS2"
+     "model → no defect"
     ],
-    "location": "span 1",
+    "location": "span 1 to 3",
     "measurements": [],
     "checklist": [
      {
@@ -2756,7 +2881,8 @@
      },
      "failed": 2,
      "label": "NEEDS_CALL"
-    }
+    },
+    "ask": "I didn't catch a defect. What did you see?"
    }
   },
   {
@@ -2794,8 +2920,9 @@
     "measured": null,
     "cue": null,
     "raised": false,
+    "lowered": false,
     "reasons": [
-     "model → CS1"
+     "model → no defect"
     ],
     "location": null,
     "measurements": [],
@@ -2840,7 +2967,8 @@
      },
      "failed": 2,
      "label": "NEEDS_CALL"
-    }
+    },
+    "ask": "Anything else on this part, or is it all clear?"
    }
   },
   {
@@ -2881,6 +3009,7 @@
      "why": "\"rust staining\" → CS3"
     },
     "raised": false,
+    "lowered": false,
     "reasons": [
      "model → CS3",
      "\"rust staining\" → CS3"
@@ -2889,7 +3018,9 @@
     "measurements": [
      {
       "kind": "area",
-      "value": 10
+      "value": 10,
+      "tok": 8,
+      "flag": ""
      }
     ],
     "checklist": [
@@ -2940,7 +3071,8 @@
      },
      "failed": 1,
      "label": "CHECK"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -2981,15 +3113,19 @@
      "why": "\"exposed rebar\" → CS2"
     },
     "raised": false,
+    "lowered": false,
     "reasons": [
      "model → CS2",
-     "\"exposed rebar\" → CS2"
+     "\"exposed rebar\" → CS2",
+     "\"section loss\" is ruled out in the note"
     ],
     "location": "span 1",
     "measurements": [
      {
       "kind": "area",
-      "value": 2
+      "value": 2,
+      "tok": 8,
+      "flag": ""
      }
     ],
     "checklist": [
@@ -3040,7 +3176,8 @@
      },
      "failed": 1,
      "label": "CHECK"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -3081,6 +3218,7 @@
      "why": "\"map cracking\" → CS2"
     },
     "raised": false,
+    "lowered": false,
     "reasons": [
      "model → CS2",
      "\"map cracking\" → CS2"
@@ -3089,7 +3227,9 @@
     "measurements": [
      {
       "kind": "pct",
-      "value": 2
+      "value": 2,
+      "tok": 4,
+      "flag": ""
      }
     ],
     "checklist": [
@@ -3147,7 +3287,8 @@
      },
      "failed": 1,
      "label": "CHECK"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -3182,6 +3323,7 @@
      "why": "\"wires showing\" → Life-threatening"
     },
     "raised": false,
+    "lowered": false,
     "reasons": [
      "model → Life-threatening",
      "\"wires showing\" → Life-threatening"
@@ -3236,7 +3378,8 @@
      },
      "failed": 1,
      "label": "CHECK"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -3271,6 +3414,7 @@
      "why": "\"wires showing\" → Life-threatening"
     },
     "raised": true,
+    "lowered": false,
     "reasons": [
      "model → Moderate",
      "\"wires showing\" → Life-threatening"
@@ -3325,7 +3469,8 @@
      },
      "failed": 1,
      "label": "CHECK"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -3360,6 +3505,7 @@
     },
     "cue": null,
     "raised": true,
+    "lowered": false,
     "reasons": [
      "model → Moderate",
      "area 12 sf → Severe"
@@ -3368,7 +3514,9 @@
     "measurements": [
      {
       "kind": "area",
-      "value": 12
+      "value": 12,
+      "tok": 6,
+      "flag": ""
      }
     ],
     "checklist": [
@@ -3419,7 +3567,8 @@
      },
      "failed": 2,
      "label": "NEEDS_CALL"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -3454,6 +3603,7 @@
      "why": "\"did not trip\" → Severe"
     },
     "raised": false,
+    "lowered": false,
     "reasons": [
      "\"did not trip\" → Severe"
     ],
@@ -3507,7 +3657,8 @@
      },
      "failed": 4,
      "label": "NEEDS_CALL"
-    }
+    },
+    "ask": null
    }
   },
   {
@@ -3551,6 +3702,7 @@
      "why": "\"map cracking\" → CS2"
     },
     "raised": false,
+    "lowered": false,
     "reasons": [
      "model → CS2",
      "width 0.02 in → CS2",
@@ -3559,12 +3711,16 @@
     "location": "north joint",
     "measurements": [
      {
-      "kind": "width",
-      "value": 0.02
+      "kind": "area",
+      "value": 40,
+      "tok": 2,
+      "flag": ""
      },
      {
-      "kind": "area",
-      "value": 40
+      "kind": "width",
+      "value": 0.02,
+      "tok": 4,
+      "flag": ""
      }
     ],
     "checklist": [
@@ -3622,7 +3778,8 @@
      },
      "failed": 1,
      "label": "CHECK"
-    }
+    },
+    "ask": null
    }
   }
  ]

@@ -1,0 +1,1 @@
+{"json":"{\n  \"d\": \"1080\",\n  \"cs\": 2,\n  \"q\": 1.0,\n  \"m\": [\n    7\n  ],\n  \"a\": \"What is the spall depth or diameter for the spall on girder 1?\"\n}","source":"IN_CLOUD","modelId":"gemini-3.5-flash-lite","latencyMs":689,"bytesSent":2342,"providerName":"FIREBASE"}

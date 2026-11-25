@@ -1,0 +1,1 @@
+{"json":"[\n  {\"d\":\"2350\",\"cs\":3,\"q\":40.0,\"m\":[6],\"a\":\"Can you provide a photo with scale of the joint at the south abutment?\"},\n  {\"d\":\"2310\",\"cs\":2,\"q\":40.0,\"m\":[],\"a\":\"\"}\n]","source":"IN_CLOUD","modelId":"gemini-3.5-flash-lite","latencyMs":6372,"bytesSent":1636,"providerName":"FIREBASE"}

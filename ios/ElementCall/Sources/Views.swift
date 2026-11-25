@@ -238,7 +238,8 @@ struct PartView: View {
             let shown = rated ?? m.engine.live(card, note)
             let items = shown.checklist.filter { $0.id != m.photoItem }
             let missing = items.filter { !$0.present }
-            let first = pack.priority.compactMap { id in missing.first { $0.id == id } }.first
+            // The engine's own pick first (a note with no defect asks for the defect), then the pack's order.
+            let first = shown.primary.flatMap { id in missing.first { $0.id == id } } ?? pack.priority.compactMap { id in missing.first { $0.id == id } }.first
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     NetPill()
@@ -490,7 +491,8 @@ struct PartView: View {
 
     @ViewBuilder func askSheet(_ first: ChecklistItem, _ nm: String, _ pack: RulePack) -> some View {
         // The phone model writes the follow-up question; code falls back to a plain one. Never a photo request.
-        let q = run.flatMap { m.askOf($0.rawText) } ?? fallbackAsk(first.key, nm)
+        // No defect read yet: the engine's own question ("I didn't catch a defect. What did you see?") comes first.
+        let q = (first.key == "defect" ? rated?.ask : nil) ?? run.flatMap { m.askOf($0.rawText) } ?? fallbackAsk(first.key, nm)
         let why = m.plain(pack.evidence.first { $0.id == first.id }?.why ?? "", pack: pack.pack)
         VStack(alignment: .leading, spacing: 12) {
             Text(q).font(.title3.weight(.semibold)).foregroundStyle(DS.t1)

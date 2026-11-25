@@ -5,9 +5,13 @@ public struct PhraseMatch: Equatable { public let start: Int; public let len: In
 /// Normalization and tokenization shared by the evidence parser, cues and confidence. Works on Unicode scalars (same as JS for...of).
 public final class TextNorm {
     let pre: [(String, String)]; let negators: Set<String>
+    let postNegators: [String]; let post: [[String]]; let negFiller, negStop: Set<String>
     public init(_ spec: Spec) {
         pre = (spec.evidence["preReplace"]?.arr ?? []).map { ($0[0]!.str!, $0[1]!.str!) }
         negators = Set(spec.evidence["negators"]!.strings)
+        let sc = spec.evidence["scan"]!
+        postNegators = sc["postNegators"]!.strings; post = postNegators.map { TextNorm.rawTokens($0) }
+        negFiller = Set(sc["negFiller"]!.strings); negStop = Set(sc["negStop"]!.strings)
     }
     public func preNormalize(_ s: String) -> String { var t = s.lowercased(); for (f, to) in pre { t = t.replacingOccurrences(of: f, with: to) }; return t }
 
@@ -28,12 +32,31 @@ public final class TextNorm {
         }
         return res.sorted { a, b in a.0.start != b.0.start ? a.0.start < b.0.start : (a.0.len != b.0.len ? a.0.len > b.0.len : a.1 < b.1) }.map { $0.0 }
     }
-    /// A match is negated if one of the three tokens before it is a negator.
-    public func isNegated(_ toks: [String], _ start: Int) -> Bool {
-        for k in 1...3 where start - k >= 0 && negators.contains(toks[start - k]) { return true }
+    /// A match is negated if a negator stands before it in its clause with at most 3 non-filler words between
+    /// ("no visible signs of any cracking"), or a post-negator follows it within 3 words ("section loss: none found").
+    /// breaks = token indexes where a clause starts. A negator followed by a stop word ("no change") negates nothing.
+    public func isNegated(_ toks: [String], _ start: Int, _ len: Int, _ breaks: [Int] = []) -> Bool {
+        var content = 0
+        var k = breaks.contains(start) ? -1 : start - 1
+        while k >= 0 {
+            let w = toks[k]
+            if negators.contains(w) || w.hasSuffix("n't") { if !(k + 1 < toks.count && negStop.contains(toks[k + 1])) { return true } }
+            else if !negFiller.contains(w) { content += 1; if content > 3 { break } }
+            if breaks.contains(k) { break }
+            k -= 1
+        }
+        let e = start + len
+        var j = e
+        while j < min(toks.count, e + 3) {
+            if j > e && breaks.contains(j) && !postNegators.contains(toks[j]) { break }
+            for pt in post where !pt.isEmpty && j + pt.count <= toks.count && Array(toks[j..<j + pt.count]) == pt { return true }
+            j += 1
+        }
         return false
     }
-    public func findPositive(_ toks: [String], _ phrases: [String]) -> [PhraseMatch] { TextNorm.findPhrases(toks, phrases).filter { !isNegated(toks, $0.start) } }
+    public func findPositive(_ toks: [String], _ phrases: [String], _ breaks: [Int] = []) -> [PhraseMatch] { TextNorm.findPhrases(toks, phrases).filter { !isNegated(toks, $0.start, $0.len, breaks) } }
+    /// Negated matches only (for "a severity word was ruled out" reasons).
+    public func findNegated(_ toks: [String], _ phrases: [String], _ breaks: [Int] = []) -> [PhraseMatch] { TextNorm.findPhrases(toks, phrases).filter { isNegated(toks, $0.start, $0.len, breaks) } }
 }
 
 /// Number to text, at most 4 decimals, no trailing zeros. Identical on every platform.

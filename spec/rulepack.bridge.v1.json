@@ -10,11 +10,11 @@
     { "id": 1, "key": "defect", "label": "Defect", "why": "Name what you see so the call has a defect code.", "detect": { "defect": true } },
     { "id": 2, "key": "location", "label": "Location", "why": "Span, pier, joint or face, so the next inspector can find it.", "detect": { "location": true } },
     { "id": 3, "key": "quantity", "label": "Quantity", "why": "Quantity in the element's unit.", "detect": { "measure": ["area", "length", "count", "pct"] } },
-    { "id": 4, "key": "crack_width", "label": "Crack width", "why": "Width decides the condition state (CS2 vs CS3).", "detect": { "measure": ["width"] } },
+    { "id": 4, "key": "crack_width", "label": "Crack width", "why": "The width tells how serious the crack is.", "detect": { "measure": ["width"] } },
     { "id": 5, "key": "remaining_thickness", "label": "Remaining thickness", "why": "Measure remaining thickness; do not estimate section loss.", "detect": { "measure": ["thickness"] } },
     { "id": 6, "key": "photo_scale", "label": "Photo with scale", "why": "Close-up with a ruler or scale so the change can be compared next cycle.", "detect": { "any": ["photo", "pic", "picture", "close up", "closeup", "photographed"], "attachment": "photo", "requireAny": ["scale", "ruler", "tape", "tape measure", "crack card", "crack gauge"], "requireAttachment": "scale" } },
-    { "id": 7, "key": "spall_size", "label": "Spall depth or diameter", "why": "Depth over 1 in or diameter over 6 in makes it CS3.", "detect": { "measure": ["depth", "diameter"] } },
-    { "id": 8, "key": "engineer_notified", "label": "Engineer notified", "why": "A CS4 call needs a structural review request on record.", "detect": { "any": ["engineer notified", "notified engineer", "notified the engineer", "pe notified", "called engineer", "structural review requested", "requested structural review", "flagged for structural review", "critical finding reported"] } }
+    { "id": 7, "key": "spall_size", "label": "Spall depth or diameter", "why": "Depth and size across tell how serious the spall is.", "detect": { "measure": ["depth", "diameter"] } },
+    { "id": 8, "key": "engineer_notified", "label": "Engineer notified", "why": "A severe finding needs a structural review request on record.", "detect": { "any": ["engineer notified", "notified engineer", "notified the engineer", "pe notified", "called engineer", "structural review requested", "requested structural review", "flagged for structural review", "critical finding reported"] } }
   ],
   "always": [1, 2, 3],
   "changeEvidence": [6],

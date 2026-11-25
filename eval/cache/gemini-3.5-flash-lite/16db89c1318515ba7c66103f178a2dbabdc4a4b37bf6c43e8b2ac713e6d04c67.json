@@ -1,0 +1,1 @@
+{"json":"{\n  \"d\": \"1110\",\n  \"cs\": 3,\n  \"q\": 15,\n  \"m\": [\n    6\n  ],\n  \"a\": \"Can you provide a photo with scale for the crack on girder 6 bay 3?\"\n}","source":"IN_CLOUD","modelId":"gemini-3.5-flash-lite","latencyMs":673,"bytesSent":2320,"providerName":"FIREBASE"}

@@ -19,4 +19,4 @@ export interface RulePack {
 }
 
 /** The ~20-token on-device answer: defect id, condition state, quantity, missing evidence ids. */
-export interface ModelCall { d: string; cs: number; q: number | null; m: number[] }
+export interface ModelCall { d: string; cs: number; q: number | null; m: number[]; v?: string; loc?: string }

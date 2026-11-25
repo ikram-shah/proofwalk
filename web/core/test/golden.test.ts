@@ -16,6 +16,7 @@ const areas: Record<string, (c: any) => unknown> = {
   evidence: (c) => { const r = parseEvidence(c.input.note); return { measurements: r.measurements, location: r.location }; },
   card: (c) => { const text = cardText(compileCard(c.input.pack, c.input.card)); return { text, tokens: estimateTokens(text) }; },
   call: (c) => callElement(compileCard(c.input.pack, c.input.card), c.input.note, c.input.modelRaw === null ? null : parseCall(c.input.modelRaw).call, c.input.attachments),
+  reading: (c) => { const r = callElement(compileCard(c.input.pack, c.input.card), c.input.note, c.input.modelRaw === null ? null : parseCall(c.input.modelRaw).call); return { cs: r.cs, defect: r.defect, label: r.confidence.label, ask: r.ask, measurements: r.measurements }; },
   prompt: (c) => { const p = buildCallPrompt(compileCard(c.input.pack, c.input.card), c.input.note); return { text: p.text, budget: p.budget, defects: p.card.defects.map((d) => d.id) }; },
   parse: (c) => parseCall(c.input.raw),
   mock: (c) => mockCall(buildCallPrompt(compileCard(c.input.pack, c.input.card), c.input.note).text, c.input.note),

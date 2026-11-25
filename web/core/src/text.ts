@@ -30,16 +30,41 @@ export function findPhrases(toks: string[], phrases: string[]): PhraseMatch[] {
   return res;
 }
 
-/** A match is negated if one of the three tokens before it is a negator. */
-function isNegated(toks: string[], start: number): boolean {
+interface NegSpec { postNegators: string[]; negFiller: string[]; negStop: string[] }
+const NS = (EVIDENCE as unknown as { scan: NegSpec }).scan;
+const POST = NS.postNegators.map((p) => rawTokens(p));
+
+/**
+ * A match is negated if a negator stands before it in its clause with at most 3 non-filler words between
+ * ("no visible signs of any cracking"), or a post-negator follows it within 3 words ("section loss: none found").
+ * breaks = token indexes where a clause starts (punctuation, but, and, with...). A negator followed by a stop word
+ * ("no change", "no access") negates nothing after it.
+ */
+export function isNegated(toks: string[], start: number, len: number, breaks: number[] = []): boolean {
   const neg = EVIDENCE.negators as string[];
-  for (let k = 1; k <= 3; k++) if (start - k >= 0 && neg.includes(toks[start - k])) return true;
+  let content = 0;
+  for (let k = breaks.includes(start) ? -1 : start - 1; k >= 0; k--) {
+    const w = toks[k];
+    if (neg.includes(w) || /n't$/.test(w)) { if (!NS.negStop.includes(toks[k + 1])) return true; }
+    else if (!NS.negFiller.includes(w)) { content++; if (content > 3) break; }
+    if (breaks.includes(k)) break;
+  }
+  const e = start + len;
+  for (let k = e; k < Math.min(toks.length, e + 3); k++) {
+    if (k > e && breaks.includes(k) && !NS.postNegators.includes(toks[k])) break;
+    for (const pt of POST) if (pt.every((x, j) => toks[k + j] === x)) return true;
+  }
   return false;
 }
 
 /** Non-negated matches only. */
-export function findPositive(toks: string[], phrases: string[]): PhraseMatch[] {
-  return findPhrases(toks, phrases).filter((m) => !isNegated(toks, m.start));
+export function findPositive(toks: string[], phrases: string[], breaks: number[] = []): PhraseMatch[] {
+  return findPhrases(toks, phrases).filter((m) => !isNegated(toks, m.start, m.len, breaks));
+}
+
+/** Negated matches only (for "a severity word was ruled out" reasons). */
+export function findNegated(toks: string[], phrases: string[], breaks: number[] = []): PhraseMatch[] {
+  return findPhrases(toks, phrases).filter((m) => isNegated(toks, m.start, m.len, breaks));
 }
 
 /** Number to text, at most 4 decimals, no trailing zeros. Identical on every platform. */

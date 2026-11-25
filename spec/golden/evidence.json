@@ -11,7 +11,9 @@
     "measurements": [
      {
       "kind": "area",
-      "value": 40
+      "value": 40,
+      "tok": 9,
+      "flag": ""
      }
     ],
     "location": "span 2, north joint"
@@ -26,11 +28,15 @@
     "measurements": [
      {
       "kind": "width",
-      "value": 0.02
+      "value": 0.02,
+      "tok": 2,
+      "flag": ""
      },
      {
       "kind": "area",
-      "value": 40
+      "value": 40,
+      "tok": 5,
+      "flag": ""
      }
     ],
     "location": "span 2"
@@ -45,7 +51,9 @@
     "measurements": [
      {
       "kind": "width",
-      "value": 0.0625
+      "value": 0.0625,
+      "tok": 2,
+      "flag": ""
      }
     ],
     "location": "at midspan"
@@ -59,8 +67,10 @@
    "expected": {
     "measurements": [
      {
-      "kind": "width",
-      "value": 0.1181
+      "kind": "size",
+      "value": 0.1181,
+      "tok": 0,
+      "flag": ""
      }
     ],
     "location": "over pier 2"
@@ -75,15 +85,21 @@
     "measurements": [
      {
       "kind": "thickness",
-      "value": 0.31
+      "value": 0.31,
+      "tok": 2,
+      "flag": ""
      },
      {
       "kind": "depth",
-      "value": 1.5
+      "value": 1.5,
+      "tok": 8,
+      "flag": ""
      },
      {
       "kind": "diameter",
-      "value": 8
+      "value": 8,
+      "tok": 12,
+      "flag": ""
      }
     ],
     "location": "web"
@@ -98,7 +114,9 @@
     "measurements": [
      {
       "kind": "thickness",
-      "value": 0.25
+      "value": 0.25,
+      "tok": 0,
+      "flag": ""
      }
     ],
     "location": "bottom flange, span 3"
@@ -112,16 +130,22 @@
    "expected": {
     "measurements": [
      {
-      "kind": "length",
-      "value": 14
+      "kind": "pct",
+      "value": 25,
+      "tok": 0,
+      "flag": ""
      },
      {
       "kind": "count",
-      "value": 2
+      "value": 2,
+      "tok": 3,
+      "flag": ""
      },
      {
-      "kind": "pct",
-      "value": 25
+      "kind": "length",
+      "value": 14,
+      "tok": 5,
+      "flag": ""
      }
     ],
     "location": null
@@ -135,16 +159,22 @@
    "expected": {
     "measurements": [
      {
-      "kind": "depth",
-      "value": 0.5
+      "kind": "diameter",
+      "value": 4,
+      "tok": 1,
+      "flag": ""
      },
      {
-      "kind": "diameter",
-      "value": 4
+      "kind": "depth",
+      "value": 0.5,
+      "tok": 4,
+      "flag": ""
      },
      {
       "kind": "area",
-      "value": 2
+      "value": 2,
+      "tok": 8,
+      "flag": ""
      }
     ],
     "location": "at bent 3"
@@ -179,7 +209,9 @@
     "measurements": [
      {
       "kind": "area",
-      "value": 12
+      "value": 12,
+      "tok": 4,
+      "flag": ""
      }
     ],
     "location": "pier #2, east face"
@@ -204,7 +236,9 @@
     "measurements": [
      {
       "kind": "length",
-      "value": 88
+      "value": 88,
+      "tok": 8,
+      "flag": ""
      }
     ],
     "location": "at joint 2"
@@ -219,7 +253,9 @@
     "measurements": [
      {
       "kind": "count",
-      "value": 1
+      "value": 1,
+      "tok": 3,
+      "flag": ""
      }
     ],
     "location": "bearing 3"

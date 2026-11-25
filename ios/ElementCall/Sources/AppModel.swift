@@ -83,7 +83,7 @@ import SwiftUI
 
     /// The follow-up question the phone model wrote ("a"), when it wrote one and it is not a photo request (this app is voice only).
     func askOf(_ raw: String) -> String? {
-        guard let a = jsonObject(raw)?["a"]?.str?.trimmingCharacters(in: .whitespacesAndNewlines), !a.isEmpty,
+        guard let a = modelObject(raw)?["a"]?.str?.trimmingCharacters(in: .whitespacesAndNewlines), !a.isEmpty,
               a.range(of: "photo|picture|camera|shot", options: [.regularExpression, .caseInsensitive]) == nil else { return nil }
         return plain(a)
     }
