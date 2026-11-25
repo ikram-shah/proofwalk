@@ -1,5 +1,5 @@
 // /district: the manager's view. Bridges grouped by what they need from the manager; one page per bridge visit.
-import { pack as getPack } from "@elementcall/core";
+import { crackWidth, pack as getPack } from "@elementcall/core";
 import { districtName, nav } from "./App";
 import { useEffect, useRef, useState } from "react";
 import { csvFor, notifiedAt, notifyEngineer, partName, pastCycles, rows, signOff, useStore, type Row, type Stage, type State } from "./store";
@@ -11,7 +11,7 @@ const PHOTO = 6; // "Photo with scale": kept in the rule pack for eval comparabi
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
-type Item = { r: Row; kind: "engineer" | "sign"; why: string };
+type Item = { r: Row; kind: "engineer" | "sign"; why: string; first?: string };
 const STAGES: { stage: Stage; label: string }[] = [
   { stage: "SIGN", label: "Ready to sign" }, { stage: "FIELD", label: "In the field" }, { stage: "WAITING", label: "Waiting for signal" },
   { stage: "SIGNED", label: "Signed off" }, { stage: "SCHEDULED", label: "Coming up" },
@@ -31,7 +31,10 @@ function why(s: State, r: Row): Item | null {
   const c = rep.changes.find((x) => x.dir === "WORSE"); if (!c) return null;
   const was = pastCycles(s, r.bridge.id, c.elementId).pop(); const today = r.calls.find((x) => x.elementId === c.elementId)?.cs;
   const part = partName(pk, c.elementId);
-  return { r, kind: "sign", why: was && today && was.cs !== today ? `${part} went from ${condWord(was.cs, pk)} to ${condWord(today, pk)}` : `${part} still ${condWord(today, pk)}, more of it than in ${was?.year ?? "the last inspection"}` };
+  const change = was && today && was.cs !== today ? `${part} went from ${condWord(was.cs, pk)} to ${condWord(today, pk)}` : `${part} still ${condWord(today, pk)}, more of it than in ${was?.year ?? "the last inspection"}`;
+  // When the report ranks the fix for a cause on another part first (a leaking joint over a cracking abutment), say it: that is what the cloud saw.
+  const first = rep.repairs[0]; const cause = rep.links[0]?.elements[0];
+  return { r, kind: "sign", why: change, first: first && first.elementId === cause && first.elementId !== c.elementId ? words(first.action, pk) : undefined };
 }
 
 /** What needs the manager today, ranked in code from the cloud's visit reports: the engineer first, then what got worse, then the rest. */
@@ -79,7 +82,7 @@ function Briefing({ s, rs, onPick, hot }: { s: State; rs: Row[]; onPick: (id: st
             <div key={x.r.bridge.id} className={"sg" + (hot === x.r.bridge.id ? " hot" : "") + (fresh(x.r) ? " new" : "")} {...hover(x.r.bridge.id)}>
               <a className="sa" href={`/district/${x.r.bridge.id}`} onClick={go(x.r.bridge.id)}>
                 {k > 0 ? <span className="n">{k}</span> : <span className={"sq k" + (x.r.worst ?? 0)} />}
-                <span className="t"><b>{x.r.bridge.name}</b><span>{fresh(x.r) && <span className="jn">Just in</span>}{x.why}</span></span>
+                <span className="t"><b>{x.r.bridge.name}</b><span>{fresh(x.r) && <span className="jn">Just in</span>}{x.why}</span>{x.first && <span className="fst">First: {x.first.replace(/^./, (ch) => ch.toLowerCase())}</span>}</span>
                 {!same && <Icon n="chev" className="go" />}
               </a>
               {same && <button className="b line sm" onClick={() => signOff(x.r.bridge.id)} data-testid={`quick-sign-${x.r.bridge.id}`}>Sign off</button>}
@@ -183,16 +186,18 @@ export function DistrictList() {
 }
 
 /** Condition over time for one part: a step line, Good at the bottom, Severe at the top, today's point larger. */
-function Trend({ pts }: { pts: { label: string; cs: number }[] }) {
+function Trend({ pts }: { pts: { label: string; cs: number; sub?: string | null }[] }) {
   if (pts.length < 2) return null;
-  const W = 200, H = 44, px = 10, step = (W - 2 * px) / (pts.length - 1);
+  const subs = pts.some((p) => p.sub);
+  const W = 200, H = subs ? 58 : 44, px = 10, step = (W - 2 * px) / (pts.length - 1);
   const y = (cs: number) => 6 + ((4 - cs) / 3) * 24;
   const path = pts.map((p, i) => `${i ? `H${px + i * step}V` : `M${px} `}${y(p.cs)}`).join("");
   return (
     <svg className="trend" viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true">
       <path d={path} />
       {pts.map((p, i) => <circle key={i} className={"k" + p.cs} cx={px + i * step} cy={y(p.cs)} r={i === pts.length - 1 ? 5 : 3.5} />)}
-      {pts.map((p, i) => <text key={"t" + i} x={px + i * step} y={H - 1} className={i === pts.length - 1 ? "now" : ""}>{p.label}</text>)}
+      {pts.map((p, i) => <text key={"t" + i} x={px + i * step} y={subs ? H - 15 : H - 1} className={i === pts.length - 1 ? "now" : ""}>{p.label}</text>)}
+      {subs && pts.map((p, i) => p.sub ? <text key={"w" + i} x={px + i * step} y={H - 1} className={"w" + (i === pts.length - 1 ? " now" : "")}>{p.sub}</text> : null)}
     </svg>
   );
 }
@@ -233,7 +238,8 @@ export function BridgeReport({ id }: { id: string }) {
             return (
               <div className="part" key={e.id}>
                 <div className="pt"><b>{partName(b.pack, e.id)}</b>
-                  <Trend pts={[...past.map((h) => ({ label: String(h.year), cs: h.cs })), ...(c?.cs ? [{ label: "Today", cs: c.cs }] : [])]} />
+                  {/* The crack width per inspection when the notes give it: hairline, 0.02 in, 0.06 in. */}
+                  <Trend pts={[...past.map((h) => ({ label: String(h.year), cs: h.cs, sub: c && /crack/i.test(c.note) ? crackWidth(h.note) : null })), ...(c?.cs ? [{ label: "Today", cs: c.cs, sub: /crack/i.test(c.note) ? crackWidth(c.note) : null }] : [])]} />
                 </div>
                 <div className="c">{c ? <Cond cs={c.cs} packName={b.pack} /> : <span className="quiet">Not rated</span>}</div>
                 {c?.note && <div className="note">“{c.note}”</div>}
@@ -257,8 +263,8 @@ export function BridgeReport({ id }: { id: string }) {
           {rep ? <>
             <div className="pn cloud" data-testid="changes">
               <h3><Icon n="cloud" />What's changing<span className="ai">AI draft</span></h3>
-              {rep.changes.length === 0 && rep.links.length === 0 && <div className="quiet">No change since the last inspection.</div>}
-              {rep.changes.map((c) => (
+              {!rep.changes.some((c) => c.dir !== "SAME") && rep.links.length === 0 && <div className="quiet">No change since the last inspection.</div>}
+              {rep.changes.filter((c) => c.dir !== "SAME" || rep.links.some((l) => l.elements.includes(c.elementId))).map((c) => (
                 <div className="line-i" key={c.elementId}>
                   <Icon n={c.dir === "WORSE" ? "up" : c.dir === "BETTER" ? "down" : "flat"} className={c.dir === "WORSE" ? "up" : c.dir === "BETTER" ? "down" : "flat"} /><span>{words(c.text, b.pack)}</span>
                 </div>

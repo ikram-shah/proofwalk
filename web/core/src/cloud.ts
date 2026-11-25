@@ -121,12 +121,17 @@ export function visitHistory(h: (LastCycle & { elementId: string })[]): LastCycl
  * It finds the plain cases only: condition going up across cycles, a leaking joint over a worse part, the worst parts first.
  */
 /** Widest crack across the years when the notes give it: " Widest crack: hairline in 2022, 0.02 in in 2024, 0.06 in today." */
+/** The widest crack a note gives, as shown: "hairline" or "0.02 in"; null when it gives none. */
+export function crackWidth(note: string): string | null {
+  if (/hairline/i.test(note)) return "hairline";
+  const m = note.match(/(\d*\.\d+)\s*(?:in\b|inch|")/i)?.[1];
+  return m ? `${m.replace(/^\./, "0.")} in` : null;
+}
 export function crackTrend(past: { year: number; note: string }[], today: string): string {
-  const w = (n: string) => /hairline/i.test(n) ? "hairline" : (n.match(/(\d*\.\d+)\s*(?:in\b|inch|")/i)?.[1] ?? null);
   if (!/crack/i.test(today)) return "";
-  const pts = [...past.map((h) => [w(h.note), String(h.year)] as const), [w(today), "today"] as const].filter((x) => x[0] !== null);
+  const pts = [...past.map((h) => [crackWidth(h.note), `in ${h.year}`] as const), [crackWidth(today), "today"] as const].filter((x) => x[0] !== null);
   if (pts.length < 2 || pts[pts.length - 1][1] !== "today") return "";
-  return ` Widest crack: ${pts.map(([v, y]) => `${v === "hairline" ? v : `${v!.replace(/^\./, "0.")} in`} ${y === "today" ? "today" : `in ${y}`}`).join(", ")}.`;
+  return ` Widest crack: ${pts.map(([v, y]) => `${v} ${y}`).join(", ")}.`;
 }
 
 export function draftVisit(packName: string, calls: { elementId: string; cs: number | null; q: number | null; note: string; defect?: string | null }[], history: (LastCycle & { elementId: string })[], issues: RecordIssue[]): VisitReport {

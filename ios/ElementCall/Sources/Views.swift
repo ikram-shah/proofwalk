@@ -298,7 +298,8 @@ struct PartView: View {
             }
         }
         if let run, phase == .ask { readBlock(run, first) }
-        if !note.trimmingCharacters(in: .whitespaces).isEmpty {
+        // While the question is up, the chips say what was read; the checklist returns when the inspector answers.
+        if !note.trimmingCharacters(in: .whitespaces).isEmpty && phase != .ask {
             VStack(alignment: .leading, spacing: 8) {
                 Text("What I have so far").font(.footnote.weight(.semibold)).foregroundStyle(DS.t2)
                 Panel {
@@ -418,6 +419,7 @@ struct PartView: View {
                     pressAt = nil
                     guard talk.available else { return }
                     if held >= 0.5 { Task { await rate(card) } }   // hold: let go to rate
+                    else if pressWasOn && asked { Task { await rate(card) } }  // answering the question: tap again to rate
                     else if pressWasOn { talk.stop() }              // tap while listening: stop
                 }
             })

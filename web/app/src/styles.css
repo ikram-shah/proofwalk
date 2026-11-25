@@ -535,3 +535,7 @@ body:has(.dash) { background: var(--canvas); }
 .was { margin-top: 6px; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--t2); }
 .was.up { color: var(--sev); }
 .sh.all { color: var(--good); font-weight: 600; }
+
+.trend text.w { font-size: 10px; fill: var(--t2); font-weight: 600; }
+.trend text.w.now { fill: var(--poor); }
+.sg .t span.fst { color: var(--t1); font-weight: 600; }

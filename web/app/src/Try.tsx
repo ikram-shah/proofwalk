@@ -228,7 +228,7 @@ function PartScreen({ sid, eid, back }: { sid: string; eid: string; back: () => 
           onChange={(e) => { talk.stop(); setNote(e.target.value); }} placeholder={talk.on ? "Listening. Say what you see." : "Say or type what you see."} />
         {phase === "ask" && rated && <Read nm={nm} r={rated.r} by={rated} need={firstMissing?.label} />}
         {!note && demo.map((d) => <button key={d} className="demo" onClick={() => { talk.stop(); setNote(d); }}>Use the demo note: “{d}”</button>)}
-        {note.trim() && <>
+        {note.trim() && phase !== "ask" && <>
           <div className="hd">What I have so far</div>
           <div className="grp" data-testid="checklist">
             {items.length === 0 && <div className="ck">Nothing more needed.</div>}
