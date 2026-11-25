@@ -8,12 +8,12 @@ enum DS {
     private static func c(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light) })
     }
-    static let navy = c(0x1b365d, 0x3d6aa8)
-    static let navyBg = c(0xe6ebf1, 0x1d2a3b)
+    static let navy = c(0x1b365d, 0x3b6bc0)
+    static let navyBg = c(0xe6ebf1, 0x16233a)
     static let link = c(0x1b365d, 0x94b8ea)
     static let steel = c(0x47657f, 0x9db4ca)
     static let steelLine = c(0x7f98b0, 0x6f8aa5)
-    static let concrete = c(0xf2f2ef, 0x1d2127)
+    static let concrete = c(0xf2f2ef, 0x172236)
     static let hv = Color(UIColor(hex: 0xffcc00))
     static let hvInk = Color(UIColor(hex: 0x1b365d))
     static let needLine = c(0xb08a00, 0xffcc00)
@@ -25,13 +25,13 @@ enum DS {
     static let sevBg = c(0xf7e6e4, 0x3a1c1c)
     static let soon = c(0x7a5710, 0xe3b65c)
     static let soonBg = c(0xf4ead8, 0x33290f)
-    static let t1 = c(0x1b2430, 0xe9ebee)
-    static let t2 = c(0x5b6472, 0xa9b0ba)
-    static let t3 = c(0x656c77, 0x959ca6)
-    static let sep = c(0xe4e5e1, 0x2b3037)
-    static let track = c(0xe4e5e1, 0x2f353d)
-    static let bg = c(0xffffff, 0x000000)
-    static let card = c(0xffffff, 0x171b20)
+    static let t1 = c(0x1b2430, 0xe8edf5)
+    static let t2 = c(0x5b6472, 0xa9b5c7)
+    static let t3 = c(0x656c77, 0x8e9bb0)
+    static let sep = c(0xe4e5e1, 0x1d283c)
+    static let track = c(0xe4e5e1, 0x2c3a55)
+    static let bg = c(0xffffff, 0x05080f)
+    static let card = c(0xffffff, 0x0f1729)
     /// Older views (the on-device eval sheet) tint with this.
     static let ink = navy
 
@@ -139,7 +139,7 @@ struct StillNeeded: View {
 struct WhenTag: View {
     let when: String
     var body: some View {
-        let (text, fg, bg): (String, Color, Color) = when == "NOW" ? ("Now", DS.sev, DS.sevBg) : when == "SOON" ? ("Soon", DS.soon, DS.soonBg) : ("Plan", DS.t2, DS.concrete)
+        let (text, fg, bg): (String, Color, Color) = when == "NOW" ? ("First", DS.sev, DS.sevBg) : when == "SOON" ? ("Next", DS.soon, DS.soonBg) : ("Later", DS.t2, DS.concrete)
         Text(text).font(.caption.weight(.semibold)).padding(.horizontal, 8).padding(.vertical, 2)
             .foregroundStyle(fg).background(bg, in: Capsule())
     }

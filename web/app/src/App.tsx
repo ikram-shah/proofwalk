@@ -36,7 +36,7 @@ function TopBar({ tab }: { tab: "try" | "district" }) {
   const source = useStore((s) => s.source);
   return (
     <header className="top">
-      <a className="lg" href="/" onClick={nav("/")}><i><Icon n="bridge" /></i><span>ProofWalk</span></a>
+      <a className="lg" href="/" onClick={nav("/")}><img className="lgi" src="/icon.svg" alt="" /><span>ProofWalk</span></a>
       <nav className="tabs" aria-label="App">
         <a className={tab === "district" ? "on" : ""} aria-current={tab === "district" ? "page" : undefined} href="/district" onClick={nav("/district")}>District</a>
         <a className={tab === "try" ? "on" : ""} aria-current={tab === "try" ? "page" : undefined} href="/try" onClick={nav("/try")}>Phone</a>

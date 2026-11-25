@@ -51,7 +51,8 @@ extension AppModel {
     func partName(_ sid: String, _ eid: String) -> String {
         var n = (pack(sid)?.element(eid)?.name ?? eid).components(separatedBy: ",")[0]
         if n.hasPrefix("Open ") { n.removeFirst(5) }
-        return n.components(separatedBy: "/")[0]
+        let first = n.components(separatedBy: "/")[0]
+        return first.prefix(1).uppercased() + first.dropFirst()
     }
     /// The first unrated part on a bridge the inspector has not finished.
     var nextPart: (String, String)? {
@@ -92,7 +93,10 @@ struct TodayView: View {
                     .accessibilityIdentifier("bridge-\(b.id)")
                 }
             } header: {
-                Text("\(route.count) bridges · \(done) done")
+                VStack(alignment: .leading, spacing: 8) {
+                    NetPill()
+                    Text("\(route.count) bridges · \(done) done")
+                }
             } footer: {
                 if let msg = m.message { Text(msg).foregroundStyle(DS.t2) }
             }
@@ -231,6 +235,7 @@ struct PartView: View {
             let first = pack.priority.compactMap { id in missing.first { $0.id == id } }.first
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
+                    NetPill()
                     lastTime(pack)
                     if phase == .rated { ratedView(shown, missing, pack) } else { talkView(items, first) }
                 }
@@ -311,6 +316,7 @@ struct PartView: View {
     @ViewBuilder func ratedView(_ r: CallResult, _ missing: [ChecklistItem], _ pack: RulePack) -> some View {
         let cs = pick ?? r.cs
         VStack(alignment: .leading, spacing: 14) {
+            Text(pick != nil && pick != r.cs ? "YOUR RATING" : "SUGGESTED RATING").font(.footnote.weight(.semibold)).foregroundStyle(DS.t2).tracking(0.6)
             CondLabel(cs: cs, word: m.word(cs, sid), large: true)
             let facts = [r.defectName, r.q.map { "\(fmt($0)) \(r.unit)" }, r.location].compactMap { $0 }
             if !facts.isEmpty { Text(facts.joined(separator: " · ")).font(.subheadline).foregroundStyle(DS.t1) }
@@ -333,17 +339,27 @@ struct PartView: View {
     }
 
     @ViewBuilder func bottomBar(_ card: Card, _ shown: CallResult) -> some View {
-        HStack(spacing: 10) {
-            switch phase {
-            case .rated:
-                Menu {
-                    ForEach(1...4, id: \.self) { k in Button(m.word(k, sid)) { pick = k == shown.cs ? nil : k } }
-                } label: { Text("Change").frame(maxWidth: .infinity, minHeight: 50) }
-                .font(.body.weight(.semibold)).foregroundStyle(DS.link).background(DS.concrete, in: RoundedRectangle(cornerRadius: 14))
-                .frame(maxWidth: 120)
-                Button("Save") { m.save(sid: sid, card: card, note: note, result: shown, run: run, cs: pick); dismiss() }
+        if phase == .rated {
+            let cs = pick ?? shown.cs
+            VStack(spacing: 10) {
+                Text(pick != nil && pick != shown.cs ? "You changed it from \(m.word(shown.cs, sid))." : "Suggested on this phone. You decide.")
+                    .font(.footnote).foregroundStyle(DS.t2)
+                HStack(spacing: 6) {
+                    ForEach(1...4, id: \.self) { k in
+                        Button(m.word(k, sid)) { pick = k == shown.cs ? nil : k }
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .foregroundStyle(cs == k ? Color.white : DS.t2)
+                            .background(cs == k ? DS.cs(k) : DS.concrete, in: RoundedRectangle(cornerRadius: 10))
+                            .accessibilityAddTraits(cs == k ? .isSelected : [])
+                            .accessibilityIdentifier("pick-\(k)")
+                    }
+                }
+                Button("Save as \(m.word(cs, sid))") { m.save(sid: sid, card: card, note: note, result: shown, run: run, cs: pick); dismiss() }
                     .buttonStyle(PrimaryButtonStyle()).accessibilityIdentifier("save")
-            default:
+            }
+        } else {
+            HStack(spacing: 10) {
                 if talk.on {
                     Button { Task { await rate(card) } } label: {
                         HStack(spacing: 10) {
@@ -399,7 +415,7 @@ struct PartView: View {
             }
             Button { reopen(); if talk.available { listen() } else { typing = true } } label: { Label("Answer", systemImage: "mic.fill") }
                 .buttonStyle(PrimaryButtonStyle()).accessibilityIdentifier("answer")
-            Button("Skip, rate it as is") { phase = .rated }
+            Button("Skip, save it as not recorded") { phase = .rated }
                 .font(.body.weight(.semibold)).foregroundStyle(DS.link).frame(maxWidth: .infinity, minHeight: 44)
                 .accessibilityIdentifier("skip")
         }
@@ -416,6 +432,25 @@ struct PartView: View {
         return ["defect": "What do you see on the \(p)?", "location": "Where on the \(p) is it?", "quantity": "How much of the \(p) does it cover?",
                 "crack_width": "How wide is the widest crack?", "remaining_thickness": "What thickness of steel is left?", "spall_size": "How deep or wide is the spall?",
                 "engineer_notified": "Have you told the engineer?"][key] ?? "Can you add the \(key.replacingOccurrences(of: "_", with: " "))?"
+    }
+}
+
+/// Shown only with no signal or visits waiting: ratings are saved on the phone and sent later.
+struct NetPill: View {
+    @EnvironmentObject var m: AppModel
+    var body: some View {
+        let n = m.waitingCount
+        if !m.online || n > 0 {
+            HStack(spacing: 6) {
+                if m.online { ProgressView().controlSize(.mini) } else { Image(systemName: "antenna.radiowaves.left.and.right.slash") }
+                Text(m.online ? "Sending \(n == 1 ? "1 visit" : "\(n) visits")" : "No signal · saved on this phone" + (n > 0 ? " · \(n) to send" : ""))
+            }
+            .font(.caption.weight(.semibold)).textCase(nil)
+            .padding(.horizontal, 10).padding(.vertical, 5)
+            .foregroundStyle(m.online ? DS.good : DS.t1)
+            .background(m.online ? DS.goodBg : DS.navyBg, in: Capsule())
+            .accessibilityIdentifier("net")
+        }
     }
 }
 

@@ -26,6 +26,7 @@ targets:
       - path: ElementCall/Resources/eval
         type: folder
         buildPhase: resources
+      - path: ElementCall/Resources/Assets.xcassets
       - path: ElementCall/Resources/seed.json
         buildPhase: resources
       - path: ElementCall/Resources/fixtures.json
@@ -70,6 +71,7 @@ targets:
         CURRENT_PROJECT_VERSION: "1"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_STYLE: Automatic
   ElementCallUITests:
     type: bundle.ui-testing

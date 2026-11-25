@@ -14,7 +14,7 @@ export default function Landing() {
   return (
     <div className="site">
       <header className="lnav">
-        <a className="lg" href="/" onClick={nav("/")}><i><Icon n="bridge" /></i><span>ProofWalk</span></a>
+        <a className="lg" href="/" onClick={nav("/")}><img className="lgi" src="/icon.svg" alt="" /><span>ProofWalk</span></a>
         <a href="#how">How it works</a><a href="#results">Results</a>
         <span className="sp" />
         <ThemeToggle />

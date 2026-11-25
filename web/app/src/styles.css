@@ -523,3 +523,4 @@ body:has(.dash) { background: var(--canvas); }
 .trend text { font-size: 11px; fill: var(--t2); }
 .hero.hot { box-shadow: inset 4px 0 0 var(--hv), 0 0 0 2px color-mix(in srgb, var(--navy) 45%, transparent), var(--lift); }
 .try-side .landed { display: flex; width: fit-content; }
+.lg .lgi { width: 26px; height: 26px; border-radius: 6px; display: block; }
