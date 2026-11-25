@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-25T09:05:18.817Z",
+ "generatedAt": "2026-11-25T16:41:07.453Z",
  "splits": {
   "test": {
    "keyword": {
@@ -257,6 +257,96 @@
      }
     }
    },
+   "gemini-3.1-flash-lite": {
+    "n": 348,
+    "k": 339,
+    "exact": 0.9741379310344828,
+    "within1": 0.9913793103448276,
+    "sevN": 196,
+    "sevK": 196,
+    "cs4N": 60,
+    "cs4K": 60,
+    "safetyMisses": [],
+    "over": 0.022988505747126436,
+    "under": 0,
+    "hardN": 183,
+    "hardK": 175,
+    "defectN": 307,
+    "defectK": 305,
+    "p50": 5311,
+    "p95": 48714,
+    "invalid": 2,
+    "unusable": 0,
+    "dN": 73,
+    "dK": 72,
+    "flagsPerNote": 1.0547945205479452,
+    "byType": {
+     "plain": [
+      164,
+      165
+     ],
+     "hedged": [
+      9,
+      9
+     ],
+     "negation": [
+      39,
+      40
+     ],
+     "severity": [
+      31,
+      31
+     ],
+     "shorthand": [
+      48,
+      48
+     ],
+     "rcband": [
+      2,
+      2
+     ],
+     "edge": [
+      13,
+      13
+     ],
+     "units": [
+      8,
+      15
+     ],
+     "multi": [
+      19,
+      19
+     ],
+     "onedim": [
+      5,
+      5
+     ],
+     "range": [
+      1,
+      1
+     ]
+    },
+    "modelOnly": {
+     "k": 328,
+     "n": 348,
+     "exact": 0.9425287356321839,
+     "sevK": 187
+    },
+    "labels": {
+     "READY": {
+      "n": 95,
+      "k": 95
+     },
+     "CHECK": {
+      "n": 231,
+      "k": 231
+     },
+     "NEEDS_CALL": {
+      "n": 22,
+      "k": 13
+     }
+    }
+   },
    "gemini-3.5-flash-lite": {
     "n": 348,
     "k": 339,
@@ -346,7 +436,31 @@
       "k": 8
      }
     }
-   }
+   },
+   "paired_pred": [
+    {
+     "a": "gemini-3.1-flash-lite",
+     "b": "gemini-3.5-flash-lite",
+     "diff": 0,
+     "lo": -0.014367816091954023,
+     "hi": 0.014367816091954023,
+     "bOnly": 4,
+     "cOnly": 4,
+     "p": 1
+    }
+   ],
+   "paired_modelCs": [
+    {
+     "a": "gemini-3.1-flash-lite",
+     "b": "gemini-3.5-flash-lite",
+     "diff": -0.008620689655172414,
+     "lo": -0.031609195402298854,
+     "hi": 0.011494252873563218,
+     "bOnly": 6,
+     "cOnly": 9,
+     "p": 0.6072387695312504
+    }
+   ]
   },
   "dev": {
    "keyword": {

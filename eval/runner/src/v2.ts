@@ -19,6 +19,8 @@ const split = (opt("split") ?? "test") as "test" | "dev" | "all";
 const tag = opt("repeat") ?? "";
 const subset = opt("subset") ? Number(opt("subset")) : null;
 const write = !args.includes("--no-write");
+// --cache-only scores stored answers without any new call; D calls that were never answered are listed as pending, not scored.
+const cacheOnly = args.includes("--cache-only");
 
 const loaded = loadV2(split, subset);
 // --shard k/n: fill the answer cache for every n-th call only (no results file); a parallel helper for slow models.
@@ -28,7 +30,7 @@ const notes = keep(loaded.notes, 0), variants = keep(loaded.variants, loaded.not
 if (shard && write) throw new Error("--shard only fills the cache: add --no-write");
 
 const model = system === "firebase" ? opt("model") ?? RC_DEFAULTS.model_routine : system;
-const provider: InferenceProvider | null = system === "firebase" ? await firebase(model, tag) : null;
+const provider: InferenceProvider | null = system === "firebase" ? await firebase(model, tag, cacheOnly) : null;
 const card = (n: Note) => compileCard(n.pack, n.card);
 
 const A: any[] = []; const D: any[] = [];
@@ -52,6 +54,9 @@ for (const v of variants) {
   else { const r = await runCall({ card: card(v.base), note: v.note, provider: provider!, mode: "ONLY_IN_CLOUD" }); D.push({ ...base, flagged: r.result.checklist.filter((c) => !c.present).map((c) => c.id), status: r.status, schemaValid: r.schemaValid, error: r.error ?? null, latencyMs: r.inference?.latencyMs ?? null }); }
   tick();
 }
+// With --cache-only, D calls that were never answered leave the D set (listed as pending); every A call must be answered.
+const pending = cacheOnly ? D.filter((d) => d.error).map((d) => d.id) : [];
+if (pending.length) { const keepD = D.filter((d) => !d.error); D.length = 0; D.push(...keepD); console.log(`pending D calls (not scored): ${pending.join(", ")}`); }
 const errors = [...A, ...D].filter((r) => r.error).length;
 const exact = A.filter((r) => r.pred === r.gold).length;
 console.log(`${system}${system === "firebase" ? " " + model : ""} ${split}${tag ? " repeat " + tag : ""}: exact ${exact}/${A.length}, D recall ${D.filter((d) => d.flagged.includes(d.removed)).length}/${D.length}, call errors ${errors}`);
@@ -59,6 +64,6 @@ if (errors && system === "firebase") { console.error("not writing results: some 
 if (write) {
   const dir = path.join(RESULTS, "v2"); fs.mkdirSync(dir, { recursive: true });
   const f = path.join(dir, `${system === "firebase" ? model : system}-${split}${subset ? `-n${subset}` : ""}${tag ? `-${tag}` : ""}.json`);
-  fs.writeFileSync(f, JSON.stringify({ system, model, split, commit: execSync("git rev-parse --short HEAD").toString().trim(), subset, repeat: tag || null, promptVersion: SPEC.promptVersion, rulePackVersion: SPEC.rulePackVersion, cloudMaxOutputTokens: SPEC.cloudMaxOutputTokens, generatedAt: new Date().toISOString(), A, D }, null, 0).replace(/\},\{/g, "},\n{") + "\n");
+  fs.writeFileSync(f, JSON.stringify({ system, model, split, commit: execSync("git rev-parse --short HEAD").toString().trim(), subset, repeat: tag || null, promptVersion: SPEC.promptVersion, rulePackVersion: SPEC.rulePackVersion, cloudMaxOutputTokens: SPEC.cloudMaxOutputTokens, generatedAt: new Date().toISOString(), pendingD: pending, A, D }, null, 0).replace(/\},\{/g, "},\n{") + "\n");
   console.log(`wrote ${path.relative(path.join(EVAL, ".."), f)}`);
 }
