@@ -11,7 +11,6 @@ import schemaRecheck from "../../../spec/schema.recheck.json";
 import schemaRecord from "../../../spec/schema.record.json";
 import schemaCard from "../../../spec/schema.card.json";
 import bridge from "../../../spec/rulepack.bridge.v1.json";
-import nspire from "../../../spec/rulepack.nspire.v1.json";
 import callTpl from "../../../spec/prompts/call.txt?raw";
 import compileTpl from "../../../spec/prompts/compile_card.txt?raw";
 import recheckTpl from "../../../spec/prompts/recheck.txt?raw";
@@ -35,7 +34,7 @@ export const USED: string[] = SCHEMA_RECHECK.properties.used.items.enum;
 export const RECORD_KINDS: string[] = SCHEMA_RECORD.properties.issues.items.properties.kind.enum;
 export const PROMPTS = { call: callTpl, compileCard: compileTpl, recheck: recheckTpl, recordCheck: recordTpl };
 
-export const PACKS: Record<string, RulePack> = { bridge: bridge as unknown as RulePack, nspire: nspire as unknown as RulePack };
+export const PACKS: Record<string, RulePack> = { bridge: bridge as unknown as RulePack };
 export function pack(name: string): RulePack {
   const p = PACKS[name];
   if (!p) throw new Error(`unknown rule pack ${name}`);

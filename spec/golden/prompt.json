@@ -110,35 +110,6 @@
      "1130"
     ]
    }
-  },
-  {
-   "id": "P04",
-   "input": {
-    "pack": "nspire",
-    "card": {
-     "structureId": "Unit 4B",
-     "bridgeName": "Building 12",
-     "elementId": "OUTLET",
-     "totalQty": 6,
-     "fractureCritical": false,
-     "last": null,
-     "overrides": []
-    },
-    "note": "outlet by tub cover missing, wires showing"
-   },
-   "expected": {
-    "text": "You make one element condition call from a field note, using only the CARD. A certified inspector decides; you suggest.\nOutput JSON only: {\"d\":\"<defect id>\",\"cs\":<1-4>,\"q\":<number or null>,\"m\":[<evidence ids>],\"a\":\"<question>\"}\n- d: the defect the note describes, one id listed under DEFECT. \"0\" if none fits.\n- cs: the state whose text matches the note. If the note gives a measurement, use the state whose range holds it. Never go below a state the note's words or numbers support.\n- q: quantity in the card's unit if the note states it, else null.\n- m: EVIDENCE ids that this cs needs (see needs) but the note does not give. [] if none.\n- a: if m is not empty, one short question (under 15 words) that asks the inspector for the first missing item, in plain words, naming the part and place from the note. \"\" if m is empty.\nCARD:\nPACK nspire | STRUCTURE Unit 4B Building 12\nELEMENT OUTLET Electrical: outlet or switch | unit each | total 6 | fracture critical: no\nLAST none\nLEVELS Low, Moderate, Severe, Life-threatening\nEVIDENCE 1 Deficiency; 2 Location; 3 Size or count; 4 Photo; 5 GFCI tested; 6 Owner notified\nDEFECT EC1 Exposed electrical conductor\n Life-threatening: Exposed conductor at an outlet or switch: 24-hour repair.\n needs Life-threatening: 4,6\nDEFECT EC2 Outlet or switch damaged or inoperable\n Moderate: Damaged or inoperable, no exposed conductor.\n needs Moderate: 4\nNOTE: outlet by tub cover missing, wires showing\nJSON:\n",
-    "budget": {
-     "status": "OK",
-     "total": 670,
-     "card": 185,
-     "steps": []
-    },
-    "defects": [
-     "EC1",
-     "EC2"
-    ]
-   }
   }
  ]
 }

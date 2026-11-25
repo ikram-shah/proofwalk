@@ -97,31 +97,6 @@
    }
   },
   {
-   "id": "M04",
-   "input": {
-    "pack": "nspire",
-    "card": {
-     "structureId": "Unit 4B",
-     "bridgeName": "Building 12",
-     "elementId": "OUTLET",
-     "totalQty": 6,
-     "fractureCritical": false,
-     "last": null,
-     "overrides": []
-    },
-    "note": "outlet by tub cover missing, wires showing"
-   },
-   "expected": {
-    "d": "EC1",
-    "cs": 4,
-    "q": null,
-    "m": [
-     4,
-     6
-    ]
-   }
-  },
-  {
    "id": "M05",
    "input": {
     "pack": "bridge",

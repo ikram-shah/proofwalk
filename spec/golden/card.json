@@ -74,25 +74,6 @@
    }
   },
   {
-   "id": "K04",
-   "input": {
-    "pack": "nspire",
-    "card": {
-     "structureId": "Unit 4B",
-     "bridgeName": "Building 12",
-     "elementId": "OUTLET",
-     "totalQty": 6,
-     "fractureCritical": false,
-     "last": null,
-     "overrides": []
-    }
-   },
-   "expected": {
-    "text": "PACK nspire | STRUCTURE Unit 4B Building 12\nELEMENT OUTLET Electrical: outlet or switch | unit each | total 6 | fracture critical: no\nLAST none\nLEVELS Low, Moderate, Severe, Life-threatening\nEVIDENCE 1 Deficiency; 2 Location; 3 Size or count; 4 Photo; 5 GFCI tested; 6 Owner notified\nDEFECT EC1 Exposed electrical conductor\n Life-threatening: Exposed conductor at an outlet or switch: 24-hour repair.\n needs Life-threatening: 4,6\nDEFECT EC2 Outlet or switch damaged or inoperable\n Moderate: Damaged or inoperable, no exposed conductor.\n needs Moderate: 4",
-    "tokens": 185
-   }
-  },
-  {
    "id": "K05",
    "input": {
     "pack": "bridge",
@@ -109,25 +90,6 @@
    "expected": {
     "text": "PACK bridge | STRUCTURE X Y\nELEMENT 310 Bearing, elastomeric | unit each | total 4 | fracture critical: no\nLAST none\nLEVELS CS1 Good, CS2 Fair, CS3 Poor, CS4 Severe\nEVIDENCE 1 Defect; 2 Location; 3 Quantity; 4 Crack width; 5 Remaining thickness; 6 Photo with scale; 7 Spall depth or diameter; 8 Engineer notified\nDEFECT 1000 Corrosion (steel)\n CS1: None.\n CS2: Freckled rust; corrosion has started.\n CS3: Section loss evident or pack rust, no structural review needed.\n CS4: Warrants structural review.\n needs CS3: 5,6; CS4: 6,8\nDEFECT 2210 Movement (bearing)\n CS1: Free to move.\n CS2: Minor restriction.\n CS3: Restricted, no structural review needed.\n CS4: Warrants structural review.\n needs CS2: 6; CS3: 6; CS4: 6,8\nDEFECT 2220 Alignment (bearing)\n CS1: Alignment as expected for the temperature.\n CS2: Tolerable misalignment for the temperature.\n CS3: Approaching the bearing's alignment limits, no structural review needed.\n CS4: Warrants structural review.\n needs CS2: 6; CS3: 6; CS4: 6,8\nDEFECT 2230 Bulging, splitting or tearing (elastomeric)\n CS1: None.\n CS2: Bulging 10% or less of the pad thickness.\n CS3: Bulging over 10%, or splitting or tearing.\n CS4: Warrants structural review.\n bands pct %: CS2 <=10, CS3 >10\n needs CS2: 6; CS3: 6; CS4: 6,8",
     "tokens": 419
-   }
-  },
-  {
-   "id": "K06",
-   "input": {
-    "pack": "nspire",
-    "card": {
-     "structureId": "Unit 4B",
-     "bridgeName": "Building 12",
-     "elementId": "MOLD",
-     "totalQty": 60,
-     "fractureCritical": false,
-     "last": null,
-     "overrides": []
-    }
-   },
-   "expected": {
-    "text": "PACK nspire | STRUCTURE Unit 4B Building 12\nELEMENT MOLD Mold-like substance | unit sf | total 60 | fracture critical: no\nLAST none\nLEVELS Low, Moderate, Severe, Life-threatening\nEVIDENCE 1 Deficiency; 2 Location; 3 Size or count; 4 Photo; 5 GFCI tested; 6 Owner notified\nDEFECT ML1 Mold-like substance\n Low: Small area.\n Moderate: Moderate area.\n Severe: Large area (over 9 sq ft).\n bands area sf: Low <4, Moderate <=9, Severe >9\n needs Low: 3; Moderate: 3,4; Severe: 3,4",
-    "tokens": 158
    }
   }
  ]
