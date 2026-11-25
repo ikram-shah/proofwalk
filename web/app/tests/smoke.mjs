@@ -48,7 +48,7 @@ try {
   for (const b of await page.locator('[data-testid^="good-"]').all()) await b.click();
   await snap("bridge-done");
   await page.getByTestId("finish").click();
-  check((await page.getByTestId("bridge-33-0142").innerText()).includes("sends when there's signal"), "finished visit waits for signal");
+  check((await page.getByTestId("bridge-33-0142").innerText()).includes("sends when signal returns"), "finished visit waits for signal");
   check((await page.getByTestId("tab-sent").innerText()).includes("1"), "Sent tab counts one visit waiting");
 
   // Signal back: the one visit call runs.

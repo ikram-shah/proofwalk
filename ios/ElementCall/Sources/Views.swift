@@ -84,7 +84,7 @@ struct TodayView: View {
                             Ring(done: v != nil ? b.elements.count : rated, total: b.elements.count)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(b.name).font(.body.weight(.semibold)).foregroundStyle(DS.t1)
-                                Text(v == nil ? "\(b.id) · \(rated) of \(b.elements.count) parts" : v?.reportJSON != nil ? "Done and sent" : "Done, sends when there's signal")
+                                Text(v == nil ? "\(b.id) · \(rated) of \(b.elements.count) rated" : v?.reportJSON != nil ? "Sent" : "Saved on this phone")
                                     .font(.subheadline).foregroundStyle(DS.t2)
                             }
                         }
@@ -134,7 +134,8 @@ struct BridgeView: View {
             let v = m.state.visit(sid)
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text("\(b.id) · \(calls.count) of \(b.elements.count) parts").font(.subheadline).foregroundStyle(DS.t2)
+                    Text("\(b.id) · \(calls.count) of \(b.elements.count) rated").font(.subheadline.weight(calls.count == b.elements.count ? .semibold : .regular)).foregroundStyle(calls.count == b.elements.count ? DS.good : DS.t2)
+                        .accessibilityIdentifier("rated-count")
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                         ForEach(b.elements, id: \.id) { e in PartTile(sid: sid, e: e, call: calls.first { $0.elementId == e.id }) }
                     }
@@ -148,8 +149,11 @@ struct BridgeView: View {
             .safeAreaInset(edge: .bottom) {
                 Group {
                     if let v {
-                        Label(v.reportJSON != nil ? "Done and sent" : "Done, sends when there's signal", systemImage: "checkmark")
-                            .font(.body.weight(.semibold)).foregroundStyle(DS.t2).frame(maxWidth: .infinity, minHeight: 50)
+                        // Shot 7 of the video: nothing has left the phone until there is signal.
+                        Label(v.reportJSON != nil ? "Sent" : m.online ? "Saved on this phone. Sending now." : "Saved on this phone. Sends when signal returns.",
+                              systemImage: v.reportJSON != nil ? "checkmark.circle.fill" : "iphone")
+                            .font(.body.weight(.semibold)).foregroundStyle(v.reportJSON != nil ? DS.good : DS.t1).frame(maxWidth: .infinity, minHeight: 50)
+                            .accessibilityIdentifier("visit-state")
                     } else {
                         Button("Done with this bridge") { m.finishVisit(sid) }
                             .buttonStyle(PrimaryButtonStyle()).disabled(calls.isEmpty)
@@ -224,6 +228,8 @@ struct PartView: View {
     @State private var asked = false
     @State private var busy = false
     @State private var pick: Int?
+    @State private var pressAt: Date?
+    @State private var pressWasOn = false
     @FocusState private var typing: Bool
 
     var body: some View {
@@ -246,7 +252,6 @@ struct PartView: View {
             .safeAreaInset(edge: .bottom) { bottomBar(card, shown).padding(.horizontal, 20).padding(.vertical, 8).background(.bar) }
             .navigationTitle(nm)
             .navigationBarTitleDisplayMode(.inline)
-            .onAppear { if talk.available && note.isEmpty { listen() } }
             .onDisappear { talk.stop() }
             .sheet(isPresented: Binding(get: { phase == .ask && first != nil }, set: { if !$0 && phase == .ask { phase = .rated } })) {
                 if let first { askSheet(first, nm, pack) }
@@ -268,7 +273,7 @@ struct PartView: View {
     @ViewBuilder func talkView(_ items: [ChecklistItem], _ first: ChecklistItem?) -> some View {
         ZStack(alignment: .topLeading) {
             if note.isEmpty && talk.interim.isEmpty {
-                Text(talk.on ? "Listening. Say what you see." : "Say or type what you see.")
+                Text(talk.on ? "Listening. Say what you see." : talk.available ? "Hold the mic and say what you see, or type." : "Type what you see.")
                     .foregroundStyle(DS.t3).padding(.horizontal, 14).padding(.vertical, 12).allowsHitTesting(false)
             }
             TextEditor(text: $note)
@@ -291,6 +296,7 @@ struct PartView: View {
                     .font(.footnote).tint(DS.link).lineLimit(2)
             }
         }
+        if let run, phase == .ask { readBlock(run, first) }
         if !note.trimmingCharacters(in: .whitespaces).isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 Text("What I have so far").font(.footnote.weight(.semibold)).foregroundStyle(DS.t2)
@@ -318,12 +324,13 @@ struct PartView: View {
         VStack(alignment: .leading, spacing: 14) {
             Text(pick != nil && pick != r.cs ? "YOUR RATING" : "SUGGESTED RATING").font(.footnote.weight(.semibold)).foregroundStyle(DS.t2).tracking(0.6)
             CondLabel(cs: cs, word: m.word(cs, sid), large: true)
-            let facts = [r.defectName, r.q.map { "\(fmt($0)) \(r.unit)" }, r.location].compactMap { $0 }
-            if !facts.isEmpty { Text(facts.joined(separator: " · ")).font(.subheadline).foregroundStyle(DS.t1) }
             if let l = m.pastCycles(sid, eid).last, let cs {
-                Text(cs > l.cs ? "Worse than \(String(l.year)), when it was \(m.word(l.cs, sid))." : cs < l.cs ? "Better than \(String(l.year)), when it was \(m.word(l.cs, sid))." : "Same as \(String(l.year)).")
-                    .font(.subheadline).foregroundStyle(DS.t2)
+                // "Was Fair in 2024": the change since the last inspection, in one look.
+                (Text(cs == l.cs ? "Same as \(String(l.year))" : "Was \(m.word(l.cs, sid)) in \(String(l.year))") + Text(cs > l.cs ? " · worse" : cs < l.cs ? " · better" : ""))
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(cs > l.cs ? DS.sev : DS.t2)
+                    .accessibilityIdentifier("was")
             }
+            readBlock(run, nil, r)
             if r.critical {
                 Panel(tint: DS.sevBg) { Label("Tell the engineer before you leave the site.", systemImage: "exclamationmark.octagon.fill").font(.subheadline.weight(.semibold)).foregroundStyle(DS.sev) }
             }
@@ -359,43 +366,114 @@ struct PartView: View {
                     .buttonStyle(PrimaryButtonStyle()).accessibilityIdentifier("save")
             }
         } else {
+            // Hold the mic to talk, let go to rate. A tap starts or stops listening instead.
+            // The bar keeps its shape while listening, so the press is not lost to a view swap.
             HStack(spacing: 10) {
-                if talk.on {
-                    Button { Task { await rate(card) } } label: {
-                        HStack(spacing: 10) {
-                            Circle().fill(DS.sev).frame(width: 10, height: 10)
-                            if let t0 = talk.started {
-                                Text(timerInterval: t0...Date.distantFuture, countsDown: false).monospacedDigit()
-                            }
-                            Text("Stop and rate")
+                Group {
+                    if talk.on {
+                        HStack(spacing: 6) {
+                            Circle().fill(DS.sev).frame(width: 8, height: 8)
+                            if let t0 = talk.started { Text(timerInterval: t0...Date.distantFuture, countsDown: false).monospacedDigit() }
+                            if pressAt != nil { Text("Let go to rate").lineLimit(1) }
                         }
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(DS.t1)
+                    } else if talk.available {
+                        Text("Hold to talk").font(.subheadline).foregroundStyle(DS.t2)
                     }
-                    .buttonStyle(PrimaryButtonStyle()).accessibilityLabel("Stop and rate")
-                } else {
-                    // Same as the web phone: a big mic in the middle is the main control, "Rate it" beside it.
-                    Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
-                    Button { if talk.available { typing = false; listen() } else { typing = true } } label: {
-                        Image(systemName: talk.available ? "mic.fill" : "keyboard").font(.system(size: 28, weight: .semibold))
-                            .frame(width: 72, height: 72)
-                            .foregroundStyle(.white)
-                            .background(DS.navy, in: Circle())
-                            .overlay(Circle().stroke(DS.navyBg, lineWidth: 6).padding(-3))
-                            .shadow(color: DS.navy.opacity(0.35), radius: 10, y: 6)
-                    }
-                    .padding(.top, -14)
-                    .accessibilityLabel(talk.available ? "Talk" : "Type")
-                    Button(busy ? "Rating…" : "Rate it") { Task { await rate(card) } }
-                        .buttonStyle(PrimaryButtonStyle())
-                        .frame(maxWidth: .infinity)
-                        .disabled(note.trimmingCharacters(in: .whitespaces).isEmpty || busy)
-                        .accessibilityIdentifier("rate")
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                mic(card)
+                Button(busy ? "Rating…" : "Rate it") { Task { await rate(card) } }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .frame(maxWidth: .infinity)
+                    .disabled((note.trimmingCharacters(in: .whitespaces).isEmpty && talk.interim.isEmpty) || busy)
+                    .accessibilityIdentifier("rate")
             }
+        }
+    }
+
+    @ViewBuilder func mic(_ card: Card) -> some View {
+        let live = talk.on
+        Image(systemName: talk.available ? "mic.fill" : "keyboard").font(.system(size: 28, weight: .semibold))
+            .frame(width: 72, height: 72)
+            .foregroundStyle(.white)
+            .background(live ? DS.sev : DS.navy, in: Circle())
+            .overlay(Circle().stroke(live ? DS.sev.opacity(0.3) : DS.navyBg, lineWidth: 6).padding(-3))
+            .shadow(color: (live ? DS.sev : DS.navy).opacity(0.35), radius: 10, y: 6)
+            .scaleEffect(pressAt != nil ? 1.08 : 1)
+            .animation(.easeOut(duration: 0.15), value: pressAt != nil)
+            .animation(.easeOut(duration: 0.2), value: live)
+            .contentShape(Circle())
+            .padding(.top, -14)
+            // Infinite duration: "pressing" turns false on release (with a finite one it turns false when the hold time is reached).
+            .onLongPressGesture(minimumDuration: .infinity, maximumDistance: 80, perform: {}, onPressingChanged: { down in
+                if down {
+                    pressAt = Date(); pressWasOn = talk.on
+                    if !talk.available { typing = true; return }
+                    typing = false
+                    if !talk.on { listen() }
+                } else {
+                    let held = pressAt.map { Date().timeIntervalSince($0) } ?? 0
+                    pressAt = nil
+                    guard talk.available else { return }
+                    if held >= 0.5 { Task { await rate(card) } }   // hold: let go to rate
+                    else if pressWasOn { talk.stop() }              // tap while listening: stop
+                }
+            })
+            .accessibilityElement()
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel(talk.available ? (live ? "Stop listening" : "Talk") : "Type")
+            .accessibilityHint(talk.available ? "Hold to talk and let go to rate, or tap to start and stop." : "")
+            .accessibilityAction { if !talk.available { typing = true } else if talk.on { talk.stop() } else { typing = false; listen() } }
+            .accessibilityIdentifier("mic")
+    }
+
+    /// What the phone read from the note, as chips, and where the reading ran ("On this phone · 1.2 s").
+    /// The model's name stays off the inspector's screens; the source and the measured time are shown.
+    @ViewBuilder func readBlock(_ run: RunResult?, _ need: ChecklistItem?, _ shown: CallResult? = nil) -> some View {
+        let r = shown ?? run?.result
+        if let r {
+            let measured: [String?] = [("width", "wide"), ("thickness", "left"), ("depth", "deep"), ("diameter", "across")].map { (p: (String, String)) -> String? in
+                r.measurements.filter { $0.kind == p.0 }.map(\.value).max().map { "\(fmt($0)) in \(p.1)" }
+            }
+            let head: [String?] = [m.partName(sid, eid), r.defectName?.replacingOccurrences(of: #"\s*\(.*\)$"#, with: "", options: .regularExpression), r.q.map { "\(fmt($0)) \(r.unit)" }]
+            let chips: [String?] = head + measured + [r.location]
+            let shownChips = chips.compactMap { $0 }.filter { !$0.isEmpty }
+            VStack(alignment: .leading, spacing: 8) {
+                Flow(spacing: 6) {
+                    ForEach(shownChips, id: \.self) { c in
+                        Text(c).font(.subheadline.weight(.semibold)).foregroundStyle(DS.t1)
+                            .padding(.horizontal, 10).frame(height: 30).background(DS.concrete, in: Capsule())
+                    }
+                    if let need {
+                        Text(need.label.lowercased()).font(.subheadline).foregroundStyle(DS.t3)
+                            .padding(.horizontal, 10).frame(height: 30)
+                            .overlay(Capsule().strokeBorder(DS.t3, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+                    }
+                }
+                Label(readBy(run), systemImage: run?.inference?.source == "IN_CLOUD" ? "cloud" : "iphone")
+                    .font(.footnote.weight(.semibold)).foregroundStyle(DS.t2)
+                    .accessibilityIdentifier("read-by")
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("read")
+        }
+    }
+
+    func readBy(_ run: RunResult?) -> String {
+        guard let i = run?.inference else { return "Worked out in code" }
+        let t = String(format: "%.1f s", Double(i.latencyMs) / 1000)
+        switch i.source {
+        case "ON_DEVICE": return "On this phone · \(t)"
+        case "IN_CLOUD": return "In the cloud · \(t)"
+        case "FIXTURE": return "Recorded answer · \(t)"
+        default: return "Demo answer, no model"
         }
     }
 
     /// The phone rates the part (no signal needed), then asks once for the detail the rating still needs.
     func rate(_ card: Card) async {
+        guard !busy else { return }
         talk.stop(); typing = false
         guard !note.trimmingCharacters(in: .whitespaces).isEmpty else { return }
         busy = true

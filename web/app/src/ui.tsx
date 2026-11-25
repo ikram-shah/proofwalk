@@ -11,6 +11,7 @@ const P: Record<string, string> = {
   chev: '<path d="m9 18 6-6-6-6"/>',
   back: '<path d="m15 18-6-6 6-6"/>',
   cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9Z"/>',
+  phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
   deck: '<path d="M3 9h18M3 13h18M6 13v6M18 13v6"/>',
   girder: '<path d="M3 6h18M3 18h18M12 6v12M8 6v12M16 6v12"/>',
   bearing: '<rect x="5" y="9" width="14" height="6" rx="1.5"/><path d="M3 6h18M3 18h18"/>',

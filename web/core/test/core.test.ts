@@ -95,3 +95,19 @@ describe("visit report and follow-up question", () => {
     expect(v.repairs[0].when).toBe("SOON");
   });
 });
+
+describe("draftVisit for the video's bridge (Story Rd)", () => {
+  test("the crack trend reads the widths and the joint repair ranks first", () => {
+    const calls = [{ elementId: "215", cs: 3, q: 25, note: "Abutment one, vertical cracks, about 25 ft. Widest is 0.06 in.", defect: null },
+      { elementId: "300", cs: 2, q: 8, note: "North joint, seal torn, dripping onto the bearings.", defect: null },
+      { elementId: "310", cs: 2, q: 1, note: "Bearings, rust staining, no section loss.", defect: null }];
+    const hist = [{ elementId: "215", year: 2022, cs: 2, qty: 10, defect: null, note: "Hairline vertical cracks at abutment 1." },
+      { elementId: "215", year: 2024, cs: 2, qty: 15, defect: null, note: "Vertical cracks at abutment 1, about 0.02 in." },
+      { elementId: "300", year: 2024, cs: 2, qty: 8, defect: null, note: "Joint dripping." }];
+    const v = draftVisit("bridge", calls, hist, []);
+    expect(v.changes.find((c) => c.elementId === "215")?.text).toContain("Widest crack: hairline in 2022, 0.02 in in 2024, 0.06 in today.");
+    expect(v.repairs.map((r) => r.elementId)).toEqual(["300", "215", "310"]);
+    expect(v.repairs[0].action).toBe("Reseal the joint");
+    expect(v.repairs[0].when).toBe("SOON");
+  });
+});

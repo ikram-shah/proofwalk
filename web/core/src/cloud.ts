@@ -120,6 +120,15 @@ export function visitHistory(h: (LastCycle & { elementId: string })[]): LastCycl
  * The visit report worked out in code from the same inputs, used when no model is connected (demo and tests).
  * It finds the plain cases only: condition going up across cycles, a leaking joint over a worse part, the worst parts first.
  */
+/** Widest crack across the years when the notes give it: " Widest crack: hairline in 2022, 0.02 in in 2024, 0.06 in today." */
+export function crackTrend(past: { year: number; note: string }[], today: string): string {
+  const w = (n: string) => /hairline/i.test(n) ? "hairline" : (n.match(/(\d*\.\d+)\s*(?:in\b|inch|")/i)?.[1] ?? null);
+  if (!/crack/i.test(today)) return "";
+  const pts = [...past.map((h) => [w(h.note), String(h.year)] as const), [w(today), "today"] as const].filter((x) => x[0] !== null);
+  if (pts.length < 2 || pts[pts.length - 1][1] !== "today") return "";
+  return ` Widest crack: ${pts.map(([v, y]) => `${v === "hairline" ? v : `${v!.replace(/^\./, "0.")} in`} ${y === "today" ? "today" : `in ${y}`}`).join(", ")}.`;
+}
+
 export function draftVisit(packName: string, calls: { elementId: string; cs: number | null; q: number | null; note: string; defect?: string | null }[], history: (LastCycle & { elementId: string })[], issues: RecordIssue[]): VisitReport {
   const p = pack(packName);
   const word = (cs: number) => p.levels[String(cs)] ?? String(cs);
@@ -135,7 +144,7 @@ export function draftVisit(packName: string, calls: { elementId: string; cs: num
     const dir = c.cs > last.cs || (c.cs === last.cs && grew) ? "WORSE" : c.cs < last.cs ? "BETTER" : "SAME";
     const path = [...past.map((h) => `${word(h.cs)} in ${h.year}`), `${word(c.cs)} today`].join(", ");
     const more = dir === "WORSE" && c.cs === last.cs ? ` More of it than in ${last.year}.` : "";
-    changes.push({ elementId: c.elementId, dir, text: `${name(c.elementId)}: ${path}.${more}` });
+    changes.push({ elementId: c.elementId, dir, text: `${name(c.elementId)}: ${path}.${more}${crackTrend(past, c.note)}` });
   }
   const links: VisitLink[] = [];
   const joint = calls.find((c) => /joint/i.test(name(c.elementId)) && (c.cs ?? 0) >= 2);
@@ -144,15 +153,20 @@ export function draftVisit(packName: string, calls: { elementId: string; cs: num
     if (below.length) links.push({ elements: [joint.elementId, ...below.map((b) => b.elementId)], text: `The ${name(joint.elementId).toLowerCase()} lets water onto the ${below.map((b) => name(b.elementId).toLowerCase()).join(" and ")} below it. Fixing the joint first slows both.` });
   }
   const RANK = { NOW: 0, SOON: 1, PLAN: 2 };
-  const linked = new Set(links.flatMap((l) => l.elements));
+  const own = (c: { elementId: string; cs: number | null }): VisitRepair["when"] => {
+    const worse = changes.some((x) => x.elementId === c.elementId && x.dir === "WORSE");
+    return (c.cs ?? 0) >= 4 ? "NOW" : (c.cs ?? 0) === 3 || worse ? "SOON" : "PLAN";
+  };
   const repairs: VisitRepair[] = calls.filter((c) => (c.cs ?? 0) >= 2)
     .map((c) => {
       const worse = changes.some((x) => x.elementId === c.elementId && x.dir === "WORSE");
-      const when: VisitRepair["when"] = (c.cs ?? 0) >= 4 ? "NOW" : (c.cs ?? 0) === 3 || worse ? "SOON" : "PLAN";
       const d = c.defect ? defectOf(p, c.defect)?.name.split(/[(,/]/)[0].trim().toLowerCase() : null;
-      const action = d ? `Fix the ${d} on the ${name(c.elementId).toLowerCase()}` : `Repair the ${name(c.elementId).toLowerCase()}`;
-      const why = `${word(c.cs!)} today${worse ? ", getting worse" : ""}${links.length && linked.has(c.elementId) && links[0].elements[0] === c.elementId ? ", and it is the cause of damage below" : ""}.`;
-      return { elementId: c.elementId, action, why, when, cs: c.cs ?? 0, cause: links.length > 0 && links[0].elements[0] === c.elementId };
+      const isCause = links.length > 0 && links[0].elements[0] === c.elementId;
+      // The cause of a link is fixed first, as urgently as the worst part it damages.
+      const when: VisitRepair["when"] = isCause ? links[0].elements.reduce<VisitRepair["when"]>((w, id) => { const o = own(calls.find((x) => x.elementId === id)!); return RANK[o] < RANK[w] ? o : w; }, own(c)) : own(c);
+      const action = isCause && /joint/i.test(name(c.elementId)) ? `Reseal the ${name(c.elementId).toLowerCase()}` : d ? `Fix the ${d} on the ${name(c.elementId).toLowerCase()}` : `Repair the ${name(c.elementId).toLowerCase()}`;
+      const why = `${word(c.cs!)} today${worse ? ", getting worse" : ""}${isCause ? ", and it is the cause of damage below" : ""}.`;
+      return { elementId: c.elementId, action, why, when, cs: c.cs ?? 0, cause: isCause };
     })
     .sort((a, b) => RANK[a.when] - RANK[b.when] || Number(b.cause) - Number(a.cause) || b.cs - a.cs)
     .map(({ elementId, action, why, when }) => ({ elementId, action, why, when }));

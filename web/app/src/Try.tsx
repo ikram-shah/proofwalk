@@ -1,7 +1,7 @@
 // /try: the inspector's iPhone, drawn at true size and run on the same core as the app.
 // Talk about a part, the phone rates it (no signal needed) and asks for the one missing detail; Done with this bridge sends the visit.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { liveCall, runCall, parseCall, callElement, askOf, pack as getPack, type CallResult } from "@elementcall/core";
+import { liveCall, runCall, parseCall, callElement, askOf, maxOf, pack as getPack, type CallResult } from "@elementcall/core";
 import { getProvider, LIVE, HYBRID } from "./ai";
 import { nav } from "./App";
 import { cardFor, finishVisit, getState, latestCalls, now, partName, pastCycles, runVisitReports, setState, uid, useStore, visitOf, type Bridge, type Call } from "./store";
@@ -92,7 +92,7 @@ function TodayScreen({ route, open }: { route: Bridge[]; open: (sid: string) => 
       <div className="grp">
         {route.map((b) => {
           const calls = latestCalls(s, b.id); const v = visitOf(s, b.id);
-          const sub = v ? (v.report ? "Done and sent" : "Done, sends when there's signal") : `${b.id} · ${calls.length} of ${b.elements.length} parts`;
+          const sub = v ? (v.report ? "Sent" : "Saved on this phone, sends when signal returns") : `${b.id} · ${calls.length} of ${b.elements.length} rated`;
           return (
             <button key={b.id} className="rw" data-testid={`bridge-${b.id}`} onClick={() => open(b.id)}>
               <Ring done={v ? b.elements.length : calls.length} total={b.elements.length} />
@@ -120,7 +120,7 @@ function BridgeScreen({ sid, back, open, done }: { sid: string; back: () => void
     <div className="ib"><button className="bk" onClick={back}><Icon n="back" />Today</button><span className="tt" /><span /></div>
     <div className="cnt" data-testid="bridge">
       <div className="lt">{b.name}</div>
-      <div className="sh">{b.id} · {calls.length} of {b.elements.length} parts</div>
+      <div className={"sh" + (calls.length === b.elements.length ? " all" : "")} data-testid="rated-count">{b.id} · {calls.length} of {b.elements.length} rated</div>
       <div className="hd">Parts</div>
       <div className="tiles">
         {b.elements.map((e) => {
@@ -144,13 +144,26 @@ function BridgeScreen({ sid, back, open, done }: { sid: string; back: () => void
       {calls.length < b.elements.length && calls.length > 0 && !v && <div className="helper">Parts you skip are listed as not inspected.</div>}
     </div>
     <div className="pbar">
-      {v ? <div className="pbtn" aria-live="polite"><Icon n="check" />{v.report ? "Done and sent" : "Done, sends when there's signal"}</div>
+      {v ? <div className="pbtn" aria-live="polite"><Icon n="check" />{v.report ? "Sent" : getState().online ? "Saved on this phone. Sending now." : "Saved on this phone. Sends when signal returns."}</div>
         : <button className="pbtn p" disabled={calls.length === 0} onClick={done} data-testid="finish">Done with this bridge</button>}
     </div>
   </>;
 }
 
 type Phase = "talk" | "ask" | "rated";
+
+const MEAS: [string, string][] = [["width", "wide"], ["thickness", "left"], ["depth", "deep"], ["diameter", "across"]];
+/** What the phone read from the note, as chips, and where the reading ran ("On this phone · 1.2 s"). No model names. */
+function Read({ nm, r, by, need }: { nm: string; r: CallResult; by: { source: string; latencyMs: number } | null; need?: string }) {
+  const chips = [nm, r.defectName?.replace(/\s*\(.*\)$/, ""), r.q !== null ? `${r.q} ${r.unit}` : null,
+    ...MEAS.map(([k, w]) => { const v = maxOf(r.measurements ?? [], k); return v === null ? null : `${v} in ${w}`; }), r.location].filter((x): x is string => !!x);
+  const t = by ? `${(by.latencyMs / 1000).toFixed(1)} s` : "";
+  const where = !by || by.source === "RULES" ? "Worked out in code" : by.source === "ON_DEVICE" ? `On this phone · ${t}` : by.source === "IN_CLOUD" ? `In the cloud · ${t}` : by.source === "FIXTURE" ? `Recorded answer · ${t}` : "Demo answer, no model";
+  return <div className="read" data-testid="read">
+    <div className="rch">{chips.map((c) => <span key={c}>{c}</span>)}{need && <span className="need">{need.toLowerCase()}</span>}</div>
+    <div className="rby" data-testid="read-by"><Icon n={by?.source === "IN_CLOUD" ? "cloud" : "phone"} />{where}</div>
+  </div>;
+}
 interface Rated { r: CallResult; raw: string; source: string; modelId: string; latencyMs: number }
 
 function PartScreen({ sid, eid, back }: { sid: string; eid: string; back: () => void }) {
@@ -213,6 +226,7 @@ function PartScreen({ sid, eid, back }: { sid: string; eid: string; back: () => 
       {phase !== "rated" ? <>
         <textarea ref={txRef} className="txin" aria-label="What you see" data-testid="note" value={note + (talk.interim ? (note ? " " : "") + talk.interim : "")}
           onChange={(e) => { talk.stop(); setNote(e.target.value); }} placeholder={talk.on ? "Listening. Say what you see." : "Say or type what you see."} />
+        {phase === "ask" && rated && <Read nm={nm} r={rated.r} by={rated} need={firstMissing?.label} />}
         {!note && demo.map((d) => <button key={d} className="demo" onClick={() => { talk.stop(); setNote(d); }}>Use the demo note: “{d}”</button>)}
         {note.trim() && <>
           <div className="hd">What I have so far</div>
@@ -229,8 +243,8 @@ function PartScreen({ sid, eid, back }: { sid: string; eid: string; back: () => 
       </> : <div data-testid="rated">
         <div className="sug">{pick && pick !== shown.cs ? "Your rating" : "Suggested rating"}</div>
         <div className="rate"><CondBar cs={cs} /><b className={"cw k" + cs}>{condWord(cs, b.pack)}</b></div>
-        <div className="sh">{[shown.defectName, shown.q !== null && `${shown.q} ${shown.unit}`, shown.location].filter(Boolean).join(" · ")}</div>
-        {last && cs ? <div className="sh" style={{ marginTop: 4 }}>{cs > last.cs ? `Worse than ${last.year}, when it was ${condWord(last.cs, b.pack)}.` : cs < last.cs ? `Better than ${last.year}, when it was ${condWord(last.cs, b.pack)}.` : `Same as ${last.year}.`}</div> : null}
+        {last && cs ? <div className={"was" + (cs > last.cs ? " up" : "")} data-testid="was">{cs === last.cs ? `Same as ${last.year}` : `Was ${condWord(last.cs, b.pack)} in ${last.year}`}{cs > last.cs ? " · worse" : cs < last.cs ? " · better" : ""}</div> : null}
+        <Read nm={nm} r={shown} by={rated} />
         {shown.critical && <div className="pcard crit"><Icon n="alert" /> Tell the engineer before you leave the site.</div>}
         {missing.length > 0 && <div className="pcard"><div className="k">Saved without</div><p>{missing.map((m) => m.label).join(", ")}. The report shows it as missing.</p></div>}
       </div>}

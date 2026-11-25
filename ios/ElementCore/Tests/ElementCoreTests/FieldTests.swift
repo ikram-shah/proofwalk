@@ -58,6 +58,21 @@ final class FieldTests: XCTestCase {
         XCTAssertEqual(s.history.count, before)
     }
 
+    /// Same case as web/core's "draftVisit for the video's bridge" test: widths across the years, the joint repair first.
+    func testDraftVisitStoryRd() throws {
+        let calls = [VisitCall(elementId: "215", cs: 3, q: 25, note: "Abutment one, vertical cracks, about 25 ft. Widest is 0.06 in.", defect: nil),
+                     VisitCall(elementId: "300", cs: 2, q: 8, note: "North joint, seal torn, dripping onto the bearings.", defect: nil),
+                     VisitCall(elementId: "310", cs: 2, q: 1, note: "Bearings, rust staining, no section loss.", defect: nil)]
+        let hist = [PartCycle(elementId: "215", cycle: LastCycle(year: 2022, cs: 2, qty: 10, defect: nil, note: "Hairline vertical cracks at abutment 1.")),
+                    PartCycle(elementId: "215", cycle: LastCycle(year: 2024, cs: 2, qty: 15, defect: nil, note: "Vertical cracks at abutment 1, about 0.02 in.")),
+                    PartCycle(elementId: "300", cycle: LastCycle(year: 2024, cs: 2, qty: 8, defect: nil, note: "Joint dripping."))]
+        let v = engine.cloud.draftVisit("bridge", calls: calls, history: hist, issues: [])
+        XCTAssertTrue(v.changes.first { $0.elementId == "215" }?.text.contains("Widest crack: hairline in 2022, 0.02 in in 2024, 0.06 in today.") ?? false)
+        XCTAssertEqual(v.repairs.map { $0.elementId }, ["300", "215", "310"])
+        XCTAssertEqual(v.repairs.first?.action, "Reseal the joint")
+        XCTAssertEqual(v.repairs.first?.when, "SOON")
+    }
+
     /// Same case as web/core's draftVisit test: the deck trend, the joint over the bearing, and the repair order.
     func testDraftVisitMatchesWeb() throws {
         let calls = [VisitCall(elementId: "12", cs: 2, q: 40, note: "", defect: nil), VisitCall(elementId: "300", cs: 3, q: 20, note: "", defect: nil), VisitCall(elementId: "310", cs: 2, q: 1, note: "", defect: nil)]

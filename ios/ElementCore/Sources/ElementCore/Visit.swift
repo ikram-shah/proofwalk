@@ -52,6 +52,19 @@ extension Cloud {
 
     /// The visit report worked out in code from the same inputs, used when no model is connected (demo and tests).
     /// It finds the plain cases only: condition going up across cycles, a leaking joint over a worse part, the worst parts first.
+    /// Widest crack across the years when the notes give it: " Widest crack: hairline in 2022, 0.02 in in 2024, 0.06 in today." Same as web/core crackTrend.
+    public static func crackTrend(_ past: [(Int, String)], today: String) -> String {
+        func w(_ n: String) -> String? {
+            if n.range(of: "hairline", options: .caseInsensitive) != nil { return "hairline" }
+            guard let r = n.range(of: #"(\d*\.\d+)\s*(?:in\b|inch|")"#, options: [.regularExpression, .caseInsensitive]) else { return nil }
+            return String(n[r]).components(separatedBy: CharacterSet(charactersIn: "0123456789.").inverted).first { !$0.isEmpty }
+        }
+        guard today.range(of: "crack", options: .caseInsensitive) != nil else { return "" }
+        let pts = (past.map { (w($0.1), "in \($0.0)") } + [(w(today), "today")]).compactMap { p in p.0.map { ($0, p.1) } }
+        guard pts.count >= 2, pts.last?.1 == "today" else { return "" }
+        return " Widest crack: " + pts.map { v, y in "\(v == "hairline" ? v : (v.hasPrefix(".") ? "0" + v : v) + " in") \(y)" }.joined(separator: ", ") + "."
+    }
+
     public func draftVisit(_ packName: String, calls: [VisitCall], history: [PartCycle], issues: [RecordIssue]) -> VisitReport {
         guard let p = spec.packs[packName] else { return VisitReport(changes: [], links: [], issues: issues, repairs: [], narrative: "") }
         let word: (Int) -> String = { p.levels[String($0)] ?? String($0) }
@@ -73,7 +86,7 @@ extension Cloud {
             let dir = cs > last.cs || (cs == last.cs && grew) ? "WORSE" : cs < last.cs ? "BETTER" : "SAME"
             let path = (past.map { "\(word($0.cs)) in \(String($0.year))" } + ["\(word(cs)) today"]).joined(separator: ", ")
             let more = dir == "WORSE" && cs == last.cs ? " More of it than in \(String(last.year))." : ""
-            changes.append(VisitChange(elementId: c.elementId, dir: dir, text: "\(name(c.elementId)): \(path).\(more)"))
+            changes.append(VisitChange(elementId: c.elementId, dir: dir, text: "\(name(c.elementId)): \(path).\(more)\(Cloud.crackTrend(past.map { ($0.year, $0.note) }, today: c.note))"))
         }
 
         var links: [VisitLink] = []
@@ -87,13 +100,23 @@ extension Cloud {
 
         let rank = ["NOW": 0, "SOON": 1, "PLAN": 2]
         let cause = links.first?.elements.first
+        func own(_ c: VisitCall) -> String {
+            let cs = c.cs ?? 0
+            let worse = changes.contains { $0.elementId == c.elementId && $0.dir == "WORSE" }
+            return cs >= 4 ? "NOW" : cs == 3 || worse ? "SOON" : "PLAN"
+        }
         let ranked = calls.filter { ($0.cs ?? 0) >= 2 }.map { c -> (VisitRepair, Int, Bool) in
             let cs = c.cs ?? 0
             let worse = changes.contains { $0.elementId == c.elementId && $0.dir == "WORSE" }
-            let when = cs >= 4 ? "NOW" : cs == 3 || worse ? "SOON" : "PLAN"
-            let d = c.defect.flatMap { p.defect($0) }.map { $0.name.components(separatedBy: CharacterSet(charactersIn: "(,/"))[0].trimmingCharacters(in: .whitespaces).lowercased() }
-            let action = d.map { "Fix the \($0) on the \(name(c.elementId).lowercased())" } ?? "Repair the \(name(c.elementId).lowercased())"
             let isCause = cause == c.elementId
+            // The cause of a link is fixed first, as urgently as the worst part it damages.
+            var when = own(c)
+            if isCause, let l = links.first {
+                for id in l.elements { if let o = calls.first(where: { $0.elementId == id }).map(own), rank[o]! < rank[when]! { when = o } }
+            }
+            let d = c.defect.flatMap { p.defect($0) }.map { $0.name.components(separatedBy: CharacterSet(charactersIn: "(,/"))[0].trimmingCharacters(in: .whitespaces).lowercased() }
+            let action = isCause && has(name(c.elementId), "joint") ? "Reseal the \(name(c.elementId).lowercased())"
+                : d.map { "Fix the \($0) on the \(name(c.elementId).lowercased())" } ?? "Repair the \(name(c.elementId).lowercased())"
             let why = "\(word(cs)) today\(worse ? ", getting worse" : "")\(isCause ? ", and it is the cause of damage below" : "")."
             return (VisitRepair(elementId: c.elementId, action: action, why: why, when: when), cs, isCause)
         }

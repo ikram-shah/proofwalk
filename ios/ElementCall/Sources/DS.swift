@@ -180,3 +180,31 @@ func partSymbol(_ name: String) -> String {
     if n.range(of: "culvert|pipe", options: .regularExpression) != nil { return "circle.dashed" }
     return "square.grid.2x2"
 }
+
+/// Chips that wrap onto the next line when they run out of room.
+struct Flow: Layout {
+    var spacing: CGFloat = 6
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        rows(proposal.width ?? .infinity, subviews).last.map { CGSize(width: proposal.width ?? $0.maxX, height: $0.y + $0.h) } ?? .zero
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX, y = bounds.minY, h: CGFloat = 0
+        for v in subviews {
+            let sz = v.sizeThatFits(.unspecified)
+            if x > bounds.minX && x + sz.width > bounds.maxX { x = bounds.minX; y += h + spacing; h = 0 }
+            v.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(sz))
+            x += sz.width + spacing; h = max(h, sz.height)
+        }
+    }
+    private func rows(_ width: CGFloat, _ subviews: Subviews) -> [(y: CGFloat, h: CGFloat, maxX: CGFloat)] {
+        var out: [(y: CGFloat, h: CGFloat, maxX: CGFloat)] = []
+        var x: CGFloat = 0, y: CGFloat = 0, h: CGFloat = 0, maxX: CGFloat = 0
+        for v in subviews {
+            let sz = v.sizeThatFits(.unspecified)
+            if x > 0 && x + sz.width > width { y += h + spacing; x = 0; h = 0 }
+            x += sz.width + spacing; h = max(h, sz.height); maxX = max(maxX, x - spacing)
+        }
+        out.append((y, h, maxX))
+        return out
+    }
+}

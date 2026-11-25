@@ -524,3 +524,14 @@ body:has(.dash) { background: var(--canvas); }
 .hero.hot { box-shadow: inset 4px 0 0 var(--hv), 0 0 0 2px color-mix(in srgb, var(--navy) 45%, transparent), var(--lift); }
 .try-side .landed { display: flex; width: fit-content; }
 .lg .lgi { width: 26px; height: 26px; border-radius: 6px; display: block; }
+
+/* Video script polish: what the phone read, where it ran, and the change since last time */
+.read { margin-top: 12px; }
+.rch { display: flex; flex-wrap: wrap; gap: 6px; }
+.rch span { height: 30px; padding: 0 11px; border-radius: 15px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--t1); background: var(--concrete); }
+.rch span.need { font-weight: 500; color: var(--t3); background: none; box-shadow: none; outline: 1px dashed var(--t3); outline-offset: -1px; }
+.rby { margin-top: 8px; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--t2); }
+.rby .ic, .rby svg { width: 16px; height: 16px; }
+.was { margin-top: 6px; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--t2); }
+.was.up { color: var(--sev); }
+.sh.all { color: var(--good); font-weight: 600; }
