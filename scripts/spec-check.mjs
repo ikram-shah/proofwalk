@@ -11,19 +11,22 @@ const spec = read(S("spec.json"));
 const flat = (o) => Object.values(o).flatMap((v) => (typeof v === "string" ? [v] : flat(v)));
 const files = flat(spec.files);
 for (const f of files) if (!fs.existsSync(S(f))) errs.push(`missing spec file ${f}`);
-// Every spec file must be in the spec.json file map, which is what the Swift and Kotlin Spec loaders read (TS imports each one).
+// Every spec file must be in the spec.json file map, which is what the Swift Spec loader reads (TS imports each one).
 const walk = (d) => fs.readdirSync(S(d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === "golden" ? [] : walk(path.join(d, e.name))) : [path.join(d, e.name)]));
 for (const f of walk("")) if (f !== "spec.json" && !files.includes(f)) errs.push(`spec file not in spec.json files map: ${f}`);
 const ev = read(S(spec.files.evidence));
-for (const m of ev.measures) for (const p of m.patterns) { try { new RegExp(p); } catch (e) { errs.push(`evidence ${m.kind}: bad regex ${p}`); } if (/\(\?<[=!]/.test(p)) errs.push(`evidence: lookbehind not portable: ${p}`); }
-for (const p of ev.locations) { try { new RegExp(p); } catch { errs.push(`evidence: bad location regex ${p}`); } }
+// Every regex in the evidence parser must compile and stay portable to NSRegularExpression (no lookbehind).
+const regexes = [...ev.locations, ...ev.scan.fractions.map((f) => f[0]), ...ev.scan.units.map((u) => u[0])];
+for (const p of regexes) { try { new RegExp(p); } catch { errs.push(`evidence: bad regex ${p}`); } if (/\(\?<[=!]/.test(p)) errs.push(`evidence: lookbehind not portable: ${p}`); }
+// Measure kinds the number reader can produce: the words after/before a number and the unit kinds ("in"/"mm" become one of these).
+const KINDS = new Set([...Object.values(ev.scan.kindAfter), ...Object.values(ev.scan.kindBefore), ...ev.scan.units.map((u) => u[1])].filter((k) => !["other", "in", "mm"].includes(k)));
 let nDefects = 0, nElements = 0;
 for (const [name, file] of Object.entries(spec.files.packs)) {
   const rp = read(S(file));
   if (rp.pack !== name) errs.push(`${file}: pack name ${rp.pack} != ${name}`);
   const evIds = new Set(rp.evidence.map((e) => e.id));
   if (evIds.size !== rp.evidence.length) errs.push(`${name}: duplicate evidence ids`);
-  for (const e of rp.evidence) for (const k of e.detect.measure ?? []) if (!ev.measures.some((m) => m.kind === k)) errs.push(`${name}: evidence ${e.id} unknown measure ${k}`);
+  for (const e of rp.evidence) for (const k of e.detect.measure ?? []) if (!KINDS.has(k)) errs.push(`${name}: evidence ${e.id} unknown measure ${k}`);
   for (const id of [...rp.always, ...rp.changeEvidence, ...rp.priority]) if (!evIds.has(id)) errs.push(`${name}: unknown evidence id ${id}`);
   if (rp.priority.length !== evIds.size) errs.push(`${name}: priority must list every evidence id`);
   const dIds = new Map(rp.defects.map((d) => [d.id, d]));
@@ -34,7 +37,7 @@ for (const [name, file] of Object.entries(spec.files.packs)) {
     if (typeof d.verified !== "boolean" || !d.cite) errs.push(`${name} ${d.id}: needs verified + cite`);
     for (const [cs, ids] of Object.entries(d.evidence)) { if (!/^[1-4]$/.test(cs)) errs.push(`${name} ${d.id}: bad needs key ${cs}`); for (const id of ids) if (!evIds.has(id)) errs.push(`${name} ${d.id}: unknown evidence ${id}`); }
     for (const m of d.measure) {
-      if (!ev.measures.some((x) => x.kind === m.kind)) errs.push(`${name} ${d.id}: unknown measure kind ${m.kind}`);
+      if (!KINDS.has(m.kind)) errs.push(`${name} ${d.id}: unknown measure kind ${m.kind}`);
       const last = m.bands[m.bands.length - 1];
       if (last.below !== undefined || last.atMost !== undefined) errs.push(`${name} ${d.id}: last band must be open`);
       let prev = -Infinity;
@@ -55,9 +58,9 @@ if (fs.existsSync(tplPath)) {
 }
 if (rc.prompt_version !== spec.promptVersion || rc.rule_pack_version !== spec.rulePackVersion) errs.push("RC defaults versions differ from spec.json");
 if (rc.max_output_tokens !== spec.maxOutputTokens) errs.push("RC max_output_tokens differs from spec.json");
-// The cloud answer cap is a constant in the Swift and Kotlin providers: keep it equal to spec.json cloudMaxOutputTokens.
-for (const f of ["ios/ElementCall/Sources/FirebaseHybridProvider.swift", "android/app/src/main/kotlin/dev/elementcall/app/ai/FirebaseHybridProvider.kt"]) {
-  const m = fs.readFileSync(f, "utf8").match(/(?:cloudMaxOutputTokens|CLOUD_MAX_OUTPUT_TOKENS) = (\d+)/);
+// The cloud answer cap is a constant in the Swift provider: keep it equal to spec.json cloudMaxOutputTokens.
+for (const f of ["ios/ElementCall/Sources/FirebaseHybridProvider.swift"]) {
+  const m = fs.readFileSync(path.join(root, f), "utf8").match(/cloudMaxOutputTokens = (\d+)/);
   if (!m || Number(m[1]) !== spec.cloudMaxOutputTokens) errs.push(`${f}: cloud output cap differs from spec.json cloudMaxOutputTokens`);
 }
 if (/gemini-2\.5/.test(JSON.stringify(rc))) errs.push("Gemini 2.5 models are not allowed");
