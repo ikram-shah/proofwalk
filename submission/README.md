@@ -1,13 +1,13 @@
 # Submission media (first draft, Nov 24)
 
-Nov 24: both apps were redesigned (light, tab bar on iOS, sidebar shell on web). All screenshots and both videos show the new UI, captured on the live `proofwalk` project with registered App Check debug tokens.
+Nov 25: voice-first redesign. The web screenshots and video show it, captured in demo mode (no Firebase config, the visit report worked out in code and labelled so), light mode, 1280×960. The iPhone media below is still the Nov 24 design until the Mac retake (HUMAN_TODO E-H8).
 
 | What | Where | How it was made |
 | --- | --- | --- |
 | Devpost story | `docs/submission/DEVPOST.md` | Draft; `[DEVICE]` and `[IPHONE-SPEED]` wait for the iPhone run. Subheading proposed, not final. |
 | Demo script (3 min) | `docs/submission/DEMO_SCRIPT.md` | Shot list for the final video (iPhone in airplane mode + web queue). |
-| Web demo video | `submission/web/web-demo.mp4` (1:01, no audio) | `submission/web/capture.mjs` against the dev server on the live `proofwalk` project. |
-| Web screenshots | `submission/web/01-*.png` … `12-*.png` | Same run. |
+| Web demo video | `submission/web/web-demo.mp4` (0:29, no audio) | `CAPTURE_DEMO=1 node ../../submission/web/capture.mjs` from web/app against the dev server. Without CAPTURE_DEMO it runs on the live project and checks for Live data and a Gemini-written report. |
+| Web screenshots | `submission/web/01-*.png` … `14-*.png` | Same run: landing, phone walk (talk, follow-up question, Fair, no signal, report), district sign-off, Severe bridge, visit report, one dark-mode district shot. |
 | iPhone screenshots and video | `submission/ios/` (`walkthrough.mp4` 1:25, no audio; 15 screenshots) | `ios/ElementCallUITests/InspectionWalkUITests.swift` on the iPhone 17 simulator against the live `proofwalk` project; see `submission/ios/notes.md`. |
 | Eval results | `eval/results/TABLE.md`, `eval/results/*.json` | `npm run eval:cloud` (all 131 calls answered in the cloud) plus the offline baselines. |
 

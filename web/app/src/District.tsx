@@ -2,7 +2,7 @@
 import { pack as getPack } from "@elementcall/core";
 import { districtName, nav } from "./App";
 import { csvFor, notifyEngineer, partName, pastCycles, rows, signOff, useStore, type Row, type Stage } from "./store";
-import { Cond, Icon } from "./ui";
+import { Cond, Icon, plain } from "./ui";
 
 const PHOTO = 6; // "Photo with scale": kept in the rule pack for eval comparability; the voice-only app never asks for it.
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
@@ -130,10 +130,10 @@ export function BridgeReport({ id }: { id: string }) {
               {rep.changes.length === 0 && rep.links.length === 0 && <div className="quiet">No change since the last inspection.</div>}
               {rep.changes.map((c) => (
                 <div className="line-i" key={c.elementId}>
-                  <Icon n={c.dir === "WORSE" ? "up" : c.dir === "BETTER" ? "down" : "flat"} className={c.dir === "WORSE" ? "up" : c.dir === "BETTER" ? "down" : "flat"} /><span>{c.text}</span>
+                  <Icon n={c.dir === "WORSE" ? "up" : c.dir === "BETTER" ? "down" : "flat"} className={c.dir === "WORSE" ? "up" : c.dir === "BETTER" ? "down" : "flat"} /><span>{words(c.text, b.pack)}</span>
                 </div>
               ))}
-              {rep.links.map((l) => <div className="line-i" key={l.elements.join()}><Icon n="link" className="flat" /><span>{l.text}</span></div>)}
+              {rep.links.map((l) => <div className="line-i" key={l.elements.join()}><Icon n="link" className="flat" /><span>{words(l.text, b.pack)}</span></div>)}
             </div>
             <div className="pn cloud" data-testid="repairs">
               <h3><Icon n="wrench" />Repairs, most urgent first</h3>
@@ -141,7 +141,7 @@ export function BridgeReport({ id }: { id: string }) {
               {rep.repairs.map((x, i) => (
                 <div className="rk" key={x.elementId + i}>
                   <span className="n">{i + 1}</span>
-                  <span><b>{x.action}</b><span className="quiet">{x.why}</span></span>
+                  <span><b>{words(x.action, b.pack)}</b><span className="quiet">{words(x.why, b.pack)}</span></span>
                   <span className={"tag " + WHEN[x.when][0]}>{WHEN[x.when][1]}</span>
                 </div>
               ))}
@@ -149,10 +149,10 @@ export function BridgeReport({ id }: { id: string }) {
             {rep.issues.length > 0 && (
               <div className="pn" data-testid="issues">
                 <h3><Icon n="alert" />Check before you sign</h3>
-                {rep.issues.map((x, i) => <div className="line-i" key={i}><span>{x.text}</span></div>)}
+                {rep.issues.map((x, i) => <div className="line-i" key={i}><span>{issueText(x, b.pack)}</span></div>)}
               </div>
             )}
-            <div className="by">{!by || by.source === "MOCK" ? "This demo works the report out in code. Live, one Gemini Flash-Lite call writes it for the whole visit." : `Written in one call for this visit by ${by.modelId}, ${day(by.at)}.`}</div>
+            <div className="by">{!by || by.source === "MOCK" || by.source === "RULES" ? "This demo works the report out in code. Live, one Gemini Flash-Lite call writes it for the whole visit." : `Written in one call for this visit by ${by.modelId}, ${day(by.at)}.`}</div>
           </> : r.stage !== "SCHEDULED" && <div className="wait">The report on what changed and what to fix comes once the visit is sent.</div>}
         </div>
       </div>
@@ -166,4 +166,13 @@ export function BridgeReport({ id }: { id: string }) {
       )}
     </div>
   );
+}
+
+/** Report text in the manager's words: part names, not element numbers, and Good/Fair/Poor/Severe, not CS codes. */
+function words(text: string, packName: string): string {
+  return plain(text.replace(/\bElement (\d+)\b/g, (_, id) => partName(packName, id)), packName);
+}
+function issueText(x: { kind: string; elementId: string | null; text: string }, packName: string): string {
+  if (x.kind === "NOT_INSPECTED" && x.elementId) return `${partName(packName, x.elementId)} was not rated on this visit.`;
+  return words(x.text, packName);
 }

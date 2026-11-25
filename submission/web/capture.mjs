@@ -1,13 +1,15 @@
 // Records submission/web screenshots + video against `npm -w web/app run dev` on the live project (needs .env.local with the web config and a registered
 // App Check debug token in VITE_APPCHECK_DEBUG_TOKEN). Run from web/app: node ../../submission/web/capture.mjs. Fails loudly on any check.
+// CAPTURE_DEMO=1 records the same walk with no Firebase config (demo data, the visit report worked out in code), for a cloud container.
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const launch = () => chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 const scrub = (s) => s.replace(/[0-9a-f-]{36}/gi, '<uuid>').replace(/AIza[\w-]+/g, '<key>');
+const DEMO = process.env.CAPTURE_DEMO === '1';
 const BASE = 'http://127.0.0.1:5173', OUT = new URL('.', import.meta.url).pathname.replace(/\/$/, '');
 const check = (c, m) => { console.log((c ? 'ok  ' : 'FAIL ') + m); if (!c) process.exitCode = 1; };
 const b = await launch();
-const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, recordVideo: { dir: OUT + '/video', size: { width: 1280, height: 800 } } });
+const ctx = await b.newContext({ viewport: { width: 1280, height: 960 }, deviceScaleFactor: 1, recordVideo: { dir: OUT + '/video', size: { width: 1280, height: 960 } } });
 const p = await ctx.newPage(); p.setDefaultTimeout(30000);
 const errors = []; p.on('pageerror', (e) => errors.push(scrub(String(e))));
 const shot = (n, full = false) => p.screenshot({ path: `${OUT}/${n}.png`, fullPage: full });
@@ -49,7 +51,8 @@ await p.getByTestId('sent-33-0142').click(); await pause(1200); await shot('09-p
 
 // District on live Firestore: sign-off queue, a Severe bridge, the phone's visit.
 await p.getByRole('link', { name: 'Open the district view' }).click(); await p.getByTestId('district').waitFor(); await pause(1500);
-check((await p.locator('.top').innerText()).includes('Live data'), 'district reads live Firestore');
+const top = await p.locator('.top').innerText();
+check(DEMO ? top.includes('Demo') : top.includes('Live data'), DEMO ? 'district says it is demo data' : 'district reads live Firestore');
 await shot('10-district'); await shot('10-district-full', true);
 await p.getByTestId('row-33-0338').click(); await pause(1500); await shot('11-severe-report', true);
 check((await p.getByTestId('report').innerText()).includes('Notify engineer'), 'Severe bridge asks for the engineer');
@@ -60,7 +63,7 @@ await p.getByRole('link', { name: /District 4/ }).click(); await p.getByTestId('
 const rep = await p.getByTestId('report').innerText();
 check(rep.includes('map cracking'), "the phone's visit reached the district");
 const by = (await p.locator('.by').innerText().catch(() => '')) || '';
-console.log('report by:', scrub(by)); check(/gemini/i.test(by), 'the visit report came from one Gemini call');
+console.log('report by:', scrub(by)); check(DEMO ? /in code/i.test(by) : /gemini/i.test(by), DEMO ? 'the demo says the report was worked out in code' : 'the visit report came from one Gemini call');
 await shot('13-visit-report', true);
 await p.goto(BASE + '/district?theme=dark'); await p.getByTestId('district').waitFor(); await pause(1200); await shot('14-district-dark');
 await pause(1000);
