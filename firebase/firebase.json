@@ -7,7 +7,10 @@
     "template": "remoteconfig.template.json"
   },
   "hosting": {
-    "public": "../web/app/dist",
+    "public": "public",
+    "predeploy": [
+      "rm -rf \"$PROJECT_DIR/public\" && cp -R \"$PROJECT_DIR/../web/app/dist\" \"$PROJECT_DIR/public\""
+    ],
     "ignore": [
       "firebase.json",
       "**/.*"

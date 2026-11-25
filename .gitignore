@@ -27,6 +27,7 @@ data/raw/
 node_modules/
 web/app/dist/
 web/app/dist-mock/
+firebase/public/
 web/core/dist/
 coverage/
 build/
