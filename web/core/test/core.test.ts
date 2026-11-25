@@ -60,7 +60,7 @@ describe("fixtures and masking", () => {
     await expect(fx.cloud(trustedConstant("y"), "RECHECK")).rejects.toThrow("fixture miss");
   });
   test("names after a role word are masked", () => { expect(mask("Inspector Jordan Lee").text).toBe("Inspector [NAME-1]"); });
-  test("packs load", () => { expect(Object.keys(PACKS)).toEqual(["bridge", "nspire"]); });
+  test("packs load", () => { expect(Object.keys(PACKS)).toEqual(Object.keys(SPEC.files.packs)); });
 });
 
 describe("visit report and follow-up question", () => {

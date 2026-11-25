@@ -21,31 +21,11 @@ if ! command -v gitleaks >/dev/null; then
 fi
 command -v gitleaks >/dev/null && ok "gitleaks $(gitleaks version)" || miss "gitleaks"
 
-# Android SDK (command-line tools)
-export ANDROID_HOME="${ANDROID_HOME:-$HOME/android-sdk}"
-SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-if [ ! -x "$SDKM" ]; then
-  plat=linux; [ "$OS" = Darwin ] && plat=mac
-  tmp="$(mktemp -d)"
-  if curl -fsSL -o "$tmp/ct.zip" "https://dl.google.com/android/repository/commandlinetools-${plat}-13114758_latest.zip"; then
-    mkdir -p "$ANDROID_HOME/cmdline-tools" && (cd "$tmp" && unzip -q ct.zip) && rm -rf "$ANDROID_HOME/cmdline-tools/latest" && mv "$tmp/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
-  fi
-  rm -rf "$tmp"
-fi
-if [ -x "$SDKM" ]; then
-  if [ ! -d "$ANDROID_HOME/platforms/android-36" ]; then
-    yes | "$SDKM" --licenses >/dev/null 2>&1
-    "$SDKM" "platform-tools" "platforms;android-36" "build-tools;36.0.0" >/dev/null 2>&1
-  fi
-  [ -d "$ANDROID_HOME/platforms/android-36" ] && ok "android sdk ($ANDROID_HOME, platform 36)" || miss "android platform 36"
-else miss "android cmdline-tools"; fi
-[ -e /dev/kvm ] && ok "kvm (emulator possible)" || report+=("INFO    no /dev/kvm: no Android emulator; unit + Robolectric only")
-
 # Swift (optional on Linux)
 if command -v swift >/dev/null; then ok "swift $(swift --version 2>&1 | head -1)"; else
-  [ "$OS" = Linux ] && report+=("INFO    swift not installed (optional; scripts/install-swift.sh)") || miss "swift/Xcode"
+  [ "$OS" = Linux ] && report+=("INFO    swift not installed (optional on Linux; CI runs swift test in a swift container)") || miss "swift/Xcode"
 fi
 if [ "$OS" = Darwin ]; then command -v xcodegen >/dev/null && ok xcodegen || miss "xcodegen (brew install xcodegen)"; command -v xcodebuild >/dev/null && ok xcodebuild || miss "Xcode"; fi
 
 echo "== preflight ($OS $ARCH) =="; printf '%s\n' "${report[@]}"
-echo "export PATH=\"$EC_TOOLS/bin:\$PATH\" ANDROID_HOME=\"$ANDROID_HOME\""
+echo "export PATH=\"$EC_TOOLS/bin:\$PATH\""

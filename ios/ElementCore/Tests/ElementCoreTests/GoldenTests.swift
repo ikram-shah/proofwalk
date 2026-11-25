@@ -1,7 +1,7 @@
 import XCTest
 @testable import ElementCore
 
-/// Runs the shared golden vectors in /spec/golden. Same inputs, same expected outputs as TypeScript and Kotlin.
+/// Runs the shared golden vectors in /spec/golden. Same inputs, same expected outputs as TypeScript.
 final class GoldenTests: XCTestCase {
     static let specDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../../spec").standardized
     static let spec = try! Spec { try String(contentsOf: GoldenTests.specDir.appendingPathComponent($0), encoding: .utf8) }

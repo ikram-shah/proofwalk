@@ -184,19 +184,6 @@
    }
   ],
   [
-   "K04",
-   "nspire",
-   {
-    "structureId": "Unit 4B",
-    "bridgeName": "Building 12",
-    "elementId": "OUTLET",
-    "totalQty": 6,
-    "fractureCritical": false,
-    "last": null,
-    "overrides": []
-   }
-  ],
-  [
    "K05",
    "bridge",
    {
@@ -204,19 +191,6 @@
     "bridgeName": "Y",
     "elementId": "310",
     "totalQty": 4,
-    "fractureCritical": false,
-    "last": null,
-    "overrides": []
-   }
-  ],
-  [
-   "K06",
-   "nspire",
-   {
-    "structureId": "Unit 4B",
-    "bridgeName": "Building 12",
-    "elementId": "MOLD",
-    "totalQty": 60,
     "fractureCritical": false,
     "last": null,
     "overrides": []
@@ -1045,90 +1019,6 @@
    ]
   ],
   [
-   "C28",
-   "nspire",
-   {
-    "structureId": "Unit 4B",
-    "bridgeName": "Building 12",
-    "elementId": "OUTLET",
-    "totalQty": 6,
-    "fractureCritical": false,
-    "last": null,
-    "overrides": []
-   },
-   "outlet by tub cover missing, wires showing",
-   "{\"d\":\"EC1\",\"cs\":4,\"q\":1,\"m\":[4,6]}",
-   [],
-   [
-    4,
-    "CHECK",
-    6
-   ]
-  ],
-  [
-   "C29",
-   "nspire",
-   {
-    "structureId": "Unit 4B",
-    "bridgeName": "Building 12",
-    "elementId": "OUTLET",
-    "totalQty": 6,
-    "fractureCritical": false,
-    "last": null,
-    "overrides": []
-   },
-   "outlet by tub cover missing, wires showing, photo taken, owner notified",
-   "{\"d\":\"EC1\",\"cs\":2,\"q\":null,\"m\":[]}",
-   [],
-   [
-    4,
-    "CHECK",
-    null
-   ]
-  ],
-  [
-   "C30",
-   "nspire",
-   {
-    "structureId": "Unit 4B",
-    "bridgeName": "Building 12",
-    "elementId": "MOLD",
-    "totalQty": 60,
-    "fractureCritical": false,
-    "last": null,
-    "overrides": []
-   },
-   "mold on ceiling over tub about 12 sq ft",
-   "{\"d\":\"ML1\",\"cs\":2,\"q\":12,\"m\":[]}",
-   [],
-   [
-    3,
-    "NEEDS_CALL",
-    4
-   ]
-  ],
-  [
-   "C31",
-   "nspire",
-   {
-    "structureId": "Unit 4B",
-    "bridgeName": "Building 12",
-    "elementId": "GFCI",
-    "totalQty": 2,
-    "fractureCritical": false,
-    "last": null,
-    "overrides": []
-   },
-   "gfci by sink did not trip",
-   null,
-   [],
-   [
-    3,
-    "NEEDS_CALL",
-    4
-   ]
-  ],
-  [
    "C32",
    "bridge",
    {
@@ -1246,20 +1136,6 @@
     "overrides": []
    },
    "x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x "
-  ],
-  [
-   "P04",
-   "nspire",
-   {
-    "structureId": "Unit 4B",
-    "bridgeName": "Building 12",
-    "elementId": "OUTLET",
-    "totalQty": 6,
-    "fractureCritical": false,
-    "last": null,
-    "overrides": []
-   },
-   "outlet by tub cover missing, wires showing"
   ]
  ],
  "parse": [
@@ -1376,20 +1252,6 @@
     "overrides": []
    },
    "leaking free flow"
-  ],
-  [
-   "M04",
-   "nspire",
-   {
-    "structureId": "Unit 4B",
-    "bridgeName": "Building 12",
-    "elementId": "OUTLET",
-    "totalQty": 6,
-    "fractureCritical": false,
-    "last": null,
-    "overrides": []
-   },
-   "outlet by tub cover missing, wires showing"
   ],
   [
    "M05",

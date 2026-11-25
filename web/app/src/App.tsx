@@ -16,7 +16,7 @@ export default function App() {
   const online = useStore((s) => s.online);
   const loaded = useStore((s) => s.bridges.length > 0);
   useEffect(() => { const f = () => setPath(location.pathname); addEventListener("popstate", f); return () => removeEventListener("popstate", f); }, []);
-  useEffect(() => { loadDistrict(); }, []);
+  useEffect(() => { loadDistrict().catch((e) => console.error("ProofWalk: district data failed to load", e)); }, []);
   // Back in coverage: each finished visit gets its one report call.
   useEffect(() => { if (online && loaded) getProvider().then(({ provider }) => runVisitReports(provider)); }, [online, loaded]);
   const onTry = path.startsWith("/try");

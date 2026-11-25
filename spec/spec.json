@@ -17,7 +17,7 @@
     "budget": "budget.json",
     "mock": "mock.json",
     "remoteConfigDefaults": "remoteconfig.defaults.json",
-    "packs": { "bridge": "rulepack.bridge.v1.json", "nspire": "rulepack.nspire.v1.json" },
+    "packs": { "bridge": "rulepack.bridge.v1.json" },
     "prompts": {
       "call": "prompts/call.txt",
       "compileCard": "prompts/compile_card.txt",

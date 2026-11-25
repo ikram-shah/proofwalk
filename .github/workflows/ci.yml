@@ -27,17 +27,6 @@ jobs:
       - run: npm -w web/app run build
       - run: npm i --no-save playwright@1.56.1 && npx playwright install --with-deps chromium
       - run: npm -w web/app run smoke
-  android:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
-      - uses: android-actions/setup-android@v3
-      - uses: gradle/actions/setup-gradle@v4
-      - run: cd android && ./gradlew --no-daemon :core:test :app:testDebugUnitTest :app:assembleDebug
-      - uses: actions/upload-artifact@v4
-        with: { name: elementcall-debug-apk, path: android/app/build/outputs/apk/debug/app-debug.apk }
   swift-core:
     runs-on: ubuntu-24.04
     container: swift:6.1-noble

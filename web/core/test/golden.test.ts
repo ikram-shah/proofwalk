@@ -1,4 +1,4 @@
-// Every golden vector in /spec/golden re-run against the TS core. Same files drive Swift and Kotlin.
+// Every golden vector in /spec/golden re-run against the TS core. Same files drive the Swift port.
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
