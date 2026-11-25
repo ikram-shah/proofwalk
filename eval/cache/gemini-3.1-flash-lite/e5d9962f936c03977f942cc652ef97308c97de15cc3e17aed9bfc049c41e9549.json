@@ -1,0 +1,1 @@
+{"json":"{\n  \"d\": \"1110\",\n  \"cs\": 3,\n  \"q\": 4,\n  \"m\": [\n    4,\n    6\n  ]\n}","source":"IN_CLOUD","modelId":"gemini-3.1-flash-lite","latencyMs":743,"bytesSent":2075,"providerName":"FIREBASE"}
