@@ -21,7 +21,7 @@
     "eval:generate": "npm -w eval/runner run generate --"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=24.12"
   },
   "devDependencies": {
     "firebase-tools": "^15.0.0",

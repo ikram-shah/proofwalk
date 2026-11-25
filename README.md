@@ -36,6 +36,8 @@ The model can raise a rating but never lower it. With no signal, a note is never
 
 ## Try it
 
+Needs Node 24.12 or newer (the Firebase SDK asks for it; `.nvmrc` pins 24). The web smoke test uses Playwright but downloads no browser: point it at an installed Chrome with `PW_CHROMIUM=<path to Chrome> npm -w web/app run smoke`, or run `npx playwright install chromium` once.
+
 ```bash
 npm ci
 npm -w web/app run build && npm -w web/app run preview   # http://localhost:4173
