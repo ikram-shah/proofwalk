@@ -37,14 +37,21 @@ npm -w web/app run build && npm -w web/app run preview   # http://localhost:4173
 
 Without Firebase config everything runs on the MOCK provider (rule-based, labelled "MOCK" on screen, never passed off as a model) or on recorded fixtures. With config, the label shows what answered, read from the SDK response.
 
-### App Check debug tokens
-Firebase AI Logic has App Check enforced, so each dev build needs a registered debug token (free on Spark):
-- iPhone (Debug build from Xcode): the Xcode console prints `App Check debug token: '...'` on first launch.
-- Web (`npm -w web/app run dev`): the browser console prints `Firebase App Check debug token: ...` on load.
+### App Check debug tokens (one-time setup)
+Firebase AI Logic has App Check enforced, so dev builds send a registered debug token (free on Spark). Each platform uses one fixed token that lives in a gitignored file, so you register it once and never again (debug tokens don't expire):
 
-Register each under Firebase console > App Check > Apps > (the app's menu) > Manage debug tokens. Tokens never go in git.
+| Where | File (gitignored) | Used by |
+| --- | --- | --- |
+| Web | `web/app/.env.development.local` (`VITE_APPCHECK_DEBUG_TOKEN`) | `npm -w web/app run dev`, `npm run eval:cloud`, `eval:generate`, Eval B, `submission/web/capture.mjs` |
+| iOS | `ios/appcheck-debug-token.xcconfig` (`APPCHECK_DEBUG_TOKEN`) | Debug builds only (`make ios`, Xcode Run, home-screen launches); survives `xcodegen generate` and reinstalls |
 
-Cloud eval (`npm run eval:cloud`, `npm run eval:generate`) runs in Node and can't attest. It uses the web app's config, so export the registered web token first: `export APPCHECK_DEBUG_TOKEN=<web token>`.
+On each Mac, once:
+```bash
+git pull && scripts/setup-appcheck-dev.sh       # creates any missing token; never prints values
+scripts/setup-appcheck-dev.sh --copy web        # Console > App Check > Apps > web app > Manage debug tokens > Add, paste
+scripts/setup-appcheck-dev.sh --copy ios        # same for the iOS app (dev.proofwalk.app)
+```
+The script keeps a token that is already in its file, so a token you registered before stays valid. Production web builds never read the token (reCAPTCHA v3 when `VITE_RECAPTCHA_SITE_KEY` is set) and Release/TestFlight builds use App Attest. A shell `APPCHECK_DEBUG_TOKEN` (or `FIRAAppCheckDebugToken` in an Xcode scheme or UI test) still overrides the file. If a call fails with HTTP 403 from App Check, the token in that file isn't registered for that app yet.
 
 ## Evaluation
 
@@ -84,19 +91,19 @@ All inference goes through Firebase AI Logic. The evidence parser, thresholds, g
 **iOS** (firebase-ios-sdk 12.13.0+, FirebaseAILogic): the demo device
 - [ios/ElementCall/Sources/FirebaseHybridProvider.swift:11](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L11): FirebaseAI.firebaseAI(backend: .googleAI())
 - [ios/ElementCall/Sources/FirebaseHybridProvider.swift:6](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L6): HybridModel(primary: SystemLanguageModel.default, secondary: Gemini): the element call
-- [ios/ElementCall/Sources/FirebaseHybridProvider.swift:41](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L41): respond(to:options:) with the 32-token output cap
-- [ios/ElementCall/Sources/FirebaseHybridProvider.swift:44](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L44): which model answered, from rawResponse.modelVersion
+- [ios/ElementCall/Sources/FirebaseHybridProvider.swift:43](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L43): respond(to:options:) with the 32-token output cap
+- [ios/ElementCall/Sources/FirebaseHybridProvider.swift:48](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L48): which model answered, from rawResponse.modelVersion
 - [ios/ElementCall/Sources/FirebaseHybridProvider.swift:22](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L22): on-device availability banner
-- [ios/ElementCall/Sources/FirebaseHybridProvider.swift:57](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L57): cloud re-check with the photo inline
-- [ios/ElementCall/Sources/FirebaseLive.swift:21](ios/ElementCall/Sources/FirebaseLive.swift#L21): App Check debug provider before FirebaseApp.configure()
+- [ios/ElementCall/Sources/FirebaseHybridProvider.swift:61](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L61): cloud re-check with the photo inline
+- [ios/ElementCall/Sources/FirebaseLive.swift:22](ios/ElementCall/Sources/FirebaseLive.swift#L22): App Check debug provider before FirebaseApp.configure()
 - [ios/ElementCall/Sources/FirebaseLive.swift:11](ios/ElementCall/Sources/FirebaseLive.swift#L11): App Attest (release)
 
 **Web** (Firebase JS SDK 13, firebase/ai): the review queue and /try
 - [web/core/src/providers/firebase.ts:30](web/core/src/providers/firebase.ts#L30): getAI(app, { backend: new GoogleAIBackend() })
 - [web/core/src/providers/firebase.ts:35](web/core/src/providers/firebase.ts#L35): getGenerativeModel(ai, { mode, inCloudParams, onDeviceParams })
 - [web/core/src/providers/firebase.ts:44](web/core/src/providers/firebase.ts#L44): generateContent (photo inline for the re-check)
-- [web/core/src/providers/firebase.ts:47](web/core/src/providers/firebase.ts#L47): which model answered, from response.inferenceSource
-- [web/app/src/ai.ts:21](web/app/src/ai.ts#L21): App Check with reCAPTCHA v3
+- [web/core/src/providers/firebase.ts:56](web/core/src/providers/firebase.ts#L56): which model answered, from response.inferenceSource
+- [web/app/src/ai.ts:22](web/app/src/ai.ts#L22): App Check with reCAPTCHA v3
 
 **Android** (firebase-ai 18.2.0 + firebase-ai-ondevice 16.0.0-beta08): compiles, not the demo
 - [android/app/src/main/kotlin/dev/elementcall/app/ai/FirebaseHybridProvider.kt:31](android/app/src/main/kotlin/dev/elementcall/app/ai/FirebaseHybridProvider.kt#L31): Firebase.ai(GenerativeBackend.googleAI())

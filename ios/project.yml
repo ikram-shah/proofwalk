@@ -6,7 +6,7 @@ options:
     iOS: "26.0"
   createIntermediateGroups: true
 configFiles:
-  Debug: Config/Base.xcconfig
+  Debug: Config/Debug.xcconfig
   Release: Config/Base.xcconfig
 packages:
   Firebase:
@@ -60,6 +60,8 @@ targets:
         UIUserInterfaceStyle: Light
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
+        # Debug: the fixed App Check debug token (Config/Debug.xcconfig). Release: empty.
+        AppCheckDebugToken: "$(APPCHECK_DEBUG_TOKEN)"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.proofwalk.app

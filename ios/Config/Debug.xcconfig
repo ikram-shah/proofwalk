@@ -1,0 +1,4 @@
+// Debug only. Base settings plus the fixed App Check debug token from ios/appcheck-debug-token.xcconfig
+// (gitignored; scripts/setup-appcheck-dev.sh writes it once). Release never includes this file.
+#include "Base.xcconfig"
+#include? "../appcheck-debug-token.xcconfig"

@@ -18,6 +18,7 @@ enum FirebaseLive {
     static func configureIfPresent() -> Bool {
         guard Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil else { return false }
         #if DEBUG
+        useFixedDebugToken()
         AppCheck.setAppCheckProviderFactory(AppCheckDebugProviderFactory())
         #else
         AppCheck.setAppCheckProviderFactory(AttestProviderFactory())
@@ -28,6 +29,28 @@ enum FirebaseLive {
         Firestore.firestore().settings = settings
         return true
     }
+
+    #if DEBUG
+    /// Debug builds use one fixed, registered debug token instead of a new one per install. It comes from
+    /// ios/appcheck-debug-token.xcconfig (gitignored, written by scripts/setup-appcheck-dev.sh) through Info.plist
+    /// (AppCheckDebugToken) and is handed to the SDK as FIRAAppCheckDebugToken before configure(), so it also works
+    /// when the app is opened from the home screen. A FIRAAppCheckDebugToken already set by a scheme or UI test wins.
+    /// The value is never logged.
+    private static func useFixedDebugToken() {
+        let envKey = "FIRAAppCheckDebugToken"
+        if let existing = ProcessInfo.processInfo.environment[envKey], !existing.isEmpty { return }
+        let raw = Bundle.main.object(forInfoDictionaryKey: "AppCheckDebugToken") as? String ?? ""
+        let token = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !token.isEmpty, !token.hasPrefix("$(") else {
+            print("App Check: no fixed debug token in this build. Run scripts/setup-appcheck-dev.sh once, then rebuild.")
+            return
+        }
+        setenv(envKey, token, 1)
+        // Also the SDK's stored local token, in case the environment was read before this point.
+        UserDefaults.standard.set(token, forKey: "GACAppCheckDebugToken")
+        print("App Check: using the fixed debug token from ios/appcheck-debug-token.xcconfig")
+    }
+    #endif
 
     static func signInAndJoin(org: String) async throws {
         let user: User
