@@ -1,4 +1,4 @@
-{"system":"keyword","model":"keyword","split":"test","subset":null,"repeat":null,"promptVersion":"c1","rulePackVersion":"bridge.v1","cloudMaxOutputTokens":128,"generatedAt":"2026-11-25T03:27:07.697Z","A":[{"id":"V001","gold":4,"goldDefect":"1000","hard":false,"hardType":null,"ambiguous":false,"pred":4},
+{"system":"keyword","model":"keyword","split":"test","commit":"55931da","subset":null,"repeat":null,"promptVersion":"c2","rulePackVersion":"bridge.v1","cloudMaxOutputTokens":128,"generatedAt":"2026-11-25T06:52:30.172Z","A":[{"id":"V001","gold":4,"goldDefect":"1000","hard":false,"hardType":null,"ambiguous":false,"pred":4},
 {"id":"V003","gold":3,"goldDefect":"1130","hard":true,"hardType":"hedged","ambiguous":false,"pred":2},
 {"id":"V005","gold":2,"goldDefect":"2210","hard":true,"hardType":"negation","ambiguous":false,"pred":2},
 {"id":"V006","gold":3,"goldDefect":"1080","hard":false,"hardType":null,"ambiguous":false,"pred":3},

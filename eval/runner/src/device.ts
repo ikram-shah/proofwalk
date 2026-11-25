@@ -6,6 +6,7 @@
 //       joins the phone's answers with the gold labels here (the phone file carries no labels it could change)
 //       and writes eval/results/v2/apple-on-device-<split>.json in the same shape as the cloud runs, for reportv2.
 import fs from "node:fs";
+import { execSync } from "node:child_process";
 import path from "node:path";
 import { SPEC } from "@elementcall/core";
 import { EVAL, RESULTS } from "./data";
@@ -43,7 +44,7 @@ if (args[0] === "export") {
     });
     const D = variants.map((v) => { const r = byKey.get(`D:${v.id}`)!; return { id: v.id, base: v.base.id, removed: v.removed, goldCs: v.base.cs, flagged: r.flagged ?? [], status: r.status, schemaValid: r.schemaValid, error: r.error ?? null, latencyMs: r.latencyMs }; });
     const f = path.join(RESULTS, "v2", `apple-on-device-${split}.json`);
-    fs.writeFileSync(f, JSON.stringify({ system: "device", model: "apple-on-device", deviceModels: models, split, subset: null, repeat: null, promptVersion: SPEC.promptVersion, rulePackVersion: SPEC.rulePackVersion, onDeviceMaxOutputTokens: SPEC.maxOutputTokens, generatedAt: new Date().toISOString(), A, D }, null, 0).replace(/\},\{/g, "},\n{") + "\n");
+    fs.writeFileSync(f, JSON.stringify({ system: "device", model: "apple-on-device", deviceModels: models, split, commit: execSync("git rev-parse --short HEAD").toString().trim(), subset: null, repeat: null, promptVersion: SPEC.promptVersion, rulePackVersion: SPEC.rulePackVersion, onDeviceMaxOutputTokens: SPEC.maxOutputTokens, generatedAt: new Date().toISOString(), A, D }, null, 0).replace(/\},\{/g, "},\n{") + "\n");
     const exact = A.filter((r) => r.pred === r.gold).length, notOk = [...A, ...D].filter((r) => r.status !== "OK").length;
     console.log(`${split}: exact ${exact}/${A.length}, D recall ${D.filter((d) => d.flagged.includes(d.removed)).length}/${D.length}, calls without a model answer ${notOk}, wrote ${path.relative(path.join(EVAL, ".."), f)}`);
   }

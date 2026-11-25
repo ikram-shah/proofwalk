@@ -3,6 +3,7 @@
 // --repeat TAG reruns the same notes with a separate cache (nondeterminism); --subset N takes the first N notes of the split by id.
 // Cloud answers are cached by model, repeat tag, cap and prompt, so a rerun without a change costs no quota.
 import fs from "node:fs";
+import { execSync } from "node:child_process";
 import path from "node:path";
 import { compileCard, liveCall, runCall, SPEC, RC_DEFAULTS, type InferenceProvider } from "@elementcall/core";
 import { EVAL, RESULTS } from "./data";
@@ -52,6 +53,6 @@ if (errors && system === "firebase") { console.error("not writing results: some 
 if (write) {
   const dir = path.join(RESULTS, "v2"); fs.mkdirSync(dir, { recursive: true });
   const f = path.join(dir, `${system === "firebase" ? model : system}-${split}${subset ? `-n${subset}` : ""}${tag ? `-${tag}` : ""}.json`);
-  fs.writeFileSync(f, JSON.stringify({ system, model, split, subset, repeat: tag || null, promptVersion: SPEC.promptVersion, rulePackVersion: SPEC.rulePackVersion, cloudMaxOutputTokens: SPEC.cloudMaxOutputTokens, generatedAt: new Date().toISOString(), A, D }, null, 0).replace(/\},\{/g, "},\n{") + "\n");
+  fs.writeFileSync(f, JSON.stringify({ system, model, split, commit: execSync("git rev-parse --short HEAD").toString().trim(), subset, repeat: tag || null, promptVersion: SPEC.promptVersion, rulePackVersion: SPEC.rulePackVersion, cloudMaxOutputTokens: SPEC.cloudMaxOutputTokens, generatedAt: new Date().toISOString(), A, D }, null, 0).replace(/\},\{/g, "},\n{") + "\n");
   console.log(`wrote ${path.relative(path.join(EVAL, ".."), f)}`);
 }
