@@ -42,7 +42,7 @@ Synthetic notes written from the public Caltrans Bridge Element Inspection Manua
 Every row is on the same 61 hand-written seed notes (27 rated CS3/CS4, 18 hard pairs near thresholds) and 70 one-item-removed variants for missing evidence. The cloud row ran through Firebase AI Logic on the live project: all 131 calls answered in the cloud (8 answers were cut off by the 32-token cap and fell back to the code layer), 100% within one condition state, 94% exact on the hard pairs, median 690 ms per call. Of the free-tier models, gemini-3.5-flash-lite was the only one that fits the 32-token answer: gemini-3.1-flash-lite and gemini-3.5-flash were cut off on nearly every call (eval/results/compare/MODELS.md). The code-layer row is optimistic (the same session wrote the notes and the lexicon); the generated ~1,500-note set with a 300-note hand check is the real test and is not run yet. On-device speed on the iPhone 17: [IPHONE-SPEED]. Public NBI element data (Delaware, 2023 vs 2025) shows the worst condition state of an element changed between cycles for 11% of elements, so "was CS1 in 2024" is a meaningful flag, not noise. FHWA's 68%-within-one figure is on the old 0-9 scale: context, not a baseline.
 
 ## Demo media
-- Web reviewer and browser field flow, recorded on the live project: `submission/web/web-demo.mp4` (1:04) and 12 screenshots in `submission/web/`.
+- Web reviewer and browser field flow, recorded on the live project: `submission/web/web-demo.mp4` (1:01) and 12 screenshots in `submission/web/`.
 - iPhone app in the simulator: `submission/ios/` (screenshots and video).
 
 ## Challenges
