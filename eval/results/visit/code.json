@@ -1,7 +1,7 @@
 {
  "system": "code",
  "model": "code",
- "generatedAt": "2026-11-25T08:17:14.714Z",
+ "generatedAt": "2026-11-25T17:02:09.272Z",
  "summary": {
   "visits": 96,
   "unreadable": 0,
@@ -17,16 +17,16 @@
   },
   "links": {
    "tp": 16,
-   "fp": 48,
+   "fp": 16,
    "fn": 0,
-   "precision": "25.0%",
+   "precision": "50.0%",
    "recall": "100.0%",
-   "exactVisits": "50.0%"
+   "exactVisits": "83.3%"
   },
   "topRepair": {
-   "right": 48,
+   "right": 80,
    "total": 80,
-   "pct": "60.0%"
+   "pct": "100.0%"
   },
   "severeNow": {
    "right": 16,
@@ -43,8 +43,8 @@
    },
    "dry_joint": {
     "visits": 16,
-    "linksExact": 0,
-    "topRight": 0,
+    "linksExact": 16,
+    "topRight": 16,
     "topTotal": 16,
     "trendRight": 48,
     "trendTotal": 48
@@ -75,8 +75,8 @@
    },
    "severe": {
     "visits": 16,
-    "linksExact": 0,
-    "topRight": 0,
+    "linksExact": 16,
+    "topRight": 16,
     "topTotal": 16,
     "trendRight": 48,
     "trendTotal": 48
@@ -350,10 +350,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": null
   },
   {
@@ -366,10 +366,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": null
   },
   {
@@ -382,10 +382,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": null
   },
   {
@@ -398,10 +398,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": null
   },
   {
@@ -414,10 +414,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": null
   },
   {
@@ -430,10 +430,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": null
   },
   {
@@ -446,10 +446,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": null
   },
   {
@@ -462,10 +462,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": null
   },
   {
@@ -478,10 +478,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": null
   },
   {
@@ -494,10 +494,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": null
   },
   {
@@ -510,10 +510,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": null
   },
   {
@@ -526,10 +526,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": null
   },
   {
@@ -542,10 +542,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": null
   },
   {
@@ -558,10 +558,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": null
   },
   {
@@ -574,10 +574,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": null
   },
   {
@@ -590,10 +590,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": null
   },
   {
@@ -1374,10 +1374,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": true
   },
   {
@@ -1390,10 +1390,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": true
   },
   {
@@ -1406,10 +1406,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": true
   },
   {
@@ -1422,10 +1422,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": true
   },
   {
@@ -1438,10 +1438,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": true
   },
   {
@@ -1454,10 +1454,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": true
   },
   {
@@ -1470,10 +1470,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": true
   },
   {
@@ -1486,10 +1486,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": true
   },
   {
@@ -1502,10 +1502,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": true
   },
   {
@@ -1518,10 +1518,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": true
   },
   {
@@ -1534,10 +1534,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": true
   },
   {
@@ -1550,10 +1550,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": true
   },
   {
@@ -1566,10 +1566,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": true
   },
   {
@@ -1582,10 +1582,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": true
   },
   {
@@ -1598,10 +1598,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": true
   },
   {
@@ -1614,10 +1614,10 @@
    "creepFound": 0,
    "creepTotal": 0,
    "linkTp": 0,
-   "linkFp": 1,
+   "linkFp": 0,
    "linkFn": 0,
-   "linksExact": false,
-   "top": false,
+   "linksExact": true,
+   "top": true,
    "now": true
   }
  ]
