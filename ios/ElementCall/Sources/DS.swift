@@ -1,166 +1,182 @@
 import SwiftUI
+import UIKit
 
-// ProofWalk design system for iOS 26: system type sizes (Dynamic Type), white base, zinc neutrals,
-// condition-state colours, violet only for AI. Matches web/app/src/styles.css.
+// ProofWalk design system, iOS side. Same tokens as web/app/src/styles.css, light and dark:
+// navy for the app, hi-vis yellow only for "still needed", concrete greys, steel dashed outline for anything the cloud wrote,
+// four condition colours that always sit beside their word (Good, Fair, Poor, Severe). System type sizes (Dynamic Type).
 enum DS {
-    static let ink = Color(red: 0.035, green: 0.035, blue: 0.043)          // #09090b
-    static let fill = Color(red: 0.957, green: 0.957, blue: 0.961)         // #f4f4f5
-    static let hairline = Color(red: 0.894, green: 0.894, blue: 0.906)     // #e4e4e7
-    static let ai = Color(red: 0.431, green: 0.337, blue: 0.812)           // #6e56cf
-    static let aiBg = Color(red: 0.957, green: 0.941, blue: 1.0)           // #f4f0ff
-    static let c1 = Color(red: 0.086, green: 0.639, blue: 0.290)           // #16a34a
-    static let c2 = Color(red: 0.792, green: 0.541, blue: 0.016)           // #ca8a04
-    static let c3 = Color(red: 0.918, green: 0.345, blue: 0.047)           // #ea580c
-    static let c4 = Color(red: 0.863, green: 0.149, blue: 0.149)           // #dc2626
-    static let need = Color(red: 0.851, green: 0.467, blue: 0.024)         // #d97706
-    static let needBg = Color(red: 1.0, green: 0.969, blue: 0.929)         // #fff7ed
-    static let needText = Color(red: 0.573, green: 0.251, blue: 0.055)     // #92400e
-    static let okBg = Color(red: 0.941, green: 0.992, blue: 0.957)         // #f0fdf4
-    static let okText = Color(red: 0.086, green: 0.396, blue: 0.204)       // #166534
-    static let badBg = Color(red: 0.996, green: 0.949, blue: 0.949)        // #fef2f2
-    static let badText = Color(red: 0.600, green: 0.106, blue: 0.106)      // #991b1b
+    private static func c(_ light: UInt32, _ dark: UInt32) -> Color {
+        Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light) })
+    }
+    static let navy = c(0x1b365d, 0x3d6aa8)
+    static let navyBg = c(0xe6ebf1, 0x1d2a3b)
+    static let link = c(0x1b365d, 0x94b8ea)
+    static let steel = c(0x47657f, 0x9db4ca)
+    static let steelLine = c(0x7f98b0, 0x6f8aa5)
+    static let concrete = c(0xf2f2ef, 0x1d2127)
+    static let hv = Color(UIColor(hex: 0xffcc00))
+    static let hvInk = Color(UIColor(hex: 0x1b365d))
+    static let needLine = c(0xb08a00, 0xffcc00)
+    static let good = c(0x337657, 0x5fb98a)
+    static let fair = c(0x8a6312, 0xd6a53a)
+    static let poor = c(0xa8492a, 0xe8835e)
+    static let sev = c(0xa72b2b, 0xf07373)
+    static let goodBg = c(0xe3efe8, 0x17301f)
+    static let sevBg = c(0xf7e6e4, 0x3a1c1c)
+    static let soon = c(0x7a5710, 0xe3b65c)
+    static let soonBg = c(0xf4ead8, 0x33290f)
+    static let t1 = c(0x1b2430, 0xe9ebee)
+    static let t2 = c(0x5b6472, 0xa9b0ba)
+    static let t3 = c(0x656c77, 0x959ca6)
+    static let sep = c(0xe4e5e1, 0x2b3037)
+    static let track = c(0xe4e5e1, 0x2f353d)
+    static let bg = c(0xffffff, 0x000000)
+    static let card = c(0xffffff, 0x171b20)
+    /// Older views (the on-device eval sheet) tint with this.
+    static let ink = navy
 
-    static func cs(_ level: Int) -> Color {
-        switch level { case 1: return c1; case 2: return c2; case 3: return c3; case 4: return c4; default: return hairline }
+    static func cs(_ level: Int?) -> Color {
+        switch level { case 1: return good; case 2: return fair; case 3: return poor; case 4: return sev; default: return track }
     }
 }
 
-/// Condition state as four rising bars, filled to the state and coloured by it. Empty bars mean no call yet.
-struct CSGlyph: View {
+extension UIColor {
+    convenience init(hex: UInt32) {
+        self.init(red: CGFloat((hex >> 16) & 0xff) / 255, green: CGFloat((hex >> 8) & 0xff) / 255, blue: CGFloat(hex & 0xff) / 255, alpha: 1)
+    }
+}
+
+/// Condition as four segments filled to the level. The word always sits beside it, so colour never carries the meaning alone.
+struct CondBar: View {
     let cs: Int?
-    var large = false
-    private static let ratios: [CGFloat] = [0.42, 0.62, 0.81, 1.0]
+    var width: CGFloat = 64
     var body: some View {
-        let h: CGFloat = large ? 18 : 12
-        let w: CGFloat = large ? 4.5 : 3
-        let level = cs ?? 0
-        HStack(alignment: .bottom, spacing: large ? 2 : 1.5) {
-            ForEach(0..<4, id: \.self) { i in
-                RoundedRectangle(cornerRadius: large ? 1.5 : 1)
-                    .fill(i < level ? DS.cs(level) : DS.hairline)
-                    .frame(width: w, height: h * CSGlyph.ratios[i])
+        HStack(spacing: 3) {
+            ForEach(1...4, id: \.self) { i in
+                Capsule().fill(i <= (cs ?? 0) ? DS.cs(cs) : DS.track).frame(height: 6)
             }
         }
-        .frame(height: h, alignment: .bottom)
+        .frame(width: width)
         .accessibilityHidden(true)
     }
 }
 
-/// Route progress: elements called out of the bridge's total. A full ring turns green with a check.
-struct ProgressRing: View {
+/// Bar plus word: "▮▮▯▯ Fair".
+struct CondLabel: View {
+    let cs: Int?
+    let word: String
+    var large = false
+    var body: some View {
+        HStack(spacing: 10) {
+            CondBar(cs: cs, width: large ? 88 : 64)
+            Text(word).font(large ? .title2.weight(.semibold) : .subheadline.weight(.semibold)).foregroundStyle(DS.cs(cs))
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(word)
+    }
+}
+
+/// Parts rated out of the bridge's total. Full turns green with a check. Empty shows only the track.
+struct Ring: View {
     let done: Int
     let total: Int
     var body: some View {
         let complete = total > 0 && done >= total
-        let part: CGFloat = total > 0 ? CGFloat(min(done, total)) / CGFloat(total) : 0
         ZStack {
-            Circle().stroke(DS.hairline, lineWidth: 3)
-            Circle().trim(from: 0, to: part)
-                .stroke(complete ? DS.c1 : DS.ink, style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-            if complete { Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundStyle(DS.c1) }
+            Circle().stroke(DS.track, lineWidth: 3)
+            if done > 0 {
+                Circle().trim(from: 0, to: total > 0 ? CGFloat(min(done, total)) / CGFloat(total) : 0)
+                    .stroke(complete ? DS.good : DS.link, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+            }
+            if complete { Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(DS.good) }
         }
-        .frame(width: 26, height: 26)
+        .frame(width: 28, height: 28)
         .accessibilityElement()
-        .accessibilityLabel("\(done) of \(total) elements called")
+        .accessibilityLabel("\(done) of \(total) parts rated")
     }
 }
 
-enum TagTone { case ok, warn, bad, plain }
-
-/// Small status label: Agrees, Disagrees, Waiting.
-struct TagView: View {
-    let text: String
-    let tone: TagTone
+/// Anything the cloud wrote sits in a steel dashed outline, so it reads apart from what the inspector said.
+struct CloudCard<Content: View>: View {
+    let title: String
+    var systemImage = "cloud"
+    @ViewBuilder var content: Content
     var body: some View {
-        Text(text)
-            .font(.caption.weight(.medium))
-            .padding(.horizontal, 8).padding(.vertical, 2)
-            .foregroundStyle(fg)
-            .background(bg, in: RoundedRectangle(cornerRadius: 6))
-    }
-    private var fg: Color { switch tone { case .ok: return DS.okText; case .warn: return DS.needText; case .bad: return DS.badText; case .plain: return .secondary } }
-    private var bg: Color { switch tone { case .ok: return DS.okBg; case .warn: return DS.needBg; case .bad: return DS.badBg; case .plain: return DS.fill } }
-}
-
-/// Evidence chip: green with a check when the note has it, amber ring on the one item the call still depends on.
-struct EvidenceChip: View {
-    let label: String
-    let present: Bool
-    let needed: Bool
-    var body: some View {
-        HStack(spacing: 4) {
-            if present { Image(systemName: "checkmark").font(.caption2.weight(.bold)) }
-            Text(label)
+        VStack(alignment: .leading, spacing: 8) {
+            Label(title, systemImage: systemImage).font(.footnote.weight(.semibold)).foregroundStyle(DS.steel)
+            content
         }
-        .font(.footnote.weight(.medium))
-        .padding(.horizontal, 11)
-        .frame(height: 30)
-        .foregroundStyle(present ? DS.okText : needed ? DS.needText : Color.secondary)
-        .background(present ? DS.okBg : needed ? DS.needBg : DS.fill, in: Capsule())
-        .overlay { if needed { Capsule().strokeBorder(DS.need, lineWidth: 1.5) } }
-        .animation(.easeOut(duration: 0.2), value: present)
-        .accessibilityElement(children: .combine)
-        .accessibilityValue(present ? "present" : "missing")
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(DS.steelLine, style: StrokeStyle(lineWidth: 1.2, dash: [5, 4])))
     }
 }
 
-/// Violet badge for anything a model produced: which model answered and how fast.
-struct AIBadge: View {
-    let text: String
-    var systemImage: String? = nil
+/// A plain grouped card (white on concrete in light, dark grey in dark).
+struct Panel<Content: View>: View {
+    var tint: Color? = nil
+    @ViewBuilder var content: Content
     var body: some View {
-        HStack(spacing: 4) {
-            if let systemImage { Image(systemName: systemImage) }
-            Text(text)
-        }
-        .font(.caption.weight(.medium))
-        .padding(.horizontal, 8).padding(.vertical, 3)
-        .foregroundStyle(DS.ai)
-        .background(DS.aiBg, in: RoundedRectangle(cornerRadius: 6))
-    }
-}
-
-/// Inline notice: amber for a missing step, red for a critical finding, green for saved.
-struct Notice: View {
-    let text: String
-    let systemImage: String
-    let tone: TagTone
-    var body: some View {
-        Label { Text(text) } icon: { Image(systemName: systemImage) }
-            .font(.footnote)
+        VStack(alignment: .leading, spacing: 8) { content }
+            .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 12).padding(.vertical, 10)
-            .foregroundStyle(tone == .ok ? DS.okText : tone == .bad ? DS.badText : tone == .warn ? DS.needText : Color.secondary)
-            .background(tone == .ok ? DS.okBg : tone == .bad ? DS.badBg : tone == .warn ? DS.needBg : DS.fill, in: RoundedRectangle(cornerRadius: 12))
+            .background(tint ?? DS.card, in: RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(DS.sep, lineWidth: tint == nil ? 0.5 : 0))
     }
 }
 
-/// Wraps chips onto as many rows as they need.
-struct FlowLayout: Layout {
-    var spacing: CGFloat = 6
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
-        let maxWidth = proposal.width ?? .infinity
-        var x: CGFloat = 0, y: CGFloat = 0, rowHeight: CGFloat = 0, widest: CGFloat = 0
-        for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
-            if x > 0 && x + size.width > maxWidth { y += rowHeight + spacing; x = 0; rowHeight = 0 }
-            x += size.width + spacing
-            rowHeight = max(rowHeight, size.height)
-            widest = max(widest, x - spacing)
-        }
-        return CGSize(width: proposal.width ?? widest, height: y + rowHeight)
+/// The one hi-vis mark: the detail the rating still needs.
+struct StillNeeded: View {
+    var body: some View {
+        Text("Still needed").font(.caption.weight(.semibold))
+            .padding(.horizontal, 6).padding(.vertical, 2)
+            .foregroundStyle(DS.hvInk).background(DS.hv, in: RoundedRectangle(cornerRadius: 4))
     }
+}
 
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) {
-        var x = bounds.minX, y = bounds.minY, rowHeight: CGFloat = 0
-        for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
-            if x > bounds.minX && x + size.width > bounds.maxX { y += rowHeight + spacing; x = bounds.minX; rowHeight = 0 }
-            view.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
-            x += size.width + spacing
-            rowHeight = max(rowHeight, size.height)
-        }
+/// Small status tag on a repair: Now, Soon, Plan.
+struct WhenTag: View {
+    let when: String
+    var body: some View {
+        let (text, fg, bg): (String, Color, Color) = when == "NOW" ? ("Now", DS.sev, DS.sevBg) : when == "SOON" ? ("Soon", DS.soon, DS.soonBg) : ("Plan", DS.t2, DS.concrete)
+        Text(text).font(.caption.weight(.semibold)).padding(.horizontal, 8).padding(.vertical, 2)
+            .foregroundStyle(fg).background(bg, in: Capsule())
     }
+}
+
+/// Full-width primary button: navy, white text.
+struct PrimaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var enabled
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.body.weight(.semibold))
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .foregroundStyle(.white)
+            .background(DS.navy.opacity(enabled ? (configuration.isPressed ? 0.85 : 1) : 0.4), in: RoundedRectangle(cornerRadius: 14))
+    }
+}
+
+/// Secondary button: concrete fill, navy text.
+struct SecondaryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.body.weight(.semibold))
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .foregroundStyle(DS.link)
+            .background(DS.concrete.opacity(configuration.isPressed ? 0.7 : 1), in: RoundedRectangle(cornerRadius: 14))
+    }
+}
+
+/// An SF Symbol for a bridge part, by its name.
+func partSymbol(_ name: String) -> String {
+    let n = name.lowercased()
+    if n.range(of: "deck|slab|approach", options: .regularExpression) != nil { return "road.lanes" }
+    if n.range(of: "girder|beam|stringer", options: .regularExpression) != nil { return "rectangle.split.3x1" }
+    if n.contains("bearing") { return "circle.grid.2x1" }
+    if n.contains("joint") { return "arrow.left.and.right" }
+    if n.contains("rail") { return "rectangle.split.3x3" }
+    if n.range(of: "pier|column|cap|abutment", options: .regularExpression) != nil { return "building.columns" }
+    if n.range(of: "culvert|pipe", options: .regularExpression) != nil { return "circle.dashed" }
+    return "square.grid.2x2"
 }

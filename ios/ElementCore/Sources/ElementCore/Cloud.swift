@@ -18,7 +18,7 @@ public struct RecheckDoc: Equatable {
     public init(v: String, d: String?, cs: Int?, q: Double?, reason: String, used: [String]) { self.v = v; self.d = d; self.cs = cs; self.q = q; self.reason = reason; self.used = used }
     public var json: JSON { .object([("v", .string(v)), ("d", d.map { .string($0) } ?? .null), ("cs", cs.map { .number(Double($0)) } ?? .null), ("q", q.map { .number($0) } ?? .null), ("reason", .string(reason)), ("used", .array(used.map { .string($0) }))]) }
 }
-public struct RecordIssue: Equatable {
+public struct RecordIssue: Equatable, Codable {
     public let kind: String; public let elementId, item: String?; public let text: String
     public init(kind: String, elementId: String?, item: String?, text: String) { self.kind = kind; self.elementId = elementId; self.item = item; self.text = text }
     public var json: JSON { .object([("kind", .string(kind)), ("elementId", elementId.map { .string($0) } ?? .null), ("item", item.map { .string($0) } ?? .null), ("text", .string(text))]) }

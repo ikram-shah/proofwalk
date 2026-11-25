@@ -35,12 +35,22 @@ public struct CallRec: Codable, Identifiable, Hashable {
     }
 }
 
+/// One bridge visit: the inspector taps Done with this bridge; one cloud call later writes the visit report (stored as its JSON).
+public struct VisitRec: Codable, Hashable {
+    public let structureId, doneAt: String
+    public var reportJSON: String?; public var reportBy: String?; public var uploaded: Bool
+    public init(structureId: String, doneAt: String, reportJSON: String? = nil, reportBy: String? = nil, uploaded: Bool = false) {
+        self.structureId = structureId; self.doneAt = doneAt; self.reportJSON = reportJSON; self.reportBy = reportBy; self.uploaded = uploaded
+    }
+}
+
 public struct FieldState: Codable {
     public var orgId = "district-4"
     public var bridges: [BridgeRec] = []
     public var history: [HistoryRec] = []
     public var overrides: [OverrideRec] = []
     public var calls: [CallRec] = []
+    public var visits: [VisitRec] = []
     /// Card JSON from the cloud compile, keyed "structureId/elementId". Absent means the code-compiled card is used.
     public var cloudCards: [String: String] = [:]
     public var cardsCompiledAt: String?
@@ -101,6 +111,12 @@ public struct FieldState: Codable {
     public var awaitingRecheck: [CallRec] { calls.filter { $0.recheck == nil } }
 
     public mutating func add(_ c: CallRec) { calls.append(c) }
+    /// The latest visit to a bridge on this phone, if the inspector has finished it.
+    public func visit(_ sid: String) -> VisitRec? { visits.last { $0.structureId == sid } }
+    /// Finished visits whose report has not come back yet (no signal, or the call failed).
+    public var waitingVisits: [VisitRec] { visits.filter { $0.reportJSON == nil } }
+    public mutating func finish(_ sid: String, at: String) { if visit(sid) == nil { visits.append(VisitRec(structureId: sid, doneAt: at)) } }
+    public mutating func updateVisit(_ sid: String, _ fn: (inout VisitRec) -> Void) { if let i = visits.lastIndex(where: { $0.structureId == sid }) { fn(&visits[i]) } }
     public mutating func update(_ id: String, _ fn: (inout CallRec) -> Void) { if let i = calls.firstIndex(where: { $0.id == id }) { fn(&calls[i]) } }
 
     /// The person changes the call. Logged as edited; rev steps by one so an older re-check reads as stale.

@@ -57,4 +57,31 @@ final class FieldTests: XCTestCase {
         s.mergeDistrict(FieldState())
         XCTAssertEqual(s.history.count, before)
     }
+
+    /// Same case as web/core's draftVisit test: the deck trend, the joint over the bearing, and the repair order.
+    func testDraftVisitMatchesWeb() throws {
+        let calls = [VisitCall(elementId: "12", cs: 2, q: 40, note: "", defect: nil), VisitCall(elementId: "300", cs: 3, q: 20, note: "", defect: nil), VisitCall(elementId: "310", cs: 2, q: 1, note: "", defect: nil)]
+        let hist = [PartCycle(elementId: "12", cycle: LastCycle(year: 2020, cs: 1, qty: 0, defect: nil, note: "")), PartCycle(elementId: "12", cycle: LastCycle(year: 2022, cs: 1, qty: 0, defect: nil, note: "")),
+                    PartCycle(elementId: "300", cycle: LastCycle(year: 2022, cs: 2, qty: 10, defect: nil, note: ""))]
+        let v = engine.cloud.draftVisit("bridge", calls: calls, history: hist, issues: [])
+        XCTAssertEqual(v.changes.first { $0.elementId == "12" }?.dir, "WORSE")
+        XCTAssertTrue(v.changes.first { $0.elementId == "12" }?.text.contains("Good in 2020") ?? false)
+        XCTAssertEqual(v.links.first?.elements.first, "300")
+        XCTAssertEqual(v.repairs.first?.elementId, "300")
+        XCTAssertEqual(v.repairs.first?.when, "SOON")
+        XCTAssertEqual(VisitReport.fromStored(v.stored), v)
+        XCTAssertEqual(Cloud.visitHistory([hist[1], hist[0]]).map { $0.note }, ["[12] ", "[12] "])
+        let parsed = engine.cloud.parseVisit(#"{"issues":[],"narrative":"n","changes":[{"elementId":"12","dir":"UP","text":"t"}],"repairs":[{"elementId":"12","action":"a","when":"LATER"}]}"#)
+        XCTAssertEqual(parsed.report?.changes.first?.dir, "SAME"); XCTAssertEqual(parsed.report?.repairs.first?.when, "PLAN")
+        XCTAssertNil(engine.cloud.parseVisit("nope").report)
+    }
+
+    /// Done with this bridge: one visit per bridge, waiting until its report comes back.
+    func testFinishVisit() throws {
+        var s = try FieldState.fromSeed(String(contentsOf: FieldTests.root.appendingPathComponent("web/app/public/seed.json"), encoding: .utf8))
+        s.finish("33-0142", at: "2026-11-25T10:00:00.000Z"); s.finish("33-0142", at: "2026-11-25T11:00:00.000Z")
+        XCTAssertEqual(s.visits.count, 1); XCTAssertEqual(s.waitingVisits.count, 1)
+        s.updateVisit("33-0142") { $0.reportJSON = "{}"; $0.reportBy = "code" }
+        XCTAssertTrue(s.waitingVisits.isEmpty)
+    }
 }

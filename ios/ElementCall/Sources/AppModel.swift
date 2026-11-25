@@ -2,14 +2,13 @@ import ElementCore
 import Foundation
 import Network
 import SwiftUI
-import UIKit
 
-/// App logic for Route → Bridge → element call → Outbox. The state machine lives in ElementCore (FieldState), tested on Linux.
+/// App logic for Today → Bridge → part → Sent. The state machine lives in ElementCore (FieldState), tested on Linux.
 @MainActor final class AppModel: ObservableObject {
     @Published var state = FieldState()
     @Published var online = false
     @Published var syncing = false
-    /// When the last sync pass finished without an error (shown on Outbox).
+    /// When the last sync pass finished.
     @Published var lastSync: Date?
     @Published var message: String? { didSet { if let message { NSLog("ProofWalk: %@", message) } } }
     @Published var liveConfig: LiveConfig?
@@ -25,7 +24,7 @@ import UIKit
     private var file: URL { docs.appendingPathComponent("elementcall-state.json") }
     var live: Bool { firebase != nil }
     var idleMs: Int { liveConfig?.idleMs ?? (spec.rcDefaults["idle_ms"]?.int ?? 700) }
-    var providerLabel: String { live ? "Firebase AI Logic (hybrid: on-device first)" : "Offline demo: fixture or MOCK (no Firebase config)" }
+    var providerLabel: String { live ? "Firebase AI Logic: ratings on the phone first, one Gemini call per visit" : "Demo: fixture or MOCK ratings, visit report worked out in code" }
 
     init(firebase: FirebaseHybridProvider?) {
         spec = try! Spec { name in try String(contentsOf: Bundle.main.url(forResource: "spec/" + name, withExtension: nil)!, encoding: .utf8) }
@@ -70,66 +69,59 @@ import UIKit
         } catch { districtSource = "bundled seed (Firestore: \(error.localizedDescription))" }
     }
 
-    // MARK: cards (night before)
+    // MARK: cards
+    /// The part's card: compiled in code on the phone from the rule pack, last cycle and overrides (no signal needed).
     func card(_ sid: String, _ eid: String) -> Card? {
         if let j = state.cloudCards["\(sid)/\(eid)"], let parsed = try? JSON.parse(j), let c = Card.from(parsed) { return c }
         guard let input = state.cardInput(sid, eid), let b = state.bridge(sid) else { return nil }
         return try? engine.caller.cards.compile(b.pack, input)
     }
-    var cardsReady: Int { state.route.reduce(0) { $0 + $1.elements.count } }
 
-    /// Compile tomorrow's cards. In the cloud when there is signal and the flag is on; else in code. Either way they are cached for offline use.
-    func compileCards() async {
-        var cloudCount = 0
-        var cloudError: String?
-        for b in state.route { for e in b.elements {
-            guard let input = state.cardInput(b.id, e.id), let draft = try? engine.caller.cards.compile(b.pack, input) else { continue }
-            var json = draft.json.description; var by = "code"
-            if online, live, liveConfig?.compile ?? true {
-                let history = state.history.filter { $0.structureId == b.id && $0.elementId == e.id }.map { LastCycle(year: $0.year, cs: $0.cs, qty: $0.qty, defect: $0.defect, note: $0.note) }
-                var r: InferenceResult?
-                do { r = try await provider.cloud(engine.cloud.compilePayload(draft, history: history), kind: .compile, image: nil) }
-                catch { cloudError = cloudErrorText(error) }
-                if let r, let parsed = jsonObject(r.json), let c = Card.from(parsed), c.element.id == e.id, c.pack == draft.pack {
-                    // Numbers stay from the rule pack: the cloud may rewrite cells and overrides, never bands.
-                    var merged = c; merged.defects = c.defects.filter { d in draft.defects.contains { $0.id == d.id } }
-                    json = merged.json.description; by = "cloud"; cloudCount += 1
-                }
-            }
-            if by == "cloud" { state.cloudCards["\(b.id)/\(e.id)"] = json } else { state.cloudCards.removeValue(forKey: "\(b.id)/\(e.id)") }
-            mirror?.card(b.id, e.id, json: json, by: by)
-        } }
-        state.cardsCompiledAt = nowIso(); state.cardsCompiledBy = cloudCount > 0 ? "cloud (\(cloudCount))" : "code"
-        if cloudCount == 0, let cloudError { message = "Cloud compile unavailable, cards compiled in code: \(cloudError)" }
-        save()
-    }
+    // MARK: rating a part
+    /// The phone rates the part: the on-device model first, the code layer when it cannot answer.
+    func run(_ card: Card, note: String) async -> RunResult { await engine.run(card: card, note: note, provider: provider) }
 
-    // MARK: the call
-    func run(_ card: Card, note: String, attachments: [String]) async -> RunResult {
-        await engine.run(card: card, note: note, provider: provider, attachments: attachments)
+    /// The follow-up question the phone model wrote ("a"), when it wrote one and it is not a photo request (this app is voice only).
+    func askOf(_ raw: String) -> String? {
+        guard let a = jsonObject(raw)?["a"]?.str?.trimmingCharacters(in: .whitespacesAndNewlines), !a.isEmpty,
+              a.range(of: "photo|picture|camera|shot", options: [.regularExpression, .caseInsensitive]) == nil else { return nil }
+        return plain(a)
     }
 
     @discardableResult
-    func accept(sid: String, card: Card, note: String, attachments: [String], run: RunResult?, photo: Data?) -> String {
-        let r = run?.result ?? engine.live(card, note, attachments: attachments)
+    func save(sid: String, card: Card, note: String, result r: CallResult, run: RunResult?, cs: Int?) -> String {
         let id = uuid7()
-        var photoFile: String?
-        if let photo { let name = "photo-\(id).jpg"; try? photo.write(to: docs.appendingPathComponent(name)); photoFile = name }
-        state.add(CallRec(id: id, structureId: sid, elementId: card.element.id, pack: card.pack, note: note, attachments: attachments, defect: r.defect, cs: r.cs, q: r.q, unit: r.unit,
-                          location: r.location, label: r.confidence.label, missing: r.checklist.filter { !$0.present }.map { $0.id },
+        state.add(CallRec(id: id, structureId: sid, elementId: card.element.id, pack: card.pack, note: note, attachments: [], defect: r.defect, cs: cs ?? r.cs, q: r.q, unit: r.unit,
+                          location: r.location, label: r.confidence.label, missing: r.checklist.filter { !$0.present && $0.id != photoItem }.map { $0.id },
                           source: run?.inference?.source ?? "RULES", modelId: run?.inference?.modelId ?? "code only (no model answer)", latencyMs: run?.inference?.latencyMs ?? 0,
-                          edited: false, rev: 0, createdAt: nowIso(), uploaded: false, recheck: nil, photoFile: photoFile))
+                          edited: cs != nil && cs != r.cs, rev: 0, createdAt: nowIso(), uploaded: false, recheck: nil, photoFile: nil))
         save()
         if online { Task { await sync() } }
         return id
     }
-    func edit(_ id: String, cs: Int, q: Double?) { state.edit(id, cs: cs, q: q); save(); if online { Task { await sync() } } }
+
+    /// "Still Good": the part was Good last time and nothing has changed. Saved as Good, whole quantity, no model call.
+    func stillGood(sid: String, eid: String) {
+        guard let b = state.bridge(sid), let e = b.elements.first(where: { $0.id == eid }), let unit = spec.packs[b.pack]?.element(eid)?.unit else { return }
+        state.add(CallRec(id: uuid7(), structureId: sid, elementId: eid, pack: b.pack, note: "Still good, no change since last time.", attachments: [], defect: nil, cs: 1, q: e.totalQty, unit: unit,
+                          location: nil, label: "READY", missing: [], source: "RULES", modelId: "code only", latencyMs: 0, edited: false, rev: 0, createdAt: nowIso(), uploaded: false, recheck: nil, photoFile: nil))
+        save()
+    }
+
+    /// Done with this bridge: the visit waits on the phone until there is signal, then one cloud call writes its report.
+    func finishVisit(_ sid: String) {
+        state.finish(sid, at: nowIso()); save()
+        if online { Task { await sync() } }
+    }
+    func report(_ sid: String) -> VisitReport? { VisitReport.fromStored(state.visit(sid)?.reportJSON) }
 
     // MARK: sync (back in coverage)
-    func photoData(_ c: CallRec) -> Data? { c.photoFile.flatMap { try? Data(contentsOf: docs.appendingPathComponent($0)) } }
-    func history(_ c: CallRec) -> [LastCycle] { state.history.filter { $0.structureId == c.structureId && $0.elementId == c.elementId }.map { LastCycle(year: $0.year, cs: $0.cs, qty: $0.qty, defect: $0.defect, note: $0.note) } }
+    func partHistory(_ sid: String) -> [PartCycle] {
+        state.history.filter { $0.structureId == sid }.map { PartCycle(elementId: $0.elementId, cycle: LastCycle(year: $0.year, cs: $0.cs, qty: $0.qty, defect: $0.defect, note: $0.note)) }
+    }
 
-    /// Drain the queue: upload calls (and photo thumbnails), then the cloud re-reads every call with its photo.
+    /// Upload the ratings, then one call per finished visit. Live: Gemini (routine model) through Firebase AI Logic.
+    /// Demo: the same report worked out in code, labelled as such.
     func sync() async {
         guard online, !syncing else { return }
         syncing = true; defer { syncing = false; save() }
@@ -137,47 +129,50 @@ import UIKit
             // Live mode without a Firestore mirror (setup failed): keep the call queued rather than claim it uploaded.
             if live && mirror == nil { break }
             do {
-                if let m = mirror {
-                    try await m.call(c, inspection: inspectionId(c.structureId))
-                    if let p = photoData(c).flatMap({ downscale($0) }) { try await m.photo(c, inspection: inspectionId(c.structureId), jpeg: p) }
-                }
+                if let m = mirror { try await m.call(c, inspection: inspectionId(c.structureId)) }
                 state.update(c.id) { $0.uploaded = true }
             } catch { message = "Upload paused: \(error.localizedDescription)"; return }
         }
-        for c in state.awaitingRecheck {
-            let payload = engine.cloud.recheckPayload(c.pack, state.fieldCall(c), note: c.note, history: history(c))
-            let image = photoData(c).flatMap { downscale($0) }.map { ImagePart(mimeType: "image/jpeg", data: $0) }
-            do {
-                let res = try await provider.cloud(payload, kind: .recheck, image: image)
-                guard let doc = engine.cloud.parseRecheck(res.json).doc else { message = "Re-check for \(c.elementId): unreadable answer from \(res.modelId)"; continue }
-                let rec = RecheckRec(v: doc.v, d: doc.d, cs: doc.cs, reason: doc.reason, used: doc.used, modelId: res.modelId, source: res.source, baseRev: c.rev, at: nowIso())
-                state.update(c.id) { $0.recheck = rec }
-                try? await mirror?.recheck(c, inspection: inspectionId(c.structureId), rec)
-            } catch { message = "Re-check paused: \(cloudErrorText(error))"; return }
+        for v in state.waitingVisits {
+            guard let b = state.bridge(v.structureId) else { continue }
+            let calls = state.latestCalls(b.id)
+            let hist = partHistory(b.id)
+            let issues = state.recordIssues(engine, b.id)
+            var report: VisitReport?; var by = "code"; var source = "RULES"
+            if live {
+                let summary = BridgeSummary(structureId: b.id, name: b.name, elements: b.elements.map { (id: $0.id, totalQty: $0.totalQty) }, record: b.record.mapValues { Optional($0) })
+                let payload = engine.cloud.recordPayload(b.pack, summary, calls: calls.map { (state.fieldCall($0), $0.note) }, history: Cloud.visitHistory(hist))
+                do {
+                    let res = try await provider.cloud(payload, kind: .record, image: nil)
+                    if let r = engine.cloud.parseVisit(res.json).report { report = r; by = res.modelId; source = res.source }
+                    else { message = "The visit report for \(b.name) came back unreadable; it will try again." ; continue }
+                } catch { message = "The visit report for \(b.name) is waiting: \(cloudErrorText(error))"; continue }
+            } else {
+                report = engine.cloud.draftVisit(b.pack, calls: calls.map { VisitCall(elementId: $0.elementId, cs: $0.cs, q: $0.q, note: $0.note, defect: $0.defect) }, history: hist, issues: issues)
+            }
+            guard let report else { continue }
+            state.updateVisit(b.id) { $0.reportJSON = report.stored; $0.reportBy = by }
+            do { try await mirror?.visit(inspection: inspectionId(b.id), sid: b.id, doneAt: v.doneAt, report: report, source: source, modelId: by); state.updateVisit(b.id) { $0.uploaded = true } }
+            catch { message = "Report saved on the phone; upload paused: \(error.localizedDescription)" }
         }
         lastSync = Date()
     }
-    func outcome(_ c: CallRec) -> String {
-        guard let r = c.recheck else { return "PENDING" }
-        return Cloud.outcome(defect: c.defect, cs: c.cs, RecheckDoc(v: r.v, d: r.d, cs: r.cs, q: nil, reason: r.reason, used: r.used))
+
+    /// Pack text in plain words: "CS2" becomes "Fair". The inspector never sees condition-state codes.
+    func plain(_ text: String, pack: String = "bridge") -> String {
+        guard let p = spec.packs[pack] else { return text }
+        var out = text
+        for k in 1...4 { out = out.replacingOccurrences(of: "\\bCS\(k)\\b", with: p.levels[String(k)] ?? String(k), options: .regularExpression) }
+        return out
     }
+    /// The pack's "Photo with scale" item. It stays in the rule pack (the eval scores it); this voice-only app never asks for it.
+    var photoItem: Int { spec.packs["bridge"]?.evidence.first { $0.key == "photo_scale" }?.id ?? 6 }
 
     /// Short, readable cloud error (the SDK's localizedDescription is just "error 0").
     func cloudErrorText(_ error: Error) -> String {
         let d = String(describing: error)
         if let r = d.range(of: "message: \""), let e = d[r.upperBound...].firstIndex(of: "\"") { return String(d[r.upperBound..<e]) }
         return String(d.prefix(200))
-    }
-
-    func downscale(_ data: Data, maxSide: CGFloat = 1024) -> Data? {
-        guard let img = UIImage(data: data) else { return nil }
-        let s = min(1, maxSide / max(img.size.width, img.size.height))
-        let size = CGSize(width: img.size.width * s, height: img.size.height * s)
-        let out = UIGraphicsImageRenderer(size: size).image { _ in img.draw(in: CGRect(origin: .zero, size: size)) }
-        var q: CGFloat = 0.7
-        var jpeg = out.jpegData(compressionQuality: q)
-        while let j = jpeg, j.count > 900_000, q > 0.2 { q -= 0.15; jpeg = out.jpegData(compressionQuality: q) }
-        return jpeg
     }
 }
 

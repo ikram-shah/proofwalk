@@ -131,5 +131,10 @@ final class FirestoreMirror {
         d["d"] = r.d ?? NSNull(); d["cs"] = r.cs ?? NSNull()
         try await doc("inspections/\(inspection)/calls/\(c.id)/rechecks/r\(c.rev)").setData(d)
     }
+    /// The finished visit and its report on the inspection doc (same shape as web/app/src/store.ts Visit), which the district view reads and the manager signs off.
+    func visit(inspection: String, sid: String, doneAt: String, report: VisitReport, source: String, modelId: String) async throws {
+        let obj = (try? JSONSerialization.jsonObject(with: Data(report.stored.utf8))) ?? [:]
+        try await doc("inspections/\(inspection)").setData(["structureId": sid, "doneAt": doneAt, "report": obj, "reportBy": ["source": source, "modelId": modelId, "at": nowIso()], "syncedAt": Date()], merge: true)
+    }
     func record(_ sid: String, _ record: [String: String]) async throws { try await doc("bridges/\(sid)").updateData(["record": record]) }
 }

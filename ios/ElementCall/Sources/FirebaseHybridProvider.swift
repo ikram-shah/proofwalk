@@ -55,7 +55,8 @@ final class FirebaseHybridProvider: InferenceProvider {
     }
 
     func cloud(_ payload: MaskedText, kind: CloudKind, image: ImagePart?) async throws -> InferenceResult {
-        let name = kind == .compile ? routineModel : reviewModel
+        // The visit report (RECORD) and card compile run on the routine model (Flash-Lite); only a re-check uses the review model.
+        let name = kind == .recheck ? reviewModel : routineModel
         let model = ai.generativeModel(modelName: name, generationConfig: GenerationConfig(temperature: 0.1, maxOutputTokens: 4096, responseMIMEType: "application/json"))
         let (response, t0) = try await withRetry { () async throws -> (GenerateContentResponse, Date) in
             let start = Date()

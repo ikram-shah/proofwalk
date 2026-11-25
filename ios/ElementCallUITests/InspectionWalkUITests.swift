@@ -1,7 +1,9 @@
 import XCTest
 
-/// Walks one bridge inspection end to end on the simulator: compile cards on Route, call two elements in the sheet, accept, then Outbox sync and re-check.
-/// Screenshots go to $SHOT_DIR when set (xcodebuild passes TEST_RUNNER_SHOT_DIR through), so the demo is reproducible.
+/// Walks one bridge visit end to end on the simulator, the same path as the web smoke test:
+/// Today → bridge → talk about a part (typed here: -noSpeech) → one follow-up question → rating → Save,
+/// a "Still Good" part, Done with this bridge, then Sent → the visit report.
+/// Screenshots go to $SHOT_DIR when set (xcodebuild passes TEST_RUNNER_SHOT_DIR through). Set SHOT_DARK=1 to capture in dark mode.
 final class InspectionWalkUITests: XCTestCase {
     let app = XCUIApplication()
     var step = 0
@@ -15,72 +17,61 @@ final class InspectionWalkUITests: XCTestCase {
         }
     }
     func pause(_ s: Double) { Thread.sleep(forTimeInterval: s) }
+    func el(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id] }
 
-    /// Open a bridge on the Route tab, open one element's call sheet, type the note in parts,
-    /// wait for the model answer each time (badge leaves "Calling…"), accept, then close the sheet and go back.
-    func callElement(bridge: String, element: String, note: String, name: String) {
-        let row = app.buttons["bridge-\(bridge)"].exists ? app.buttons["bridge-\(bridge)"]
-            : app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", bridge)).firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: 10)); row.tap()
-        let el = app.buttons["element-\(element)"]
-        XCTAssertTrue(el.waitForExistence(timeout: 10)); pause(1); shot("\(name)-bridge"); el.tap()
-        let editor = app.textViews.firstMatch
-        XCTAssertTrue(editor.waitForExistence(timeout: 10)); pause(1.5); shot("\(name)-card")
-        editor.tap()
-        let parts = note.components(separatedBy: "|")
-        for (i, p) in parts.enumerated() {
-            editor.typeText(p)
-            pause(1); waitForAnswer(); pause(1.5)
-            shot("\(name)-note\(i + 1)")
-        }
-        // Keyboard toolbar "Done" hides the keyboard and brings back the bottom bar with Accept.
-        let kbDone = app.toolbars.buttons["Done"]
-        if kbDone.exists { kbDone.tap() } else if app.buttons["Done"].exists { app.buttons["Done"].tap() }
-        pause(1)
-        let accept = app.buttons["Accept"]
-        XCTAssertTrue(accept.waitForExistence(timeout: 5)); shot("\(name)-call"); accept.tap()
-        let done = app.buttons["savedDone"]
-        XCTAssertTrue(done.waitForExistence(timeout: 5)); pause(1.5); shot("\(name)-saved")
-        done.tap(); pause(1)
-        app.navigationBars.buttons.element(boundBy: 0).tap(); pause(1)
-    }
-
-    func waitForAnswer() {
-        let calling = app.staticTexts["Calling…"]
-        // The call starts after the idle pause, so wait for it to start before waiting for it to finish.
-        _ = calling.waitForExistence(timeout: 4)
-        let deadline = Date().addingTimeInterval(45)
-        while calling.exists && Date() < deadline { pause(0.5) }
-    }
-
-    func testWalkOneInspection() {
-        app.launchArguments += ["-resetDemo"]
+    func testWalkOneVisit() {
+        app.launchArguments += ["-resetDemo", "-noSpeech", ProcessInfo.processInfo.environment["SHOT_DARK"] == "1" ? "-dark" : "-light"]
         // A debug token registered in the console for the iOS app (TEST_RUNNER_APPCHECK_DEBUG_TOKEN); never logged.
         if let t = ProcessInfo.processInfo.environment["APPCHECK_DEBUG_TOKEN"], !t.isEmpty { app.launchEnvironment["FIRAAppCheckDebugToken"] = t }
         app.launch()
-        XCTAssertTrue(app.navigationBars["Route"].waitForExistence(timeout: 20))
-        pause(6) // sign-in, Remote Config, district pull
+        XCTAssertTrue(app.navigationBars["Today"].waitForExistence(timeout: 20))
+        pause(4) // sign-in, Remote Config, district pull
         shot("today")
-        let compile = app.buttons["compileCards"]
-        XCTAssertTrue(compile.waitForExistence(timeout: 20)); compile.tap()
-        let ready = app.staticTexts["cardsReady"]
-        XCTAssertTrue(ready.waitForExistence(timeout: 120))
-        pause(1); shot("cards-compiled")
 
-        callElement(bridge: "33-0142", element: "12", note: "unsealed map cracking span 2 near north joint, about 40 sf|, widest 0.02 in.", name: "deck")
-        callElement(bridge: "33-0177", element: "107", note: "rust bleeding at bearing, some section loss at bottom flange.", name: "girder")
+        let bridge = el("bridge-33-0142")
+        XCTAssertTrue(bridge.waitForExistence(timeout: 10)); bridge.tap()
+        let deck = el("part-12")
+        XCTAssertTrue(deck.waitForExistence(timeout: 10)); pause(1); shot("bridge")
+        deck.tap()
 
-        // Accept already syncs when online; Sync now covers a missed one.
-        app.tabBars.buttons["Outbox"].tap()
-        pause(2)
-        let syncNow = app.navigationBars.buttons["Sync now"]
-        if syncNow.exists && syncNow.isEnabled { syncNow.tap() }
-        pause(2); shot("synced")
-        // Wait for the cloud re-checks to land.
+        // Leave out the quantity so the phone asks for it.
+        let note = el("note")
+        XCTAssertTrue(note.waitForExistence(timeout: 10)); note.tap()
+        note.typeText("unsealed map cracking span 2 near north joint, widest 0.02 in.")
+        pause(1); shot("part-note")
+        let rate = el("rate")
+        XCTAssertTrue(rate.waitForExistence(timeout: 5)); rate.tap()
+
+        // One follow-up question (on-device model can take a few seconds), then answer it by typing.
+        let answer = el("answer")
+        if answer.waitForExistence(timeout: 45) {
+            pause(1); shot("ask")
+            answer.tap()
+            let editor = el("note"); XCTAssertTrue(editor.waitForExistence(timeout: 5)); editor.tap()
+            editor.typeText(" About 40 sf.")
+            el("rate").tap()
+            if el("skip").waitForExistence(timeout: 30) { el("skip").tap() }
+        }
+        let save = el("save")
+        XCTAssertTrue(save.waitForExistence(timeout: 45)); pause(1); shot("rated")
+        save.tap()
+
+        // Good last time and unchanged: one tap.
+        let good = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'good-'")).firstMatch
+        if good.waitForExistence(timeout: 5) { good.tap(); pause(1) }
+        shot("bridge-rated")
+        let finish = el("finish")
+        XCTAssertTrue(finish.waitForExistence(timeout: 5)); finish.tap()
+        pause(2); shot("bridge-done")
+
+        app.tabBars.buttons["Sent"].tap()
+        let sent = el("sent-33-0142")
+        XCTAssertTrue(sent.waitForExistence(timeout: 10))
+        // The report arrives with signal: one cloud call live, worked out in code in the demo.
         let deadline = Date().addingTimeInterval(90)
-        while app.staticTexts["Waiting"].exists && Date() < deadline { pause(2) }
-        pause(2); shot("rechecked")
-        let msg = app.staticTexts["syncMessage"]
-        if msg.exists { print("SYNC MESSAGE: \(msg.label)") }
+        while !(sent.label.contains("Tap to see")) && Date() < deadline { pause(2) }
+        shot("sent")
+        sent.tap()
+        XCTAssertTrue(el("phone-report").waitForExistence(timeout: 10)); pause(1); shot("report")
     }
 }

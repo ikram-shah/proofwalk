@@ -13,9 +13,15 @@ struct ElementCallApp: App {
         _model = StateObject(wrappedValue: AppModel(firebase: provider))
     }
 
+    static var forcedScheme: ColorScheme? {
+        let a = ProcessInfo.processInfo.arguments
+        return a.contains("-dark") ? .dark : a.contains("-light") ? .light : nil
+    }
+
     var body: some Scene {
         WindowGroup {
-            RootView().environmentObject(model).preferredColorScheme(.light)
+            // Light and dark follow the device. Screenshots and demo recordings can force one with -light or -dark.
+            RootView().environmentObject(model).preferredColorScheme(Self.forcedScheme)
                 .task {
                     guard let fb = model.firebase else { return }
                     do {

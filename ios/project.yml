@@ -57,7 +57,8 @@ targets:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UILaunchScreen: {}
-        UIUserInterfaceStyle: Light
+        NSSpeechRecognitionUsageDescription: "ProofWalk turns what you say about each bridge part into a written note, on the phone when it can."
+        NSMicrophoneUsageDescription: "ProofWalk listens while you talk about a bridge part, so you don't have to type."
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
         # Debug: the fixed App Check debug token (Config/Debug.xcconfig). Release: empty.
