@@ -30,6 +30,8 @@ read_token() {
   sed -e 's/^[[:space:]]*export[[:space:]][[:space:]]*//' "$2" | sed -n "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*//p" | tail -n 1 | tr -d "\"' \r"
 }
 
+UUID_RE='^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$'
+
 ensure_ignored() {
   if ! git check-ignore -q "$1"; then echo "refusing: $1 is not gitignored" >&2; exit 1; fi
 }
@@ -38,7 +40,15 @@ ensure_ignored() {
 ensure() {
   ensure_ignored "$1"
   local current; current="$(read_token "$2" "$1")"
-  if [ -n "$current" ]; then echo "kept      $1 already holds $2"; return 0; fi
+  if printf '%s' "$current" | grep -Eq "$UUID_RE"; then echo "kept      $1 already holds $2"; return 0; fi
+  if [ -n "$current" ]; then
+    # Not a real token (a placeholder like <uuid>): comment the old line(s) out, keep the rest of the file.
+    local c='#'; [ "$3" = "=" ] || c='//'
+    local tmp; tmp="$(mktemp)"
+    awk -v k="$2" -v c="$c" '{ l=$0; sub(/^[ \t]*export[ \t]+/, "", l); if (l ~ "^[ \t]*" k "[ \t]*=") print c " replaced placeholder: " k " (invalid)"; else print }' "$1" > "$tmp"
+    cat "$tmp" > "$1"; rm -f "$tmp"
+    echo "replaced  $1 had a $2 that isn't a valid token"
+  fi
   if [ ! -f "$1" ]; then printf '%s\n' "$4" > "$1"; fi
   # Start on a fresh line if the file doesn't end with one.
   if [ -n "$(tail -c 1 "$1")" ]; then printf '\n' >> "$1"; fi
@@ -46,8 +56,6 @@ ensure() {
   chmod 600 "$1"
   echo "created   $1 now holds $2 (new token, register it once)"
 }
-
-UUID_RE='^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$'
 
 # --check: say whether each file holds a UUID-shaped token, without showing it.
 if [ "${1:-}" = "--check" ]; then
