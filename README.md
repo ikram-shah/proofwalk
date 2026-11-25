@@ -67,6 +67,8 @@ The script keeps a token that is already in its file, so a token you registered 
 
 Held-out test, 348 notes: code layer alone 85.3% exact [81-89] against 48.0% for keyword rules. Dev, 175 notes: Gemini 3.5 Flash-Lite with the code layer 93.7% [89-96], and every rating the app marked ready was right. The cloud models' held-out run and the iPhone on-device run are not in yet.
 
+The cloud task, the visit report, has its own eval: 96 synthetic visits with planted trends, links and repair order ([eval/visits/README.md](eval/visits/README.md), results in [eval/results/visit/TABLE.md](eval/results/visit/TABLE.md)).
+
 Synthetic notes written from the public Caltrans Bridge Element Inspection Manual cells, with a held-out test split, a dev split and a blind relabel; see [eval/notes/DATASHEET-v2.md](eval/notes/DATASHEET-v2.md). Current numbers: [eval/results/v2/TABLES.md](eval/results/v2/TABLES.md) (regenerate with `npm run reportv2 -w eval/runner`). The offline rows need no credentials: `make eval`.
 
 ## Repository

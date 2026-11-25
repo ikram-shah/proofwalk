@@ -66,7 +66,7 @@ What it shows:
 
 Limits: the notes are synthetic, so they show whether a model applies the manual's cells to inspector-style wording, not how often real notes look like this. Labels come from the writer of the notes and a blind second labeller, both Claude sessions; Ikram spot-checked 30 notes and changed none, and he is not a certified inspector. Public NBI element data for Delaware (2023 vs 2025, 2,933 elements) shows the worst condition state changed between cycles for 11% of elements, so "Was Fair in 2024" is a meaningful flag.
 
-The cloud task, the visit report, is checked in code against the same rule pack (trend direction, part links, repair order); it has no scored model eval yet: [VISIT-EVAL].
+The cloud task has its own eval. Eval V is 96 synthetic visits with planted facts: a joint leaking onto a part that got worse, a dry joint over a part cracked for its own reason, a leak that lands on the slope, a crack that widens inside one condition state, a repaired part, a Severe part. The report the app writes in code when there is no model gets the trends right on 262 of 278 parts but finds none of the 16 widening cracks, and 48 of its 64 links between parts are wrong, so its first repair is right on 48 of 80 visits. The cloud call is there for exactly this reading: Gemini 3.5 Flash-Lite, [CLOUD-V] (`eval/results/visit/TABLE.md`).
 
 ## Demo media
 - Web phone flow and district view, captured in demo mode (visit report worked out in code and labelled so): `submission/web/web-demo.mp4` (0:29) and 14 screenshots in `submission/web/`.
