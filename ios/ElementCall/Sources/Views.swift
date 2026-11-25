@@ -372,13 +372,21 @@ struct PartView: View {
                     }
                     .buttonStyle(PrimaryButtonStyle()).accessibilityLabel("Stop and rate")
                 } else {
+                    // Same as the web phone: a big mic in the middle is the main control, "Rate it" beside it.
+                    Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
                     Button { if talk.available { typing = false; listen() } else { typing = true } } label: {
-                        Image(systemName: talk.available ? "mic.fill" : "keyboard").frame(width: 50, height: 50)
+                        Image(systemName: talk.available ? "mic.fill" : "keyboard").font(.system(size: 28, weight: .semibold))
+                            .frame(width: 72, height: 72)
+                            .foregroundStyle(.white)
+                            .background(DS.navy, in: Circle())
+                            .overlay(Circle().stroke(DS.navyBg, lineWidth: 6).padding(-3))
+                            .shadow(color: DS.navy.opacity(0.35), radius: 10, y: 6)
                     }
-                    .foregroundStyle(DS.link).background(DS.concrete, in: RoundedRectangle(cornerRadius: 14))
+                    .padding(.top, -14)
                     .accessibilityLabel(talk.available ? "Talk" : "Type")
                     Button(busy ? "Rating…" : "Rate it") { Task { await rate(card) } }
                         .buttonStyle(PrimaryButtonStyle())
+                        .frame(maxWidth: .infinity)
                         .disabled(note.trimmingCharacters(in: .whitespaces).isEmpty || busy)
                         .accessibilityIdentifier("rate")
                 }
