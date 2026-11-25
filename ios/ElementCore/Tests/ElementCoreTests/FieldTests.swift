@@ -106,6 +106,12 @@ final class FieldTests: XCTestCase {
         let parsed = engine.cloud.parseVisit(#"{"issues":[],"narrative":"n","changes":[{"elementId":"12","dir":"UP","text":"t"}],"repairs":[{"elementId":"12","action":"a","when":"LATER"}]}"#)
         XCTAssertEqual(parsed.report?.changes.first?.dir, "SAME"); XCTAssertEqual(parsed.report?.repairs.first?.when, "PLAN")
         XCTAssertNil(engine.cloud.parseVisit("nope").report)
+        let tagged = engine.cloud.parseVisit(#"{"issues":[],"narrative":"n","changes":[{"elementId":"12","dir":"WORSE","text":"[12] No cracking in 2024, map cracking today."}],"links":[{"elements":["300","12"],"text":"Leak at [300] stains the deck [12] below."}],"repairs":[{"elementId":"300","action":"[300] Reseal the joint","when":"NOW"}]}"#).report
+        XCTAssertEqual(tagged?.changes.first?.text, "No cracking in 2024, map cracking today.")
+        XCTAssertEqual(tagged?.links.first?.text, "Leak at stains the deck below.")
+        XCTAssertEqual(tagged?.repairs.first?.action, "Reseal the joint")
+        let named = engine.cloud.parseVisit(#"{"issues":[],"narrative":"n","links":[{"elements":["300","12"],"text":"Leaking joint at element 300 above span 2 is causing map cracking in the deck at element 12."},{"elements":["300","310"],"text":"Dripping at the north joint in element 300 is causing staining on the bearing pads below in element 310."}]}"#).report
+        XCTAssertEqual(named?.links.map { $0.text }, ["Leaking joint above span 2 is causing map cracking in the deck.", "Dripping at the north joint is causing staining on the bearing pads below."])
     }
 
     /// Done with this bridge: one visit per bridge, waiting until its report comes back.

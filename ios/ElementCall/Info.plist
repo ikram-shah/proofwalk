@@ -24,13 +24,15 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>ProofWalk listens while you talk about a bridge part, so you don't have to type.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>ProofWalk turns what you say about each bridge part into a written note, on the phone when it can.</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
-	<key>UIUserInterfaceStyle</key>
-	<string>Light</string>
 </dict>
 </plist>

@@ -29,17 +29,23 @@ extension Cloud {
         guard let o = jsonObject(raw) else { return (false, nil, ["no JSON object"]) }
         let base = parseRecord(raw)
         let arr: (String) -> [JSON] = { o[$0]?.arr ?? [] }
+        // Same as web/core parseVisit: drop "[12]" part tags and "at element 300" the model echoes from the history lines.
+        let plain: (String) -> String = {
+            $0.replacingOccurrences(of: #"(?i)\s*\[\d{1,4}\]\s*|\s*\b(?:(?:in|at|on|of|for)\s+)?(?:the\s+)?elements?\s+\d{1,4}\b"#, with: " ", options: .regularExpression)
+                .replacingOccurrences(of: #"\s+([.,;:])"#, with: "$1", options: .regularExpression)
+                .replacingOccurrences(of: #"\s{2,}"#, with: " ", options: .regularExpression).trimmingCharacters(in: .whitespaces)
+        }
         let changes = arr("changes").compactMap { x -> VisitChange? in
             guard let e = x["elementId"]?.str, let t = x["text"]?.str else { return nil }
-            let d = x["dir"]?.str ?? ""; return VisitChange(elementId: e, dir: ["WORSE", "BETTER", "SAME"].contains(d) ? d : "SAME", text: t)
+            let d = x["dir"]?.str ?? ""; return VisitChange(elementId: e, dir: ["WORSE", "BETTER", "SAME"].contains(d) ? d : "SAME", text: plain(t))
         }
         let links = arr("links").compactMap { x -> VisitLink? in
             guard let els = x["elements"]?.arr, let t = x["text"]?.str else { return nil }
-            return VisitLink(elements: els.compactMap { $0.str }, text: t)
+            return VisitLink(elements: els.compactMap { $0.str }, text: plain(t))
         }
         let repairs = arr("repairs").compactMap { x -> VisitRepair? in
             guard let e = x["elementId"]?.str, let a = x["action"]?.str else { return nil }
-            let w = x["when"]?.str ?? ""; return VisitRepair(elementId: e, action: a, why: x["why"]?.str ?? "", when: ["NOW", "SOON", "PLAN"].contains(w) ? w : "PLAN")
+            let w = x["when"]?.str ?? ""; return VisitRepair(elementId: e, action: plain(a), why: plain(x["why"]?.str ?? ""), when: ["NOW", "SOON", "PLAN"].contains(w) ? w : "PLAN")
         }
         return (base.errors.isEmpty, VisitReport(changes: changes, links: links, issues: base.issues, repairs: repairs, narrative: base.narrative), base.errors)
     }

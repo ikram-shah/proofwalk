@@ -79,6 +79,13 @@ describe("visit report and follow-up question", () => {
     expect(r.report!.issues).toHaveLength(1);
     expect(r.report!.repairs.map((x) => x.when)).toEqual(["SOON", "PLAN"]);
     expect(parseVisit("nope").report).toBeNull();
+    const tagged = parseVisit(JSON.stringify({ issues: [], narrative: "n", changes: [{ elementId: "12", dir: "WORSE", text: "[12] No cracking in 2024, map cracking today." }],
+      links: [{ elements: ["300", "12"], text: "Leak at [300] stains the deck [12] below." }], repairs: [{ elementId: "300", action: "[300] Reseal the joint", when: "NOW" }] })).report!;
+    expect(tagged.changes[0].text).toBe("No cracking in 2024, map cracking today.");
+    expect(tagged.links[0].text).toBe("Leak at stains the deck below.");
+    expect(tagged.repairs[0].action).toBe("Reseal the joint");
+    const named = parseVisit(JSON.stringify({ issues: [], narrative: "n", links: [{ elements: ["300", "12"], text: "Leaking joint at element 300 above span 2 is causing map cracking in the deck at element 12." }, { elements: ["300", "310"], text: "Dripping at the north joint in element 300 is causing staining on the bearing pads below in element 310." }] })).report!;
+    expect(named.links.map((l) => l.text)).toEqual(["Leaking joint above span 2 is causing map cracking in the deck.", "Dripping at the north joint is causing staining on the bearing pads below."]);
   });
   test("visitHistory tags each line with its part", () => {
     const h = visitHistory([{ elementId: "12", year: 2024, cs: 2, qty: 10, defect: null, note: "b" }, { elementId: "12", year: 2020, cs: 1, qty: 0, defect: null, note: "a" }]);

@@ -101,12 +101,15 @@ export function parseVisit(raw: string): { ok: boolean; report: VisitReport | nu
   const errors = [...base.errors];
   const arr = (k: string) => (Array.isArray(o[k]) ? o[k] : []) as any[];
   const str = (v: unknown) => (typeof v === "string" ? v : "");
+  // The history lines carry "[12]" part tags (visitHistory); the inspector reads words, so a tag or "at element 300" the model echoes is dropped.
+  const plain = (t: string) => t.replace(/\s*\[\d{1,4}\]\s*|\s*\b(?:(?:in|at|on|of|for)\s+)?(?:the\s+)?elements?\s+\d{1,4}\b/gi, " ")
+    .replace(/\s+([.,;:])/g, "$1").replace(/\s{2,}/g, " ").trim();
   const changes = arr("changes").filter((x) => x && typeof x.elementId === "string" && typeof x.text === "string")
-    .map((x) => ({ elementId: x.elementId, dir: (DIRS.includes(x.dir) ? x.dir : "SAME") as VisitChange["dir"], text: x.text }));
+    .map((x) => ({ elementId: x.elementId, dir: (DIRS.includes(x.dir) ? x.dir : "SAME") as VisitChange["dir"], text: plain(x.text) }));
   const links = arr("links").filter((x) => x && Array.isArray(x.elements) && typeof x.text === "string")
-    .map((x) => ({ elements: x.elements.filter((e: unknown) => typeof e === "string"), text: x.text }));
+    .map((x) => ({ elements: x.elements.filter((e: unknown) => typeof e === "string"), text: plain(x.text) }));
   const repairs = arr("repairs").filter((x) => x && typeof x.elementId === "string" && typeof x.action === "string")
-    .map((x) => ({ elementId: x.elementId, action: x.action, why: str(x.why), when: (WHEN.includes(x.when) ? x.when : "PLAN") as VisitRepair["when"] }));
+    .map((x) => ({ elementId: x.elementId, action: plain(x.action), why: plain(str(x.why)), when: (WHEN.includes(x.when) ? x.when : "PLAN") as VisitRepair["when"] }));
   return { ok: errors.length === 0, report: { changes, links, issues: base.issues, repairs, narrative: base.narrative }, errors };
 }
 
