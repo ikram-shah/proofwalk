@@ -58,7 +58,9 @@ public func parseCall(_ raw: String) -> CallParse {
     if cs == nil && (d == "0" || d == "?") { cs = 1 }
     if cs == nil { errors.append("cs") }
     var q: Double?
-    if let n = o["q"]?.num, n.isFinite, n >= 0 { q = n } else if present(o["q"]) { errors.append("q") }
+    // The on-device model often writes "q": "40".
+    let qs = o["q"]?.str.flatMap { $0.range(of: "^\\s*[0-9]+(?:\\.[0-9]+)?\\s*$", options: .regularExpression) != nil ? Double($0.trimmingCharacters(in: .whitespaces)) : nil }
+    if let n = qs ?? o["q"]?.num, n.isFinite, n >= 0 { q = n } else if present(o["q"]) { errors.append("q") }
     var m: [Int] = []
     if let a = o["m"]?.arr {
         for x in a {
@@ -68,7 +70,7 @@ public func parseCall(_ raw: String) -> CallParse {
     }
     else if present(o["m"]) { errors.append("m") }
     guard let dd = d, let cc = cs else { return CallParse(ok: false, call: nil, errors: errors) }
-    let call = ModelCall(d: dd, cs: cc, q: q, m: m, v: textField(o["v"], 80), loc: textField(o["loc"], 80))
+    let call = ModelCall(d: dd, cs: cc, q: q, m: m, v: textField(o["v"], 80), loc: textField(o["loc"], 80), cut: o["_salvaged"]?.bool == true)
     return CallParse(ok: errors.isEmpty, call: call, errors: errors)
 }
 

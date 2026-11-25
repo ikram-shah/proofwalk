@@ -3,12 +3,14 @@ import Foundation
 public struct DefectHit { public let id: String; public let hits, first: Int }
 public struct Floor: Equatable { public let cs: Int; public let why: String
     public var json: JSON { .object([("cs", .number(Double(cs))), ("why", .string(why))]) } }
-public struct ModelCall: Equatable { public let d: String; public let cs: Int; public let q: Double?; public let m: [Int]; public let v: String?; public let loc: String?
-    public init(d: String, cs: Int, q: Double?, m: [Int], v: String? = nil, loc: String? = nil) { self.d = d; self.cs = cs; self.q = q; self.m = m; self.v = v; self.loc = loc }
+/// cut: the answer was cut off and only d/cs were salvaged; it fails the schemaValid confidence check.
+public struct ModelCall: Equatable { public let d: String; public let cs: Int; public let q: Double?; public let m: [Int]; public let v: String?; public let loc: String?; public let cut: Bool
+    public init(d: String, cs: Int, q: Double?, m: [Int], v: String? = nil, loc: String? = nil, cut: Bool = false) { self.d = d; self.cs = cs; self.q = q; self.m = m; self.v = v; self.loc = loc; self.cut = cut }
     public var json: JSON {
         var o: [(String, JSON)] = [("d", .string(d)), ("cs", .number(Double(cs))), ("q", q.map { .number($0) } ?? .null), ("m", .array(m.map { .number(Double($0)) }))]
         if let v = v { o.append(("v", .string(v))) }
         if let l = loc { o.append(("loc", .string(l))) }
+        if cut { o.append(("cut", .bool(true))) }
         return .object(o)
     } }
 public struct MeasuredFloor { public let cs: Int; public let why: String; public let complete: Bool; public let edge: Bool
@@ -311,7 +313,7 @@ public final class Caller {
         let critical = cs == 4 || !text.findPositive(ev.tokens, p.criticalCues, br).isEmpty || (card.element.fractureCritical && (cs ?? 0) >= 3)
         let thresholdAgrees = model != nil && !raised && !lowered && warn.isEmpty && (measured == nil || model!.cs == measured!.cs)
         let defectOnCard = (modelDefect != nil && modelDefect == d?.id) || (clear && model?.d == "0")
-        let conf = confidence(schemaValid: model != nil, defectOnCard: defectOnCard, evidenceComplete: checklist.allSatisfy { $0.present }, note: note, thresholdAgrees: thresholdAgrees, cs: cs, critical: critical)
+        let conf = confidence(schemaValid: model.map { !$0.cut } ?? false, defectOnCard: defectOnCard, evidenceComplete: checklist.allSatisfy { $0.present }, note: note, thresholdAgrees: thresholdAgrees, cs: cs, critical: critical)
         return CallResult(defect: d?.id, defectName: d?.name, cs: cs, csLabel: cs.map { p.levelName($0) }, q: q, qSource: qSource, unit: unit, modelCs: model?.cs, measured: measured?.floor, cue: cue,
                           raised: raised, lowered: lowered, reasons: reasons, location: ev.location, measurements: ev.measurements, checklist: checklist, primary: primary, change: change,
                           critical: critical, confidence: conf, ask: ask)

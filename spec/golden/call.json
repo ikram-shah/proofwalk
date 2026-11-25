@@ -3781,6 +3781,130 @@
     },
     "ask": null
    }
+  },
+  {
+   "id": "C33",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0142",
+     "bridgeName": "County Rd 18 over Mill Creek",
+     "elementId": "12",
+     "totalQty": 4200,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 1,
+      "qty": 0,
+      "defect": null,
+      "note": "No cracking noted."
+     },
+     "overrides": []
+    },
+    "note": "unsealed map cracking span 2 near north joint, 40 sf, widest 0.02 in",
+    "modelRaw": "```json\n{\n  \"d\": \"1130\",\n  \"cs\": 2,\n  \"q\": \"40\",",
+    "attachments": [
+     "photo",
+     "scale"
+    ]
+   },
+   "expected": {
+    "defect": "1130",
+    "defectName": "Cracking (RC and other)",
+    "cs": 2,
+    "csLabel": "CS2",
+    "q": 40,
+    "qSource": "note",
+    "unit": "sf",
+    "modelCs": 2,
+    "measured": {
+     "cs": 2,
+     "why": "width 0.02 in → CS2"
+    },
+    "cue": {
+     "cs": 2,
+     "why": "\"map cracking\" → CS2"
+    },
+    "raised": false,
+    "lowered": false,
+    "reasons": [
+     "model → CS2",
+     "width 0.02 in → CS2",
+     "\"map cracking\" → CS2"
+    ],
+    "location": "span 2, north joint",
+    "measurements": [
+     {
+      "kind": "area",
+      "value": 40,
+      "tok": 8,
+      "flag": ""
+     },
+     {
+      "kind": "width",
+      "value": 0.02,
+      "tok": 11,
+      "flag": ""
+     }
+    ],
+    "checklist": [
+     {
+      "id": 1,
+      "key": "defect",
+      "label": "Defect",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 2,
+      "key": "location",
+      "label": "Location",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 3,
+      "key": "quantity",
+      "label": "Quantity",
+      "present": true,
+      "reason": "always"
+     },
+     {
+      "id": 4,
+      "key": "crack_width",
+      "label": "Crack width",
+      "present": true,
+      "reason": "cs"
+     },
+     {
+      "id": 6,
+      "key": "photo_scale",
+      "label": "Photo with scale",
+      "present": true,
+      "reason": "change"
+     }
+    ],
+    "primary": null,
+    "change": {
+     "status": "UP",
+     "fromCs": 1,
+     "year": 2024,
+     "text": "Changed since 2024: was CS1."
+    },
+    "critical": false,
+    "confidence": {
+     "checks": {
+      "schemaValid": false,
+      "defectOnCard": true,
+      "evidenceComplete": true,
+      "noHedge": true,
+      "thresholdAgrees": true
+     },
+     "failed": 1,
+     "label": "NEEDS_CALL"
+    },
+    "ask": null
+   }
   }
  ]
 }

@@ -58,13 +58,15 @@ export function parseCall(raw: string): CallParse {
   if (cs === null && (d === "0" || d === "?")) cs = 1;
   if (cs === null) errors.push("cs");
   let q: number | null = null;
-  if (typeof o.q === "number" && Number.isFinite(o.q) && o.q >= 0) q = o.q;
+  const qv = typeof o.q === "string" && /^\s*\d+(?:\.\d+)?\s*$/.test(o.q) ? Number(o.q) : o.q; // the on-device model often writes "q": "40"
+  if (typeof qv === "number" && Number.isFinite(qv) && qv >= 0) q = qv;
   else if (o.q !== null && o.q !== undefined) errors.push("q");
   const m: number[] = [];
   if (Array.isArray(o.m)) { for (const x of o.m) { const n = typeof x === "string" && /^\d{1,2}$/.test(x) ? Number(x) : x; if (isInt(n) && n >= 1 && n <= 99) { if (!m.includes(n)) m.push(n); } else errors.push("m item"); } }
   else if (o.m !== undefined && o.m !== null) errors.push("m");
   if (d === null || cs === null) return { ok: false, call: null, errors };
   const call: ModelCall = { d, cs, q, m };
+  if (o._salvaged) call.cut = true;
   const v = text(o.v, 80), loc = text(o.loc, 80);
   if (v) call.v = v;
   if (loc) call.loc = loc;

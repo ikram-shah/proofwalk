@@ -72,13 +72,12 @@
     "call": {
      "d": "1130",
      "cs": 2,
-     "q": null,
+     "q": 40,
      "m": [
       4
      ]
     },
     "errors": [
-     "q",
      "m item"
     ]
    }
@@ -154,6 +153,61 @@
     "errors": [
      "no JSON object"
     ]
+   }
+  },
+  {
+   "id": "R11",
+   "input": {
+    "raw": "```json\n{\n  \"d\": \"1130\",\n  \"cs\": 2,\n  \"q\": \"40\","
+   },
+   "expected": {
+    "ok": false,
+    "call": {
+     "d": "1130",
+     "cs": 2,
+     "q": null,
+     "m": [],
+     "cut": true
+    },
+    "errors": [
+     "salvaged"
+    ]
+   }
+  },
+  {
+   "id": "R12",
+   "input": {
+    "raw": "```json\n{\n  \"d\": \"1130\",\n  \"cs\": 2,\n  \"q\": \"40\",\n  \"m\": [3],\n  \"a\": \"\"\n}\n```"
+   },
+   "expected": {
+    "ok": true,
+    "call": {
+     "d": "1130",
+     "cs": 2,
+     "q": 40,
+     "m": [
+      3
+     ]
+    },
+    "errors": []
+   }
+  },
+  {
+   "id": "R13",
+   "input": {
+    "raw": "```json\n{\n  \"d\": \"2310\",\n  \"cs\": 3,\n  \"q\": null,\n  \"m\": [\"5\"]\n}\n```"
+   },
+   "expected": {
+    "ok": true,
+    "call": {
+     "d": "2310",
+     "cs": 3,
+     "q": null,
+     "m": [
+      5
+     ]
+    },
+    "errors": []
    }
   }
  ]

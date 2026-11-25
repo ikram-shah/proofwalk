@@ -266,7 +266,7 @@ export function callElement(card: Card, note: string, model: ModelCall | null, a
 
   const critical = cs === 4 || findPositive(ev.tokens, p.criticalCues, br).length > 0 || (card.element.fractureCritical && (cs ?? 0) >= 3);
   const conf = confidence({
-    schemaValid: !!model, defectOnCard: (!!modelDefect && modelDefect === d?.id) || (clear && !!model && model.d === "0"), evidenceComplete: checklist.every((c) => c.present), note,
+    schemaValid: !!model && !model.cut, defectOnCard: (!!modelDefect && modelDefect === d?.id) || (clear && !!model && model.d === "0"), evidenceComplete: checklist.every((c) => c.present), note,
     thresholdAgrees: !!model && !raised && !lowered && warn.length === 0 && (measured === null || model.cs === measured.cs), cs, critical,
   });
   return {

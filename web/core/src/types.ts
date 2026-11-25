@@ -19,4 +19,5 @@ export interface RulePack {
 }
 
 /** The ~20-token on-device answer: defect id, condition state, quantity, missing evidence ids. */
-export interface ModelCall { d: string; cs: number; q: number | null; m: number[]; v?: string; loc?: string }
+/** cut: the answer was cut off and only d/cs were salvaged; it fails the schemaValid confidence check. */
+export interface ModelCall { d: string; cs: number; q: number | null; m: number[]; v?: string; loc?: string; cut?: true }

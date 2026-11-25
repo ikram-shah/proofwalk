@@ -14,6 +14,8 @@ final class FirebaseHybridProvider: InferenceProvider {
     var maxOutputTokens: Int
     /// Cloud answer cap (spec.json cloudMaxOutputTokens): cloud Gemini gets cut off at the 32-token on-device cap.
     static let cloudMaxOutputTokens = 128
+    /// On-device answer floor: a fenced, pretty-printed answer needs about 60 tokens; 128 leaves room.
+    static let deviceMinOutputTokens = 128
 
     init(routineModel: String, reviewModel: String, maxOutputTokens: Int) {
         self.routineModel = routineModel; self.reviewModel = reviewModel; self.maxOutputTokens = maxOutputTokens
@@ -33,6 +35,8 @@ final class FirebaseHybridProvider: InferenceProvider {
     func call(prompt: String, note: String, mode: InferenceMode) async throws -> InferenceResult {
         let cloud = ai.geminiModel(name: routineModel)
         // Output cap: about 20 tokens of codes are needed; decode is the slow part on device.
+        // The on-device model pretty-prints inside a ```json fence, so a full answer is about 40-60 tokens.
+        // A deployed Remote Config can still hold the old 32, which cut every answer off mid-object, so floor it here.
         // A fresh session per attempt, so a failed attempt leaves no history behind.
         let (response, t0) = try await withRetry {
             let session: GenerativeModelSession
@@ -44,7 +48,7 @@ final class FirebaseHybridProvider: InferenceProvider {
             let start = Date()
             let r = try await session.respond(to: prompt, options: .hybrid(
                 gemini: GenerationConfig(temperature: 0.1, maxOutputTokens: Self.cloudMaxOutputTokens, responseMIMEType: "application/json"),
-                foundationModels: FirebaseAI.GenerationOptions(temperature: 0.1, maximumResponseTokens: self.maxOutputTokens)))
+                foundationModels: FirebaseAI.GenerationOptions(temperature: 0.1, maximumResponseTokens: max(self.maxOutputTokens, Self.deviceMinOutputTokens))))
             return (r, start)
         }
         let modelVersion = response.rawResponse.modelVersion

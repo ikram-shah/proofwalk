@@ -1146,6 +1146,36 @@
     "CHECK",
     6
    ]
+  ],
+  [
+   "C33",
+   "bridge",
+   {
+    "structureId": "33-0142",
+    "bridgeName": "County Rd 18 over Mill Creek",
+    "elementId": "12",
+    "totalQty": 4200,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 1,
+     "qty": 0,
+     "defect": null,
+     "note": "No cracking noted."
+    },
+    "overrides": []
+   },
+   "unsealed map cracking span 2 near north joint, 40 sf, widest 0.02 in",
+   "```json\n{\n  \"d\": \"1130\",\n  \"cs\": 2,\n  \"q\": \"40\",",
+   [
+    "photo",
+    "scale"
+   ],
+   [
+    2,
+    "NEEDS_CALL",
+    null
+   ]
   ]
  ],
  "prompt": [
@@ -1264,6 +1294,18 @@
   [
    "R10",
    "[1,2]"
+  ],
+  [
+   "R11",
+   "```json\n{\n  \"d\": \"1130\",\n  \"cs\": 2,\n  \"q\": \"40\","
+  ],
+  [
+   "R12",
+   "```json\n{\n  \"d\": \"1130\",\n  \"cs\": 2,\n  \"q\": \"40\",\n  \"m\": [3],\n  \"a\": \"\"\n}\n```"
+  ],
+  [
+   "R13",
+   "```json\n{\n  \"d\": \"2310\",\n  \"cs\": 3,\n  \"q\": null,\n  \"m\": [\"5\"]\n}\n```"
   ]
  ],
  "mock": [
