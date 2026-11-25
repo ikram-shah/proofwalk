@@ -336,7 +336,8 @@ struct ElementSheet: View {
             let demos = m.state.bridge(sid)?.demoNotes.filter { $0.elementId == eid } ?? []
             if !demos.isEmpty && note.isEmpty {
                 ForEach(demos, id: \.note) { d in
-                    Button("Use demo note") { note = d.note }.font(.footnote).tint(DS.ai)
+                    Button("Use demo note: “\(d.note)”") { note = d.note }.font(.footnote).tint(DS.ai)
+                        .lineLimit(1).truncationMode(.middle)
                 }
             }
         }

@@ -53,7 +53,7 @@ function Sidebar({ path }: { path: string }) {
         );
       })}
       <div className="sf"><span className={"dot" + (s.online ? "" : " off")} />{!s.online ? "No signal" : s.source === "live Firestore" ? "Live Firestore" : "Demo data"}</div>
-      <a className="ln" href="/" onClick={nav("/")}><Icon n="ext" />About ProofWalk</a>
+      <a className="ln" href="/" aria-label="About ProofWalk" title="About ProofWalk" onClick={nav("/")}><Icon n="ext" /><span className="lt">About ProofWalk</span></a>
     </nav>
   );
 }

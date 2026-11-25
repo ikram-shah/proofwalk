@@ -67,7 +67,7 @@ check((await p.getByTestId('detail').innerText()).includes('Disagrees'), '33-100
 await p.getByRole('button', { name: /Use cloud call/ }).click(); await pause(1000);
 await p.getByTestId('certify').click(); await pause(1500);
 check((await p.getByTestId('detail').innerText()).includes('Certified'), 'decide and certify');
-await p.getByText(/Certified \d/).scrollIntoViewIfNeeded(); await pause(600); await shot('10-certified');
+await p.getByText(/^Certified \d{4}-/).scrollIntoViewIfNeeded(); await pause(600); await shot('10-certified');
 await openRow('33-0142'); await p.getByTestId('call-12').locator('.ai', { hasText: /gemini/ }).waitFor({ timeout: 90000 }); await pause(1500);
 const det = await p.getByTestId('detail').innerText();
 check(det.includes('map cracking'), 'browser-made call reached the queue');

@@ -47,6 +47,8 @@ final class InspectionWalkUITests: XCTestCase {
 
     func waitForAnswer() {
         let calling = app.staticTexts["Calling…"]
+        // The call starts after the idle pause, so wait for it to start before waiting for it to finish.
+        _ = calling.waitForExistence(timeout: 4)
         let deadline = Date().addingTimeInterval(45)
         while calling.exists && Date() < deadline { pause(0.5) }
     }
