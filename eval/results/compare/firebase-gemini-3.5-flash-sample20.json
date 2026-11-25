@@ -1,0 +1,194 @@
+{
+ "system": "firebase",
+ "model": "gemini-3.5-flash",
+ "sample": 20,
+ "schemaInvalid": 20,
+ "promptVersion": "c1",
+ "rulePackVersion": "bridge.v1",
+ "set": "all",
+ "generatedAt": "2026-11-25T02:58:50.918Z",
+ "A": {
+  "metrics": {
+   "n": 20,
+   "severe": 5,
+   "recall34": 1,
+   "exact": 0.85,
+   "within1": 0.85,
+   "hardExact": 0.889,
+   "hardN": 18,
+   "overcall": 0,
+   "undercall": 0,
+   "medianLatencyMs": 17343
+  },
+  "rows": [
+   {
+    "id": "A04",
+    "gold": 2,
+    "pred": 2,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 8301
+   },
+   {
+    "id": "A05",
+    "gold": 3,
+    "pred": 3,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 18647
+   },
+   {
+    "id": "A06",
+    "gold": 1,
+    "pred": 1,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 17740
+   },
+   {
+    "id": "A07",
+    "gold": 2,
+    "pred": 2,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 17343
+   },
+   {
+    "id": "A08",
+    "gold": 3,
+    "pred": 3,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 18935
+   },
+   {
+    "id": "A11",
+    "gold": 3,
+    "pred": 3,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 10863
+   },
+   {
+    "id": "A13",
+    "gold": 2,
+    "pred": 2,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 15589
+   },
+   {
+    "id": "A18",
+    "gold": 2,
+    "pred": 2,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 11258
+   },
+   {
+    "id": "B05",
+    "gold": 2,
+    "pred": 2,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 10601
+   },
+   {
+    "id": "B08",
+    "gold": 2,
+    "pred": 2,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 18340
+   },
+   {
+    "id": "B09",
+    "gold": 3,
+    "pred": 3,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 13820
+   },
+   {
+    "id": "B10",
+    "gold": 2,
+    "pred": 2,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 17716
+   },
+   {
+    "id": "C10",
+    "gold": 3,
+    "pred": 3,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 17702
+   },
+   {
+    "id": "D05",
+    "gold": 2,
+    "pred": 2,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 15705
+   },
+   {
+    "id": "E01",
+    "gold": 2,
+    "pred": 2,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 16176
+   },
+   {
+    "id": "F01",
+    "gold": 2,
+    "pred": 2,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 17546
+   },
+   {
+    "id": "F04",
+    "gold": 2,
+    "pred": null,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 17937
+   },
+   {
+    "id": "G01",
+    "gold": 2,
+    "pred": null,
+    "hard": true,
+    "source": "IN_CLOUD",
+    "latencyMs": 7671
+   },
+   {
+    "id": "A01",
+    "gold": 2,
+    "pred": 2,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 17689
+   },
+   {
+    "id": "A02",
+    "gold": 2,
+    "pred": null,
+    "hard": false,
+    "source": "IN_CLOUD",
+    "latencyMs": 12578
+   }
+  ]
+ },
+ "D": {
+  "metrics": {
+   "n": 0,
+   "missingRecall": null,
+   "flagsPerNote": null
+  },
+  "rows": []
+ }
+}

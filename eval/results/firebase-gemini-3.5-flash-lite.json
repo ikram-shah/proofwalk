@@ -1,10 +1,12 @@
 {
  "system": "firebase",
  "model": "gemini-3.5-flash-lite",
+ "sample": null,
+ "schemaInvalid": 8,
  "promptVersion": "c1",
  "rulePackVersion": "bridge.v1",
  "set": "all",
- "generatedAt": "2026-11-24T07:43:53.411Z",
+ "generatedAt": "2026-11-25T02:58:48.932Z",
  "A": {
   "metrics": {
    "n": 61,

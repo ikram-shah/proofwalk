@@ -1,6 +1,7 @@
 // Builds eval/results/TABLE.md and the chart data the landing page and demo use (web/app/public/eval-summary.json).
 import fs from "node:fs";
 import path from "node:path";
+import { RC_DEFAULTS } from "@elementcall/core";
 import { RESULTS, ROOT, loadNotes } from "./data";
 import { metricsA, type ARow } from "./metrics";
 
@@ -29,7 +30,9 @@ if (devFiles.length) {
   rows.push({ system: "On-device + card (iPhone)", n: m.n, recall34: m.recall34, exact: m.exact, within1: m.within1, hardExact: m.hardExact, missingRecall: null, medianLatencyMs: m.medianLatencyMs, note: `Measured on device; ${dev.filter((d) => d.source === "ON_DEVICE").length}/${dev.length} answered on-device.` });
 } else rows.push({ system: "On-device + card (iPhone)", n: 0, recall34: null, exact: null, within1: null, hardExact: null, missingRecall: null, medianLatencyMs: null, note: "Not run: needs the iPhone 17 with Apple Intelligence (HUMAN_TODO E-H6)." });
 
-const cloud = fs.existsSync(RESULTS) ? fs.readdirSync(RESULTS).find((f) => f.startsWith("firebase-")) : undefined;
+// The live cloud model (Remote Config model_routine) is the row; other full runs stay in results/ for the model comparison.
+const live = `firebase-${RC_DEFAULTS.model_routine}.json`;
+const cloud = fs.existsSync(path.join(RESULTS, live)) ? live : fs.existsSync(RESULTS) ? fs.readdirSync(RESULTS).find((f) => f.startsWith("firebase-")) : undefined;
 fromRun(cloud ?? "firebase-none.json", "Cloud + card (Gemini)", cloud ? `Cloud model ${cloud.slice(9, -5)}, same prompt and guard.` : "Not run: needs a Firebase project key (HUMAN_TODO E-H5).");
 
 const C = fs.existsSync(RESULTS) ? fs.readdirSync(RESULTS).filter((f) => f.startsWith("evalC-")).map((f) => read(path.join(RESULTS, f))) : [];
