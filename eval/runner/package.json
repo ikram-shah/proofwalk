@@ -7,6 +7,8 @@
     "eval": "vite-node src/run.ts --",
     "table": "vite-node src/table.ts",
     "checkv2": "vite-node src/checkv2.ts",
+    "v2": "vite-node src/v2.ts --",
+    "reportv2": "vite-node src/reportv2.ts",
     "evalC": "vite-node src/evalC.ts",
     "evalB": "vite-node src/evalB.ts --",
     "generate": "vite-node src/generate.ts --",

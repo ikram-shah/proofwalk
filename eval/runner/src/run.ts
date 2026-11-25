@@ -3,8 +3,9 @@
 // keyword, code and mock run offline in CI. firebase needs web/app/.env.local (HUMAN_TODO) and caches every answer.
 import fs from "node:fs";
 import path from "node:path";
-import { compileCard, callElement, liveCall, runCall, MockProvider, sha256, SPEC, RC_DEFAULTS, type InferenceProvider, type InferenceResult, type InferenceMode } from "@elementcall/core";
-import { loadNotes, variants, readEnvLocal, appCheckDebug, RESULTS, EVAL } from "./data";
+import { compileCard, liveCall, runCall, MockProvider, SPEC, RC_DEFAULTS, type InferenceProvider, type InferenceMode } from "@elementcall/core";
+import { loadNotes, variants, RESULTS } from "./data";
+import { firebase } from "./cloudprov";
 import { keywordCs, regexMissing } from "./baselines";
 import { metricsA, metricsD, type ARow, type DRow } from "./metrics";
 
@@ -14,33 +15,6 @@ const system = opt("provider") ?? "code";
 const set = (opt("set") ?? "all") as "seed" | "all";
 const write = !args.includes("--no-write");
 const sample = opt("sample") ? Number(opt("sample")) : null;
-
-const GAP_MS = Number(process.env.EVAL_CLOUD_GAP_MS ?? 4500);
-/** Cache cloud answers by sha256(promptVersion + model + cloud output cap + prompt) so a rerun costs nothing without a change. */
-class Cached implements InferenceProvider {
-  readonly name: InferenceProvider["name"];
-  constructor(private inner: InferenceProvider, private model: string, private dir: string) { this.name = inner.name; fs.mkdirSync(dir, { recursive: true }); }
-  async call(prompt: string, note: string, mode: InferenceMode): Promise<InferenceResult> {
-    const f = path.join(this.dir, sha256(SPEC.promptVersion + "\n" + this.model + "\n" + (SPEC.cloudMaxOutputTokens === 32 ? "" : `cap${SPEC.cloudMaxOutputTokens}\n`) + prompt) + ".json");
-    if (fs.existsSync(f)) return JSON.parse(fs.readFileSync(f, "utf8"));
-    // The free tier allows about 15 requests a minute, so space calls and back off on 429 instead of falling back to rules.
-    for (let attempt = 0; ; attempt++) {
-      await new Promise((s) => setTimeout(s, GAP_MS));
-      try { const r = await this.inner.call(prompt, note, mode); fs.writeFileSync(f, JSON.stringify(r)); return r; }
-      catch (e) { if (attempt >= 4 || !/429/.test(String((e as Error).message))) throw e; await new Promise((s) => setTimeout(s, 15000 * 2 ** attempt)); }
-    }
-  }
-  cloud(p: any, k: any, i?: any) { return this.inner.cloud(p, k, i); }
-}
-async function firebase(model: string): Promise<InferenceProvider> {
-  const env = readEnvLocal();
-  if (!env?.VITE_FB_API_KEY || !env.VITE_FB_PROJECT_ID) throw new Error("no web/app/.env.local: cloud eval is a HUMAN_TODO step");
-  const { initializeApp } = await import("firebase/app");
-  const { FirebaseHybridProvider } = await import("@elementcall/core/src/providers/firebase");
-  const app = initializeApp({ apiKey: env.VITE_FB_API_KEY, authDomain: env.VITE_FB_AUTH_DOMAIN, projectId: env.VITE_FB_PROJECT_ID, appId: env.VITE_FB_APP_ID }, `eval-${model}`);
-  await appCheckDebug(app);
-  return new Cached(new FirebaseHybridProvider({ app, routineModel: model, reviewModel: RC_DEFAULTS.model_review, maxOutputTokens: RC_DEFAULTS.max_output_tokens, allowOnDevice: false }), model, path.join(EVAL, "cache", model));
-}
 
 const all = loadNotes(set);
 const notes = sample ? [...all.filter((n) => n.hard), ...all.filter((n) => !n.hard)].slice(0, sample) : all;
