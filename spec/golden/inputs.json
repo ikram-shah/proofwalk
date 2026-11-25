@@ -119,6 +119,14 @@
   [
    "E16",
    ""
+  ],
+  [
+   "E17",
+   "Abutment one, vertical cracks, about twenty-five feet. Widest is zero point zero six."
+  ],
+  [
+   "E18",
+   "seventeen feet of cracking at pier two, thirty one feet total"
   ]
  ],
  "card": [
@@ -2831,6 +2839,50 @@
    "crack 0.04 in wide at pier cap 2",
    "{\"d\": \"1130\", \"cs\": 3, \"q\": null, \"m\": []}",
    2
+  ],
+  [
+   "G59",
+   "bridge",
+   {
+    "structureId": "33-0142",
+    "bridgeName": "Story Rd over Coyote Creek",
+    "elementId": "215",
+    "totalQty": 120,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 2,
+     "qty": 20,
+     "defect": "1130",
+     "note": "Vertical cracks at abutment 1, about 0.02 in, longer than 2022."
+    },
+    "overrides": []
+   },
+   "Abutment one, vertical cracks, longer than last time, about twenty-five feet. Water staining from the joint above.",
+   "{\"d\": \"1130\", \"cs\": 2, \"q\": 25, \"m\": []}",
+   2
+  ],
+  [
+   "G60",
+   "bridge",
+   {
+    "structureId": "33-0142",
+    "bridgeName": "Story Rd over Coyote Creek",
+    "elementId": "215",
+    "totalQty": 120,
+    "fractureCritical": false,
+    "last": {
+     "year": 2024,
+     "cs": 2,
+     "qty": 20,
+     "defect": "1130",
+     "note": "Vertical cracks at abutment 1, about 0.02 in, longer than 2022."
+    },
+    "overrides": []
+   },
+   "Abutment one, vertical cracks, longer than last time, about twenty-five feet. Water staining from the joint above. Widest is zero point zero six.",
+   "{\"d\": \"1130\", \"cs\": 2, \"q\": 25, \"m\": []}",
+   3
   ]
  ]
 }

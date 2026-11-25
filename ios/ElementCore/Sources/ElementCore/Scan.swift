@@ -67,6 +67,8 @@ public final class NumberScanner {
         var t = t0
         let digit = "(?:oh|zero|one|two|three|four|five|six|seven|eight|nine)"
         func dg(_ w: String) -> String { w == "oh" ? "0" : (words[w] ?? "") }
+        // "twenty-five" / "twenty five" is 25, before any single word is read.
+        t = RX.replace(t, "\\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[\\s-]+(one|two|three|four|five|six|seven|eight|nine)\\b") { g in jsNum(numOf(words[g[1]!] ?? "0") + numOf(words[g[2]!] ?? "0")) }
         t = RX.replace(t, "\\b(?:(\\d+|\(digit))\\s+)?point((?:\\s+\(digit))+)\\b") { g in
             let ip = g[1]; let fr = g[2]!
             let i = ip == nil ? "0" : (RX.test("\\d", ip!) ? ip! : dg(ip!))
@@ -77,6 +79,8 @@ public final class NumberScanner {
         for (k, v) in fractions { t = RX.replace(t, k, template: v) }
         let w = wordKeys.joined(separator: "|")
         t = RX.replace(t, "\\b(\(w))(?=\\s+(?:and a half|thousandths|hundredths|inch|inches|in\\b|mm\\b|millimeters?\\b|feet|foot|ft\\b|percent\\b|square|sq\\b|sf\\b|linear|lf\\b|places\\b|locations\\b|each\\b|ea\\b))") { g in words[g[1]!] ?? g[1]! }
+        // "abutment one", "pier two": a number word right after a location word is a location number.
+        t = RX.replace(t, "\\b(\(locWords.filter { $0 != "no" }.joined(separator: "|")))(s?\\s+)(\(w))\\b") { g in g[1]! + g[2]! + (words[g[3]!] ?? g[3]!) }
         t = RX.replace(t, "\\b(\\d+)\\s+(thousandths|hundredths)\\b(?:\\s+of\\s+an?\\s+inch|\\s+inch(?:es)?)?") { g in jsNum(numOf(g[1]!) / (g[2]! == "thousandths" ? 1000 : 100)) + " in" }
         t = RX.replace(t, "\\b(\\d+) and a half\\b") { g in jsNum(numOf(g[1]!) + 0.5) }
         return t
@@ -200,7 +204,7 @@ public final class NumberScanner {
                 if r.value > 0.1 || r.value <= 0 { continue }
                 let near = [wd(we)?.w, wd(wi - 1)?.w, wd(wi - 2)?.w]
                 let crackBefore = ws[max(0, wi - 8)..<min(wi, ws.count)].contains { $0.w.hasPrefix("crack") }
-                if !near.contains(where: { x in guard let x = x else { return false }; return x == "wide" || x == "width" || x == "w" || x.hasPrefix("crack") || (crackBefore && bareNear.contains(x)) }) { continue }
+                if !near.contains(where: { x in guard let x = x else { return false }; return x == "wide" || x == "width" || x == "widest" || x == "w" || x.hasPrefix("crack") || (crackBefore && bareNear.contains(x)) }) { continue }
                 r.unit = "in"; r.factor = 1; r.kind = "width"; r.assumed = true
             }
             var kind = r.kind

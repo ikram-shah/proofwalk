@@ -280,6 +280,52 @@
     "measurements": [],
     "location": null
    }
+  },
+  {
+   "id": "E17",
+   "input": {
+    "note": "Abutment one, vertical cracks, about twenty-five feet. Widest is zero point zero six."
+   },
+   "expected": {
+    "measurements": [
+     {
+      "kind": "length",
+      "value": 25,
+      "tok": 5,
+      "flag": ""
+     },
+     {
+      "kind": "width",
+      "value": 0.06,
+      "tok": 9,
+      "flag": "assumed inches"
+     }
+    ],
+    "location": "abutment 1"
+   }
+  },
+  {
+   "id": "E18",
+   "input": {
+    "note": "seventeen feet of cracking at pier two, thirty one feet total"
+   },
+   "expected": {
+    "measurements": [
+     {
+      "kind": "length",
+      "value": 17,
+      "tok": 0,
+      "flag": ""
+     },
+     {
+      "kind": "length",
+      "value": 31,
+      "tok": 7,
+      "flag": ""
+     }
+    ],
+    "location": "at pier 2"
+   }
   }
  ]
 }

@@ -1886,6 +1886,86 @@
      }
     ]
    }
+  },
+  {
+   "id": "G59",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0142",
+     "bridgeName": "Story Rd over Coyote Creek",
+     "elementId": "215",
+     "totalQty": 120,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 2,
+      "qty": 20,
+      "defect": "1130",
+      "note": "Vertical cracks at abutment 1, about 0.02 in, longer than 2022."
+     },
+     "overrides": []
+    },
+    "note": "Abutment one, vertical cracks, longer than last time, about twenty-five feet. Water staining from the joint above.",
+    "modelRaw": "{\"d\": \"1130\", \"cs\": 2, \"q\": 25, \"m\": []}"
+   },
+   "expected": {
+    "cs": 2,
+    "defect": "1130",
+    "label": "CHECK",
+    "ask": null,
+    "measurements": [
+     {
+      "kind": "length",
+      "value": 25,
+      "tok": 9,
+      "flag": ""
+     }
+    ]
+   }
+  },
+  {
+   "id": "G60",
+   "input": {
+    "pack": "bridge",
+    "card": {
+     "structureId": "33-0142",
+     "bridgeName": "Story Rd over Coyote Creek",
+     "elementId": "215",
+     "totalQty": 120,
+     "fractureCritical": false,
+     "last": {
+      "year": 2024,
+      "cs": 2,
+      "qty": 20,
+      "defect": "1130",
+      "note": "Vertical cracks at abutment 1, about 0.02 in, longer than 2022."
+     },
+     "overrides": []
+    },
+    "note": "Abutment one, vertical cracks, longer than last time, about twenty-five feet. Water staining from the joint above. Widest is zero point zero six.",
+    "modelRaw": "{\"d\": \"1130\", \"cs\": 2, \"q\": 25, \"m\": []}"
+   },
+   "expected": {
+    "cs": 3,
+    "defect": "1130",
+    "label": "NEEDS_CALL",
+    "ask": null,
+    "measurements": [
+     {
+      "kind": "length",
+      "value": 25,
+      "tok": 9,
+      "flag": ""
+     },
+     {
+      "kind": "width",
+      "value": 0.06,
+      "tok": 19,
+      "flag": "assumed inches"
+     }
+    ]
+   }
   }
  ]
 }

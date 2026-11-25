@@ -17,9 +17,13 @@ interface Sc {
 const SC = (EVIDENCE as unknown as { scan: Sc }).scan;
 
 /** Spoken numbers to digits: "point oh six" → "0.06", "a sixteenth" → "1/16", "two inches" → "2 inches". */
+const TENS = "twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety", ONES = "one|two|three|four|five|six|seven|eight|nine";
+
 export function spokenToDigits(t: string): string {
   const digit = "(?:oh|zero|one|two|three|four|five|six|seven|eight|nine)";
   const dg = (w: string) => (w === "oh" ? "0" : SC.words[w]);
+  // "twenty-five" / "twenty five" is 25, before any single word is read.
+  t = t.replace(new RegExp(`\\b(${TENS})[\\s-]+(${ONES})\\b`, "g"), (_m, a: string, b: string) => String(Number(SC.words[a]) + Number(SC.words[b])));
   t = t.replace(new RegExp(`\\b(?:(\\d+|${digit})\\s+)?point((?:\\s+${digit})+)\\b`, "g"), (_m, ip: string | undefined, fr: string) => {
     const i = ip === undefined ? "0" : /\d/.test(ip) ? ip : dg(ip);
     return i + "." + fr.trim().split(/\s+/).map(dg).join("");
@@ -29,6 +33,8 @@ export function spokenToDigits(t: string): string {
   for (const [k, v] of SC.fractions) t = t.replace(new RegExp(k, "g"), v);
   const w = Object.keys(SC.words).join("|");
   t = t.replace(new RegExp(`\\b(${w})(?=\\s+(?:and a half|thousandths|hundredths|inch|inches|in\\b|mm\\b|millimeters?\\b|feet|foot|ft\\b|percent\\b|square|sq\\b|sf\\b|linear|lf\\b|places\\b|locations\\b|each\\b|ea\\b))`, "g"), (_m, x: string) => SC.words[x]);
+  // "abutment one", "pier two": a number word right after a location word is a location number.
+  t = t.replace(new RegExp(`\\b(${SC.locWords.filter((x) => x !== "no").join("|")})(s?\\s+)(${w})\\b`, "g"), (_m, a: string, sp: string, x: string) => a + sp + SC.words[x]);
   t = t.replace(/\b(\d+)\s+(thousandths|hundredths)\b(?:\s+of\s+an?\s+inch|\s+inch(?:es)?)?/g, (_m, n: string, u: string) => String(Number(n) / (u === "thousandths" ? 1000 : 100)) + " in");
   t = t.replace(/\b(\d+) and a half\b/g, (_m, n: string) => String(Number(n) + 0.5));
   return t;
@@ -124,7 +130,7 @@ export function scanNumbers(t: string): Measurement[] {
       if (r.value > 0.1 || r.value <= 0) continue;
       const near = [ws[we]?.w, ws[wi - 1]?.w, ws[wi - 2]?.w];
       const crackBefore = ws.slice(Math.max(0, wi - 8), wi).some((x) => /^crack/.test(x.w));
-      if (!near.some((x) => x && (x === "wide" || x === "width" || x === "w" || /^crack/.test(x) || (crackBefore && SC.bareNear.includes(x))))) continue;
+      if (!near.some((x) => x && (x === "wide" || x === "width" || x === "widest" || x === "w" || /^crack/.test(x) || (crackBefore && SC.bareNear.includes(x))))) continue;
       r.unit = "in"; r.factor = 1; r.kind = "width"; r.assumed = true;
     }
     let kind = r.kind;
