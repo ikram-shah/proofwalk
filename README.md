@@ -1,8 +1,30 @@
 # ProofWalk
 
-**Talk through the bridge. Leave with the report.** ProofWalk is a bridge inspection app built on Firebase AI Logic hybrid inference. The inspector talks about each part, and the phone rates it on the spot, with no signal needed, then asks for the one detail the rating still needs. When the bridge is done, one cloud call reads the visit against past inspections and ranks the repairs for the manager to sign.
+**Talk through the bridge. Leave with the report.** ProofWalk is a bridge inspection app for places with no signal, built on Firebase AI Logic hybrid inference. The inspector talks about each part, and the phone rates it on the spot, then asks for the one detail the rating still needs. When the bridge is done and signal is back, one cloud call reads the visit against past inspections and ranks the repairs for the manager to sign.
 
 Entry for #BuildHybridAI. iPhone app for the inspector, web app for the program manager. Apache-2.0.
+
+## For judges: two minutes
+
+1. Open [HOSTED-URL]/try and press **Run a sample bridge**. The phone rates four parts of Story Rd over Coyote Creek with no signal, then sends the visit, and one cloud call writes the report. The report says where each step ran, for example "4 rated on this phone · 1 cloud call".
+2. Open the district view and the Story Rd report: what got worse since 2024, the leaking joint over the cracking abutment, and the repairs in order.
+3. For the on-device model in your browser: desktop Chrome 139 or later, turn on `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`, restart, and run it again. Without it, code rates the parts on the page and the label says so.
+
+```mermaid
+flowchart LR
+  subgraph Phone["Under the bridge, often no signal"]
+    N[Spoken note] --> C[Code reads numbers, units, negation]
+    N --> M["On-device model<br/>PREFER_ON_DEVICE"]
+    C --> G["Rating = highest of model, measured band, rule floor"]
+    M --> G
+    G --> Q[One follow-up question if a detail is missing]
+  end
+  G -->|visit done, signal back| R["One cloud call per visit<br/>ONLY_IN_CLOUD, Gemini Flash-Lite"]
+  R --> V[Visit report: trends, part links, record checks, ranked repairs]
+  V --> S[Manager signs off on the web]
+```
+
+The model can raise a rating but never lower it. With no signal, a note is never sent to the cloud: the phone's model or code answers.
 
 ## How it works
 
@@ -42,6 +64,8 @@ scripts/setup-appcheck-dev.sh --check           # both files hold a valid token?
 The script keeps a token that is already in its file, so a token you registered before stays valid. Production web builds never read the token (reCAPTCHA v3 when `VITE_RECAPTCHA_SITE_KEY` is set) and Release builds use App Attest. A shell `APPCHECK_DEBUG_TOKEN` (or `FIRAAppCheckDebugToken` in an Xcode scheme or UI test) still overrides the file. If a call fails with HTTP 403 from App Check, the token in that file isn't registered for that app yet.
 
 ## Evaluation
+
+Held-out test, 348 notes: code layer alone 85.3% exact [81-89] against 48.0% for keyword rules. Dev, 175 notes: Gemini 3.5 Flash-Lite with the code layer 93.7% [89-96], and every rating the app marked ready was right. The cloud models' held-out run and the iPhone on-device run are not in yet.
 
 Synthetic notes written from the public Caltrans Bridge Element Inspection Manual cells, with a held-out test split, a dev split and a blind relabel; see [eval/notes/DATASHEET-v2.md](eval/notes/DATASHEET-v2.md). Current numbers: [eval/results/v2/TABLES.md](eval/results/v2/TABLES.md) (regenerate with `npm run reportv2 -w eval/runner`). The offline rows need no credentials: `make eval`.
 

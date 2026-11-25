@@ -2,11 +2,11 @@
 import { nav } from "./App";
 import { Icon, ThemeToggle } from "./ui";
 
-// Eval v2, dev split (175 synthetic notes). Source: eval/results/v2/TABLES.md. On-device accuracy is not measured yet.
+// Eval v2, dev split (175 synthetic notes). Source: eval/results/v2/TABLES.md. Update from that file when the held-out model rows and the on-device run land.
 const EVAL = [
   { system: "Gemini 3.5 Flash-Lite, then code checks", exact: "93.7% [89–96]", severe: "95.9%", missing: "97.5%", lead: true },
   { system: "Gemini 3.1 Flash-Lite, then code checks", exact: "92.6% [88–96]", severe: "94.8%", missing: "97.5%", lead: false },
-  { system: "Code checks alone", exact: "79.4% [73–85]", severe: "73.2%", missing: "85.0%", lead: false },
+  { system: "Code checks alone", exact: "86.9% [81–91]", severe: "83.5%", missing: "87.5%", lead: false },
   { system: "Keyword rules (baseline)", exact: "57.1% [50–64]", severe: "77.3%", missing: "65.0%", lead: false },
 ];
 
@@ -24,7 +24,7 @@ export default function Landing() {
         <section className="hero">
           <div>
             <h1>Talk through the bridge. Leave with the report.</h1>
-            <p>ProofWalk is a bridge inspection app. The inspector talks about each part, and the phone rates it on the spot, with no signal needed, then asks for the one detail the rating still needs. When the bridge is done, one cloud call reads the visit against past inspections and ranks the repairs for the manager to sign.</p>
+            <p>ProofWalk is a bridge inspection app built for places with no signal. The inspector talks about each part, and the phone rates it on the spot, then asks for the one detail the rating still needs. When the bridge is done and signal is back, one cloud call reads the visit against past inspections and ranks the repairs for the manager to sign.</p>
             <div className="hb">
               <a className="b p" href="/try" onClick={nav("/try")}>Try the phone</a>
               <a className="b line" href="/district" onClick={nav("/district")}>See the district view</a>
@@ -42,7 +42,7 @@ export default function Landing() {
         <section className="lsec">
           <div className="nums num">
             <div><b>624,193</b><span>US bridges in the 2025 National Bridge Inventory; 41,685 (6.7%) rated poor (CRS R47194).</span></div>
-            <div><b>~300,000</b><span>Routine inspections a year, each bridge at least every 24 months (our arithmetic, not a published figure).</span></div>
+            <div><b>Mar 15, 2028</b><span>Every bridge record has to be recoded to the new national standard, SNBI, and verified (FHWA memo, May 2022).</span></div>
             <div><b>$3,500–7,000</b><span>A day of under-bridge truck and operator. A missing measurement can mean another day.</span></div>
           </div>
         </section>
@@ -52,10 +52,11 @@ export default function Landing() {
             <thead><tr><th>Where</th><th>Why there</th></tr></thead>
             <tbody>
               <tr><td>Rating each part on the phone</td><td>Under a deck or in a box girder there is often no signal, and the missing detail has to be asked for while the lift is still under the span.</td></tr>
-              <tr><td>One report per bridge in the cloud</td><td>Past inspections, links between parts and the full record check need more context than fits on the phone. One call per visit keeps it inside the free tier.</td></tr>
+              <tr><td>One report per bridge in the cloud</td><td>Comparing today with years of past inspections, linking parts and checking the full record need more context than the phone's model holds. It runs once, after the visit, when signal is back.</td></tr>
               <tr><td>Sign-off by a person</td><td>The app suggests. A certified inspector makes the call and a program manager signs it.</td></tr>
             </tbody>
           </table></div>
+          <p>In code: each part uses Firebase AI Logic with PREFER_ON_DEVICE, and with no signal only the phone's model or code answers. The visit report uses ONLY_IN_CLOUD. The final rating is the highest of the model's, the measured one and the rule floor, so the model can raise a rating but never lower it.</p>
         </section>
         <section className="lsec" id="results">
           <h2>Results</h2>
@@ -63,7 +64,7 @@ export default function Landing() {
             <thead><tr><th>System</th><th className="r">Exact rating</th><th className="r">Poor or Severe caught</th><th className="r">Missing detail caught</th></tr></thead>
             <tbody>{EVAL.map((r) => <tr key={r.system} className={r.lead ? "lead" : ""}><td>{r.system}</td><td className="r num">{r.exact}</td><td className="r num">{r.severe}</td><td className="r num">{r.missing}</td></tr>)}</tbody>
           </table></div>
-          <p>175 synthetic notes written from the public Caltrans Bridge Element Inspection Manual, with 95% intervals in brackets; missing-detail rows use 40 notes with one detail removed. On the held-out split, code checks alone score 76.1% and keyword rules 48.0%. The phone's on-device model has not been measured yet. Source: eval/results/v2/TABLES.md in the repo.</p>
+          <p>175 synthetic notes written from the public Caltrans Bridge Element Inspection Manual, with 95% intervals in brackets; missing-detail rows use 40 notes with one detail removed. On the held-out split (348 notes), code checks alone score 85.3% and keyword rules 48.0%. The cloud models' held-out run and the phone's on-device run are not in yet. Source: eval/results/v2/TABLES.md in the repo.</p>
         </section>
         <footer className="lfoot">Demo data: the San Jose roads and waterways are real; every structure, structure number, note and rating is invented. The app suggests; a certified inspector makes the call and a program manager signs off.</footer>
       </main>
