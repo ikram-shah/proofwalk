@@ -13,10 +13,9 @@ The judgment, the condition state of each element, is often made later at the of
 - **Night before (cloud):** the cloud compiles one card per element of tomorrow's bridges: the condition-state cells for its defects, the evidence each state needs, last cycle's call and district rules. Cards are cached on the iPhone.
 - **Under the bridge (on-device):** the inspector writes or dictates the note as they would on paper. A live checklist ticks as they type: defect, location, quantity, crack width, remaining thickness, photo with scale. The items depend on what the note implies: "some section loss at bottom flange" leans CS3, so "remaining thickness" and "photo with scale" turn amber while the lift is still under the span. On a pause, the on-device model (Apple's, via Firebase AI Logic `HybridModel`) returns about 20 tokens of codes; code applies the card's thresholds, so the model can raise a call but never lower it. Works in airplane mode.
 - **Back in coverage (cloud):** every call is re-read by cloud Gemini with the photo, the full element text and past cycles; whole-bridge checks catch quantities that don't add up, changes without evidence and SNBI items left blank. The program manager's web queue shows "ready to certify" per bridge and only the disagreements. A person certifies.
-- **Same engine, new card:** swap in a HUD NSPIRE bathroom card and "outlet by tub cover missing, wires showing" becomes Electrical: Outlet, Switch / Exposed conductor / Life-threatening.
 
 ## How we built it
-- One JSON spec (rule packs, evidence parser, schemas, prompts, token budget) drives a TypeScript reference engine, a Swift port and a Kotlin port; 123 golden vectors pass identically on all three.
+- One JSON spec (rule packs, evidence parser, schemas, prompts, token budget) drives a TypeScript reference engine and a Swift port; 173 golden vectors pass identically on both.
 - iPhone (SwiftUI): Firebase AI Logic `HybridModel(primary: SystemLanguageModel.default, secondary: Gemini)`, a fresh session per call, 32-token output cap; the model label is read from the response. Offline state machine in a Swift package tested on Linux.
 - Web (React + Vite): `/try` field flow and `/review` queue, Firebase JS SDK `getGenerativeModel` with hybrid modes.
 - Firebase: Firestore (rules + 14 emulator tests: append-only re-checks tied to the call revision, only a manager certifies), Remote Config (model names, output cap, typing pause), App Check, Anonymous Auth. Spark plan only: photo thumbnails live in Firestore, no Storage bucket.
@@ -43,7 +42,7 @@ Every row is on the same 61 hand-written seed notes (27 rated CS3/CS4, 18 hard p
 
 ## Demo media
 - Web reviewer and browser field flow, recorded on the live project: `submission/web/web-demo.mp4` (1:01) and 12 screenshots in `submission/web/`.
-- iPhone app in the simulator: `submission/ios/` (screenshots and video).
+- iPhone app in the simulator: `submission/ios/screens/` (screenshots) and `submission/ios/walkthrough.mp4`.
 
 ## Challenges
 - Decode on device is slow, so the output is codes, not sentences: defect, CS, quantity, missing-evidence ids.
@@ -55,6 +54,6 @@ Every row is on the same 61 hand-written seed notes (27 rated CS3/CS4, 18 hard p
 An SDK for the inspection apps states already run, and the compiled card plus 100% QC layer against SNBI ahead of the 2028 deadline.
 
 ## Built with
-Firebase AI Logic (hybrid), Gemini, Apple Foundation Models via Firebase, Firestore, Remote Config, App Check, SwiftUI, React, Vite, Kotlin, TypeScript.
+Firebase AI Logic (hybrid), Gemini, Apple Foundation Models via Firebase, Firestore, Remote Config, App Check, SwiftUI, React, Vite, TypeScript.
 
 Demo data: every bridge, structure number and note is invented.
