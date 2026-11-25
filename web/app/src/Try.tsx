@@ -116,7 +116,6 @@ export default function Try() {
       <div className="ph" data-testid="phone">
         <div className="isl" />
         <div className="sbar" aria-hidden="true"><span>9:41</span><Icon n={online ? "sig" : "nosig"} /></div>
-        {(!online || waiting > 0) && <div className={"net" + (online ? " up" : "")} data-testid="net">{online ? <><i className="spin" />Sending {waiting === 1 ? "1 visit" : `${waiting} visits`}</> : <><Icon n="nosig" />No signal · saved on this phone{waiting > 0 ? ` · ${waiting} to send` : ""}</>}</div>}
         {body}
       </div>
       <aside className="try-side">
@@ -142,12 +141,23 @@ export default function Try() {
   );
 }
 
+/** Signal status in the navigation bar, like iOS: shown only with no signal or visits waiting.
+ *  Work is saved on the phone either way; the Today rows and the Sent tab say what waits. */
+function Net() {
+  const online = useStore((st) => st.online); useStore((st) => st.visits);
+  const waiting = getState().visits.filter((v) => !v.seeded && !v.report).length;
+  if (online && waiting === 0) return <span />;
+  const full = online ? `Sending ${waiting === 1 ? "1 visit" : `${waiting} visits`}` : `Saved on this phone until signal returns${waiting > 0 ? `, ${waiting} to send` : ""}`;
+  return <span className={"net" + (online ? " up" : "")} data-testid="net" role="status" aria-label={full} title={full}>
+    {online ? <i className="spin" /> : <Icon n="nosig" />}{online ? "Sending" : "No signal"}</span>;
+}
+
 function TodayScreen({ route, open }: { route: Bridge[]; open: (sid: string) => void }) {
   const s = getState();
   const done = route.filter((b) => visitOf(s, b.id)).length;
   return (
     <div className="cnt" data-testid="today">
-      <div className="lt">Today</div>
+      <div className="lt">Today<Net /></div>
       <div className="sh">{route.length} bridges · {done} done</div>
       <div className="hd">Route</div>
       <div className="grp">
@@ -172,7 +182,7 @@ function BridgeScreen({ sid, back, open, done }: { sid: string; back: () => void
   const s = getState(); const b = s.bridges.find((x) => x.id === sid)!;
   const calls = latestCalls(s, sid); const v = visitOf(s, sid);
   return <>
-    <div className="ib"><button className="bk" onClick={back}><Icon n="back" />Today</button><span className="tt" /><span /></div>
+    <div className="ib"><button className="bk" onClick={back}><Icon n="back" />Today</button><span className="tt" /><Net /></div>
     <div className="cnt" data-testid="bridge">
       <div className="lt">{b.name}</div>
       <div className={"sh" + (calls.length === b.elements.length ? " all" : "")} data-testid="rated-count">{b.id} · {calls.length} of {b.elements.length} rated</div>
@@ -260,7 +270,7 @@ function PartScreen({ sid, eid, back }: { sid: string; eid: string; back: () => 
   const cs = pick ?? shown.cs;
 
   return <>
-    <div className="ib"><button className="bk" onClick={() => { talk.stop(); back(); }}><Icon n="back" />Parts</button><span className="tt">{nm}</span><span /></div>
+    <div className="ib"><button className="bk" onClick={() => { talk.stop(); back(); }}><Icon n="back" />Parts</button><span className="tt">{nm}</span><Net /></div>
     <div className="cnt" data-testid="part">
       <div className="prev">{last ? <>Last time, {last.year}: <b className={"cw k" + last.cs}>{condWord(last.cs, b.pack)}</b>. {last.note}</> : "No past inspection on record for this part."}</div>
       {phase !== "rated" ? <>
@@ -348,7 +358,7 @@ function SentScreen({ open }: { open: (sid: string) => void }) {
   const s = getState(); const mine = s.visits.filter((v) => !v.seeded).sort((a, b) => (a.doneAt < b.doneAt ? 1 : -1));
   return (
     <div className="cnt" data-testid="sent">
-      <div className="lt">Sent</div>
+      <div className="lt">Sent<Net /></div>
       {mine.length === 0 ? <div className="sh" style={{ marginTop: 8 }}>Nothing yet. Finish a bridge and it shows here.</div> : <>
         <div className="hd">Bridges</div>
         <div className="grp">
@@ -372,7 +382,7 @@ function ReportScreen({ sid, back }: { sid: string; back: () => void }) {
   const s = getState(); const b = s.bridges.find((x) => x.id === sid)!; const v = visitOf(s, sid); const rep = v?.report;
   const when: Record<string, string> = { NOW: "Now", SOON: "Soon", PLAN: "Plan" };
   return <>
-    <div className="ib"><button className="bk" onClick={back}><Icon n="back" />Sent</button><span className="tt" /><span /></div>
+    <div className="ib"><button className="bk" onClick={back}><Icon n="back" />Sent</button><span className="tt" /><Net /></div>
     <div className="cnt" data-testid="phone-report">
       <div className="bt">{b.name}</div>
       <div className="sh">{b.id}</div>

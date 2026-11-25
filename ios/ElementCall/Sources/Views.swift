@@ -93,10 +93,7 @@ struct TodayView: View {
                     .accessibilityIdentifier("bridge-\(b.id)")
                 }
             } header: {
-                VStack(alignment: .leading, spacing: 8) {
-                    NetPill()
-                    Text("\(route.count) bridges · \(done) done")
-                }
+                Text("\(route.count) bridges · \(done) done")
             } footer: {
                 if let msg = m.message { Text(msg).foregroundStyle(DS.t2) }
             }
@@ -104,6 +101,7 @@ struct TodayView: View {
         .navigationTitle("Today")
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) { NetPill() }.sharedBackgroundVisibility(.hidden)
             ToolbarItem(placement: .topBarTrailing) {
                 // Developer tools only. The inspector's screens never name the model.
                 Menu {
@@ -242,7 +240,6 @@ struct PartView: View {
             let first = shown.primary.flatMap { id in missing.first { $0.id == id } } ?? pack.priority.compactMap { id in missing.first { $0.id == id } }.first
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    NetPill()
                     lastTime(pack)
                     if phase == .rated { ratedView(shown, missing, pack) } else { talkView(items, first) }
                 }
@@ -253,6 +250,7 @@ struct PartView: View {
             .safeAreaInset(edge: .bottom) { bottomBar(card, shown).padding(.horizontal, 20).padding(.vertical, 8).background(.bar) }
             .navigationTitle(nm)
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { NetPill() }.sharedBackgroundVisibility(.hidden) }
             .onDisappear { talk.stop() }
             .sheet(isPresented: Binding(get: { phase == .ask && first != nil }, set: { if !$0 && phase == .ask { phase = .rated } })) {
                 if let first { askSheet(first, nm, pack) }
@@ -525,20 +523,24 @@ struct PartView: View {
     }
 }
 
-/// Shown only with no signal or visits waiting: ratings are saved on the phone and sent later.
+/// Signal status in the navigation bar (its own capsule, so the bar's glass is hidden behind it): shown only with no signal or
+/// visits waiting. Work is saved on the phone either way; the Today rows and the Sent tab say what waits.
 struct NetPill: View {
     @EnvironmentObject var m: AppModel
     var body: some View {
         let n = m.waitingCount
         if !m.online || n > 0 {
-            HStack(spacing: 6) {
+            HStack(spacing: 5) {
                 if m.online { ProgressView().controlSize(.mini) } else { Image(systemName: "antenna.radiowaves.left.and.right.slash") }
-                Text(m.online ? "Sending \(n == 1 ? "1 visit" : "\(n) visits")" : "No signal · saved on this phone" + (n > 0 ? " · \(n) to send" : ""))
+                Text(m.online ? "Sending" : "No signal")
             }
-            .font(.caption.weight(.semibold)).textCase(nil)
-            .padding(.horizontal, 10).padding(.vertical, 5)
+            .font(.footnote.weight(.semibold))
+            .padding(.horizontal, 10).padding(.vertical, 4)
             .foregroundStyle(m.online ? DS.good : DS.t1)
             .background(m.online ? DS.goodBg : DS.navyBg, in: Capsule())
+            .fixedSize()
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(m.online ? "Sending \(n == 1 ? "1 visit" : "\(n) visits")" : "No signal. Saved on this phone" + (n > 0 ? ", \(n) to send" : ""))
             .accessibilityIdentifier("net")
         }
     }

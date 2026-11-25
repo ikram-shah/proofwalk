@@ -445,7 +445,9 @@ body:has(.dash) { background: var(--canvas); }
 
 /* Phone: status pill, rating authority, big mic */
 .ph { position: relative; }
-.net { position: absolute; top: 50px; left: 50%; transform: translateX(-50%); z-index: 6; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 13px; background: var(--navy2); color: var(--t1); font-size: 12px; font-weight: 600; white-space: nowrap; font-family: var(--sans); }
+.net { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 13px; background: var(--navy2); color: var(--t1); font-size: 13px; line-height: 1; font-weight: 600; letter-spacing: 0; white-space: nowrap; font-family: var(--sans); }
+.ib .net { justify-self: end; }
+.lt { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .net .ico { font-size: 13px; }
 .net.up { background: var(--goodbg); color: var(--good); }
 .net .spin { width: 10px; height: 10px; border-radius: 5px; border: 2px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite; }
@@ -504,8 +506,6 @@ body:has(.dash) { background: var(--canvas); }
 .tl li:last-child { padding-bottom: 0; } .tl li:last-child::after { display: none; }
 .tl b { font-size: 14px; line-height: 20px; font-weight: 600; } .tl li.pend b { color: var(--t1); }
 .tl span { font-size: 13px; line-height: 18px; color: var(--t2); }
-/* Phone: the signal pill sits in its own row under the status bar, never over the title. */
-.net { position: static; transform: none; align-self: center; margin: -6px 0 4px; flex: none; }
 .savebar { flex: 1; display: flex; flex-direction: column; gap: 10px; }
 .savebar .who { font-size: 13px; line-height: 18px; color: var(--t2); text-align: center; }
 .savebar .pick { margin-top: 0; }
