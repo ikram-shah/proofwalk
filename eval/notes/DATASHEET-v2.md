@@ -17,7 +17,7 @@
   - After the relabel, 3 notes were reworded ("exposed strand" became "exposed rebar" on non-prestressed elements, V222, V290, V320); their labels did not change.
   - Full agreement is expected here, because each note was written to match one cell. It shows the labels have no construction errors; it does not mean real notes are this clear.
 - Ambiguous: the blind labeller flagged 17 notes (V044, V049, V077, V079, V100, V115, V152, V215, V219, V222, V349, V362, V369, V390, V399, V505, V510) where a careful inspector could pick another state, mostly rust staining without "heavy build-up" (CS2 or CS3). They stay in the file and are excluded from the headline score; results are reported with and without them.
-- Ikram spot-checks 30 random notes: `eval/notes/SPOTCHECK-v2.md`. Status: pending.
+- Ikram spot-checked 30 random notes (`eval/notes/SPOTCHECK-v2.md`) on 2026-11-24 PT and changed no label. He is not a bridge inspector, so this checks that labels read sensibly, not inspector agreement. Labels are final.
 
 ## Composition
 Half the notes are hard cases (`hard: true`, 287 of 540), each tagged with `hardType`:
@@ -69,6 +69,6 @@ Stratified by defect, state and difficulty: 180 dev, 360 held-out test. Prompts 
 
 ## Known limits
 - Synthetic and templated: phrasing variety is limited to what the generator's phrase banks hold (about 15 elements, 12 defects).
-- Labels and notes come from one writer (Claude); the blind relabel was a second Claude session, not a human inspector. The 30-note human spot-check is the only human check.
+- Labels and notes come from one writer (Claude); the blind relabel was a second Claude session, not a human inspector. The 30-note spot-check by Ikram (no labels changed; not a certified inspector) is the only human check.
 - Four defects (1110, 2220, 2230, 2350) use bands the rule pack marks unverified against a public source; their notes are scored like the rest and reported separately.
 - English only; no photos.
