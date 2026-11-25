@@ -1,0 +1,16 @@
+{
+  "name": "proofwalk-seed-loader",
+  "private": true,
+  "description": "Loads firebase/seed/seed.json into the real Firebase project with the Admin SDK. Separate from the root workspaces so the app's npm ci stays small.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "load": "node load-admin.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}

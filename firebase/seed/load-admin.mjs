@@ -1,14 +1,38 @@
-// Load seed.json into a real Firebase project with the Admin SDK (HUMAN_TODO E-H3). Never run by the build session.
-// npm i --no-save firebase-admin@13 && GOOGLE_APPLICATION_CREDENTIALS=<key.json> node firebase/seed/load-admin.mjs
-// --replace       also list docs under orgs/<orgId> that are NOT in seed.json (an old seed); prints them, deletes nothing
-// --replace --yes delete those docs, then load. Visits made by the phone are deleted too, so run it before recording.
+// Load seed.json into the real Firebase project with the Admin SDK (HUMAN_TODO E-H3). Never run by the build session.
+//
+// Install once (firebase-admin lives here, not in the root workspaces):
+//   npm --prefix firebase/seed ci
+//
+// Sign in, free, no key file (Application Default Credentials from your own Google account; needs the gcloud CLI):
+//   gcloud auth application-default login
+//   gcloud auth application-default set-quota-project <your-project-id>
+// The Google account must be an Owner or Editor on the Firebase project. The credentials stay in
+// ~/.config/gcloud/application_default_credentials.json on your Mac, outside the repo.
+// Or a service-account key (Console > Project settings > Service accounts > Generate new private key), kept outside the
+// repo and never committed:  export GOOGLE_APPLICATION_CREDENTIALS=~/keys/proofwalk-admin.json
+//
+// Run (the project id is needed with gcloud sign-in; a key file already names its project):
+//   node firebase/seed/load-admin.mjs --project <your-project-id> --replace          list docs not in seed.json, delete nothing
+//   node firebase/seed/load-admin.mjs --project <your-project-id> --replace --yes    delete them, then load
+//   node firebase/seed/load-admin.mjs --project <your-project-id>                    load only (overwrites seed docs, keeps others)
+// --replace --yes also deletes visits made by the phone, so run it before recording.
+// GOOGLE_CLOUD_PROJECT=<id> works in place of --project.
 import fs from "node:fs";
 const { initializeApp, applicationDefault } = await import("firebase-admin/app");
 const { getFirestore } = await import("firebase-admin/firestore");
 const seed = JSON.parse(fs.readFileSync(new URL("./seed.json", import.meta.url), "utf8"));
-const replace = process.argv.includes("--replace"), yes = process.argv.includes("--yes");
-initializeApp({ credential: applicationDefault() });
+const args = process.argv.slice(2);
+const replace = args.includes("--replace"), yes = args.includes("--yes");
+const projectId = (args.includes("--project") ? args[args.indexOf("--project") + 1] : null) || process.env.GOOGLE_CLOUD_PROJECT || process.env.GCLOUD_PROJECT || undefined;
+initializeApp({ credential: applicationDefault(), ...(projectId ? { projectId } : {}) });
 const db = getFirestore();
+try { await db.doc(`orgs/${seed.orgId}`).get(); }
+catch (e) {
+  console.error(`Could not reach Firestore${projectId ? ` in ${projectId}` : ""}: ${e.message.split("\n")[0]}`);
+  console.error("Sign in with:  gcloud auth application-default login   then pass --project <your-project-id>.");
+  console.error("Or point GOOGLE_APPLICATION_CREDENTIALS at a service-account key kept outside the repo.");
+  process.exit(1);
+}
 
 if (replace) {
   const keep = new Set(Object.keys(seed.docs)), stale = [];
