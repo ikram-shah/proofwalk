@@ -64,7 +64,7 @@ export default function Landing() {
             <thead><tr><th>System</th><th className="r">Exact rating</th><th className="r">Poor or Severe caught</th><th className="r">Missing detail caught</th></tr></thead>
             <tbody>{EVAL.map((r) => <tr key={r.system} className={r.lead ? "lead" : ""}><td>{r.system}</td><td className="r num">{r.exact}</td><td className="r num">{r.severe}</td><td className="r num">{r.missing}</td></tr>)}</tbody>
           </table></div>
-          <p>175 synthetic notes written from the public Caltrans Bridge Element Inspection Manual, with 95% intervals in brackets; missing-detail rows use 40 notes with one detail removed. On the held-out split (348 notes), code checks alone score 85.3% and keyword rules 48.0%. The cloud models' held-out run and the phone's on-device run are not in yet. Source: eval/results/v2/TABLES.md in the repo.</p>
+          <p>175 synthetic notes written from the public Caltrans Bridge Element Inspection Manual, with 95% intervals in brackets; missing-detail rows use 40 notes with one detail removed. On the held-out split (348 notes), Gemini 3.5 Flash-Lite with the code checks scores 97.4% and misses no Poor or Severe part, code checks alone 85.3%, keyword rules 48.0%. The phone's on-device run is not in yet. Source: eval/results/v2/TABLES.md in the repo.</p>
         </section>
         <footer className="lfoot">Demo data: the San Jose roads and waterways are real; every structure, structure number, note and rating is invented. The app suggests; a certified inspector makes the call and a program manager signs off.</footer>
       </main>

@@ -30,7 +30,7 @@ How it splits
 - In the cloud (ONLY_IN_CLOUD, one call per visit): trends across past inspections, links between parts, record checks, ranked repairs.
 - Code has the last word on thresholds: the model can raise a rating, never lower it.
 
-Results (held-out test, 348 synthetic notes from the public Caltrans element manual): code layer alone 85.3% exact rating, keyword rules 48.0%. On-device: [DEVICE]. Details and limits: [REPO-URL]/blob/main/eval/results/v2/TABLES.md
+Results (held-out test, 348 synthetic notes from the public Caltrans element manual): Gemini 3.5 Flash-Lite with the code layer 97.4% exact rating and no Poor or Severe part missed, code layer alone 85.3%, keyword rules 48.0%. On-device: [DEVICE]. Details and limits: [REPO-URL]/blob/main/eval/results/v2/TABLES.md
 
 Sources
 - Bridge count: FHWA, Bridge Condition by Highway System 2025 (as of June 15, 2025)

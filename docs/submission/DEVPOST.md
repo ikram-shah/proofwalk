@@ -46,7 +46,7 @@ Held-out test (348 notes):
 | --- | --- | --- | --- |
 | Keyword rules (baseline) | 48.0% [43-53] | 68.4% | 71.3% |
 | Code layer only (no model) | 85.3% [81-89] | 82.1% | 96.3% |
-| Gemini 3.5 Flash-Lite + code | [TEST-3.5FL] | [TEST-3.5FL] | [TEST-3.5FL] |
+| Gemini 3.5 Flash-Lite + code | 97.4% [95-99] | 100% | 100% |
 | On-device (iPhone 17) + code | [DEVICE] | [DEVICE] | [DEVICE] |
 
 Dev split (175 notes):
@@ -59,9 +59,10 @@ Dev split (175 notes):
 | Gemini 3.5 Flash-Lite + code | 93.7% [89-96] | 95.9% | 97.5% | 631 / 1,091 ms |
 
 What it shows:
-- The model adds most where words matter: shorthand notes went from 7 of 20 right with code alone to 20 of 20 with Gemini 3.5 Flash-Lite (dev).
-- Code is better where numbers and lists matter: on notes with two defects or mixed units, code alone was right on 9 of 9 each, the model with code on 4 to 7 of 9. Those are the next cases to fix.
-- When the app says a rating is ready, it was right every time on dev (100% of READY ratings, both cloud models), and no Poor or Severe part was ever marked ready.
+- On the held-out notes the model with code missed no Poor or Severe part. Code alone missed 35, keyword rules 62.
+- The model adds most where words matter: shorthand notes went from 12 of 48 right with code alone to 47 of 48 with Gemini 3.5 Flash-Lite (held-out).
+- Code is still better on mixed units: 14 of 15 with code alone, 10 of 15 with the model. That is the next case to fix.
+- When the app says a rating is ready, it was right every time (100% of READY ratings on held-out), and no Poor or Severe part was ever marked ready.
 - The cloud rows rate each part in the cloud. They show how far a model can go with the same card; the on-device row is the one the phone ships.
 
 Limits: the notes are synthetic, so they show whether a model applies the manual's cells to inspector-style wording, not how often real notes look like this. Labels come from the writer of the notes and a blind second labeller, both Claude sessions; Ikram spot-checked 30 notes and changed none, and he is not a certified inspector. Public NBI element data for Delaware (2023 vs 2025, 2,933 elements) shows the worst condition state changed between cycles for 11% of elements, so "Was Fair in 2024" is a meaningful flag.

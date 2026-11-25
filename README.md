@@ -65,7 +65,7 @@ The script keeps a token that is already in its file, so a token you registered 
 
 ## Evaluation
 
-Held-out test, 348 notes: code layer alone 85.3% exact [81-89] against 48.0% for keyword rules. Dev, 175 notes: Gemini 3.5 Flash-Lite with the code layer 93.7% [89-96], and every rating the app marked ready was right. The cloud models' held-out run and the iPhone on-device run are not in yet.
+Held-out test, 348 notes: Gemini 3.5 Flash-Lite with the code layer 97.4% exact [95-99] and no Poor or Severe part missed; code layer alone 85.3% [81-89]; keyword rules 48.0%. Every rating the app marked ready was right. The iPhone on-device run is not in yet.
 
 The cloud task, the visit report, has its own eval: 96 synthetic visits with planted trends, links and repair order ([eval/visits/README.md](eval/visits/README.md), results in [eval/results/visit/TABLE.md](eval/results/visit/TABLE.md)).
 
