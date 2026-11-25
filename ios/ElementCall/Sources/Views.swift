@@ -595,6 +595,8 @@ struct ReportView: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(sid).font(.subheadline).foregroundStyle(DS.t2)
                 if let rep = m.report(sid) {
+                    Label(ledger(sid), systemImage: "iphone").font(.footnote.monospacedDigit()).foregroundStyle(DS.t2)
+                        .accessibilityIdentifier("ledger")
                     CloudCard(title: "Checked against past inspections") {
                         let moved = rep.changes.filter { $0.dir != "SAME" }
                         ForEach(moved, id: \.elementId) { Text($0.text).font(.subheadline).foregroundStyle(DS.t1) }
@@ -624,5 +626,17 @@ struct ReportView: View {
         .background(DS.bg)
         .navigationTitle(b?.name ?? sid)
         .navigationBarTitleDisplayMode(.large)
+    }
+    /// Where this visit ran, counted from the saved records: "4 rated on this phone · 1 cloud call". Same rule as web/app/src/ledger.ts.
+    func ledger(_ sid: String) -> String {
+        let calls = m.state.latestCalls(sid)
+        let cloudParts = calls.filter { $0.source == "IN_CLOUD" }.count
+        let replay = calls.filter { $0.source == "FIXTURE" }.count
+        let by = m.state.visit(sid)?.reportBy
+        let cloud = cloudParts + (by != nil && by != "code" ? 1 : 0)
+        var parts = ["\(calls.count - cloudParts - replay) rated on this phone", "\(cloud) cloud call\(cloud == 1 ? "" : "s")"]
+        if replay > 0 { parts.append("\(replay) recorded answer\(replay == 1 ? "" : "s")") }
+        if by == "code" { parts.append("report worked out in code") }
+        return parts.joined(separator: " · ")
     }
 }

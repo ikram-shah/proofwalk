@@ -539,3 +539,9 @@ body:has(.dash) { background: var(--canvas); }
 .trend text.w { font-size: 10px; fill: var(--t2); font-weight: 600; }
 .trend text.w.now { fill: var(--poor); }
 .sg .t span.fst { color: var(--t1); font-weight: 600; }
+
+/* /try: the one-tap sample visit and the "where it ran" line on the phone's report */
+.try-side .b.sample { margin-top: 20px; }
+.try-side .sample-step { margin-top: 10px; font-size: 15px; line-height: 22px; color: var(--t1); max-width: 52ch; }
+.ledger { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; line-height: 18px; color: var(--t2); font-variant-numeric: tabular-nums; }
+.ledger svg { width: 16px; height: 16px; flex: none; }

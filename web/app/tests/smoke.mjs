@@ -58,6 +58,7 @@ try {
   await page.getByTestId("sent-33-0142").click();
   check((await page.getByTestId("phone-report").innerText()).toLowerCase().includes("checked against past inspections"), "visit report arrives on the phone");
   await snap("phone-report");
+  check((await page.getByTestId("ledger").innerText()).match(/\d rated on this phone/) !== null, "the report says where each step ran");
 
   // District: the new visit waits for sign-off; a Severe bridge asks for the engineer.
   await page.getByRole("link", { name: "Open the district view" }).click();
@@ -83,6 +84,15 @@ try {
   await page.goto(BASE + "/try"); await page.getByTestId("today").waitFor(); await snap("mobile-try");
   await page.goto(BASE + "/district"); await page.getByTestId("district").waitFor(); await snap("mobile-district", true);
   check(await page.evaluate(() => document.documentElement.scrollWidth <= 390), "no sideways scroll at 390 px");
+  // One tap: the sample bridge runs a whole visit with no signal, then sends it.
+  const p2 = await browser.newPage({ viewport: { width: 1280, height: 900 } }); p2.setDefaultTimeout(15000);
+  p2.on("pageerror", (e) => errors.push(String(e)));
+  await p2.goto(BASE + "/try"); await p2.getByTestId("today").waitFor();
+  await p2.getByTestId("sample-run").click();
+  await p2.getByTestId("phone-report").waitFor();
+  check((await p2.getByTestId("ledger").innerText()).includes("4 rated on this phone"), "sample bridge: all 4 parts rated on the phone, report on the phone");
+  check((await p2.getByTestId("phone-report").innerText()).includes("Reseal the joint"), "sample bridge: the joint over the abutment is fixed first");
+  await p2.close();
   if (SHOTS) { // dark mode captures
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(BASE + "/try?theme=dark"); await page.getByTestId("bridge-33-0142").click(); await snap("dark-bridge");

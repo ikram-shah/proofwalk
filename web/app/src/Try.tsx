@@ -1,11 +1,13 @@
 // /try: the inspector's iPhone, drawn at true size and run on the same core as the app.
 // Talk about a part, the phone rates it (no signal needed) and asks for the one missing detail; Done with this bridge sends the visit.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { liveCall, runCall, parseCall, callElement, askOf, maxOf, pack as getPack, type CallResult } from "@elementcall/core";
+import { liveCall, runCall, parseCall, callElement, askOf, maxOf, pack as getPack, type Card, type CallResult } from "@elementcall/core";
 import { getProvider, LIVE, HYBRID } from "./ai";
 import { nav } from "./App";
 import { cardFor, finishVisit, getState, latestCalls, now, partName, pastCycles, runVisitReports, setState, uid, useStore, visitOf, type Bridge, type Call } from "./store";
 import { CondBar, Icon, Ring, condWord, partIcon, plain } from "./ui";
+import { ledger, ledgerText } from "./ledger";
+import { SAMPLE_BRIDGE, SAMPLE_NOTES } from "./sample";
 
 const PHOTO = 6; // the pack's "Photo with scale" item; this voice-only app never asks for a photo
 type Scr = { s: "today" } | { s: "bridge"; sid: string } | { s: "part"; sid: string; eid: string } | { s: "sent" } | { s: "report"; sid: string };
@@ -21,11 +23,43 @@ function fallbackAsk(key: string, part: string): string {
 
 function sendAfter() { if (getState().online) getProvider().then(({ provider }) => runVisitReports(provider)); }
 
+interface Rated { r: CallResult; raw: string; source: string; modelId: string; latencyMs: number }
+/** Chrome's built-in model is downloaded and ready. ONLY_ON_DEVICE waits for a download, so check first. */
+async function deviceModelReady(): Promise<boolean> {
+  const LM = (globalThis as { LanguageModel?: { availability(): Promise<string> } }).LanguageModel;
+  try { return !!LM && (await LM.availability()) === "available"; } catch { return false; }
+}
+/** Rate one note. With No signal on, only the on-device model may answer; when the browser has none ready, code rates it on the phone. */
+async function rateNote(card: Card, note: string): Promise<Rated> {
+  const offline = !getState().online;
+  if (offline && LIVE && !(HYBRID && await deviceModelReady())) return { r: liveCall(card, note), raw: "", source: "RULES", modelId: "code only", latencyMs: 0 };
+  const { provider } = await getProvider();
+  const run = await runCall({ card, note, provider, ...(offline && LIVE ? { mode: "ONLY_ON_DEVICE" as const } : {}) });
+  return { r: run.inference ? callElement(card, note, parseCall(run.rawText).call) : run.result, raw: run.rawText, source: run.inference?.source ?? "RULES", modelId: run.inference?.modelId ?? "code only", latencyMs: run.inference?.latencyMs ?? 0 };
+}
+function saveCall(sid: string, eid: string, card: Card, note: string, rated: Rated, pick: number | null) {
+  const r = rated.r; const cs = pick ?? r.cs;
+  const c: Call = { id: uid(), inspectionId: `web-${sid}`, structureId: sid, elementId: eid, pack: card.pack, note, defect: r.defect, cs, q: r.q, unit: r.unit, location: r.location,
+    label: r.confidence.label, missing: r.checklist.filter((x) => !x.present && x.id !== PHOTO).map((x) => x.id), source: rated.source, modelId: rated.modelId,
+    latencyMs: rated.latencyMs, edited: pick !== null && pick !== r.cs, rev: 0, createdAt: now(), seeded: false };
+  setState((st) => ({ ...st, calls: [...st.calls, c] }));
+}
+/** "Still Good": same as last time, no defect, rated in code. */
+function stillGood(b: Bridge, eid: string, totalQty: number) {
+  const e = getPack(b.pack).elements.find((x) => x.id === eid)!;
+  const c: Call = { id: uid(), inspectionId: `web-${b.id}`, structureId: b.id, elementId: eid, pack: b.pack, note: "Still good, no change since last time.", defect: null, cs: 1, q: totalQty, unit: e.unit,
+    location: null, label: "READY", missing: [], source: "RULES", modelId: "code only", latencyMs: 0, edited: false, rev: 0, createdAt: now(), seeded: false };
+  setState((st) => ({ ...st, calls: [...st.calls, c] }));
+}
+const wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
+
 export default function Try() {
   const online = useStore((s) => s.online);
   useStore((s) => s.calls); useStore((s) => s.visits);
   const [scr, setScr] = useState<Scr>({ s: "today" });
   const [label, setLabel] = useState("");
+  const [step, setStep] = useState(""); // the sample run's current step, shown beside the phone
+  const [runningSample, setRunningSample] = useState(false);
   useEffect(() => { getProvider().then((p) => setLabel(p.label)); }, []);
   const route = getState().bridges.filter((b) => b.status === "today");
   const waiting = getState().visits.filter((v) => !v.seeded && !v.report).length;
@@ -36,6 +70,30 @@ export default function Try() {
     const b = route.find((x) => !visitOf(s, x.id) && latestCalls(s, x.id).length < x.elements.length);
     const e = b?.elements.find((x) => !latestCalls(s, b.id).some((c) => c.elementId === x.id));
     if (b && e) setScr({ s: "part", sid: b.id, eid: e.id });
+  };
+
+  // One full visit with no signal, then one cloud call for the report: what a judge can watch in a minute.
+  const sample = getState().bridges.find((x) => x.id === SAMPLE_BRIDGE);
+  const sampleDone = !!(sample && visitOf(getState(), sample.id) && !getState().signoffs.some((x) => x.structureId === SAMPLE_BRIDGE));
+  const runSample = async () => {
+    if (!sample || runningSample) return; setRunningSample(true);
+    try {
+      setState((st) => ({ ...st, online: false })); setScr({ s: "bridge", sid: sample.id });
+      for (const e of sample.elements) {
+        if (latestCalls(getState(), sample.id).some((c) => c.elementId === e.id)) continue;
+        const nm = partName(sample.pack, e.id); const note = SAMPLE_NOTES[e.id];
+        if (!note) continue;
+        if (note === "GOOD") { setStep(`${nm}: Still Good, same as last time.`); stillGood(sample, e.id, e.totalQty); await wait(700); continue; }
+        setStep(`${nm}: “${note}”`);
+        const card = cardFor(getState(), sample.id, e.id)!;
+        saveCall(sample.id, e.id, card, note, await rateNote(card, note), null); await wait(900);
+      }
+      finishVisit(sample.id); setStep("Done with this bridge. No signal, so the visit waits on the phone."); await wait(1800);
+      setState((st) => ({ ...st, online: true })); setScr({ s: "sent" }); setStep("Signal is back. One cloud call writes the visit report.");
+      const { provider } = await getProvider(); await runVisitReports(provider);
+      if (visitOf(getState(), sample.id)?.report) { setScr({ s: "report", sid: sample.id }); setStep(""); }
+      else setStep("The visit report didn't come back. It tries again the next time signal is on.");
+    } finally { setRunningSample(false); }
   };
 
   let body;
@@ -68,6 +126,9 @@ export default function Try() {
           <li><b>Say what you see.</b> It asks for the one detail still missing.</li>
           <li><b>Finish the bridge, then turn signal back on.</b> One cloud call writes the visit report, and the district view updates.</li>
         </ol>
+        <button className="b p sample" onClick={runSample} disabled={!sample || sampleDone || runningSample} data-testid="sample-run">
+          {sampleDone ? "Sample bridge done" : "Run a sample bridge"}</button>
+        {step && <p className="sample-step" aria-live="polite" data-testid="sample-step">{step}</p>}
         <div className="ctl">
           <label className="sw" title="Like airplane mode: ratings still work, the visit waits to send">
             <input type="checkbox" role="switch" aria-label="No signal" checked={!online} onChange={(e) => setState((s) => ({ ...s, online: !e.target.checked }))} /><i />No signal
@@ -110,12 +171,6 @@ function TodayScreen({ route, open }: { route: Bridge[]; open: (sid: string) => 
 function BridgeScreen({ sid, back, open, done }: { sid: string; back: () => void; open: (eid: string) => void; done: () => void }) {
   const s = getState(); const b = s.bridges.find((x) => x.id === sid)!;
   const calls = latestCalls(s, sid); const v = visitOf(s, sid);
-  const stillGood = (eid: string, totalQty: number) => {
-    const e = getPack(b.pack).elements.find((x) => x.id === eid)!;
-    const c: Call = { id: uid(), inspectionId: `web-${sid}`, structureId: sid, elementId: eid, pack: b.pack, note: "Still good, no change since last time.", defect: null, cs: 1, q: totalQty, unit: e.unit,
-      location: null, label: "READY", missing: [], source: "RULES", modelId: "code only", latencyMs: 0, edited: false, rev: 0, createdAt: now(), seeded: false };
-    setState((st) => ({ ...st, calls: [...st.calls, c] }));
-  };
   return <>
     <div className="ib"><button className="bk" onClick={back}><Icon n="back" />Today</button><span className="tt" /><span /></div>
     <div className="cnt" data-testid="bridge">
@@ -135,7 +190,7 @@ function BridgeScreen({ sid, back, open, done }: { sid: string; back: () => void
             <div key={e.id} className="tile" data-testid={`part-${e.id}`}>
               <button className="open" aria-label={`Talk about the ${nm}`} onClick={() => open(e.id)} />
               <Icon n={partIcon(nm)} /><b>{nm}</b>
-              {last?.cs === 1 ? <button className="q1" onClick={() => stillGood(e.id, e.totalQty)} data-testid={`good-${e.id}`}><Icon n="check" />Still Good</button>
+              {last?.cs === 1 ? <button className="q1" onClick={() => stillGood(b, e.id, e.totalQty)} data-testid={`good-${e.id}`}><Icon n="check" />Still Good</button>
                 : <span>{last ? `${condWord(last.cs, b.pack)} in ${last.year}` : "First inspection"}</span>}
             </div>
           );
@@ -164,8 +219,6 @@ function Read({ nm, r, by, need }: { nm: string; r: CallResult; by: { source: st
     <div className="rby" data-testid="read-by"><Icon n={by?.source === "IN_CLOUD" ? "cloud" : "phone"} />{where}</div>
   </div>;
 }
-interface Rated { r: CallResult; raw: string; source: string; modelId: string; latencyMs: number }
-
 function PartScreen({ sid, eid, back }: { sid: string; eid: string; back: () => void }) {
   const s = getState(); const b = s.bridges.find((x) => x.id === sid)!;
   const card = useMemo(() => cardFor(s, sid, eid)!, [sid, eid]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -189,27 +242,14 @@ function PartScreen({ sid, eid, back }: { sid: string; eid: string; back: () => 
 
   const rate = async () => {
     talk.stop(); if (!note.trim()) return; setBusy(true);
-    let out: Rated;
-    if (!getState().online && LIVE && !HYBRID) out = { r: liveCall(card, note), raw: "", source: "RULES", modelId: "code only", latencyMs: 0 };
-    else {
-      const { provider } = await getProvider();
-      const run = await runCall({ card, note, provider });
-      out = { r: run.inference ? callElement(card, note, parseCall(run.rawText).call) : run.result, raw: run.rawText, source: run.inference?.source ?? "RULES", modelId: run.inference?.modelId ?? "code only", latencyMs: run.inference?.latencyMs ?? 0 };
-    }
+    const out = await rateNote(card, note);
     setRated(out); setBusy(false);
     const need = out.r.checklist.some((c) => c.id !== PHOTO && !c.present);
     setPhase(need && !asked ? "ask" : "rated");
   };
   const reopen = (extra = "") => { setAsked(true); setPhase("talk"); setRated(null); if (extra) setNote((n) => n.replace(/\s*$/, " ") + extra); };
   const answer = () => { reopen(); if (talk.available) talk.start(); else setTimeout(() => txRef.current?.focus(), 0); };
-  const save = () => {
-    const r = rated!.r; const cs = pick ?? r.cs;
-    const c: Call = { id: uid(), inspectionId: `web-${sid}`, structureId: sid, elementId: eid, pack: card.pack, note, defect: r.defect, cs, q: r.q, unit: r.unit, location: r.location,
-      label: r.confidence.label, missing: r.checklist.filter((x) => !x.present && x.id !== PHOTO).map((x) => x.id), source: rated!.source, modelId: rated!.modelId,
-      latencyMs: rated!.latencyMs, edited: pick !== null && pick !== r.cs, rev: 0, createdAt: now(), seeded: false };
-    setState((st) => ({ ...st, calls: [...st.calls, c] }));
-    back();
-  };
+  const save = () => { saveCall(sid, eid, card, note, rated!, pick); back(); };
 
   // The phone model writes the follow-up question; code falls back to a plain one. Never a photo request.
   const q = (() => {
@@ -329,13 +369,14 @@ function SentScreen({ open }: { open: (sid: string) => void }) {
 }
 
 function ReportScreen({ sid, back }: { sid: string; back: () => void }) {
-  const s = getState(); const b = s.bridges.find((x) => x.id === sid)!; const rep = visitOf(s, sid)?.report;
+  const s = getState(); const b = s.bridges.find((x) => x.id === sid)!; const v = visitOf(s, sid); const rep = v?.report;
   const when: Record<string, string> = { NOW: "Now", SOON: "Soon", PLAN: "Plan" };
   return <>
     <div className="ib"><button className="bk" onClick={back}><Icon n="back" />Sent</button><span className="tt" /><span /></div>
     <div className="cnt" data-testid="phone-report">
       <div className="bt">{b.name}</div>
       <div className="sh">{b.id}</div>
+      {rep && <div className="ledger" data-testid="ledger"><Icon n="phone" />{ledgerText(ledger(latestCalls(s, sid), v?.reportBy))}</div>}
       {rep && <div className="pcard ch">
         <div className="k"><Icon n="cloud" />Checked against past inspections</div>
         {rep.changes.filter((c) => c.dir !== "SAME").map((c) => <p key={c.elementId}>{c.text}</p>)}

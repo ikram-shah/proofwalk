@@ -6,6 +6,7 @@ import { csvFor, notifiedAt, notifyEngineer, partName, pastCycles, rows, signOff
 import { BAY, LABELS, POINTS, ROADS, WATER, type LL } from "./places";
 import { LiveMap, Tip } from "./LiveMap";
 import { Cond, condWord, Icon, plain } from "./ui";
+import { ledger, ledgerText } from "./ledger";
 
 const PHOTO = 6; // "Photo with scale": kept in the rule pack for eval comparability; the voice-only app never asks for it.
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
@@ -252,7 +253,7 @@ export function BridgeReport({ id }: { id: string }) {
           {rep && r.visit && <div className="pn" data-testid="audit">
             <h3><Icon n="check" />Record</h3>
             <ol className="tl">
-              <li className="ok"><b>Inspected {day(r.visit!.doneAt)}</b><span>{r.calls.length} parts rated on the inspector's phone, no signal needed</span></li>
+              <li className="ok"><b>Inspected {day(r.visit!.doneAt)}</b><span data-testid="ledger">{ledgerText(ledger(r.calls, by), "the inspector's phone")}</span></li>
               <li className="ok"><b>Visit report {by ? day(by.at) : ""}</b><span>{!by || by.source === "MOCK" || by.source === "RULES" ? "One cloud call per visit. In this demo it's worked out in code." : `One cloud call, ${by.modelId}`}</span></li>
               {needEngineer && <li className={notified ? "ok" : "pend"}><b>{notified ? `Engineer notified${notifiedAt[id] ? " " + clock(notifiedAt[id]) : ""}` : "Engineer not told yet"}</b><span>{notified ? "By you" : "A Severe part or a repair to do first"}</span></li>}
               <li className={signed ? "ok" : "pend"}><b>{signed ? `Signed off ${day(signed.at)}` : "Not signed off"}</b><span>{signed ? (signed.by === "you" ? "By you" : "By the district") : "Your sign-off makes it the record"}</span></li>
