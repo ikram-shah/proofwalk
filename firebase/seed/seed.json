@@ -863,7 +863,7 @@
    "cs": 2,
    "q": 110,
    "unit": "sf",
-   "location": "span 1",
+   "location": "span 1 and 2",
    "attachments": [],
    "label": "READY",
    "missing": [],
@@ -925,7 +925,7 @@
      {
       "elementId": "12",
       "dir": "WORSE",
-      "text": "Deck: Good in 2020, Fair in 2022, Fair in 2024, Fair today. More of it than in 2024."
+      "text": "Deck: Good in 2020, Fair in 2022, Fair in 2024, Fair today. More of it than in 2024. Widest crack: 0.016 in in 2024, 0.03 in today."
      },
      {
       "elementId": "300",
@@ -951,7 +951,7 @@
     "repairs": [
      {
       "elementId": "300",
-      "action": "Repair the joint",
+      "action": "Reseal the joint",
       "why": "Poor today, and it is the cause of damage below.",
       "when": "SOON"
      },
@@ -1092,7 +1092,7 @@
    "cs": 1,
    "q": 8200,
    "unit": "sf",
-   "location": null,
+   "location": "spans 1 to 4",
    "attachments": [],
    "label": "READY",
    "missing": [],
@@ -1162,7 +1162,7 @@
      {
       "elementId": "215",
       "dir": "SAME",
-      "text": "Abutment: Fair in 2020, Fair in 2022, Fair in 2024, Fair today."
+      "text": "Abutment: Fair in 2020, Fair in 2022, Fair in 2024, Fair today. Widest crack: hairline in 2020, hairline in 2022, hairline in 2024, 0.02 in today."
      }
     ],
     "links": [],
@@ -1668,16 +1668,16 @@
    "elementId": "12",
    "pack": "bridge",
    "note": "spalls with exposed rebar spans 2 and 3, 420 sf, rebar section loss visible",
-   "defect": "1080",
+   "defect": "1090",
    "cs": 4,
    "q": 420,
    "unit": "sf",
-   "location": null,
+   "location": "spans 2 and 3",
    "attachments": [],
    "label": "CHECK",
    "missing": [
-    2,
-    7
+    5,
+    6
    ],
    "source": "MOCK",
    "modelId": "seed (worked out in code, not a model)",
@@ -1763,13 +1763,13 @@
     "repairs": [
      {
       "elementId": "12",
-      "action": "Fix the delamination on the deck",
+      "action": "Fix the exposed rebar on the deck",
       "why": "Severe today, getting worse.",
       "when": "NOW"
      },
      {
       "elementId": "301",
-      "action": "Fix the leakage on the joint",
+      "action": "Reseal the joint",
       "why": "Poor today, and it is the cause of damage below.",
       "when": "SOON"
      },
@@ -1923,7 +1923,7 @@
    "cs": 2,
    "q": 10,
    "unit": "ft",
-   "location": "at bearing",
+   "location": "at bearing, girders 1 and 4",
    "attachments": [],
    "label": "CHECK",
    "missing": [
@@ -2354,7 +2354,7 @@
     "repairs": [
      {
       "elementId": "300",
-      "action": "Fix the leakage on the joint",
+      "action": "Reseal the joint",
       "why": "Fair today, getting worse, and it is the cause of damage below.",
       "when": "SOON"
      },
@@ -2775,11 +2775,10 @@
    "cs": 2,
    "q": 2,
    "unit": "each",
-   "location": null,
+   "location": "columns 3 and 4",
    "attachments": [],
    "label": "CHECK",
    "missing": [
-    2,
     7
    ],
    "source": "MOCK",
