@@ -90,11 +90,11 @@ function why(r: Row): string {
   const s = getState();
   const p = getPack(r.bridge.pack);
   const nm = (id: string) => p.elements.find((e) => e.id === id)?.name.split(",")[0] ?? "";
-  if (r.status === "DISAGREEMENT") { const c = r.calls.find((x) => r.disagreements.includes(x.id))!; const rc = recheckOf(s, c); return `${nm(c.elementId)} ${c.elementId} · field ${c.cs ? "CS" + c.cs : "-"}, cloud ${rc?.cs ? "CS" + rc.cs : rc?.v ?? "?"}`; }
+  if (r.status === "DISAGREEMENT") { const c = r.calls.find((x) => r.disagreements.includes(x.id))!; const rc = recheckOf(s, c); const cloud = callOutcome(s, c) === "UNSURE" ? "cloud unsure" : `cloud ${rc?.cs ? "CS" + rc.cs : rc?.v ?? "?"}`; return `${nm(c.elementId)} ${c.elementId} · field ${c.cs ? "CS" + c.cs : "-"}, ${cloud}`; }
   if (r.status === "RECORD_CONFLICT") return r.issues.map((i) => i.text).join(" ");
   if (r.status === "PENDING") return r.calls.length < r.bridge.elements.length ? `${r.bridge.name} · ${r.calls.length} of ${r.bridge.elements.length} elements called` : `${r.bridge.name} · ${r.pending.length} waiting for the cloud`;
   if (r.status === "SCHEDULED") return `${r.bridge.name} · on a later route`;
-  return `${r.bridge.name} · ${r.calls.length} calls, cloud agrees`;
+  return `${r.bridge.name} · ${r.calls.length} ${r.calls.length === 1 ? "call" : "calls"}, cloud agrees`;
 }
 
 function decide(c: Call, choice: "FIELD" | "CLOUD") {
@@ -122,13 +122,13 @@ function Detail({ row, onClose }: { row: Row; onClose: () => void }) {
         {row.issues.map((i) => <div key={i.text} className="wb"><Icon n="alert" />{i.text}</div>)}
         {row.calls.length === 0 && <div className="empty">No calls yet.</div>}
         {row.calls.map((c) => <CallCard key={c.id} c={c} p={p} />)}
-        {certs.map((x) => <div key={x.at} className="okb"><Icon n="check" />Certified {x.at.slice(0, 16).replace("T", " ")} UTC by you, {x.calls} calls.</div>)}
+        {certs.map((x) => <div key={x.at} className="okb"><Icon n="check" />Certified {x.at.slice(0, 16).replace("T", " ")} UTC by you, {x.calls} {x.calls === 1 ? "call" : "calls"}.</div>)}
       </div>
       <div className="df">
         <span>{canCertify || row.status === "CERTIFIED" ? "Decisions are logged with the call revision" : "Certify unlocks when every call agrees or is decided and the record has no conflicts."}</span>
         <span className="row">
           <button className="b" onClick={download}><Icon n="download" />CSV</button>
-          <button className="b p" disabled={!canCertify} onClick={() => certify(row)} data-testid="certify">Certify {row.calls.length} calls <Kbd k="C" /></button>
+          <button className="b p" disabled={!canCertify} onClick={() => certify(row)} data-testid="certify">Certify {row.calls.length} {row.calls.length === 1 ? "call" : "calls"} <Kbd k="C" /></button>
         </span>
       </div>
     </aside>
