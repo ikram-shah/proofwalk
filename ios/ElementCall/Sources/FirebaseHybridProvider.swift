@@ -12,6 +12,8 @@ final class FirebaseHybridProvider: InferenceProvider {
     var routineModel: String
     var reviewModel: String
     var maxOutputTokens: Int
+    /// Cloud answer cap (spec.json cloudMaxOutputTokens): cloud Gemini gets cut off at the 32-token on-device cap.
+    static let cloudMaxOutputTokens = 128
 
     init(routineModel: String, reviewModel: String, maxOutputTokens: Int) {
         self.routineModel = routineModel; self.reviewModel = reviewModel; self.maxOutputTokens = maxOutputTokens
@@ -41,7 +43,7 @@ final class FirebaseHybridProvider: InferenceProvider {
             }
             let start = Date()
             let r = try await session.respond(to: prompt, options: .hybrid(
-                gemini: GenerationConfig(temperature: 0.1, maxOutputTokens: self.maxOutputTokens, responseMIMEType: "application/json"),
+                gemini: GenerationConfig(temperature: 0.1, maxOutputTokens: Self.cloudMaxOutputTokens, responseMIMEType: "application/json"),
                 foundationModels: FirebaseAI.GenerationOptions(temperature: 0.1, maximumResponseTokens: self.maxOutputTokens)))
             return (r, start)
         }

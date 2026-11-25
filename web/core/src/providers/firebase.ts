@@ -3,7 +3,7 @@
 import type { FirebaseApp } from "firebase/app";
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode as FbMode, InferenceSource, type GenerativeModel } from "firebase/ai";
 import { estimateUtf8 } from "./bytes";
-import { SCHEMA_ONDEVICE } from "../spec";
+import { SCHEMA_ONDEVICE, SPEC } from "../spec";
 import type { MaskedText } from "../mask";
 import type { CloudKind, ImagePart, InferenceMode, InferenceProvider, InferenceResult } from "./types";
 
@@ -14,7 +14,7 @@ export interface FirebaseProviderConfig {
   app: FirebaseApp;
   routineModel: string;   // Remote Config model_routine
   reviewModel: string;    // Remote Config model_review
-  maxOutputTokens: number; // Remote Config max_output_tokens
+  maxOutputTokens: number; // Remote Config max_output_tokens (on-device answer cap)
   allowOnDevice: boolean; // web hybrid on-device is optional (flag)
 }
 
@@ -64,7 +64,9 @@ export class FirebaseHybridProvider implements InferenceProvider {
   }
 
   async call(prompt: string, _note: string, mode: InferenceMode): Promise<InferenceResult> {
-    return this.run(this.model(mode, this.cfg.routineModel, this.cfg.maxOutputTokens, true), prompt, this.cfg.routineModel);
+    // The 32-token cap is for the on-device model. Cloud models format JSON with spaces or think first, so a 32-token
+    // cloud answer gets cut off and falls back to rules: the cloud side gets spec.json cloudMaxOutputTokens (eval/results/compare/MODELS.md).
+    return this.run(this.model(mode, this.cfg.routineModel, SPEC.cloudMaxOutputTokens, true), prompt, this.cfg.routineModel);
   }
 
   /** Re-check, record check and card compile: cloud only, MaskedText only, optional photo for the re-check. */

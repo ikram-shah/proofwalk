@@ -55,6 +55,11 @@ if (fs.existsSync(tplPath)) {
 }
 if (rc.prompt_version !== spec.promptVersion || rc.rule_pack_version !== spec.rulePackVersion) errs.push("RC defaults versions differ from spec.json");
 if (rc.max_output_tokens !== spec.maxOutputTokens) errs.push("RC max_output_tokens differs from spec.json");
+// The cloud answer cap is a constant in the Swift and Kotlin providers: keep it equal to spec.json cloudMaxOutputTokens.
+for (const f of ["ios/ElementCall/Sources/FirebaseHybridProvider.swift", "android/app/src/main/kotlin/dev/elementcall/app/ai/FirebaseHybridProvider.kt"]) {
+  const m = fs.readFileSync(f, "utf8").match(/(?:cloudMaxOutputTokens|CLOUD_MAX_OUTPUT_TOKENS) = (\d+)/);
+  if (!m || Number(m[1]) !== spec.cloudMaxOutputTokens) errs.push(`${f}: cloud output cap differs from spec.json cloudMaxOutputTokens`);
+}
 if (/gemini-2\.5/.test(JSON.stringify(rc))) errs.push("Gemini 2.5 models are not allowed");
 if (errs.length) { console.error("spec-check FAILED\n" + errs.join("\n")); process.exit(1); }
 console.log(`spec-check: ok (${nElements} elements, ${nDefects} defects, ${files.length} files)`);

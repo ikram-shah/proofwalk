@@ -74,5 +74,6 @@ public final class Spec {
     public var promptVersion: String { spec["promptVersion"]!.str! }
     public var rulePackVersion: String { spec["rulePackVersion"]!.str! }
     public var maxOutputTokens: Int { spec["maxOutputTokens"]!.int! }
+    public var cloudMaxOutputTokens: Int { spec["cloudMaxOutputTokens"]?.int ?? 128 }
     public func enumValues(_ n: String) -> [String] { spec["enums"]?[n]?.strings ?? [] }
 }

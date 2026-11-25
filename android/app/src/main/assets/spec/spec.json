@@ -5,6 +5,7 @@
   "rulePackVersion": "bridge.v1",
   "defaultPack": "bridge",
   "maxOutputTokens": 32,
+  "cloudMaxOutputTokens": 128,
   "files": {
     "schemaOnDevice": "schema.ondevice.json",
     "schemaRecheck": "schema.recheck.json",

@@ -20,6 +20,9 @@ import dev.elementcall.core.InferenceResult
 import dev.elementcall.core.MaskedText
 import com.google.firebase.ai.InferenceMode as FbMode
 
+/** Cloud answer cap (spec.json cloudMaxOutputTokens): cloud Gemini gets cut off at the 32-token on-device cap. */
+const val CLOUD_MAX_OUTPUT_TOKENS = 128
+
 data class AiConfig(val modelRoutine: String, val modelReview: String, val maxOutputTokens: Int)
 
 /**
@@ -31,7 +34,7 @@ class FirebaseHybridProvider(private val cfg: AiConfig) : InferenceProvider {
     private val ai = Firebase.ai(backend = GenerativeBackend.googleAI())
     private fun model(mode: FbMode, name: String, maxOut: Int): GenerativeModel = ai.generativeModel(
         modelName = name,
-        generationConfig = generationConfig { maxOutputTokens = maxOut; temperature = 0.1f; responseMimeType = "application/json" },
+        generationConfig = generationConfig { maxOutputTokens = maxOf(maxOut, CLOUD_MAX_OUTPUT_TOKENS); temperature = 0.1f; responseMimeType = "application/json" },
         onDeviceConfig = OnDeviceConfig(mode = mode, maxOutputTokens = cfg.maxOutputTokens),
     )
     private val hybrid by lazy { model(FbMode.PREFER_ON_DEVICE, cfg.modelRoutine, cfg.maxOutputTokens) }
