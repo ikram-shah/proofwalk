@@ -8,6 +8,7 @@ import { compileCard, liveCall, runCall, SPEC, RC_DEFAULTS, type InferenceProvid
 import { EVAL, RESULTS } from "./data";
 import { keywordCs, regexMissing } from "./baselines";
 import { firebase } from "./cloudprov";
+import { loadV2, blind, rawCall, type Note } from "./v2set";
 
 const args = process.argv.slice(2);
 const opt = (n: string) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : undefined; };
@@ -17,18 +18,11 @@ const tag = opt("repeat") ?? "";
 const subset = opt("subset") ? Number(opt("subset")) : null;
 const write = !args.includes("--no-write");
 
-interface Note { id: string; pack: string; card: any; note: string; cs: number; defect: string | null; hard: boolean; hardType: string | null; split: string; remove: { id: number; text: string }[] }
-const jsonl = (f: string) => fs.readFileSync(f, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
-const blind = new Map<string, { ambiguous: boolean }>((jsonl(path.join(EVAL, "notes/v2.blind.jsonl")) as any[]).map((b) => [b.id, b]));
-let notes = (jsonl(path.join(EVAL, "notes/v2.jsonl")) as Note[]).filter((n) => split === "all" || n.split === split).sort((a, b) => a.id.localeCompare(b.id));
-if (subset) notes = notes.slice(0, subset);
-const variants = notes.flatMap((n) => n.remove.map((r) => ({ id: `${n.id}-D`, base: n, note: n.note.replace(r.text, "").replace(/\s+,/g, ",").trim(), removed: r.id })));
+const { notes, variants } = loadV2(split, subset);
 
 const model = system === "firebase" ? opt("model") ?? RC_DEFAULTS.model_routine : system;
 const provider: InferenceProvider | null = system === "firebase" ? await firebase(model, tag) : null;
 const card = (n: Note) => compileCard(n.pack, n.card);
-/** The model's own answer, before the code layer's floors: what the model alone would have said. */
-const rawCall = (t: string): { d?: string; cs?: number } | null => { try { const m = t.match(/\{[\s\S]*\}/); return m ? JSON.parse(m[0]) : null; } catch { return null; } };
 
 const A: any[] = []; const D: any[] = [];
 let done = 0; const total = notes.length + variants.length;

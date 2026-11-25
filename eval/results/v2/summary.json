@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-25T04:20:53.081Z",
+ "generatedAt": "2026-11-25T04:33:10.723Z",
  "splits": {
   "test": {
    "keyword": {
@@ -277,197 +277,6 @@
    }
   },
   "dev": {
-   "gemini-3.1-flash-lite": {
-    "n": 175,
-    "k": 162,
-    "exact": 0.9257142857142857,
-    "within1": 0.9657142857142857,
-    "sevN": 97,
-    "sevK": 92,
-    "cs4N": 30,
-    "cs4K": 28,
-    "safetyMisses": [
-     "V040",
-     "V046",
-     "V133",
-     "V403",
-     "V472"
-    ],
-    "over": 0.017142857142857144,
-    "under": 0.03428571428571429,
-    "hardN": 92,
-    "hardK": 79,
-    "defectN": 156,
-    "defectK": 149,
-    "p50": 837,
-    "p95": 15672,
-    "invalid": 55,
-    "unusable": 6,
-    "dN": 40,
-    "dK": 39,
-    "flagsPerNote": 1.05,
-    "byType": {
-     "units": [
-      6,
-      9
-     ],
-     "severity": [
-      19,
-      19
-     ],
-     "plain": [
-      83,
-      83
-     ],
-     "multi": [
-      4,
-      9
-     ],
-     "negation": [
-      17,
-      21
-     ],
-     "rcband": [
-      1,
-      1
-     ],
-     "hedged": [
-      2,
-      2
-     ],
-     "edge": [
-      7,
-      7
-     ],
-     "shorthand": [
-      19,
-      20
-     ],
-     "range": [
-      2,
-      2
-     ],
-     "onedim": [
-      2,
-      2
-     ]
-    },
-    "modelOnly": {
-     "k": 164,
-     "n": 175,
-     "exact": 0.9371428571428572,
-     "sevK": 89
-    },
-    "labels": {
-     "READY": {
-      "n": 57,
-      "k": 57
-     },
-     "CHECK": {
-      "n": 104,
-      "k": 102
-     },
-     "NEEDS_CALL": {
-      "n": 14,
-      "k": 3
-     }
-    }
-   },
-   "gemini-3.5-flash-lite": {
-    "n": 175,
-    "k": 164,
-    "exact": 0.9371428571428572,
-    "within1": 0.9714285714285714,
-    "sevN": 97,
-    "sevK": 93,
-    "cs4N": 30,
-    "cs4K": 29,
-    "safetyMisses": [
-     "V046",
-     "V175",
-     "V403",
-     "V472"
-    ],
-    "over": 0.017142857142857144,
-    "under": 0.022857142857142857,
-    "hardN": 92,
-    "hardK": 82,
-    "defectN": 156,
-    "defectK": 152,
-    "p50": 631,
-    "p95": 1091,
-    "invalid": 9,
-    "unusable": 2,
-    "dN": 40,
-    "dK": 39,
-    "flagsPerNote": 1.05,
-    "byType": {
-     "units": [
-      7,
-      9
-     ],
-     "severity": [
-      19,
-      19
-     ],
-     "plain": [
-      82,
-      83
-     ],
-     "multi": [
-      5,
-      9
-     ],
-     "negation": [
-      17,
-      21
-     ],
-     "rcband": [
-      1,
-      1
-     ],
-     "hedged": [
-      2,
-      2
-     ],
-     "edge": [
-      7,
-      7
-     ],
-     "shorthand": [
-      20,
-      20
-     ],
-     "range": [
-      2,
-      2
-     ],
-     "onedim": [
-      2,
-      2
-     ]
-    },
-    "modelOnly": {
-     "k": 168,
-     "n": 175,
-     "exact": 0.96,
-     "sevK": 92
-    },
-    "labels": {
-     "READY": {
-      "n": 59,
-      "k": 59
-     },
-     "CHECK": {
-      "n": 107,
-      "k": 104
-     },
-     "NEEDS_CALL": {
-      "n": 9,
-      "k": 1
-     }
-    }
-   },
    "keyword": {
     "n": 175,
     "k": 100,
@@ -674,26 +483,221 @@
      }
     }
    },
-   "paired_pred": {
-    "a": "gemini-3.1-flash-lite",
-    "b": "gemini-3.5-flash-lite",
-    "diff": -0.011428571428571429,
-    "lo": -0.04,
-    "hi": 0.017142857142857144,
-    "bOnly": 2,
-    "cOnly": 4,
-    "p": 0.6875
+   "gemini-3.1-flash-lite": {
+    "n": 175,
+    "k": 162,
+    "exact": 0.9257142857142857,
+    "within1": 0.9657142857142857,
+    "sevN": 97,
+    "sevK": 92,
+    "cs4N": 30,
+    "cs4K": 28,
+    "safetyMisses": [
+     "V040",
+     "V046",
+     "V133",
+     "V403",
+     "V472"
+    ],
+    "over": 0.017142857142857144,
+    "under": 0.03428571428571429,
+    "hardN": 92,
+    "hardK": 79,
+    "defectN": 156,
+    "defectK": 149,
+    "p50": 837,
+    "p95": 15672,
+    "invalid": 55,
+    "unusable": 6,
+    "dN": 40,
+    "dK": 39,
+    "flagsPerNote": 1.05,
+    "byType": {
+     "units": [
+      6,
+      9
+     ],
+     "severity": [
+      19,
+      19
+     ],
+     "plain": [
+      83,
+      83
+     ],
+     "multi": [
+      4,
+      9
+     ],
+     "negation": [
+      17,
+      21
+     ],
+     "rcband": [
+      1,
+      1
+     ],
+     "hedged": [
+      2,
+      2
+     ],
+     "edge": [
+      7,
+      7
+     ],
+     "shorthand": [
+      19,
+      20
+     ],
+     "range": [
+      2,
+      2
+     ],
+     "onedim": [
+      2,
+      2
+     ]
+    },
+    "modelOnly": {
+     "k": 164,
+     "n": 175,
+     "exact": 0.9371428571428572,
+     "sevK": 89
+    },
+    "labels": {
+     "READY": {
+      "n": 57,
+      "k": 57
+     },
+     "CHECK": {
+      "n": 104,
+      "k": 102
+     },
+     "NEEDS_CALL": {
+      "n": 14,
+      "k": 3
+     }
+    }
    },
-   "paired_modelCs": {
-    "a": "gemini-3.1-flash-lite",
-    "b": "gemini-3.5-flash-lite",
-    "diff": -0.022857142857142857,
-    "lo": -0.05142857142857143,
-    "hi": 0,
-    "bOnly": 1,
-    "cOnly": 5,
-    "p": 0.21875000000000006
-   }
+   "gemini-3.5-flash-lite": {
+    "n": 175,
+    "k": 164,
+    "exact": 0.9371428571428572,
+    "within1": 0.9714285714285714,
+    "sevN": 97,
+    "sevK": 93,
+    "cs4N": 30,
+    "cs4K": 29,
+    "safetyMisses": [
+     "V046",
+     "V175",
+     "V403",
+     "V472"
+    ],
+    "over": 0.017142857142857144,
+    "under": 0.022857142857142857,
+    "hardN": 92,
+    "hardK": 82,
+    "defectN": 156,
+    "defectK": 152,
+    "p50": 631,
+    "p95": 1091,
+    "invalid": 9,
+    "unusable": 2,
+    "dN": 40,
+    "dK": 39,
+    "flagsPerNote": 1.05,
+    "byType": {
+     "units": [
+      7,
+      9
+     ],
+     "severity": [
+      19,
+      19
+     ],
+     "plain": [
+      82,
+      83
+     ],
+     "multi": [
+      5,
+      9
+     ],
+     "negation": [
+      17,
+      21
+     ],
+     "rcband": [
+      1,
+      1
+     ],
+     "hedged": [
+      2,
+      2
+     ],
+     "edge": [
+      7,
+      7
+     ],
+     "shorthand": [
+      20,
+      20
+     ],
+     "range": [
+      2,
+      2
+     ],
+     "onedim": [
+      2,
+      2
+     ]
+    },
+    "modelOnly": {
+     "k": 168,
+     "n": 175,
+     "exact": 0.96,
+     "sevK": 92
+    },
+    "labels": {
+     "READY": {
+      "n": 59,
+      "k": 59
+     },
+     "CHECK": {
+      "n": 107,
+      "k": 104
+     },
+     "NEEDS_CALL": {
+      "n": 9,
+      "k": 1
+     }
+    }
+   },
+   "paired_pred": [
+    {
+     "a": "gemini-3.1-flash-lite",
+     "b": "gemini-3.5-flash-lite",
+     "diff": -0.011428571428571429,
+     "lo": -0.04,
+     "hi": 0.017142857142857144,
+     "bOnly": 2,
+     "cOnly": 4,
+     "p": 0.6875
+    }
+   ],
+   "paired_modelCs": [
+    {
+     "a": "gemini-3.1-flash-lite",
+     "b": "gemini-3.5-flash-lite",
+     "diff": -0.022857142857142857,
+     "lo": -0.05142857142857143,
+     "hi": 0,
+     "bOnly": 1,
+     "cOnly": 5,
+     "p": 0.21875000000000006
+    }
+   ]
   }
  }
 }

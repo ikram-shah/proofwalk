@@ -17,6 +17,7 @@ if [ "${1:-}" = "--check" ]; then
     cmp -s web/app/public/seed.json "$d/seed.json" || { echo "seed drift: $d"; rc=1; }
     [ ! -f eval/notes/seed.jsonl ] || cmp -s eval/notes/seed.jsonl "$d/eval/seed.jsonl" || { echo "eval drift: $d"; rc=1; }
   done
+  [ ! -f eval/notes/v2-device.jsonl ] || [ ! -d ios/ElementCall/Resources ] || cmp -s eval/notes/v2-device.jsonl ios/ElementCall/Resources/eval/v2-device.jsonl || { echo "eval v2 drift: ios"; rc=1; }
   [ $rc -eq 0 ] && echo "spec-sync: in sync ($src_hash)"
   exit $rc
 fi
@@ -33,5 +34,7 @@ for d in android/app/src/main/assets ios/ElementCall/Resources; do
   mkdir -p "$d"; cp web/app/public/seed.json "$d/seed.json"
   if [ -f eval/notes/seed.jsonl ]; then mkdir -p "$d/eval"; cp eval/notes/seed.jsonl "$d/eval/seed.jsonl"; fi
   # fixtures.json always exists (the iOS project lists it); [] when nothing is recorded yet.
+  # The v2 eval calls go to iOS only: the on-device run is on the iPhone (Apple's on-device model).
+  if [ "$d" = ios/ElementCall/Resources ] && [ -f eval/notes/v2-device.jsonl ]; then cp eval/notes/v2-device.jsonl "$d/eval/v2-device.jsonl"; fi
   if ! ls eval/fixtures/*.json >/dev/null 2>&1; then echo '[]' > "$d/fixtures.json"; else node -e 'const fs=require("fs");const a=[];for(const f of fs.readdirSync("eval/fixtures"))if(f.endsWith(".json"))a.push(...JSON.parse(fs.readFileSync("eval/fixtures/"+f)));fs.writeFileSync(process.argv[1],JSON.stringify(a))' "$d/fixtures.json"; fi
 done
