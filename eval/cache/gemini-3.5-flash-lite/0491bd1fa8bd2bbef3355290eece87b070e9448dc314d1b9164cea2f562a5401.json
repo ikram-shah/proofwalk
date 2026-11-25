@@ -1,0 +1,1 @@
+{"json":"{\n  \"d\": \"1130\",\n  \"cs\": 3,\n  \"q\": 12,\n  \"m\": [\n    6\n  ],\n  \"a\": \"Can you provide a photo with scale for the fine cracks on span 2 soffit near abutment 1?\"\n}","source":"IN_CLOUD","modelId":"gemini-3.5-flash-lite","latencyMs":814,"bytesSent":2317,"providerName":"FIREBASE"}

@@ -1,0 +1,1 @@
+{"json":"{\n  \"d\": \"1110\",\n  \"cs\": 4,\n  \"q\": 20,\n  \"m\": [\n    6\n  ],\n  \"a\": \"Can you provide a photo with scale for the shear cracks near bearing at G4 span 2 midspan?\"\n}","source":"IN_CLOUD","modelId":"gemini-3.5-flash-lite","latencyMs":861,"bytesSent":2373,"providerName":"FIREBASE"}

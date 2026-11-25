@@ -1,0 +1,1 @@
+{"json":"{\n  \"d\": \"1080\",\n  \"cs\": 2,\n  \"q\": 60,\n  \"m\": [\n    7\n  ],\n  \"a\": \"What is the spall depth or diameter for the north approach right lane?\",\n  \"e\": []\n}","source":"IN_CLOUD","modelId":"gemini-3.5-flash-lite","latencyMs":813,"bytesSent":2111,"providerName":"FIREBASE"}

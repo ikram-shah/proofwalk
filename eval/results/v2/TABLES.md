@@ -8,6 +8,7 @@ Synthetic notes written from the rule-pack cells (see eval/notes/DATASHEET-v2.md
 |---|---|---|---|---|---|---|---|---|---|---|
 | Keyword rules | 348 | 48.0% [43%-53%] | - | 89.4% | 68.4% [62%-74%] | 43/60 | 39.3% [33%-47%] | - | - | - |
 | Code layer only | 348 | 85.3% [81%-89%] | - | 88.2% | 82.1% [76%-87%] | 43/60 | 74.3% [68%-80%] | 88.6% | - | - |
+| Gemini 3.5 Flash-Lite | 348 | 97.4% [95%-99%] | 95.1% [92%-97%] | 99.7% | 100.0% [98%-100%] | 60/60 | 95.6% [92%-98%] | 99.0% | 858 / 6477 ms | 0 (0 unusable) |
 
 Missing evidence (Eval D): share of cases where the deleted item is listed as missing.
 
@@ -15,35 +16,38 @@ Missing evidence (Eval D): share of cases where the deleted item is listed as mi
 |---|---|---|---|
 | Keyword rules | 80 | 71.3% [61%-80%] | 1.07 |
 | Code layer only | 80 | 96.3% [90%-99%] | 1.07 |
+| Gemini 3.5 Flash-Lite | 80 | 100.0% [95%-100%] | 1.06 |
 
-Including the ambiguous notes: Keyword rules 48.1% [43%-53%]; Code layer only 85.6% [82%-89%].
+Including the ambiguous notes: Keyword rules 48.1% [43%-53%]; Code layer only 85.6% [82%-89%]; Gemini 3.5 Flash-Lite 97.5% [95%-99%].
 
 Safety-critical misses (gold CS3 or CS4, called CS2 or lower, as shipped):
 
 - Keyword rules: 62 (V003, V021, V026, V053, V056, V064, V067, V075, V083, V084, V087, V089, ...)
 - Code layer only: 35 (V021, V023, V063, V108, V121, V129, V141, V146, V154, V169, V179, V191, ...)
+- Gemini 3.5 Flash-Lite: 0
 
 Exact match by note type:
 
-| type | Keyword rules | Code layer only |
-|---|---|---|
-| edge | 8/13 | 13/13 |
-| hedged | 3/9 | 9/9 |
-| multi | 14/19 | 19/19 |
-| negation | 2/40 | 37/40 |
-| onedim | 5/5 | 5/5 |
-| plain | 95/165 | 161/165 |
-| range | 1/1 | 1/1 |
-| rcband | 0/2 | 2/2 |
-| severity | 22/31 | 24/31 |
-| shorthand | 11/48 | 12/48 |
-| units | 6/15 | 14/15 |
+| type | Keyword rules | Code layer only | Gemini 3.5 Flash-Lite |
+|---|---|---|---|
+| edge | 8/13 | 13/13 | 13/13 |
+| hedged | 3/9 | 9/9 | 9/9 |
+| multi | 14/19 | 19/19 | 19/19 |
+| negation | 2/40 | 37/40 | 39/40 |
+| onedim | 5/5 | 5/5 | 5/5 |
+| plain | 95/165 | 161/165 | 164/165 |
+| range | 1/1 | 1/1 | 1/1 |
+| rcband | 0/2 | 2/2 | 2/2 |
+| severity | 22/31 | 24/31 | 30/31 |
+| shorthand | 11/48 | 12/48 | 47/48 |
+| units | 6/15 | 14/15 | 10/15 |
 
 Confidence label (READY = shown as ready, CHECK = inspector should look, NEEDS_CALL = no usable model answer): share of notes, and exact accuracy within the label.
 
 | system | READY | CHECK | NEEDS_CALL | CS3/CS4 labelled READY | prompt tokens (mean / max) |
 |---|---|---|---|---|---|
 | Code layer only | 0 | 0 | 100% of notes, 85.3% [81%-89%] right | 0 | - |
+| Gemini 3.5 Flash-Lite | 28% of notes, 100.0% [96%-100%] right | 69% of notes, 98.3% [96%-99%] right | 4% of notes, 61.5% [36%-82%] right | 0 | 898 / 998 |
 
 Confusion, Code layer only (rows gold, columns called, as shipped):
 
@@ -53,6 +57,15 @@ Confusion, Code layer only (rows gold, columns called, as shipped):
 | CS2 | 0 | 102 | 0 | 0 | 9 |
 | CS3 | 0 | 8 | 117 | 0 | 11 |
 | CS4 | 0 | 5 | 1 | 43 | 11 |
+
+Confusion, Gemini 3.5 Flash-Lite (rows gold, columns called, as shipped):
+
+| gold \ called | CS1 | CS2 | CS3 | CS4 | none |
+|---|---|---|---|---|---|
+| CS1 | 38 | 2 | 1 | 0 | 0 |
+| CS2 | 0 | 106 | 5 | 0 | 0 |
+| CS3 | 0 | 0 | 135 | 1 | 0 |
+| CS4 | 0 | 0 | 0 | 60 | 0 |
 
 ## Dev split
 

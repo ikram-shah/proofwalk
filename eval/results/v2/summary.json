@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-25T06:52:44.746Z",
+ "generatedAt": "2026-11-25T09:05:18.817Z",
  "splits": {
   "test": {
    "keyword": {
@@ -254,6 +254,96 @@
      "NEEDS_CALL": {
       "n": 348,
       "k": 297
+     }
+    }
+   },
+   "gemini-3.5-flash-lite": {
+    "n": 348,
+    "k": 339,
+    "exact": 0.9741379310344828,
+    "within1": 0.9971264367816092,
+    "sevN": 196,
+    "sevK": 196,
+    "cs4N": 60,
+    "cs4K": 60,
+    "safetyMisses": [],
+    "over": 0.02586206896551724,
+    "under": 0,
+    "hardN": 183,
+    "hardK": 175,
+    "defectN": 307,
+    "defectK": 304,
+    "p50": 858,
+    "p95": 6477,
+    "invalid": 0,
+    "unusable": 0,
+    "dN": 80,
+    "dK": 80,
+    "flagsPerNote": 1.0625,
+    "byType": {
+     "plain": [
+      164,
+      165
+     ],
+     "hedged": [
+      9,
+      9
+     ],
+     "negation": [
+      39,
+      40
+     ],
+     "severity": [
+      30,
+      31
+     ],
+     "shorthand": [
+      47,
+      48
+     ],
+     "rcband": [
+      2,
+      2
+     ],
+     "edge": [
+      13,
+      13
+     ],
+     "units": [
+      10,
+      15
+     ],
+     "multi": [
+      19,
+      19
+     ],
+     "onedim": [
+      5,
+      5
+     ],
+     "range": [
+      1,
+      1
+     ]
+    },
+    "modelOnly": {
+     "k": 331,
+     "n": 348,
+     "exact": 0.9511494252873564,
+     "sevK": 191
+    },
+    "labels": {
+     "READY": {
+      "n": 96,
+      "k": 96
+     },
+     "CHECK": {
+      "n": 239,
+      "k": 235
+     },
+     "NEEDS_CALL": {
+      "n": 13,
+      "k": 8
      }
     }
    }
