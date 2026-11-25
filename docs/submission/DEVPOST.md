@@ -15,7 +15,7 @@ The judgment, the condition state of each element, is often made later at the of
 - **Back in coverage (cloud):** every call is re-read by cloud Gemini with the photo, the full element text and past cycles; whole-bridge checks catch quantities that don't add up, changes without evidence and SNBI items left blank. The program manager's web queue shows "ready to certify" per bridge and only the disagreements. A person certifies.
 
 ## How we built it
-- One JSON spec (rule packs, evidence parser, schemas, prompts, token budget) drives a TypeScript reference engine and a Swift port; 173 golden vectors pass identically on both.
+- One JSON spec (rule packs, evidence parser, schemas, prompts, token budget) drives a TypeScript reference engine and a Swift port; 181 golden vectors pass identically on both.
 - iPhone (SwiftUI): Firebase AI Logic `HybridModel(primary: SystemLanguageModel.default, secondary: Gemini)`, a fresh session per call, 32-token output cap; the model label is read from the response. Offline state machine in a Swift package tested on Linux.
 - Web (React + Vite): `/try` field flow and `/review` queue, Firebase JS SDK `getGenerativeModel` with hybrid modes.
 - Firebase: Firestore (rules + 14 emulator tests: append-only re-checks tied to the call revision, only a manager certifies), Remote Config (model names, output cap, typing pause), App Check, Anonymous Auth. Spark plan only: photo thumbnails live in Firestore, no Storage bucket.

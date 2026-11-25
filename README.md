@@ -20,7 +20,7 @@ npm -w web/app run build && npm -w web/app run preview   # http://localhost:4173
 ```
 - `/try`: the phone flow in a browser (today's route, talk or type a note per part, follow-up question, rating, visit report), with an airplane-mode toggle.
 - `/district`: the program manager's view of the demo district (real San Jose roads and waterways, invented bridges): briefing, map, visit reports, sign-off, CSV.
-- iPhone app: `make ios` on a Mac (HUMAN_TODO E-H8). It runs `scripts/spec-sync.sh` before `xcodegen generate`.
+- iPhone app: `make ios` on a Mac. It runs `scripts/spec-sync.sh` before `xcodegen generate`.
 
 Without Firebase config everything runs on the MOCK provider (rule-based, labelled on screen, never passed off as a model) or on recorded fixtures. With config, the label shows what answered, read from the SDK response.
 
