@@ -50,6 +50,7 @@ On each Mac, once:
 git pull && scripts/setup-appcheck-dev.sh       # creates any missing token; never prints values
 scripts/setup-appcheck-dev.sh --copy web        # Console > App Check > Apps > web app > Manage debug tokens > Add, paste
 scripts/setup-appcheck-dev.sh --copy ios        # same for the iOS app (dev.proofwalk.app)
+scripts/setup-appcheck-dev.sh --check           # both files hold a valid token? (values not shown)
 ```
 The script keeps a token that is already in its file, so a token you registered before stays valid. Production web builds never read the token (reCAPTCHA v3 when `VITE_RECAPTCHA_SITE_KEY` is set) and Release/TestFlight builds use App Attest. A shell `APPCHECK_DEBUG_TOKEN` (or `FIRAAppCheckDebugToken` in an Xcode scheme or UI test) still overrides the file. If a call fails with HTTP 403 from App Check, the token in that file isn't registered for that app yet.
 

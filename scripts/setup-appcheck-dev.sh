@@ -11,6 +11,7 @@
 #   scripts/setup-appcheck-dev.sh               create missing tokens, then show where each lives
 #   scripts/setup-appcheck-dev.sh --copy web    put the web token on the clipboard (pbcopy) for the console
 #   scripts/setup-appcheck-dev.sh --copy ios    same for the iOS token
+#   scripts/setup-appcheck-dev.sh --check       say whether both files hold a valid token (values not shown)
 set -eu
 cd "$(git rev-parse --show-toplevel)"
 
@@ -46,6 +47,20 @@ ensure() {
   echo "created   $1 now holds $2 (new token, register it once)"
 }
 
+UUID_RE='^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$'
+
+# --check: say whether each file holds a UUID-shaped token, without showing it.
+if [ "${1:-}" = "--check" ]; then
+  rc=0
+  for pair in "$WEB_FILE:$WEB_KEY" "$IOS_FILE:$IOS_KEY"; do
+    f="${pair%%:*}"; k="${pair##*:}"
+    if [ ! -f "$f" ]; then echo "missing   $f (run $0)"; rc=1
+    elif printf '%s' "$(read_token "$k" "$f")" | grep -Eq "$UUID_RE"; then echo "ok        $f holds $k"
+    else echo "bad       $f has no valid $k (delete the line and run $0)"; rc=1; fi
+  done
+  exit $rc
+fi
+
 if [ "${1:-}" = "--copy" ]; then
   case "${2:-}" in
     web) f="$WEB_FILE"; k="$WEB_KEY" ;;
@@ -54,9 +69,18 @@ if [ "${1:-}" = "--copy" ]; then
   esac
   v="$(read_token "$k" "$f")"
   [ -n "$v" ] || { echo "no token in $f yet: run $0 first" >&2; exit 1; }
-  command -v pbcopy >/dev/null 2>&1 || { echo "pbcopy not found: open $f and copy the value after $k" >&2; exit 1; }
-  printf '%s' "$v" | pbcopy
-  echo "copied the $2 token from $f to the clipboard"
+  PBCOPY=/usr/bin/pbcopy; [ -x "$PBCOPY" ] || PBCOPY="$(command -v pbcopy || true)"
+  PBPASTE=/usr/bin/pbpaste; [ -x "$PBPASTE" ] || PBPASTE="$(command -v pbpaste || true)"
+  [ -n "$PBCOPY" ] || { echo "pbcopy not found: open $f and copy the value after $k" >&2; exit 1; }
+  printf '%s' "$v" | "$PBCOPY" || true
+  # Read the clipboard back and compare, so a silent failure (sandbox, ssh, tmux) is reported, not hidden.
+  if [ -n "$PBPASTE" ] && [ "$("$PBPASTE" 2>/dev/null)" = "$v" ]; then
+    echo "copied the $2 token from $f to the clipboard (checked)"
+  else
+    echo "the clipboard did not take the token (this shell can't reach the Mac clipboard: run it in Terminal.app, not over ssh or inside a sandboxed tool)." >&2
+    echo "fallback: open $f and copy the value after $k" >&2
+    exit 1
+  fi
   exit 0
 fi
 
