@@ -1,12 +1,12 @@
 # Submission media (first draft, Nov 24)
 
-Nov 24: both apps were redesigned (light, tab bar on iOS, sidebar shell on web). The iPhone screenshots and video show the new UI. The web screenshots and `web-demo.mp4` still show the old web UI: the live capture needs the registered App Check debug token, which was not available on the Mac run (see `submission/ios/notes.md`).
+Nov 24: both apps were redesigned (light, tab bar on iOS, sidebar shell on web). All screenshots and both videos show the new UI, captured on the live `proofwalk` project with registered App Check debug tokens.
 
 | What | Where | How it was made |
 | --- | --- | --- |
 | Devpost story | `docs/submission/DEVPOST.md` | Draft; `[DEVICE]` and `[IPHONE-SPEED]` wait for the iPhone run. Subheading proposed, not final. |
 | Demo script (3 min) | `docs/submission/DEMO_SCRIPT.md` | Shot list for the final video (iPhone in airplane mode + web queue). |
-| Web demo video | `submission/web/web-demo.mp4` (1:44, no audio) | `submission/web/capture.mjs` against the dev server on the live `proofwalk` project. |
+| Web demo video | `submission/web/web-demo.mp4` (1:04, no audio) | `submission/web/capture.mjs` against the dev server on the live `proofwalk` project. |
 | Web screenshots | `submission/web/01-*.png` … `12-*.png` | Same run. |
 | iPhone screenshots and video | `submission/ios/` (`walkthrough.mp4` 1:25, no audio; 15 screenshots) | `ios/ElementCallUITests/InspectionWalkUITests.swift` on the iPhone 17 simulator against the live `proofwalk` project; see `submission/ios/notes.md`. |
 | Eval results | `eval/results/TABLE.md`, `eval/results/*.json` | `npm run eval:cloud` (all 131 calls answered in the cloud) plus the offline baselines. |
