@@ -1,0 +1,1 @@
+{"json":"{\n  \"d\": \"1130\",\n  \"cs\": 2,\n  \"q\": null,\n  \"m\": [\n    4\n  ],\n  \"a\": \"What is the crack width for the transverse cracks in span 2?\"\n}","source":"IN_CLOUD","modelId":"gemini-3.1-flash-lite","latencyMs":17020,"bytesSent":2324,"providerName":"FIREBASE"}

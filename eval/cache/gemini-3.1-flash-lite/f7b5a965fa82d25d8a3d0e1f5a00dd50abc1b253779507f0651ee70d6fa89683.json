@@ -1,0 +1,1 @@
+{"json":"{\n  \"d\": \"1130\",\n  \"cs\": 4,\n  \"q\": 2,\n  \"m\": [\n    \"6\",\n    \"8\"\n  ],\n  \"a\": \"Can you provide a photo with scale and confirm if an engineer was notified?\"\n}","source":"IN_CLOUD","modelId":"gemini-3.1-flash-lite","latencyMs":763,"bytesSent":2312,"providerName":"FIREBASE"}

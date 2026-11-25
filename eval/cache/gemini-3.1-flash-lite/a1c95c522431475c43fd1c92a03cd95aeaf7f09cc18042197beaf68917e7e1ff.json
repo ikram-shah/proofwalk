@@ -1,0 +1,1 @@
+{"json":"{\n  \"d\": \"1130\",\n  \"cs\": 4,\n  \"q\": 1.5,\n  \"m\": [\n    \"8\"\n  ],\n  \"a\": \"Has an engineer been notified regarding the shear cracking near the support?\"\n}","source":"IN_CLOUD","modelId":"gemini-3.1-flash-lite","latencyMs":78562,"bytesSent":2142,"providerName":"FIREBASE"}

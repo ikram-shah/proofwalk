@@ -1,0 +1,1 @@
+{"json":"{\n  \"d\": \"1080\",\n  \"cs\": 3,\n  \"q\": null,\n  \"m\": [\n    6\n  ],\n  \"a\": \"Please provide a photo with scale of the spall on the column.\"\n}","source":"IN_CLOUD","modelId":"gemini-3.1-flash-lite","latencyMs":7911,"bytesSent":2289,"providerName":"FIREBASE"}

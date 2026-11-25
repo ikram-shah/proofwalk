@@ -1,0 +1,1 @@
+{"json":"{\n  \"d\": \"1080\",\n  \"cs\": 2,\n  \"q\": 60,\n  \"m\": [\n    7\n  ],\n  \"a\": \"What is the depth or diameter of the spall at span 3, pier 2?\"\n}","source":"IN_CLOUD","modelId":"gemini-3.1-flash-lite","latencyMs":745,"bytesSent":2333,"providerName":"FIREBASE"}

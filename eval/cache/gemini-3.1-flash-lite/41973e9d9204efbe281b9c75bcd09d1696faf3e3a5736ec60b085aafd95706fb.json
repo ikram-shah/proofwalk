@@ -1,0 +1,1 @@
+{"json":"{\n  \"d\": \"1080\",\n  \"cs\": 2,\n  \"q\": 6,\n  \"m\": [\n    7\n  ],\n  \"a\": \"What is the spall depth or diameter for the spall at span 3 post 4?\"\n}","source":"IN_CLOUD","modelId":"gemini-3.1-flash-lite","latencyMs":12909,"bytesSent":2119,"providerName":"FIREBASE"}

@@ -1,0 +1,1 @@
+{"json":"{\n  \"d\": \"1130\",\n  \"cs\": 2,\n  \"q\": 20,\n  \"m\": [\n    4\n  ],\n  \"a\": \"What is the measured width of the cracks on the span 1 left edge?\"\n}","source":"IN_CLOUD","modelId":"gemini-3.1-flash-lite","latencyMs":747,"bytesSent":2337,"providerName":"FIREBASE"}

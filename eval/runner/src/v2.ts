@@ -1,5 +1,6 @@
 // Eval v2 runner (eval/notes/v2.jsonl): one system on one split, raw rows kept for the report.
 // npm run v2 -w eval/runner -- --provider keyword|code|firebase [--model NAME] [--split test|dev|all] [--repeat TAG --subset N] [--no-write]
+// --shard k/n --no-write fills the cache for every n-th call, to run a slow model in parallel.
 // --repeat TAG reruns the same notes with a separate cache (nondeterminism); --subset N takes the first N notes of the split by id.
 // Cloud answers are cached by model, repeat tag, cap and prompt, so a rerun without a change costs no quota.
 import fs from "node:fs";
@@ -19,7 +20,12 @@ const tag = opt("repeat") ?? "";
 const subset = opt("subset") ? Number(opt("subset")) : null;
 const write = !args.includes("--no-write");
 
-const { notes, variants } = loadV2(split, subset);
+const loaded = loadV2(split, subset);
+// --shard k/n: fill the answer cache for every n-th call only (no results file); a parallel helper for slow models.
+const shard = opt("shard")?.split("/").map(Number);
+const keep = <T,>(xs: T[], off: number) => (shard ? xs.filter((_, i) => (i + off) % shard[1] === shard[0]) : xs);
+const notes = keep(loaded.notes, 0), variants = keep(loaded.variants, loaded.notes.length);
+if (shard && write) throw new Error("--shard only fills the cache: add --no-write");
 
 const model = system === "firebase" ? opt("model") ?? RC_DEFAULTS.model_routine : system;
 const provider: InferenceProvider | null = system === "firebase" ? await firebase(model, tag) : null;

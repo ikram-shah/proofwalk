@@ -1,0 +1,1 @@
+{"json":"{\n  \"d\": \"1000\",\n  \"cs\": 3,\n  \"q\": 2,\n  \"m\": [\n    6\n  ],\n  \"a\": \"Can you provide a photo with a scale of the section loss?\"\n}","source":"IN_CLOUD","modelId":"gemini-3.1-flash-lite","latencyMs":87425,"bytesSent":1713,"providerName":"FIREBASE"}

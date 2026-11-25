@@ -1,0 +1,1 @@
+{"json":"{\n  \"d\": \"2230\",\n  \"cs\": 3,\n  \"q\": 2,\n  \"m\": [\n    6\n  ],\n  \"a\": \"Can you provide a photo with scale of the bulging bearing at the south abutment?\"\n}","source":"IN_CLOUD","modelId":"gemini-3.1-flash-lite","latencyMs":46937,"bytesSent":2175,"providerName":"FIREBASE"}

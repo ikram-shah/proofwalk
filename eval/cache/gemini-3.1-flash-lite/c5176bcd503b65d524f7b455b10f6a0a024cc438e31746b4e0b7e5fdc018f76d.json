@@ -1,0 +1,1 @@
+{"json":"{\n  \"d\": \"1080\",\n  \"cs\": 3,\n  \"q\": 3,\n  \"m\": [\n    \"6\"\n  ],\n  \"a\": \"Can you provide a photo with scale of the spall on the span 2 top surface?\"\n}","source":"IN_CLOUD","modelId":"gemini-3.1-flash-lite","latencyMs":35849,"bytesSent":2340,"providerName":"FIREBASE"}

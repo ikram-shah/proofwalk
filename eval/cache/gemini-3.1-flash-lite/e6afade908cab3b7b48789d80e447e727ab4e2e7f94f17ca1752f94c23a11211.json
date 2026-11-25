@@ -1,0 +1,1 @@
+{"json":"{\n  \"d\": \"1130\",\n  \"cs\": 3,\n  \"q\": 60,\n  \"m\": [\n    \"4\",\n    \"6\"\n  ],\n  \"a\": \"What is the crack width in inches and can you provide a photo with scale?\"\n}","source":"IN_CLOUD","modelId":"gemini-3.1-flash-lite","latencyMs":768,"bytesSent":2111,"providerName":"FIREBASE"}

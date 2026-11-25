@@ -1,0 +1,1 @@
+{"json":"{\n  \"d\": \"1080\",\n  \"cs\": 2,\n  \"q\": 20,\n  \"m\": [\n    \"6\"\n  ],\n  \"a\": \"Can you provide a photo with a scale of the spall on the pier 2 cap?\"\n}","source":"IN_CLOUD","modelId":"gemini-3.1-flash-lite","latencyMs":622,"bytesSent":2326,"providerName":"FIREBASE"}

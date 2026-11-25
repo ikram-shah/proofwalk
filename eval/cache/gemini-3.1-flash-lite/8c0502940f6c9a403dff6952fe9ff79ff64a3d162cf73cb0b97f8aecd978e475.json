@@ -1,0 +1,1 @@
+{"json":"{\n  \"d\": \"1120\",\n  \"cs\": 4,\n  \"q\": 2,\n  \"m\": [\n    \"6\"\n  ],\n  \"a\": \"Can you provide a photo with scale of the rust staining at span 3 near pier 2?\"\n}","source":"IN_CLOUD","modelId":"gemini-3.1-flash-lite","latencyMs":857,"bytesSent":2378,"providerName":"FIREBASE"}

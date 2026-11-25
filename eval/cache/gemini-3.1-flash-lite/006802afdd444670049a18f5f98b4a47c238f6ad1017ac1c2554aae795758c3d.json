@@ -1,0 +1,1 @@
+{"json":"{\n  \"d\": \"1090\",\n  \"cs\": 3,\n  \"q\": 20,\n  \"m\": [\n    \"5\"\n  ],\n  \"a\": \"What is the remaining thickness of the exposed rebar on the left rail?\"\n}","source":"IN_CLOUD","modelId":"gemini-3.1-flash-lite","latencyMs":3324,"bytesSent":2142,"providerName":"FIREBASE"}

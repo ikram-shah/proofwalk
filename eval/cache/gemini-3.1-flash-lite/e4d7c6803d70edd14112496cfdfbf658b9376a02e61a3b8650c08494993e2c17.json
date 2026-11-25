@@ -1,0 +1,1 @@
+{"json":"{\n  \"d\": \"1080\",\n  \"cs\": 3,\n  \"q\": 12,\n  \"m\": [\n    6\n  ],\n  \"a\": \"Please provide a photo with scale of the spalled area on girder 1 span 3.\"\n}","source":"IN_CLOUD","modelId":"gemini-3.1-flash-lite","latencyMs":6252,"bytesSent":2310,"providerName":"FIREBASE"}
