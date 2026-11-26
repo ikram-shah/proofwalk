@@ -264,7 +264,7 @@ import UserNotifications
     /// A visit went out: a toast in the app and a notification (shown when the app is in the background).
     func sent(_ name: String) {
         withAnimation(.smooth) { toast = "\(name) sent. Report ready." }
-        let c = UNMutableNotificationContent(); c.title = "Visit sent"; c.body = "\(name): the report is ready for your manager."; c.sound = .default
+        let c = UNMutableNotificationContent(); c.title = "Visit sent"; c.body = "\(name): the report is ready for Sam, the district engineer."; c.sound = .default
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "sent-\(name)", content: c, trigger: nil))
     }
 

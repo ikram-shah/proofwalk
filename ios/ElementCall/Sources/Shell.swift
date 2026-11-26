@@ -64,6 +64,8 @@ struct OnboardingView: View {
                 Button(page < 2 ? "Next" : "Start") { if page < 2 { withAnimation { page += 1 } } else { done() } }
                     .buttonStyle(page == 0 ? AnyButtonStyle(PrimaryButtonStyle()) : AnyButtonStyle(SecondaryButtonStyle()))
                     .accessibilityIdentifier("onboard-next")
+                Text(Legal.firstLaunch).font(.caption).foregroundStyle(DS.t2).multilineTextAlignment(.center)
+                    .accessibilityIdentifier("disclaimer-onboarding")
             }
             .padding(.horizontal, 24).padding(.bottom, 16)
         }
@@ -115,8 +117,8 @@ struct SignInView: View {
                 Spacer()
                 VStack(spacing: 12) {
                     HStack(spacing: 12) {
-                        Text("SO").font(.headline).frame(width: 44, height: 44).background(DS.hv, in: Circle()).foregroundStyle(DS.hvInk)
-                        VStack(alignment: .leading, spacing: 2) { Text("Sam Ortiz").font(.headline); Text("Bridge inspector · District 4").font(.subheadline).foregroundStyle(.white.opacity(0.7)) }
+                        Text("AO").font(.headline).frame(width: 44, height: 44).background(DS.hv, in: Circle()).foregroundStyle(DS.hvInk)
+                        VStack(alignment: .leading, spacing: 2) { Text("Alex Ortiz").font(.headline); Text("Field inspector · District 4").font(.subheadline).foregroundStyle(.white.opacity(0.7)) }
                         Spacer()
                     }
                     .foregroundStyle(.white).padding(14).background(.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 16))
@@ -126,7 +128,7 @@ struct SignInView: View {
                             .foregroundStyle(DS.hvInk).background(DS.hv, in: RoundedRectangle(cornerRadius: 16))
                     }
                     .accessibilityIdentifier("sign-in")
-                    Text("Demo account · invented bridges").font(.footnote).foregroundStyle(.white.opacity(0.6)).multilineTextAlignment(.center)
+                    Text("Demo account · " + Legal.firstLaunch).font(.footnote).foregroundStyle(.white.opacity(0.6)).multilineTextAlignment(.center)
                 }
                 .padding(.horizontal, 24).padding(.bottom, 24)
             }

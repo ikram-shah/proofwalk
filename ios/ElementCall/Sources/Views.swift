@@ -363,7 +363,7 @@ struct PartView: View {
             .background(DS.card, in: RoundedRectangle(cornerRadius: 22))
             .transition(.scale(scale: 0.94).combined(with: .opacity))
             if r.critical {
-                Label("Tell the engineer before you leave the site.", systemImage: "exclamationmark.octagon.fill").font(.subheadline.weight(.semibold)).foregroundStyle(DS.sev)
+                Label("Call Sam, the district engineer, before you leave the site.", systemImage: "exclamationmark.octagon.fill").font(.subheadline.weight(.semibold)).foregroundStyle(DS.sev)
                     .padding(14).frame(maxWidth: .infinity, alignment: .leading).background(DS.sevBg, in: RoundedRectangle(cornerRadius: 14))
             }
             if !missing.isEmpty {
@@ -537,7 +537,7 @@ struct PartView: View {
         let p = part.lowercased()
         return ["defect": "What do you see on the \(p)?", "location": "Where on the \(p) is it?", "quantity": "How much of the \(p) does it cover?",
                 "crack_width": "How wide is the widest crack?", "remaining_thickness": "What thickness of steel is left?", "spall_size": "How deep or wide is the spall?",
-                "engineer_notified": "Have you told the engineer?"][key] ?? "Can you add the \(key.replacingOccurrences(of: "_", with: " "))?"
+                "engineer_notified": "Have you told the district engineer?"][key] ?? "Can you add the \(key.replacingOccurrences(of: "_", with: " "))?"
     }
 }
 
@@ -607,7 +607,7 @@ struct ReportView: View {
                     ContentUnavailableView(m.online ? "Writing the report" : "Waiting for signal", systemImage: m.online ? "icloud.and.arrow.up" : "icloud.slash",
                                            description: Text(m.online ? "One cloud call checks the visit." : "It sends on its own when signal returns."))
                 }
-                if m.report(sid) != nil { Label("Your manager signs it off on the web.", systemImage: "signature").font(.footnote).foregroundStyle(DS.t2) }
+                if m.report(sid) != nil { Label("Sam, the district engineer, signs it off on the web.", systemImage: "signature").font(.footnote).foregroundStyle(DS.t2) }
             }
             .padding(.horizontal, 20).padding(.bottom, 24)
             .accessibilityElement(children: .contain).accessibilityIdentifier("phone-report")

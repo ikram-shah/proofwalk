@@ -262,8 +262,8 @@ struct SettingsView: View {
         List {
             Section {
                 HStack(spacing: 14) {
-                    Text("SO").font(.title3.weight(.bold)).frame(width: 56, height: 56).background(DS.hv, in: Circle()).foregroundStyle(DS.hvInk)
-                    VStack(alignment: .leading, spacing: 2) { Text("Sam Ortiz").font(.title3.weight(.semibold)); Text("Bridge inspector · District 4").font(.subheadline).foregroundStyle(DS.t2) }
+                    Text("AO").font(.title3.weight(.bold)).frame(width: 56, height: 56).background(DS.hv, in: Circle()).foregroundStyle(DS.hvInk)
+                    VStack(alignment: .leading, spacing: 2) { Text("Alex Ortiz").font(.title3.weight(.semibold)); Text("Field inspector · District 4").font(.subheadline).foregroundStyle(DS.t2) }
                 }
                 .padding(.vertical, 4)
             }
@@ -282,16 +282,16 @@ struct SettingsView: View {
                 Toggle(isOn: $m.simulateOffline) { Label("Pretend no signal", systemImage: "antenna.radiowaves.left.and.right.slash") }
                     .tint(DS.navy).accessibilityIdentifier("simulate-offline")
                 Button(role: .destructive) { confirmReset = true } label: { Label("Start the demo again", systemImage: "arrow.counterclockwise") }
-            } header: { Text("Demo") } footer: { Text("Invented bridges at real San Jose places. \(m.districtSource).") }
+            } header: { Text("Demo") } footer: { Text("Sample bridges and ratings at real San Jose place names. \(m.districtSource).") }
             Section("Preferences") {
                 Picker(selection: $appearance) { ForEach(Appearance.allCases) { Text($0.label).tag($0.rawValue) } } label: { Label("Appearance", systemImage: "circle.lefthalf.filled") }
                 Picker(selection: $units) { Text("US (in, ft)").tag("us"); Text("Metric").tag("metric") } label: { Label("Units", systemImage: "ruler") }
             }
-            Section("About") {
+            Section {
                 LabeledContent { Text("\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0") (\(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"))") } label: { Label("Version", systemImage: "info.circle") }
                 Link(destination: URL(string: "https://github.com/ikram-shah/hybrid-ai")!) { Label("How it works", systemImage: "doc.text") }
                 Button { confirmOut = true } label: { Label("Sign out", systemImage: "rectangle.portrait.and.arrow.right") }
-            }
+            } header: { Text("About") } footer: { Text(Legal.disclaimer).accessibilityIdentifier("disclaimer") }
         }
         .listStyle(.insetGrouped)
         .navigationTitle("Settings")

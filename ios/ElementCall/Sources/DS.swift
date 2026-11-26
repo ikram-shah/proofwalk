@@ -213,3 +213,10 @@ struct Flow: Layout {
         return out
     }
 }
+
+/// The one disclaimer, word for word as on the web, README and Devpost (web/app/src/ui.tsx DISCLAIMER; docs/PUBLIC_LAUNCH.md).
+enum Legal {
+    static let disclaimer = "ProofWalk is a demo. Bridge names and places are used for illustration, and every inspection, rating and report is sample data that does not reflect any real structure's condition; it is not for engineering or safety decisions and is not affiliated with or endorsed by any agency."
+    /// One line for first launch.
+    static let firstLaunch = "Demo with sample data: real place names, invented inspections. Not for engineering or safety decisions."
+}
