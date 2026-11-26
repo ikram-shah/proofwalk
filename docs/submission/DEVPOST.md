@@ -42,26 +42,21 @@ The judgment, the condition state of each element, is often made later at the of
 How it routes, in code: each part call uses `PREFER_ON_DEVICE`, and with no signal only the phone's model or code answers (a note is never sent to the cloud while the app is offline). The visit report uses `ONLY_IN_CLOUD`. The final rating is the highest of the model's rating, the measured value's band and the rule floor, so the model can raise a rating but never lower it.
 
 ## Evaluation
-540 synthetic field notes written from the condition-state cells of the public Caltrans Bridge Element Inspection Manual (2017), half of them hard cases (shorthand, negation, mixed units, values near a threshold, two defects in one note). Each note is labelled with the cell it came from. A second, blind labeller agreed on every condition state; 17 notes it flagged as ambiguous are left out of the headline. Split: 175 dev notes, 348 held-out test notes. Numbers below are exact condition-state match with 95% intervals, from `eval/results/v2/TABLES.md`.
+540 synthetic field notes written from the condition-state cells of the public Caltrans Bridge Element Inspection Manual (2017), half of them hard cases (shorthand, negation, mixed units, values near a threshold, two defects in one note). Each note is labelled with the cell it came from. A second, blind labeller agreed on every condition state; 17 notes it flagged as ambiguous are left out of the headline. Split: 175 dev notes, 348 held-out test notes. Numbers below are exact condition-state match with 95% intervals; the held-out rows are the ones in `eval/results/v2/headline.md`.
 
-Held-out test (348 notes):
+Held-out test (348 notes, 196 of them Poor or Severe):
 
-| System | Exact rating | Poor or Severe caught (CS3/CS4 recall) | Missing detail caught |
-| --- | --- | --- | --- |
-| Keyword rules (baseline) | 48.0% [43-53] | 68.4% | 71.3% |
-| Code layer only (no model) | 85.3% [81-89] | 82.1% | 96.3% |
-| Gemini 3.5 Flash-Lite + code | 97.4% [95-99] | 100% | 100% |
-| Gemini 3.1 Flash-Lite + code | 97.4% [95-99] | 100% | 98.6% (73 of 80 scored) |
-| On-device (iPhone 17) + code | 76.4% [72-81] | 96.4% | 87.5% |
+| System | Poor or Severe missed (of 196) | Poor or Severe caught | Exact rating | Missing detail caught |
+| --- | --- | --- | --- | --- |
+| Keyword rules (baseline) | 62 | 68.4% [62-74] | 48.0% [43-53] | 71.3% |
+| Code layer only (no model) | 13 | 93.4% [89-96] | 93.1% [90-95] | 98.8% |
+| **On-device (iPhone 17) + code, offline** | **2** | **99.0% [96-100]** | **79.6% [75-83]** | 87.5% |
+| Gemini 3.5 Flash-Lite + code | 0 | 100% [98-100] | 98.3% [96-99] | 100% |
+| Gemini 3.1 Flash-Lite + code | 0 | 100% [98-100] | 99.1% [97-100] | 98.6% (73 of 80 scored) |
 
-After the shorthand rule (same held-out notes, the stored answers re-scored offline with today's code). The rule teaches the code 21 inspector abbreviations ("pk rust", "exp rebar w/ SL", "struct review") and sends a note the phone's safety filter refuses to the cloud model when there is signal. The list came only from the dev notes; the held-out notes had been scored once before, so this is a design change checked on dev, not a fresh test. The prompt is unchanged, so the phone's answers stay the same.
+These rows use the code with the shorthand rule: it teaches the code 21 inspector abbreviations ("pk rust", "exp rebar w/ SL", "struct review"), and the stored model answers are re-scored offline with it. The list came only from the dev notes; the held-out notes had been scored once before, so this is a design change checked on dev, not a fresh test. The prompt is unchanged, so the models' answers stay the same.
 
-| System | Exact rating | Poor or Severe caught | Missing detail caught |
-| --- | --- | --- | --- |
-| Code layer only | 93.1% [90-95] | 93.4% | 98.8% |
-| On-device (iPhone 17) + code | 79.6% [75-84] | 99.0% [96-100] | 87.5% |
-
-The same re-score puts Gemini 3.5 Flash-Lite + code at 98.3% exact and Gemini 3.1 Flash-Lite + code at 99.1%, both still catching every Poor or Severe part. Full tables: `eval/results/v2/rescore-test.md` and `rescore-dev.md`.
+As run, before the shorthand rule: phone 96.4% caught and 76.4% exact (7 missed), code alone 82.1% caught (35 missed), Gemini 3.5 Flash-Lite 97.4% exact (0 missed). Full tables: `eval/results/v2/rescore-test.md` and `TABLES.md`.
 
 Dev split (175 notes):
 
@@ -76,13 +71,11 @@ Dev split (175 notes):
 The dev cloud rows ran on the earlier prompt version (c1); the on-device rows and the held-out cloud rows ran on the shipped one (c2), so the phone and the cloud are compared on the held-out split only.
 
 What it shows:
-- On the held-out notes the model with code missed no Poor or Severe part. Code alone missed 35, keyword rules 62.
-- The model adds most where words matter: shorthand notes went from 12 of 48 right with code alone to 47 of 48 with Gemini 3.5 Flash-Lite (held-out).
-- Code is still better on mixed units: 14 of 15 with code alone, 10 of 15 with the model. That is the next case to fix.
-- With the cloud model, a rating marked ready was right every time (100% of READY ratings on held-out), and no Poor or Severe part was marked ready.
-- On the phone the model alone is much weaker (54.9% exact on held-out, against 95.1% for Gemini 3.5 Flash-Lite) and mostly rates too high. Code lifts it to 76.4%, below code alone (85.3%) on exact, but it catches far more Poor or Severe parts than code alone (96.4% against 82.1%; 7 missed against 35). The phone marks 11% of ratings ready and 95% of those were right; one Poor part was marked ready as Fair.
-- Sending only the phone's NEEDS_CALL ratings (19%) to the cloud gives 80% exact and 96.9% Poor or Severe caught. With the shorthand rule the phone alone catches 99.0%; the two it still misses are "patch cracked and unsound" (word order) and `spld … 1.5" dp` (shorthand that only appears in the held-out notes, left out so the test stays untuned).
-- Gemini 3.1 and 3.5 Flash-Lite tie on the held-out notes (each right on 4 notes the other missed; paired test p = 1.0). 3.5 Flash-Lite answers several times faster, so it is the cloud model.
+- On the held-out notes the cloud model with code missed no Poor or Severe part. The phone, fully offline, missed 2, code alone 13 and keyword rules 62.
+- Adding the phone's model to the code rules cuts misses from 13 to 2. The two still missed are "patch cracked and unsound" (word order) and `spld … 1.5" dp` (shorthand that only appears in the held-out notes, left out so the test stays untuned).
+- On the phone the model alone is much weaker (54.9% exact on held-out, against 95.1% for Gemini 3.5 Flash-Lite) and mostly rates too high, so the phone's exact rating (79.6%) is below code alone (93.1%). It errs high: a Fair called Poor costs a second look, a Poor called Fair can miss a repair.
+- When the phone marks a rating ready it is right 38 of 39 times. Everything else asks the inspector to look.
+- Gemini 3.1 and 3.5 Flash-Lite are close on the held-out notes (99.1% and 98.3% exact); 3.5 Flash-Lite answers several times faster, so it is the cloud model.
 - The cloud rows rate each part in the cloud. They show how far a model can go with the same card; the on-device row is the one the phone ships.
 
 Limits: the notes are synthetic, so they show whether a model applies the manual's cells to inspector-style wording, not how often real notes look like this. Labels come from the writer of the notes and a blind second labeller, both Claude sessions; Ikram spot-checked 30 notes and changed none, and he is not a certified inspector. Public NBI element data for Delaware (2023 vs 2025, 2,933 elements) shows the worst condition state changed between cycles for 11% of elements, so "Was Fair in 2024" is a meaningful flag.
