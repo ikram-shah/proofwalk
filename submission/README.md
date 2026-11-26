@@ -1,4 +1,8 @@
-# Submission media (first draft, Nov 24)
+# Submission media
+
+Nov 25, evening: everything retaken after the product redesign (docs/design/REDESIGN_PLAN.md). Web: `submission/web/01-…15-*.png` (light, 1280×720 at 2×, live project) and `21-…24-*.png` (dark), `web-demo.mp4` (0:47, no audio), made by `node ../../submission/web/capture.mjs` from web/app against the dev server. iPhone: `submission/ios/screens/light/` and `screens/dark/` (every screen, onboarding 101–104, launch 100), `walkthrough.mp4` (0:59, 1.5× speed, from the launch screen), made by `scripts/ios-shots.sh` on the iPhone 18 Pro simulator against the live project. The notes below describe the earlier media.
+
+## Earlier (Nov 24–25)
 
 Nov 25: voice-first redesign. The web screenshots and video show it, captured in demo mode (no Firebase config, the visit report worked out in code and labelled so), light mode, 1280×960. The iPhone media was retaken twice the same day on the Mac (latest in the evening): voice-first build, live `proofwalk` project, light and dark simulator sets (deck rated on the phone, visit report by gemini-3.5-flash-lite).
 
