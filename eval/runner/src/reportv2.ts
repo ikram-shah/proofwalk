@@ -6,7 +6,7 @@ import { RESULTS } from "./data";
 import { wilson, mcnemar, pairedBootstrap, percentile } from "./stats";
 
 const DIR = path.join(RESULTS, "v2");
-const files = fs.existsSync(DIR) ? fs.readdirSync(DIR).filter((f) => f.endsWith(".json") && f !== "summary.json") : [];
+const files = fs.existsSync(DIR) ? fs.readdirSync(DIR).filter((f) => f.endsWith(".json") && f !== "summary.json" && !f.startsWith("rescore-")) : [];
 const runs = files.map((f) => ({ file: f, ...JSON.parse(fs.readFileSync(path.join(DIR, f), "utf8")) }));
 const LABEL: Record<string, string> = { keyword: "Keyword rules", code: "Code layer only", "gemini-3.5-flash-lite": "Gemini 3.5 Flash-Lite", "gemini-3.1-flash-lite": "Gemini 3.1 Flash-Lite", "apple-on-device": "On-device (Apple Foundation Models)" };
 const isModel = (r: any) => r.system === "firebase" || r.system === "device";
@@ -53,6 +53,9 @@ const main = (r: any) => !r.repeat && !r.subset;
 for (const split of ["test", "dev"]) {
   const rs = runs.filter((r) => r.split === split && main(r)).sort((a, b) => (ORDER.indexOf(a.model) + 1 || 99) - (ORDER.indexOf(b.model) + 1 || 99));
   if (!rs.length) continue;
+  // TABLES.md shows the held-out split only: the dev split tuned the prompts and rules, so its rows are never quoted.
+  // Its numbers still go to summary.json (the /eval page counts the dev notes).
+  const mark = L.length;
   L.push(`## ${split === "test" ? "Held-out test split" : "Dev split"}`, "");
   L.push("| system | n | exact (as shipped) | model only | within one | CS3/CS4 recall | CS4 recall | hard notes | defect (CS2-4) | p50 / p95 latency | schema failures |", "|---|---|---|---|---|---|---|---|---|---|---|");
   summary.splits[split] = {};
@@ -115,6 +118,7 @@ for (const split of ["test", "dev"]) {
     L.push("", `Confusion, ${name(r)} (rows gold, columns called, as shipped):`, "", "| gold \\ called | CS1 | CS2 | CS3 | CS4 | none |", "|---|---|---|---|---|---|", ...m.map((row, i) => `| CS${i + 1} | ${row.join(" | ")} |`));
   }
   L.push("");
+  if (split !== "test") { L.length = mark; L.push(`The ${rs[0].A.filter((x: any) => !x.ambiguous).length} dev-split notes tuned the prompts and rules; their counts are in summary.json and are not reported here.`, ""); }
 }
 // Nondeterminism: the same notes run again with separate caches.
 const reps = runs.filter((r) => r.repeat || r.subset);
