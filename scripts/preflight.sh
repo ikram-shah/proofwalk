@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Idempotent toolchain check/install (no sudo). Installs into $EC_TOOLS (default ~/.elementcall-tools).
-# Prints a report; anything it cannot install is listed as MISSING (goes to HUMAN_TODO).
+# Prints a report; anything it cannot install is listed as MISSING.
 set -u
 EC_TOOLS="${EC_TOOLS:-$HOME/.elementcall-tools}"; mkdir -p "$EC_TOOLS/bin"
 export PATH="$EC_TOOLS/bin:$PATH"

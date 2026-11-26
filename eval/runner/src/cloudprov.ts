@@ -26,7 +26,7 @@ export class Cached implements InferenceProvider {
 }
 export async function firebase(model: string, tag = "", cacheOnly = false): Promise<InferenceProvider> {
   const env = readEnvLocal();
-  if (!env?.VITE_FB_API_KEY || !env.VITE_FB_PROJECT_ID) throw new Error("no web/app/.env.local: cloud eval is a HUMAN_TODO step");
+  if (!env?.VITE_FB_API_KEY || !env.VITE_FB_PROJECT_ID) throw new Error("no web/app/.env.local: the cloud eval needs a Firebase config");
   const { initializeApp } = await import("firebase/app");
   const { FirebaseHybridProvider } = await import("@elementcall/core/src/providers/firebase");
   const app = initializeApp({ apiKey: env.VITE_FB_API_KEY, authDomain: env.VITE_FB_AUTH_DOMAIN, projectId: env.VITE_FB_PROJECT_ID, appId: env.VITE_FB_APP_ID }, `eval-${model}`);

@@ -1,2 +1,2 @@
-// Shared build settings. DEVELOPMENT_TEAM lives in the gitignored Local.xcconfig (HUMAN_TODO H8).
+// Shared build settings. DEVELOPMENT_TEAM lives in the gitignored Local.xcconfig.
 #include? "../Local.xcconfig"

@@ -1,6 +1,6 @@
 // npm run eval -- --provider keyword|code|mock|firebase [--model NAME] [--set seed|all] [--sample N] [--no-write]
 // --sample N: Eval A only, hard notes first, then the rest in file order, N notes in all (for low-quota models). Writes eval/results/compare/.
-// keyword, code and mock run offline in CI. firebase needs web/app/.env.local (HUMAN_TODO) and caches every answer.
+// keyword, code and mock run offline in CI. firebase needs web/app/.env.local and caches every answer.
 import fs from "node:fs";
 import path from "node:path";
 import { compileCard, liveCall, runCall, MockProvider, SPEC, RC_DEFAULTS, type InferenceProvider, type InferenceMode } from "@elementcall/core";

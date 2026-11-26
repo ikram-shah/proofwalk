@@ -51,8 +51,8 @@ await p.getByRole('link', { name: 'Open the dashboard' }).first().click(); await
 await shot('10-district');
 await p.getByTestId('all-bridges').click(); await pause(800); await shot('11-district-all');
 await p.getByTestId('row-33-0338').click(); await pause(1500); await shot('12-severe-report');
-check((await p.getByTestId('report').innerText()).includes('Notify engineer'), 'Severe bridge asks for the engineer');
-await p.getByRole('button', { name: 'Notify engineer' }).first().click(); await pause(900);
+check((await p.getByTestId('report').innerText()).includes('Send to repair queue'), 'Severe bridge offers the repair queue');
+await p.getByRole('button', { name: 'Send to repair queue' }).first().click(); await pause(900);
 await p.getByTestId('sign').click(); await pause(700); await shot('13-sign-confirm');
 await p.getByTestId('confirm-ok').click(); await pause(900);
 check((await p.getByTestId('signbar').innerText()).includes('Signed off'), 'manager signs off');

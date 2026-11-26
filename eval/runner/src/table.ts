@@ -10,7 +10,7 @@ interface Row { system: string; n: number; recall34: number | null; exact: numbe
 const rows: Row[] = [];
 const notes = loadNotes();
 const gen = notes.filter((n) => n.origin.startsWith("generated")).length;
-const setNote = gen ? `${notes.length - gen} hand-written + ${gen} generated notes` : `${notes.length} hand-written seed notes (the ~1,500 generated set is a HUMAN_TODO cloud run)`;
+const setNote = gen ? `${notes.length - gen} hand-written + ${gen} generated notes` : `${notes.length} hand-written seed notes (the ~1,500 generated set needs a cloud run)`;
 
 const fromRun = (f: string, system: string, note: string) => {
   const r = read(path.join(RESULTS, f));
@@ -28,12 +28,12 @@ if (devFiles.length) {
   const dev: ARow[] = devFiles.flatMap((f) => read(path.join(devDir, f)) as any[]).filter((x) => typeof x.gold === "number").map((x) => ({ id: x.id, gold: x.gold, pred: x.cs ?? null, hard: gold.get(x.id)?.hard ?? false, latencyMs: x.latencyMs, source: x.source }));
   const m = metricsA(dev);
   rows.push({ system: "On-device + card (iPhone)", n: m.n, recall34: m.recall34, exact: m.exact, within1: m.within1, hardExact: m.hardExact, missingRecall: null, medianLatencyMs: m.medianLatencyMs, note: `Measured on device; ${dev.filter((d) => d.source === "ON_DEVICE").length}/${dev.length} answered on-device.` });
-} else rows.push({ system: "On-device + card (iPhone)", n: 0, recall34: null, exact: null, within1: null, hardExact: null, missingRecall: null, medianLatencyMs: null, note: "Not run: needs the iPhone 17 with Apple Intelligence (HUMAN_TODO E-H6)." });
+} else rows.push({ system: "On-device + card (iPhone)", n: 0, recall34: null, exact: null, within1: null, hardExact: null, missingRecall: null, medianLatencyMs: null, note: "Not run: needs the iPhone 17 with Apple Intelligence." });
 
 // The live cloud model (Remote Config model_routine) is the row; other full runs stay in results/ for the model comparison.
 const live = `firebase-${RC_DEFAULTS.model_routine}.json`;
 const cloud = fs.existsSync(path.join(RESULTS, live)) ? live : fs.existsSync(RESULTS) ? fs.readdirSync(RESULTS).find((f) => f.startsWith("firebase-")) : undefined;
-fromRun(cloud ?? "firebase-none.json", "Cloud + card (Gemini)", cloud ? `Cloud model ${cloud.slice(9, -5)}, same prompt and guard.` : "Not run: needs a Firebase project key (HUMAN_TODO E-H5).");
+fromRun(cloud ?? "firebase-none.json", "Cloud + card (Gemini)", cloud ? `Cloud model ${cloud.slice(9, -5)}, same prompt and guard.` : "Not run: needs a Firebase project key.");
 
 const C = fs.existsSync(RESULTS) ? fs.readdirSync(RESULTS).filter((f) => f.startsWith("evalC-")).map((f) => read(path.join(RESULTS, f))) : [];
 const B = read(path.join(RESULTS, "evalB-cloud.json"));
@@ -54,7 +54,7 @@ const md = [
   "",
   "## B. Photo → defect type (cloud only)",
   "",
-  B ? `${B.n} dacl10k images (CC BY 4.0). Per-class recall: ${Object.entries(B.perClass).map(([k, v]: any) => `${k} ${pct(v.recall)} (n=${v.n})`).join(", ")}.` : "Not run: needs the dacl10k download and a cloud key (HUMAN_TODO E-H6). Loader and metrics: eval/runner/src/evalB.ts.",
+  B ? `${B.n} dacl10k images (CC BY 4.0). Per-class recall: ${Object.entries(B.perClass).map(([k, v]: any) => `${k} ${pct(v.recall)} (n=${v.n})`).join(", ")}.` : "Not run: needs the dacl10k download and a cloud key. Loader and metrics: eval/runner/src/evalB.ts.",
   "",
   "## C. How often a call changes between cycles (public NBI element data)",
   "",

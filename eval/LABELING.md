@@ -14,5 +14,5 @@ Each note is labelled with the rule-pack cell it was written from: element, defe
 - Only delete text that really removes the item: if a spall note keeps its depth after the diameter is deleted, "spall depth or diameter" is still present, so that deletion is not a D case.
 - Metric: missing-item recall = share of variants where the system lists the deleted item as missing.
 
-## Hand check of the generated set (HUMAN_TODO E-H5)
+## Hand check of the generated set
 Read 300 generated notes at random. For each: does the note match its cell (yes / no / ambiguous)? Report agreement = yes / (yes + no), and drop or relabel the rest before the final table. Never write names, addresses or real structure numbers into a note.

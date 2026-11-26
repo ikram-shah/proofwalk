@@ -1,6 +1,6 @@
 {
  "generatedAt": "2026-11-26T04:21:36.585Z",
- "notes": "61 hand-written seed notes (the ~1,500 generated set is a HUMAN_TODO cloud run)",
+ "notes": "61 hand-written seed notes (the ~1,500 generated set needs a cloud run)",
  "rows": [
   {
    "system": "Keyword rules (baseline)",

@@ -1,5 +1,5 @@
 // Eval C: how often an element's condition changes between inspection cycles, from public FHWA NBI element data.
-// Input: data/raw/nbi/<ST><YEAR>/<YEAR><ST>_ElementData.xml for two years (download: see HUMAN_TODO / README; read-only public data).
+// Input: data/raw/nbi/<ST><YEAR>/<YEAR><ST>_ElementData.xml for two years (download: see DATA_SOURCES.md; read-only public data).
 // npm -w eval/runner run evalC -- [--state DE] [--from 2023] [--to 2025]
 import fs from "node:fs";
 import path from "node:path";

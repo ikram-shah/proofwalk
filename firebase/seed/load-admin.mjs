@@ -1,4 +1,4 @@
-// Load seed.json into the real Firebase project with the Admin SDK (HUMAN_TODO E-H3). Never run by the build session.
+// Load seed.json into the real Firebase project with the Admin SDK. Run by hand.
 //
 // Install once (firebase-admin lives here, not in the root workspaces):
 //   npm --prefix firebase/seed ci

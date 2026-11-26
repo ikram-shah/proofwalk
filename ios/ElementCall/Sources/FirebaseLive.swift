@@ -14,7 +14,7 @@ final class AttestProviderFactory: NSObject, AppCheckProviderFactory {
 struct LiveConfig { let routine, review: String; let maxOut, idleMs: Int; let compile, recordCheck: Bool }
 
 enum FirebaseLive {
-    /// Live mode needs GoogleService-Info.plist in the bundle (gitignored, HUMAN_TODO). App Check is set before configure().
+    /// Live mode needs GoogleService-Info.plist in the bundle (gitignored). App Check is set before configure().
     static func configureIfPresent() -> Bool {
         guard Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil else { return false }
         #if DEBUG
