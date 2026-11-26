@@ -56,7 +56,12 @@ targets:
         CFBundleDisplayName: ProofWalk
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
-        UILaunchScreen: {}
+        # Launch: the logo on brand navy, drawn by the system before the app runs (instant).
+        UILaunchScreen:
+          UIColorName: BrandNavy
+          UIImageName: LaunchLogo
+        UIBackgroundModes: [processing]
+        BGTaskSchedulerPermittedIdentifiers: ["dev.proofwalk.app.eval.*", "dev.proofwalk.app.eval.run", "dev.proofwalk.app.eval.resume"]
         NSSpeechRecognitionUsageDescription: "ProofWalk turns what you say about each bridge part into a written note, on the phone when it can."
         NSMicrophoneUsageDescription: "ProofWalk listens while you talk about a bridge part, so you don't have to type."
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]

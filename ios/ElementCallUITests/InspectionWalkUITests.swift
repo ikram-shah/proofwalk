@@ -20,7 +20,7 @@ final class InspectionWalkUITests: XCTestCase {
     func el(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id] }
 
     func testWalkOneVisit() {
-        app.launchArguments += ["-resetDemo", "-noSpeech", ProcessInfo.processInfo.environment["SHOT_DARK"] == "1" ? "-dark" : "-light"]
+        app.launchArguments += ["-resetDemo", "-noSpeech", "-skipOnboarding", ProcessInfo.processInfo.environment["SHOT_DARK"] == "1" ? "-dark" : "-light"]
         // A debug token registered in the console for the iOS app (TEST_RUNNER_APPCHECK_DEBUG_TOKEN); never logged.
         if let t = ProcessInfo.processInfo.environment["APPCHECK_DEBUG_TOKEN"], !t.isEmpty { app.launchEnvironment["FIRAAppCheckDebugToken"] = t }
         app.launch()
@@ -50,7 +50,7 @@ final class InspectionWalkUITests: XCTestCase {
             let editor = el("note"); XCTAssertTrue(editor.waitForExistence(timeout: 5)); editor.tap()
             editor.typeText(" About 40 sf.")
             el("rate").tap()
-            if el("skip").waitForExistence(timeout: 30) { el("skip").tap() }
+            if el("skip").waitForExistence(timeout: 3) { el("skip").tap() }
         }
         let save = el("save")
         XCTAssertTrue(save.waitForExistence(timeout: 45)); pause(1); shot("rated")
@@ -64,7 +64,7 @@ final class InspectionWalkUITests: XCTestCase {
         XCTAssertTrue(finish.waitForExistence(timeout: 5)); finish.tap()
         pause(2); shot("bridge-done")
 
-        app.tabBars.buttons["Sent"].tap()
+        app.tabBars.buttons["Sync"].tap()
         let sent = el("sent-33-0142")
         XCTAssertTrue(sent.waitForExistence(timeout: 10))
         // The report arrives with signal: one cloud call live, worked out in code in the demo.
@@ -73,5 +73,27 @@ final class InspectionWalkUITests: XCTestCase {
         shot("sent")
         sent.tap()
         XCTAssertTrue(el("phone-report").waitForExistence(timeout: 10)); pause(1); shot("report")
+
+        app.tabBars.buttons["Bridges"].tap(); pause(1.5); shot("bridges")
+        let map = app.segmentedControls.buttons["Map"]
+        if map.waitForExistence(timeout: 3) { map.tap(); pause(3); shot("bridges-map"); app.segmentedControls.buttons["List"].tap() }
+        app.tabBars.buttons["Settings"].tap(); pause(1); shot("settings")
+        el("eval").tap(); pause(1); shot("eval")
+    }
+
+    /// First run: onboarding pages, then the one-tap demo sign-in, then Today.
+    func testFirstRun() {
+        step = 100
+        app.launchArguments += ["-resetDemo", "-noSpeech", "-resetOnboarding", ProcessInfo.processInfo.environment["SHOT_DARK"] == "1" ? "-dark" : "-light"]
+        app.launch()
+        let next = el("onboard-next")
+        XCTAssertTrue(next.waitForExistence(timeout: 20)); pause(1); shot("onboarding-1")
+        next.tap(); pause(1); shot("onboarding-2")
+        next.tap(); pause(1); shot("onboarding-3")
+        next.tap()
+        let signIn = el("sign-in")
+        XCTAssertTrue(signIn.waitForExistence(timeout: 10)); pause(0.5); shot("sign-in")
+        signIn.tap()
+        XCTAssertTrue(app.navigationBars["Today"].waitForExistence(timeout: 20))
     }
 }

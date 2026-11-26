@@ -8,12 +8,12 @@ enum DS {
     private static func c(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light) })
     }
-    static let navy = c(0x1b365d, 0x3b6bc0)
-    static let navyBg = c(0xe6ebf1, 0x16233a)
+    static let navy = c(0x1b365d, 0x4c7cc4)
+    static let navyBg = c(0xe7ecf3, 0x172a44)
     static let link = c(0x1b365d, 0x94b8ea)
     static let steel = c(0x47657f, 0x9db4ca)
     static let steelLine = c(0x7f98b0, 0x6f8aa5)
-    static let concrete = c(0xf2f2ef, 0x172236)
+    static let concrete = c(0xf2f2ef, 0x182636)
     static let hv = Color(UIColor(hex: 0xffcc00))
     static let hvInk = Color(UIColor(hex: 0x1b365d))
     static let needLine = c(0xb08a00, 0xffcc00)
@@ -25,13 +25,13 @@ enum DS {
     static let sevBg = c(0xf7e6e4, 0x3a1c1c)
     static let soon = c(0x7a5710, 0xe3b65c)
     static let soonBg = c(0xf4ead8, 0x33290f)
-    static let t1 = c(0x1b2430, 0xe8edf5)
-    static let t2 = c(0x5b6472, 0xa9b5c7)
-    static let t3 = c(0x656c77, 0x8e9bb0)
-    static let sep = c(0xe4e5e1, 0x1d283c)
-    static let track = c(0xe4e5e1, 0x2c3a55)
-    static let bg = c(0xffffff, 0x05080f)
-    static let card = c(0xffffff, 0x0f1729)
+    static let t1 = c(0x1b2430, 0xe8ecf1)
+    static let t2 = c(0x4f5866, 0xaeb9c8)
+    static let t3 = c(0x636b77, 0x8f9cb0)
+    static let sep = c(0xe3e4e0, 0x24344a)
+    static let track = c(0xe3e4e0, 0x2a3b54)
+    static let bg = c(0xf7f7f4, 0x0d1825)
+    static let card = c(0xffffff, 0x13202f)
     /// Older views (the on-device eval sheet) tint with this.
     static let ink = navy
 
@@ -49,14 +49,16 @@ extension UIColor {
 /// Condition as four segments filled to the level. The word always sits beside it, so colour never carries the meaning alone.
 struct CondBar: View {
     let cs: Int?
-    var width: CGFloat = 64
+    var width: CGFloat? = 64
+    var height: CGFloat = 6
     var body: some View {
-        HStack(spacing: 3) {
+        HStack(spacing: height > 6 ? 5 : 3) {
             ForEach(1...4, id: \.self) { i in
-                Capsule().fill(i <= (cs ?? 0) ? DS.cs(cs) : DS.track).frame(height: 6)
+                Capsule().fill(i <= (cs ?? 0) ? DS.cs(cs) : DS.track).frame(height: height)
             }
         }
         .frame(width: width)
+        .animation(.spring(response: 0.4, dampingFraction: 0.7), value: cs)
         .accessibilityHidden(true)
     }
 }
@@ -80,18 +82,21 @@ struct CondLabel: View {
 struct Ring: View {
     let done: Int
     let total: Int
+    var size: CGFloat = 28
     var body: some View {
         let complete = total > 0 && done >= total
         ZStack {
-            Circle().stroke(DS.track, lineWidth: 3)
+            Circle().stroke(DS.track, lineWidth: size > 36 ? 4 : 3)
             if done > 0 {
                 Circle().trim(from: 0, to: total > 0 ? CGFloat(min(done, total)) / CGFloat(total) : 0)
-                    .stroke(complete ? DS.good : DS.link, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .stroke(complete ? DS.good : DS.link, style: StrokeStyle(lineWidth: size > 36 ? 4 : 3, lineCap: .round))
                     .rotationEffect(.degrees(-90))
             }
-            if complete { Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(DS.good) }
+            if complete { Image(systemName: "checkmark").font(.system(size: size * 0.38, weight: .bold)).foregroundStyle(DS.good) }
+            else if size > 36 { Text("\(done)/\(total)").font(.system(size: size * 0.26, weight: .bold)).monospacedDigit().foregroundStyle(DS.t2) }
         }
-        .frame(width: 28, height: 28)
+        .frame(width: size, height: size)
+        .animation(.smooth, value: done)
         .accessibilityElement()
         .accessibilityLabel("\(done) of \(total) parts rated")
     }

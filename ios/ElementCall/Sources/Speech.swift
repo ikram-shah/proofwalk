@@ -9,6 +9,8 @@ import SwiftUI
     @Published private(set) var interim = ""
     @Published private(set) var started: Date?
     @Published private(set) var denied = false
+    /// Microphone loudness, 0 to 1, for the live waveform.
+    @Published private(set) var level: Double = 0
     private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
     private let audio = AVAudioEngine()
     private var request: SFSpeechAudioBufferRecognitionRequest?
@@ -43,7 +45,14 @@ import SwiftUI
             if recognizer.supportsOnDeviceRecognition { req.requiresOnDeviceRecognition = true }
             req.addsPunctuation = true
             let input = audio.inputNode
-            input.installTap(onBus: 0, bufferSize: 1024, format: input.outputFormat(forBus: 0)) { buf, _ in req.append(buf) }
+            input.installTap(onBus: 0, bufferSize: 1024, format: input.outputFormat(forBus: 0)) { [weak self] buf, _ in
+                req.append(buf)
+                // RMS of the buffer, mapped to 0...1 for the waveform.
+                guard let ch = buf.floatChannelData?[0], buf.frameLength > 0 else { return }
+                var sum: Float = 0; for i in 0..<Int(buf.frameLength) { sum += ch[i] * ch[i] }
+                let rms = sqrt(sum / Float(buf.frameLength)); let v = Double(min(1, max(0, (20 * log10(max(rms, 1e-6)) + 50) / 40)))
+                Task { @MainActor in self?.level = v }
+            }
             audio.prepare(); try audio.start()
             request = req; on = true; started = Date(); interim = ""
             task = recognizer.recognitionTask(with: req) { [weak self] result, error in
@@ -74,7 +83,7 @@ import SwiftUI
     private func teardown() {
         if audio.isRunning { audio.stop(); audio.inputNode.removeTap(onBus: 0) }
         request?.endAudio(); task?.cancel()
-        request = nil; task = nil; on = false; started = nil; interim = ""
+        request = nil; task = nil; on = false; started = nil; interim = ""; level = 0
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 }

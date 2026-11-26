@@ -1,49 +1,10 @@
 import ElementCore
 import SwiftUI
 
-// The inspector's phone, voice first. Same screens as the web phone (web/app/src/Try.tsx):
-//   Today (route) → Bridge (part tiles, Still Good, Done with this bridge) → Part (talk, one follow-up question, rating, Save)
-//   Sent (finished visits) → Report (what the one cloud call per visit wrote, in a dashed card).
-// Words only: Good, Fair, Poor, Severe. No photos. The phone never names which model ran; the system status bar already shows signal.
-
-enum RootTab: Hashable { case today, sent }
-enum Dest: Hashable { case bridge(String), part(String, String), report(String) }
-
-struct RootView: View {
-    @EnvironmentObject var m: AppModel
-    @State private var tab: RootTab = .today
-    @State private var todayPath: [Dest] = []
-    @State private var sentPath: [Dest] = []
-    var body: some View {
-        TabView(selection: $tab) {
-            Tab("Today", systemImage: "calendar", value: RootTab.today) {
-                NavigationStack(path: $todayPath) { TodayView().navigationDestination(for: Dest.self) { destination($0) } }
-            }
-            Tab("Sent", systemImage: "paperplane", value: RootTab.sent) {
-                NavigationStack(path: $sentPath) { SentView().navigationDestination(for: Dest.self) { destination($0) } }
-            }
-            .badge(m.waitingCount)
-        }
-        .tabViewBottomAccessory {
-            // One tap from anywhere: talk about the next part on today's route.
-            Button { nextPart() } label: { Label(m.nextPart == nil ? "Route done" : "Talk about the next part", systemImage: "mic.fill").font(.subheadline.weight(.semibold)) }
-                .disabled(m.nextPart == nil)
-                .accessibilityIdentifier("dock-mic")
-        }
-        .tint(DS.link)
-    }
-    @ViewBuilder func destination(_ d: Dest) -> some View {
-        switch d {
-        case .bridge(let sid): BridgeView(sid: sid)
-        case .part(let sid, let eid): PartView(sid: sid, eid: eid)
-        case .report(let sid): ReportView(sid: sid)
-        }
-    }
-    func nextPart() {
-        guard let next = m.nextPart else { return }
-        tab = .today; todayPath = [.bridge(next.0), .part(next.0, next.1)]
-    }
-}
+// The inspection flow, voice first. Same screens as the web phone (web/app/src/Try.tsx):
+//   Bridge (parts checklist, Still Good, Done with this bridge) → Part (hold to talk, one follow-up question as a chat
+//   bubble, the rated card, Save) → Report (what the one cloud call per visit wrote, in a dashed card).
+// Words only: Good, Fair, Poor, Severe. No photos. The phone never names which model ran.
 
 extension AppModel {
     func pack(_ sid: String) -> RulePack? { state.bridge(sid).flatMap { spec.packs[$0.pack] } }
@@ -64,61 +25,11 @@ extension AppModel {
     }
     var waitingCount: Int { state.waitingVisits.count }
     func pastCycles(_ sid: String, _ eid: String) -> [HistoryRec] { state.history.filter { $0.structureId == sid && $0.elementId == eid }.sorted { $0.year < $1.year } }
-}
-
-// MARK: Today
-struct TodayView: View {
-    @EnvironmentObject var m: AppModel
-    @State private var showEval = false
-    @State private var confirmReset = false
-    var body: some View {
-        let route = m.state.route
-        let done = route.filter { m.state.visit($0.id) != nil }.count
-        List {
-            Section {
-                ForEach(route) { b in
-                    let v = m.state.visit(b.id)
-                    let rated = m.state.latestCalls(b.id).count
-                    NavigationLink(value: Dest.bridge(b.id)) {
-                        HStack(spacing: 14) {
-                            Ring(done: v != nil ? b.elements.count : rated, total: b.elements.count)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(b.name).font(.body.weight(.semibold)).foregroundStyle(DS.t1)
-                                Text(v == nil ? "\(b.id) · \(rated) of \(b.elements.count) rated" : v?.reportJSON != nil ? "Sent" : "Saved on this phone")
-                                    .font(.subheadline).foregroundStyle(DS.t2)
-                            }
-                        }
-                        .padding(.vertical, 4)
-                    }
-                    .accessibilityIdentifier("bridge-\(b.id)")
-                }
-            } header: {
-                Text("\(route.count) bridges · \(done) done")
-            } footer: {
-                if let msg = m.message { Text(msg).foregroundStyle(DS.t2) }
-            }
-        }
-        .navigationTitle("Today")
-        .navigationBarTitleDisplayMode(.large)
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) { NetPill() }.sharedBackgroundVisibility(.hidden)
-            ToolbarItem(placement: .topBarTrailing) {
-                // Developer tools only. The inspector's screens never name the model.
-                Menu {
-                    Section(m.providerLabel) {
-                        Button { showEval = true } label: { Label("On-device eval", systemImage: "gauge.with.dots.needle.33percent") }
-                    }
-                    Section("District data: \(m.districtSource)") {
-                        Button(role: .destructive) { confirmReset = true } label: { Label("Reset demo", systemImage: "arrow.counterclockwise") }
-                    }
-                } label: { Label("More", systemImage: "ellipsis") }
-                .accessibilityIdentifier("more")
-            }
-        }
-        .confirmationDialog("Reset the demo?", isPresented: $confirmReset, titleVisibility: .visible) {
-            Button("Reset demo", role: .destructive) { m.resetDemo() }
-        } message: { Text("This removes the ratings made on this phone and starts the route again.") }
-        .sheet(isPresented: $showEval) { EvalView() }
+    /// Worst condition on a bridge: today's ratings, else the last inspection's.
+    func worst(_ sid: String) -> Int? {
+        if let w = state.latestCalls(sid).compactMap(\.cs).max() { return w }
+        let h = state.history.filter { $0.structureId == sid }; guard let y = h.map(\.year).max() else { return nil }
+        return h.filter { $0.year == y }.map(\.cs).max()
     }
 }
 
@@ -130,88 +41,100 @@ struct BridgeView: View {
         if let b = m.state.bridge(sid) {
             let calls = m.state.latestCalls(sid)
             let v = m.state.visit(sid)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text("\(b.id) · \(calls.count) of \(b.elements.count) rated").font(.subheadline.weight(calls.count == b.elements.count ? .semibold : .regular)).foregroundStyle(calls.count == b.elements.count ? DS.good : DS.t2)
-                        .accessibilityIdentifier("rated-count")
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                        ForEach(b.elements, id: \.id) { e in PartTile(sid: sid, e: e, call: calls.first { $0.elementId == e.id }) }
+            List {
+                Section {
+                    HStack(spacing: 16) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("\(calls.count) of \(b.elements.count) rated").font(.headline).foregroundStyle(calls.count == b.elements.count ? DS.good : DS.t1)
+                                .accessibilityIdentifier("rated-count")
+                            Text("\(b.id) · \(b.owner)").font(.subheadline).foregroundStyle(DS.t2)
+                            HStack(spacing: 3) { ForEach(b.elements, id: \.id) { e in Capsule().fill(DS.cs(calls.first { $0.elementId == e.id }?.cs)).frame(height: 6) } }.padding(.top, 4)
+                        }
+                        Ring(done: v != nil ? b.elements.count : calls.count, total: b.elements.count, size: 48)
                     }
-                    if !calls.isEmpty && calls.count < b.elements.count && v == nil {
-                        Text("Parts you skip are listed as not inspected.").font(.footnote).foregroundStyle(DS.t2)
-                    }
+                    .padding(.vertical, 6)
                 }
-                .padding(.horizontal, 20).padding(.top, 4).padding(.bottom, 24)
+                Section("Parts") {
+                    ForEach(b.elements, id: \.id) { e in PartRow(sid: sid, e: e, call: calls.first { $0.elementId == e.id }, locked: v != nil) }
+                }
+                if !calls.isEmpty && calls.count < b.elements.count && v == nil {
+                    Section { } footer: { Text("Parts you skip are listed as not inspected.") }
+                }
             }
-            .background(DS.bg)
+            .listStyle(.insetGrouped)
             .safeAreaInset(edge: .bottom) {
                 Group {
                     if let v {
-                        // Shot 7 of the video: nothing has left the phone until there is signal.
                         Label(v.reportJSON != nil ? "Sent" : m.online ? "Saved on this phone. Sending now." : "Saved on this phone. Sends when signal returns.",
                               systemImage: v.reportJSON != nil ? "checkmark.circle.fill" : "iphone")
                             .font(.body.weight(.semibold)).foregroundStyle(v.reportJSON != nil ? DS.good : DS.t1).frame(maxWidth: .infinity, minHeight: 50)
                             .accessibilityIdentifier("visit-state")
                     } else {
-                        Button("Done with this bridge") { m.finishVisit(sid) }
+                        Button { m.finishVisit(sid) } label: { Label("Done with this bridge", systemImage: "checkmark") }
                             .buttonStyle(PrimaryButtonStyle()).disabled(calls.isEmpty)
                             .accessibilityIdentifier("finish")
                     }
                 }
                 .padding(.horizontal, 20).padding(.vertical, 8).background(.bar)
             }
+            .sensoryFeedback(.success, trigger: v != nil)
             .navigationTitle(b.name)
             .navigationBarTitleDisplayMode(.large)
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { NetPill() }.sharedBackgroundVisibility(.hidden) }
+        } else {
+            ContentUnavailableView("Bridge not found", systemImage: "questionmark.square.dashed", description: Text("It may have left today's route."))
         }
     }
 }
 
-struct PartTile: View {
+struct PartRow: View {
     @EnvironmentObject var m: AppModel
     let sid: String
     let e: ElementRec
     let call: CallRec?
+    let locked: Bool
     var body: some View {
         let nm = m.partName(sid, e.id)
         let last = m.pastCycles(sid, e.id).last
-        ZStack(alignment: .bottomLeading) {
-            NavigationLink(value: Dest.part(sid, e.id)) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Image(systemName: partSymbol(nm)).font(.title3).foregroundStyle(DS.steel)
-                    Text(nm).font(.body.weight(.semibold)).foregroundStyle(DS.t1).lineLimit(2).multilineTextAlignment(.leading)
-                    Spacer(minLength: 0)
-                    if let c = call {
-                        HStack(spacing: 6) { Circle().fill(DS.cs(c.cs)).frame(width: 8, height: 8); Text(m.word(c.cs, sid)).font(.subheadline.weight(.semibold)).foregroundStyle(DS.cs(c.cs)) }
-                    } else if last?.cs != 1 {
-                        Text(last.map { "\(m.word($0.cs, sid)) in \(String($0.year))" } ?? "First inspection").font(.subheadline).foregroundStyle(DS.t2)
-                    } else {
-                        Color.clear.frame(height: 30)
+        NavigationLink(value: Dest.part(sid, e.id)) {
+            HStack(spacing: 14) {
+                Image(systemName: call != nil ? "checkmark" : partSymbol(nm)).font(.title3.weight(.semibold))
+                    .frame(width: 40, height: 40)
+                    .foregroundStyle(call != nil ? DS.good : DS.steel)
+                    .background(call != nil ? DS.goodBg : DS.concrete, in: RoundedRectangle(cornerRadius: 11))
+                    .contentTransition(.symbolEffect(.replace))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(nm).font(.body.weight(.semibold)).foregroundStyle(DS.t1)
+                    if let c = call { (Text(m.word(c.cs, sid)).fontWeight(.semibold).foregroundStyle(DS.cs(c.cs)) + Text(" · rated today").foregroundStyle(DS.t2)).font(.subheadline) }
+                    else { Text(last.map { "\(m.word($0.cs, sid)) in \(String($0.year))" } ?? "First inspection").font(.subheadline).foregroundStyle(DS.t2) }
+                }
+                Spacer(minLength: 4)
+                // Good last time: one tap says nothing has changed, no talking needed.
+                if call == nil, last?.cs == 1, !locked {
+                    Button { withAnimation(.smooth) { m.stillGood(sid: sid, eid: e.id) } } label: {
+                        Label("Still Good", systemImage: "checkmark").labelStyle(.titleAndIcon).font(.subheadline.weight(.semibold)).lineLimit(1).fixedSize().padding(.horizontal, 10).frame(height: 30)
+                            .foregroundStyle(DS.good).background(DS.goodBg, in: Capsule())
                     }
+                    .buttonStyle(.borderless)
+                    .accessibilityIdentifier("good-\(e.id)")
                 }
-                .padding(14)
-                .frame(maxWidth: .infinity, minHeight: 128, alignment: .topLeading)
-                .background(call != nil ? DS.concrete : DS.card, in: RoundedRectangle(cornerRadius: 16))
-                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(DS.sep, lineWidth: call != nil ? 0 : 1))
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(call != nil ? "Redo the \(nm)" : "Talk about the \(nm)")
-            .accessibilityIdentifier("part-\(e.id)")
-            // Good last time: one tap says nothing has changed, no talking needed.
-            if call == nil, last?.cs == 1 {
-                Button { m.stillGood(sid: sid, eid: e.id) } label: {
-                    Label("Still Good", systemImage: "checkmark").font(.subheadline.weight(.semibold))
-                        .padding(.horizontal, 10).frame(height: 30)
-                        .foregroundStyle(DS.good).background(DS.goodBg, in: Capsule())
-                }
-                .buttonStyle(.plain)
-                .padding(14)
-                .accessibilityIdentifier("good-\(e.id)")
-            }
+            .padding(.vertical, 4)
+        }
+        .disabled(locked)
+        .accessibilityLabel(call != nil ? "Redo the \(nm)" : "Talk about the \(nm)")
+        .accessibilityIdentifier("part-\(e.id)")
+        .swipeActions(edge: .trailing) {
+            if call == nil, !locked { Button { m.stillGood(sid: sid, eid: e.id) } label: { Label("Still Good", systemImage: "checkmark") }.tint(DS.good) }
+        }
+        .contextMenu {
+            if !locked { Button { m.stillGood(sid: sid, eid: e.id) } label: { Label("Mark Still Good", systemImage: "checkmark.circle") } }
+            if let l = last { Text("Last time, \(String(l.year)): \(m.word(l.cs, sid))") }
         }
     }
 }
 
-// MARK: Part (talk, one question, rating)
+// MARK: Part (talk, one question as a chat bubble, rating)
 struct PartView: View {
     enum Phase { case talk, ask, rated }
     @EnvironmentObject var m: AppModel
@@ -219,98 +142,148 @@ struct PartView: View {
     let sid: String
     let eid: String
     @StateObject private var talk = Talk()
-    @State private var note = ""
+    @State private var said: [String] = []      // what the inspector already sent, one bubble each
+    @State private var note = ""                 // what is being said or typed now
+    @State private var question: String?
     @State private var phase: Phase = .talk
     @State private var run: RunResult?
     @State private var rated: CallResult?
-    @State private var asked = false
     @State private var busy = false
     @State private var pick: Int?
     @State private var pressAt: Date?
     @State private var pressWasOn = false
+    @State private var ratedTick = 0
     @FocusState private var typing: Bool
+
+    var full: String { (said + [note]).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: " ") }
 
     var body: some View {
         if let card = m.card(sid, eid), let pack = m.spec.packs[card.pack] {
             let nm = m.partName(sid, eid)
-            let shown = rated ?? m.engine.live(card, note)
+            let shown = rated ?? m.engine.live(card, full)
             let items = shown.checklist.filter { $0.id != m.photoItem }
             let missing = items.filter { !$0.present }
-            // The engine's own pick first (a note with no defect asks for the defect), then the pack's order.
             let first = shown.primary.flatMap { id in missing.first { $0.id == id } } ?? pack.priority.compactMap { id in missing.first { $0.id == id } }.first
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    lastTime(pack)
-                    if phase == .rated { ratedView(shown, missing, pack) } else { talkView(items, first) }
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 12) {
+                        lastTime()
+                        ForEach(Array(said.enumerated()), id: \.offset) { _, t in bubble(t) }
+                        if let q = question, let run, phase != .rated { askBubble(q, run) }
+                        if talk.on { listening() }
+                        if phase == .rated { ratedView(shown, missing).id("rated") } else { composer(items, first) }
+                    }
+                    .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 24)
+                    .animation(.smooth, value: said.count)
+                    .animation(.smooth, value: phase)
                 }
-                .padding(.horizontal, 20).padding(.top, 4).padding(.bottom, 24)
+                .onChange(of: phase) { _, p in if p == .rated { withAnimation { proxy.scrollTo("rated", anchor: .top) } } }
             }
             .scrollDismissesKeyboard(.interactively)
-            .background(DS.bg)
-            .safeAreaInset(edge: .bottom) { bottomBar(card, shown).padding(.horizontal, 20).padding(.vertical, 8).background(.bar) }
+            .background(Color(.systemGroupedBackground))
+            .safeAreaInset(edge: .bottom) { bottomBar(card, shown).padding(.horizontal, 20).padding(.top, 10).padding(.bottom, 6).background(.bar) }
             .navigationTitle(nm)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { NetPill() }.sharedBackgroundVisibility(.hidden) }
             .onDisappear { talk.stop() }
-            .sheet(isPresented: Binding(get: { phase == .ask && first != nil }, set: { if !$0 && phase == .ask { phase = .rated } })) {
-                if let first { askSheet(first, nm, pack) }
-            }
+            .sensoryFeedback(.success, trigger: ratedTick)
+            .sensoryFeedback(.impact(weight: .medium), trigger: talk.on)
         }
     }
 
     func listen() { talk.start { t in note = note.isEmpty ? t : note.trimmingCharacters(in: .whitespaces) + " " + t } }
 
-    @ViewBuilder func lastTime(_ pack: RulePack) -> some View {
-        if let l = m.pastCycles(sid, eid).last {
-            (Text("Last time, \(String(l.year)): ") + Text(m.word(l.cs, sid)).fontWeight(.semibold).foregroundColor(DS.cs(l.cs)) + Text(". \(l.note)"))
-                .font(.subheadline).foregroundStyle(DS.t2)
-        } else {
-            Text("No past inspection on record for this part.").font(.subheadline).foregroundStyle(DS.t2)
+    @ViewBuilder func lastTime() -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "clock.arrow.circlepath").foregroundStyle(DS.t3)
+            if let l = m.pastCycles(sid, eid).last {
+                (Text("Last time, \(String(l.year)): ") + Text(m.word(l.cs, sid)).fontWeight(.semibold).foregroundColor(DS.cs(l.cs)) + Text(". \(l.note)")).foregroundStyle(DS.t2)
+            } else { Text("No past inspection on record for this part.").foregroundStyle(DS.t2) }
         }
+        .font(.subheadline).padding(14).frame(maxWidth: .infinity, alignment: .leading)
+        .background(DS.card, in: RoundedRectangle(cornerRadius: 14))
     }
 
-    @ViewBuilder func talkView(_ items: [ChecklistItem], _ first: ChecklistItem?) -> some View {
+    func bubble(_ t: String) -> some View {
+        HStack { Spacer(minLength: 40)
+            Text(t).font(.body).foregroundStyle(.white).padding(.horizontal, 14).padding(.vertical, 10)
+                .background(DS.navy, in: UnevenRoundedRectangle(topLeadingRadius: 20, bottomLeadingRadius: 20, bottomTrailingRadius: 6, topTrailingRadius: 20)) }
+            .transition(.move(edge: .trailing).combined(with: .opacity))
+    }
+
+    @ViewBuilder func askBubble(_ q: String, _ run: RunResult) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack { VStack(alignment: .leading, spacing: 4) {
+                Label("One more detail", systemImage: run.inference?.source == "IN_CLOUD" ? "cloud" : "iphone").font(.caption.weight(.semibold)).foregroundStyle(DS.t3)
+                Text(q).font(.title3.weight(.semibold)).foregroundStyle(DS.t1)
+            }
+            .padding(.horizontal, 14).padding(.vertical, 12)
+            .background(DS.card, in: UnevenRoundedRectangle(topLeadingRadius: 20, bottomLeadingRadius: 6, bottomTrailingRadius: 20, topTrailingRadius: 20))
+            Spacer(minLength: 24) }
+            if phase == .ask {
+                HStack(spacing: 8) {
+                    if needKey == "engineer_notified" {
+                        Button("Yes, told them") { reopen("Engineer notified."); Task { await rateFromSaved() } }.buttonStyle(SecondaryButtonStyle())
+                    }
+                    Button { reopen(); if talk.available { listen() } else { typing = true } } label: { Label("Answer", systemImage: "mic.fill") }
+                        .buttonStyle(PrimaryButtonStyle()).accessibilityIdentifier("answer")
+                    Button("Skip") { withAnimation(.spring(response: 0.45, dampingFraction: 0.75)) { phase = .rated }; ratedTick += 1 }
+                        .buttonStyle(SecondaryButtonStyle()).accessibilityIdentifier("skip")
+                }
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("ask")
+        .transition(.move(edge: .leading).combined(with: .opacity))
+    }
+    @State private var needKey: String?
+
+    func listening() -> some View {
+        HStack { Spacer(minLength: 40)
+            VStack(alignment: .trailing, spacing: 6) {
+                Text(talk.interim.isEmpty ? (note.isEmpty ? "Listening…" : note) : talk.interim).foregroundStyle(.white.opacity(talk.interim.isEmpty && note.isEmpty ? 0.7 : 1))
+                Waveform(level: talk.level).frame(width: 150, height: 26)
+            }
+            .padding(.horizontal, 14).padding(.vertical, 10)
+            .background(DS.navy, in: UnevenRoundedRectangle(topLeadingRadius: 20, bottomLeadingRadius: 20, bottomTrailingRadius: 6, topTrailingRadius: 20))
+        }
+        .accessibilityIdentifier("interim")
+    }
+
+    @ViewBuilder func composer(_ items: [ChecklistItem], _ first: ChecklistItem?) -> some View {
         ZStack(alignment: .topLeading) {
-            if note.isEmpty && talk.interim.isEmpty {
-                Text(talk.on ? "Listening. Say what you see." : talk.available ? "Hold the mic and say what you see, or type." : "Type what you see.")
+            if note.isEmpty {
+                Text(!said.isEmpty ? "Add the detail, or hold the mic" : talk.available ? "Hold the mic and say what you see, or type" : "Type what you see")
                     .foregroundStyle(DS.t3).padding(.horizontal, 14).padding(.vertical, 12).allowsHitTesting(false)
             }
             TextEditor(text: $note)
-                .focused($typing)
-                .scrollContentBackground(.hidden)
-                .padding(.horizontal, 9).padding(.vertical, 4)
-                .frame(minHeight: 120)
-                .accessibilityLabel("What you see")
-                .accessibilityIdentifier("note")
+                .focused($typing).scrollContentBackground(.hidden)
+                .padding(.horizontal, 9).padding(.vertical, 4).frame(minHeight: 96)
+                .accessibilityLabel("What you see").accessibilityIdentifier("note")
                 .onChange(of: typing) { _, t in if t { talk.stop() } }
         }
-        .background(DS.concrete, in: RoundedRectangle(cornerRadius: 14))
-        if talk.on && !talk.interim.isEmpty {
-            Text(talk.interim).font(.body).foregroundStyle(DS.t2).accessibilityIdentifier("interim")
-        }
+        .background(DS.card, in: RoundedRectangle(cornerRadius: 16))
         let demos = m.state.bridge(sid)?.demoNotes.filter { $0.elementId == eid } ?? []
-        if note.isEmpty {
+        if full.isEmpty {
             ForEach(demos, id: \.note) { d in
-                Button("Use the demo note: “\(d.note)”") { talk.stop(); note = d.note }
-                    .font(.footnote).tint(DS.link).lineLimit(2)
+                Button { talk.stop(); note = d.note } label: { Label("Use the demo note: “\(d.note)”", systemImage: "play.circle").multilineTextAlignment(.leading) }
+                    .font(.footnote.weight(.semibold)).tint(DS.link).lineLimit(2)
             }
         }
-        if let run, phase == .ask { readBlock(run, first) }
-        // While the question is up, the chips say what was read; the checklist returns when the inspector answers.
-        if !note.trimmingCharacters(in: .whitespaces).isEmpty && phase != .ask {
+        // The checklist fills in as the inspector talks: what the phone has, and the one thing it still needs.
+        if !full.trimmingCharacters(in: .whitespaces).isEmpty && phase == .talk {
             VStack(alignment: .leading, spacing: 8) {
-                Text("What I have so far").font(.footnote.weight(.semibold)).foregroundStyle(DS.t2)
+                Text("WHAT I HAVE SO FAR").font(.footnote.weight(.semibold)).foregroundStyle(DS.t2).padding(.top, 6)
                 Panel {
                     if items.isEmpty { Text("Nothing more needed.").font(.subheadline) }
                     ForEach(items, id: \.id) { c in
                         HStack(spacing: 10) {
-                            Image(systemName: c.present ? "checkmark.circle.fill" : "circle").foregroundStyle(c.present ? DS.good : DS.t3)
+                            Image(systemName: c.present ? "checkmark.circle.fill" : "circle").foregroundStyle(c.present ? DS.good : DS.t3).contentTransition(.symbolEffect(.replace))
                             Text(c.label).font(.subheadline).foregroundStyle(DS.t1)
                             Spacer(minLength: 4)
                             if !c.present && c.id == first?.id { StillNeeded() }
                         }
-                        .accessibilityElement(children: .combine)
-                        .accessibilityValue(c.present ? "have it" : "missing")
+                        .accessibilityElement(children: .combine).accessibilityValue(c.present ? "have it" : "missing")
                     }
                 }
                 .accessibilityIdentifier("checklist")
@@ -319,26 +292,29 @@ struct PartView: View {
         }
     }
 
-    @ViewBuilder func ratedView(_ r: CallResult, _ missing: [ChecklistItem], _ pack: RulePack) -> some View {
+    @ViewBuilder func ratedView(_ r: CallResult, _ missing: [ChecklistItem]) -> some View {
         let cs = pick ?? r.cs
-        VStack(alignment: .leading, spacing: 14) {
-            Text(pick != nil && pick != r.cs ? "YOUR RATING" : "SUGGESTED RATING").font(.footnote.weight(.semibold)).foregroundStyle(DS.t2).tracking(0.6)
-            CondLabel(cs: cs, word: m.word(cs, sid), large: true)
-            if let l = m.pastCycles(sid, eid).last, let cs {
-                // "Was Fair in 2024": the change since the last inspection, in one look.
-                (Text(cs == l.cs ? "Same as \(String(l.year))" : "Was \(m.word(l.cs, sid)) in \(String(l.year))") + Text(cs > l.cs ? " · worse" : cs < l.cs ? " · better" : ""))
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(cs > l.cs ? DS.sev : DS.t2)
-                    .accessibilityIdentifier("was")
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 10) {
+                Label(pick != nil && pick != r.cs ? "YOUR RATING" : "SUGGESTED RATING", systemImage: "checkmark").font(.footnote.weight(.bold)).foregroundStyle(DS.t3).labelStyle(TintedIcon(tint: DS.good))
+                Text(m.word(cs, sid)).font(.system(size: 44, weight: .heavy)).foregroundStyle(DS.cs(cs)).contentTransition(.numericText())
+                CondBar(cs: cs, width: nil, height: 10)
+                if let l = m.pastCycles(sid, eid).last, let cs {
+                    Label(cs == l.cs ? "Same as \(String(l.year))" : "Was \(m.word(l.cs, sid)) in \(String(l.year))", systemImage: cs > l.cs ? "arrow.up.right" : cs < l.cs ? "arrow.down.right" : "arrow.right")
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(cs > l.cs ? DS.sev : DS.t2).accessibilityIdentifier("was")
+                }
+                readBlock(r)
             }
-            readBlock(run, nil, r)
+            .padding(18).frame(maxWidth: .infinity, alignment: .leading)
+            .background(DS.card, in: RoundedRectangle(cornerRadius: 22))
+            .transition(.scale(scale: 0.94).combined(with: .opacity))
             if r.critical {
-                Panel(tint: DS.sevBg) { Label("Tell the engineer before you leave the site.", systemImage: "exclamationmark.octagon.fill").font(.subheadline.weight(.semibold)).foregroundStyle(DS.sev) }
+                Label("Tell the engineer before you leave the site.", systemImage: "exclamationmark.octagon.fill").font(.subheadline.weight(.semibold)).foregroundStyle(DS.sev)
+                    .padding(14).frame(maxWidth: .infinity, alignment: .leading).background(DS.sevBg, in: RoundedRectangle(cornerRadius: 14))
             }
             if !missing.isEmpty {
-                Panel {
-                    Text("Saved without").font(.footnote.weight(.semibold)).foregroundStyle(DS.t2)
-                    Text("\(missing.map { $0.label }.joined(separator: ", ")). The report shows it as missing.").font(.subheadline)
-                }
+                (Text("Saved without: ").fontWeight(.semibold) + Text("\(missing.map { $0.label.lowercased() }.joined(separator: ", ")). The report shows it as missing."))
+                    .font(.subheadline).foregroundStyle(DS.t2).padding(14).frame(maxWidth: .infinity, alignment: .leading).background(DS.card, in: RoundedRectangle(cornerRadius: 14))
             }
         }
         .accessibilityElement(children: .contain)
@@ -349,44 +325,40 @@ struct PartView: View {
         if phase == .rated {
             let cs = pick ?? shown.cs
             VStack(spacing: 10) {
-                Text(pick != nil && pick != shown.cs ? "You changed it from \(m.word(shown.cs, sid))." : "Suggested on this phone. You decide.")
-                    .font(.footnote).foregroundStyle(DS.t2)
+                Text(pick != nil && pick != shown.cs ? "You changed it from \(m.word(shown.cs, sid))." : "Suggested on this phone. You decide.").font(.footnote).foregroundStyle(DS.t2)
                 HStack(spacing: 6) {
                     ForEach(1...4, id: \.self) { k in
-                        Button(m.word(k, sid)) { pick = k == shown.cs ? nil : k }
-                            .font(.subheadline.weight(.semibold))
-                            .frame(maxWidth: .infinity, minHeight: 44)
+                        Button(m.word(k, sid)) { withAnimation(.snappy) { pick = k == shown.cs ? nil : k } }
+                            .font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 44)
                             .foregroundStyle(cs == k ? Color.white : DS.t2)
-                            .background(cs == k ? DS.cs(k) : DS.concrete, in: RoundedRectangle(cornerRadius: 10))
-                            .accessibilityAddTraits(cs == k ? .isSelected : [])
-                            .accessibilityIdentifier("pick-\(k)")
+                            .background(cs == k ? DS.cs(k) : DS.concrete, in: RoundedRectangle(cornerRadius: 11))
+                            .accessibilityAddTraits(cs == k ? .isSelected : []).accessibilityIdentifier("pick-\(k)")
                     }
                 }
-                Button("Save as \(m.word(cs, sid))") { m.save(sid: sid, card: card, note: note, result: shown, run: run, cs: pick); dismiss() }
+                .sensoryFeedback(.selection, trigger: pick)
+                Button("Save as \(m.word(cs, sid))") { m.save(sid: sid, card: card, note: full, result: shown, run: run, cs: pick); dismiss() }
                     .buttonStyle(PrimaryButtonStyle()).accessibilityIdentifier("save")
             }
-        } else {
+        } else if phase == .talk {
             // Hold the mic to talk, let go to rate. A tap starts or stops listening instead.
-            // The bar keeps its shape while listening, so the press is not lost to a view swap.
             HStack(spacing: 10) {
                 Group {
                     if talk.on {
-                        HStack(spacing: 6) {
-                            Circle().fill(DS.sev).frame(width: 8, height: 8)
-                            if let t0 = talk.started { Text(timerInterval: t0...Date.distantFuture, countsDown: false).monospacedDigit() }
-                            if pressAt != nil { Text("Let go to rate").lineLimit(1) }
+                        VStack(alignment: .leading, spacing: 1) {
+                            if let t0 = talk.started { Text(timerInterval: t0...Date.distantFuture, countsDown: false).monospacedDigit().font(.headline) }
+                            Text(pressAt != nil ? "Let go to rate" : "Tap to stop").font(.caption).foregroundStyle(DS.t2)
                         }
-                        .font(.subheadline.weight(.semibold)).foregroundStyle(DS.t1)
-                    } else if talk.available {
-                        Text("Hold to talk").font(.subheadline).foregroundStyle(DS.t2)
-                    }
+                    } else if busy { HStack(spacing: 6) { ProgressView(); Text("Rating…").font(.subheadline.weight(.semibold)) } }
+                    else if talk.available { VStack(alignment: .leading, spacing: 1) { Text("Hold to talk").font(.subheadline.weight(.semibold)); Text("Tap to start or stop").font(.caption).foregroundStyle(DS.t2) } }
+                    else { Text("Type above").font(.subheadline).foregroundStyle(DS.t2) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 mic(card)
-                Button(busy ? "Rating…" : "Rate it") { Task { await rate(card) } }
-                    .buttonStyle(PrimaryButtonStyle())
-                    .frame(maxWidth: .infinity)
-                    .disabled((note.trimmingCharacters(in: .whitespaces).isEmpty && talk.interim.isEmpty) || busy)
+                Button(busy ? "Rating…" : "Rate") { Task { await rate(card) } }
+                    .font(.body.weight(.bold)).padding(.horizontal, 20).frame(height: 44)
+                    .foregroundStyle(full.isEmpty ? DS.t3 : .white).background(full.isEmpty ? DS.concrete : DS.navy, in: Capsule())
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .disabled((full.trimmingCharacters(in: .whitespaces).isEmpty && talk.interim.isEmpty) || busy)
                     .accessibilityIdentifier("rate")
             }
         }
@@ -394,18 +366,17 @@ struct PartView: View {
 
     @ViewBuilder func mic(_ card: Card) -> some View {
         let live = talk.on
-        Image(systemName: talk.available ? "mic.fill" : "keyboard").font(.system(size: 28, weight: .semibold))
-            .frame(width: 72, height: 72)
-            .foregroundStyle(.white)
+        Image(systemName: talk.available ? "mic.fill" : "keyboard").font(.system(size: 30, weight: .semibold))
+            .frame(width: 76, height: 76).foregroundStyle(.white)
             .background(live ? DS.sev : DS.navy, in: Circle())
-            .overlay(Circle().stroke(live ? DS.sev.opacity(0.3) : DS.navyBg, lineWidth: 6).padding(-3))
+            .overlay { if live { PulseRings(color: DS.sev) } }
             .shadow(color: (live ? DS.sev : DS.navy).opacity(0.35), radius: 10, y: 6)
             .scaleEffect(pressAt != nil ? 1.08 : 1)
-            .animation(.easeOut(duration: 0.15), value: pressAt != nil)
+            .animation(.spring(response: 0.25, dampingFraction: 0.6), value: pressAt != nil)
             .animation(.easeOut(duration: 0.2), value: live)
             .contentShape(Circle())
-            .padding(.top, -14)
-            // Infinite duration: "pressing" turns false on release (with a finite one it turns false when the hold time is reached).
+            .padding(.top, -16)
+            // Infinite duration: "pressing" turns false on release.
             .onLongPressGesture(minimumDuration: .infinity, maximumDistance: 80, perform: {}, onPressingChanged: { down in
                 if down {
                     pressAt = Date(); pressWasOn = talk.on
@@ -416,102 +387,73 @@ struct PartView: View {
                     let held = pressAt.map { Date().timeIntervalSince($0) } ?? 0
                     pressAt = nil
                     guard talk.available else { return }
-                    if held >= 0.5 { Task { await rate(card) } }   // hold: let go to rate
-                    else if pressWasOn && asked { Task { await rate(card) } }  // answering the question: tap again to rate
-                    else if pressWasOn { talk.stop() }              // tap while listening: stop
+                    if held >= 0.5 { Task { await rate(card) } }
+                    else if pressWasOn && question != nil { Task { await rate(card) } }
+                    else if pressWasOn { talk.stop() }
                 }
             })
-            .accessibilityElement()
-            .accessibilityAddTraits(.isButton)
+            .accessibilityElement().accessibilityAddTraits(.isButton)
             .accessibilityLabel(talk.available ? (live ? "Stop listening" : "Talk") : "Type")
             .accessibilityHint(talk.available ? "Hold to talk and let go to rate, or tap to start and stop." : "")
             .accessibilityAction { if !talk.available { typing = true } else if talk.on { talk.stop() } else { typing = false; listen() } }
             .accessibilityIdentifier("mic")
     }
 
-    /// What the phone read from the note, as chips, and where the reading ran ("On this phone · 1.2 s").
-    /// The model's name stays off the inspector's screens; the source and the measured time are shown.
-    @ViewBuilder func readBlock(_ run: RunResult?, _ need: ChecklistItem?, _ shown: CallResult? = nil) -> some View {
-        let r = shown ?? run?.result
-        if let r {
-            let measured: [String?] = [("width", "wide"), ("thickness", "left"), ("depth", "deep"), ("diameter", "across")].map { (p: (String, String)) -> String? in
-                r.measurements.filter { $0.kind == p.0 }.map(\.value).max().map { "\(fmt($0)) in \(p.1)" }
-            }
-            let head: [String?] = [m.partName(sid, eid), r.defectName?.replacingOccurrences(of: #"\s*\(.*\)$"#, with: "", options: .regularExpression), quantityChip(r, note: note)]
-            let chips: [String?] = head + measured + [r.location]
-            let shownChips = chips.compactMap { $0 }.filter { !$0.isEmpty }
-            VStack(alignment: .leading, spacing: 8) {
-                Flow(spacing: 6) {
-                    ForEach(shownChips, id: \.self) { c in
-                        Text(c).font(.subheadline.weight(.semibold)).foregroundStyle(DS.t1)
-                            .padding(.horizontal, 10).frame(height: 30).background(DS.concrete, in: Capsule())
-                    }
-                    if let need {
-                        Text(need.label.lowercased()).font(.subheadline).foregroundStyle(DS.t3)
-                            .padding(.horizontal, 10).frame(height: 30)
-                            .overlay(Capsule().strokeBorder(DS.t3, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
-                    }
-                }
-                Label(readBy(run), systemImage: run?.inference?.source == "IN_CLOUD" ? "cloud" : "iphone")
-                    .font(.footnote.weight(.semibold)).foregroundStyle(DS.t2)
-                    .accessibilityIdentifier("read-by")
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("read")
+    /// What the phone read from the note, as chips, and where the reading ran ("On this phone · 1.2 s"). No model names.
+    @ViewBuilder func readBlock(_ r: CallResult) -> some View {
+        let measured: [String?] = [("width", "wide"), ("thickness", "left"), ("depth", "deep"), ("diameter", "across")].map { (p: (String, String)) -> String? in
+            r.measurements.filter { $0.kind == p.0 }.map(\.value).max().map { "\(fmt($0)) in \(p.1)" }
         }
+        let head: [String?] = [m.partName(sid, eid), r.defectName?.replacingOccurrences(of: #"\s*\(.*\)$"#, with: "", options: .regularExpression), quantityChip(r, note: full)]
+        let chips = (head + measured + [r.location]).compactMap { $0 }.filter { !$0.isEmpty }
+        VStack(alignment: .leading, spacing: 10) {
+            Flow(spacing: 6) {
+                ForEach(chips, id: \.self) { c in Text(c).font(.subheadline.weight(.semibold)).foregroundStyle(DS.t1).padding(.horizontal, 11).frame(height: 30).background(DS.concrete, in: Capsule()) }
+            }
+            let cloud = run?.inference?.source == "IN_CLOUD"
+            Label(readBy(run), systemImage: cloud ? "cloud" : "iphone").font(.footnote.weight(.semibold))
+                .padding(.horizontal, 10).frame(height: 26).foregroundStyle(cloud ? DS.steel : DS.link).background(cloud ? DS.steel.opacity(0.12) : DS.navyBg, in: Capsule())
+                .accessibilityIdentifier("read-by")
+        }
+        .accessibilityElement(children: .combine).accessibilityIdentifier("read")
     }
 
     func readBy(_ run: RunResult?) -> String {
-        guard let i = run?.inference else { return "Worked out in code" }
+        guard let i = run?.inference else { return "Rated on this phone, in code" }
         let t = String(format: "%.1f s", Double(i.latencyMs) / 1000)
         switch i.source {
-        case "ON_DEVICE": return "On this phone · \(t)"
-        case "IN_CLOUD": return "In the cloud · \(t)"
-        case "FIXTURE": return "Recorded answer · \(t)"
-        default: return "Demo answer, no model"
+        case "ON_DEVICE": return "Rated on this phone · \(t)"
+        case "IN_CLOUD": return "Rated in the cloud · \(t)"
+        case "FIXTURE": return "Saved answer · \(t)"
+        default: return "Demo rating, no model"
         }
     }
 
-    /// The phone rates the part (no signal needed), then asks once for the detail the rating still needs.
+    /// The phone rates the part (no signal needed), then asks once, as a chat bubble, for the detail the rating still needs.
     func rate(_ card: Card) async {
         guard !busy else { return }
         talk.stop(); typing = false
-        guard !note.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        let text = full
+        guard !text.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        if !note.trimmingCharacters(in: .whitespaces).isEmpty { withAnimation(.smooth) { said.append(note.trimmingCharacters(in: .whitespaces)); note = "" } }
         busy = true
-        let res = await m.run(card, note: note)
-        run = res; rated = res.result; busy = false; pick = nil
-        let need = res.result.checklist.contains { $0.id != m.photoItem && !$0.present }
-        phase = need && !asked ? .ask : .rated
+        let res = await m.run(card, note: text)
+        run = res; busy = false; pick = nil
+        withAnimation(.spring(response: 0.45, dampingFraction: 0.75)) { rated = res.result }
+        let missing = res.result.checklist.filter { $0.id != m.photoItem && !$0.present }
+        if !missing.isEmpty && question == nil, let p = m.pack(sid) {
+            let first = res.result.primary.flatMap { id in missing.first { $0.id == id } } ?? p.priority.compactMap { id in missing.first { $0.id == id } }.first ?? missing[0]
+            // The phone model writes the follow-up question; code falls back to a plain one. Never a photo request.
+            let q = (first.key == "defect" ? res.result.ask : nil) ?? m.askOf(res.rawText) ?? fallbackAsk(first.key, m.partName(sid, eid))
+            needKey = first.key
+            withAnimation(.smooth) { question = q; phase = .ask }
+        } else { withAnimation(.spring(response: 0.45, dampingFraction: 0.75)) { phase = .rated }; ratedTick += 1 }
     }
+    func rateFromSaved() async { if let card = m.card(sid, eid) { await rate(card) } }
 
     func reopen(_ extra: String = "") {
-        asked = true; rated = nil; run = nil; phase = .talk
-        if !extra.isEmpty { note = note.trimmingCharacters(in: .whitespaces) + " " + extra }
-    }
-
-    @ViewBuilder func askSheet(_ first: ChecklistItem, _ nm: String, _ pack: RulePack) -> some View {
-        // The phone model writes the follow-up question; code falls back to a plain one. Never a photo request.
-        // No defect read yet: the engine's own question ("I didn't catch a defect. What did you see?") comes first.
-        let q = (first.key == "defect" ? rated?.ask : nil) ?? run.flatMap { m.askOf($0.rawText) } ?? fallbackAsk(first.key, nm)
-        let why = m.plain(pack.evidence.first { $0.id == first.id }?.why ?? "", pack: pack.pack)
-        VStack(alignment: .leading, spacing: 12) {
-            Text(q).font(.title3.weight(.semibold)).foregroundStyle(DS.t1)
-            if !why.isEmpty { Text(why).font(.subheadline).foregroundStyle(DS.t2) }
-            Spacer(minLength: 4)
-            if first.key == "engineer_notified" {
-                Button("Yes, I told the engineer") { reopen("Engineer notified.") }.buttonStyle(SecondaryButtonStyle())
-            }
-            Button { reopen(); if talk.available { listen() } else { typing = true } } label: { Label("Answer", systemImage: "mic.fill") }
-                .buttonStyle(PrimaryButtonStyle()).accessibilityIdentifier("answer")
-            Button("Skip, save it as not recorded") { phase = .rated }
-                .font(.body.weight(.semibold)).foregroundStyle(DS.link).frame(maxWidth: .infinity, minHeight: 44)
-                .accessibilityIdentifier("skip")
-        }
-        .padding(24)
-        .presentationDetents([.height(320), .medium])
-        .presentationDragIndicator(.visible)
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("ask")
+        rated = nil; withAnimation(.smooth) { phase = .talk }
+        if !extra.isEmpty { note = extra }
     }
 
     /// The plain question for a missing detail when the model wrote none.
@@ -523,68 +465,35 @@ struct PartView: View {
     }
 }
 
-/// Signal status in the navigation bar (its own capsule, so the bar's glass is hidden behind it): shown only with no signal or
-/// visits waiting. Work is saved on the phone either way; the Today rows and the Sent tab say what waits.
-struct NetPill: View {
-    @EnvironmentObject var m: AppModel
+/// Live waveform: bars that follow the microphone level.
+struct Waveform: View {
+    let level: Double
     var body: some View {
-        let n = m.waitingCount
-        if !m.online || n > 0 {
-            HStack(spacing: 5) {
-                if m.online { ProgressView().controlSize(.mini) } else { Image(systemName: "antenna.radiowaves.left.and.right.slash") }
-                Text(m.online ? "Sending" : "No signal")
-            }
-            .font(.footnote.weight(.semibold))
-            .padding(.horizontal, 10).padding(.vertical, 4)
-            .foregroundStyle(m.online ? DS.good : DS.t1)
-            .background(m.online ? DS.goodBg : DS.navyBg, in: Capsule())
-            .fixedSize()
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(m.online ? "Sending \(n == 1 ? "1 visit" : "\(n) visits")" : "No signal. Saved on this phone" + (n > 0 ? ", \(n) to send" : ""))
-            .accessibilityIdentifier("net")
-        }
-    }
-}
-
-// MARK: Sent
-struct SentView: View {
-    @EnvironmentObject var m: AppModel
-    var body: some View {
-        let mine = m.state.visits.sorted { $0.doneAt > $1.doneAt }
-        List {
-            if mine.isEmpty {
-                ContentUnavailableView("Nothing sent yet", systemImage: "paperplane", description: Text("Finish a bridge and it shows here."))
-                    .listRowBackground(Color.clear)
-            } else {
-                Section("Bridges") {
-                    ForEach(mine, id: \.structureId) { v in
-                        let name = m.state.bridge(v.structureId)?.name ?? v.structureId
-                        if v.reportJSON != nil {
-                            NavigationLink(value: Dest.report(v.structureId)) { row(name, "Sent. Tap to see the report.", "checkmark.circle.fill", DS.good) }
-                                .accessibilityIdentifier("sent-\(v.structureId)")
-                        } else {
-                            row(name, m.online ? "Sending…" : "Waiting for signal", "paperplane", DS.t3)
-                                .accessibilityIdentifier("sent-\(v.structureId)")
-                        }
-                    }
+        TimelineView(.animation) { tl in
+            let t = tl.date.timeIntervalSinceReferenceDate
+            HStack(spacing: 3) {
+                ForEach(0..<22, id: \.self) { i in
+                    let wobble = (sin(t * 7 + Double(i) * 0.7) + 1) / 2
+                    Capsule().fill(.white.opacity(0.9)).frame(width: 3, height: max(3, 26 * (0.15 + 0.85 * level * (0.4 + 0.6 * wobble))))
                 }
             }
         }
-        .navigationTitle("Sent")
-        .navigationBarTitleDisplayMode(.large)
-        .refreshable { await m.sync() }
+        .accessibilityHidden(true)
     }
-    func row(_ name: String, _ sub: String, _ icon: String, _ tint: Color) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: icon).foregroundStyle(tint).font(.title3)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(name).font(.body.weight(.semibold)).foregroundStyle(DS.t1)
-                Text(sub).font(.subheadline).foregroundStyle(DS.t2)
-            }
-        }
-        .padding(.vertical, 4)
-        .accessibilityElement(children: .combine)
+}
+/// Rings that spread from the mic while it listens.
+struct PulseRings: View {
+    let color: Color
+    @State private var go = false
+    var body: some View {
+        ZStack { ForEach(0..<2, id: \.self) { i in Circle().stroke(color.opacity(0.5), lineWidth: 2).scaleEffect(go ? 1.6 : 1).opacity(go ? 0 : 1)
+            .animation(.easeOut(duration: 1.4).repeatForever(autoreverses: false).delay(Double(i) * 0.7), value: go) } }
+            .onAppear { go = true }.allowsHitTesting(false)
     }
+}
+struct TintedIcon: LabelStyle {
+    let tint: Color
+    func makeBody(configuration: Configuration) -> some View { HStack(spacing: 6) { configuration.icon.foregroundStyle(tint); configuration.title } }
 }
 
 // MARK: Report (what the one visit call wrote)
@@ -594,15 +503,14 @@ struct ReportView: View {
     var body: some View {
         let b = m.state.bridge(sid)
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 14) {
                 Text(sid).font(.subheadline).foregroundStyle(DS.t2)
                 if let rep = m.report(sid) {
-                    Label(ledger(sid), systemImage: "iphone").font(.footnote.monospacedDigit()).foregroundStyle(DS.t2)
-                        .accessibilityIdentifier("ledger")
+                    Label(ledger(sid), systemImage: "iphone").font(.footnote.monospacedDigit()).foregroundStyle(DS.t2).accessibilityIdentifier("ledger")
                     CloudCard(title: "Checked against past inspections") {
                         let moved = rep.changes.filter { $0.dir != "SAME" }
-                        ForEach(moved, id: \.elementId) { Text($0.text).font(.subheadline).foregroundStyle(DS.t1) }
-                        ForEach(rep.links, id: \.text) { Text($0.text).font(.subheadline).foregroundStyle(DS.t1) }
+                        ForEach(moved, id: \.elementId) { c in Label(m.plain(c.text), systemImage: c.dir == "WORSE" ? "arrow.up.right" : "arrow.down.right").font(.subheadline).foregroundStyle(DS.t1).labelStyle(TintedIcon(tint: c.dir == "WORSE" ? DS.poor : DS.good)) }
+                        ForEach(rep.links, id: \.text) { Label(m.plain($0.text), systemImage: "link").font(.subheadline).foregroundStyle(DS.t1).labelStyle(TintedIcon(tint: DS.steel)) }
                         if moved.isEmpty && rep.links.isEmpty { Text("No change since last time.").font(.subheadline).foregroundStyle(DS.t1) }
                     }
                     if !rep.repairs.isEmpty {
@@ -610,24 +518,30 @@ struct ReportView: View {
                             Label("Repairs, most urgent first", systemImage: "wrench.and.screwdriver").font(.footnote.weight(.semibold)).foregroundStyle(DS.t2)
                             ForEach(Array(rep.repairs.enumerated()), id: \.offset) { i, x in
                                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                                    Text("\(i + 1)").font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(DS.t3).frame(width: 16)
-                                    Text(x.action).font(.subheadline).foregroundStyle(DS.t1)
+                                    Text("\(i + 1)").font(.subheadline.weight(.bold)).monospacedDigit().frame(width: 24, height: 24).background(DS.concrete, in: RoundedRectangle(cornerRadius: 7))
+                                    Text(m.plain(x.action)).font(.subheadline).foregroundStyle(DS.t1)
                                     Spacer(minLength: 6)
                                     WhenTag(when: x.when)
                                 }
                             }
                         }
                     }
+                } else {
+                    ContentUnavailableView("Report on its way", systemImage: "icloud.and.arrow.up", description: Text("It arrives once the visit is sent."))
                 }
-                Text("Your manager reads this and signs it off.").font(.footnote).foregroundStyle(DS.t2)
+                Label("Your manager reads this and signs it off.", systemImage: "signature").font(.footnote).foregroundStyle(DS.t2)
             }
             .padding(.horizontal, 20).padding(.bottom, 24)
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("phone-report")
+            .accessibilityElement(children: .contain).accessibilityIdentifier("phone-report")
         }
-        .background(DS.bg)
+        .background(Color(.systemGroupedBackground))
         .navigationTitle(b?.name ?? sid)
         .navigationBarTitleDisplayMode(.large)
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { ShareLink(item: shareText(sid)) { Image(systemName: "square.and.arrow.up") } } }
+    }
+    func shareText(_ sid: String) -> String {
+        guard let rep = m.report(sid), let b = m.state.bridge(sid) else { return sid }
+        return ([b.name + " (\(sid))"] + rep.changes.filter { $0.dir != "SAME" }.map(\.text) + rep.repairs.enumerated().map { "\($0.offset + 1). \($0.element.action)" }).joined(separator: "\n")
     }
     /// Where this visit ran, counted from the saved records: "4 rated on this phone · 1 cloud call". Same rule as web/app/src/ledger.ts.
     func ledger(_ sid: String) -> String {
@@ -638,7 +552,7 @@ struct ReportView: View {
         let cloud = cloudParts + (by != nil && by != "code" ? 1 : 0)
         var parts = ["\(calls.count - cloudParts - replay) rated on this phone", "\(cloud) cloud call\(cloud == 1 ? "" : "s")"]
         if replay > 0 { parts.append("\(replay) recorded answer\(replay == 1 ? "" : "s")") }
-        if by == "code" { parts.append("report worked out in code") }
+        if by?.hasPrefix("code") == true { parts.append("report worked out in code") }
         return parts.joined(separator: " · ")
     }
 }

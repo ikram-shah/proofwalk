@@ -2,6 +2,7 @@ import ElementCore
 import Foundation
 import Network
 import SwiftUI
+import UserNotifications
 
 /// App logic for Today → Bridge → part → Sent. The state machine lives in ElementCore (FieldState), tested on Linux.
 @MainActor final class AppModel: ObservableObject {
@@ -12,6 +13,8 @@ import SwiftUI
     @Published var lastSync: Date?
     @Published var message: String? { didSet { if let message { NSLog("ProofWalk: %@", message) } } }
     @Published var liveConfig: LiveConfig?
+    /// One-line toast at the top of the app ("Story Rd sent. Report ready.").
+    @Published var toast: String?
     /// Where the route and history came from: the bundled seed, or the live pull from Firestore.
     @Published var districtSource = "bundled seed" { didSet { NSLog("ProofWalk district: %@", districtSource) } }
 
@@ -36,7 +39,7 @@ import SwiftUI
         self.firebase = firebase
         provider = firebase ?? OfflineProvider(fixtures: fixtures, mock: MockProvider(engine.caller))
         // UI tests and demo recordings start from the seed: -resetDemo drops this phone's saved state.
-        if ProcessInfo.processInfo.arguments.contains("-resetDemo") { try? FileManager.default.removeItem(at: file) }
+        if ProcessInfo.processInfo.arguments.contains("-resetDemo") { try? FileManager.default.removeItem(at: file); UserDefaults.standard.removeObject(forKey: "pw-install") }
         state = load()
         monitor.pathUpdateHandler = { [weak self] p in
             Task { @MainActor in
@@ -55,8 +58,15 @@ import SwiftUI
         return (try? FieldState.fromSeed(txt)) ?? FieldState()
     }
     func save() { if let d = try? JSONEncoder().encode(state) { try? d.write(to: file, options: .atomic) } }
-    func resetDemo() { try? FileManager.default.removeItem(at: file); state = load(); save() }
-    func inspectionId(_ sid: String) -> String { "\(sid)-\(String(state.bridges.first { $0.id == sid }?.routeOrder ?? 0))-\(isoDay())" }
+    func resetDemo() { try? FileManager.default.removeItem(at: file); UserDefaults.standard.removeObject(forKey: "pw-install"); state = load(); save() }
+    /// One inspection doc per bridge, day and install. The public demo's rules let only the anonymous user who created an
+    /// inspection change it, so the id carries this install's own suffix (new after a demo reset): a doc another install
+    /// made today under the same bridge and day can never block this one's uploads.
+    func inspectionId(_ sid: String) -> String { "\(sid)-\(String(state.bridges.first { $0.id == sid }?.routeOrder ?? 0))-\(isoDay())-\(installTag)" }
+    var installTag: String {
+        if let t = UserDefaults.standard.string(forKey: "pw-install") { return t }
+        let t = String(uuid7().suffix(8)); UserDefaults.standard.set(t, forKey: "pw-install"); return t
+    }
 
     /// Live mode: refresh route, history and overrides from Firestore orgs/{org}; calls made on this phone stay.
     func pullDistrict() async {
@@ -158,10 +168,18 @@ import SwiftUI
             }
             guard let report else { continue }
             state.updateVisit(b.id) { $0.reportJSON = report.stored; $0.reportBy = by }
+            sent(b.name)
             do { try await mirror?.visit(inspection: inspectionId(b.id), sid: b.id, doneAt: v.doneAt, report: report, source: source, modelId: by); state.updateVisit(b.id) { $0.uploaded = true } }
             catch { message = "Report saved on the phone; upload paused: \(error.localizedDescription)" }
         }
         lastSync = Date()
+    }
+
+    /// A visit went out: a toast in the app and a notification (shown when the app is in the background).
+    func sent(_ name: String) {
+        withAnimation(.smooth) { toast = "\(name) sent. Report ready." }
+        let c = UNMutableNotificationContent(); c.title = "Visit sent"; c.body = "\(name): the report is ready for your manager."; c.sound = .default
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "sent-\(name)", content: c, trigger: nil))
     }
 
     /// Pack text in plain words: "CS2" becomes "Fair". The inspector never sees condition-state codes.

@@ -4,6 +4,12 @@
 <dict>
 	<key>AppCheckDebugToken</key>
 	<string>$(APPCHECK_DEBUG_TOKEN)</string>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>dev.proofwalk.app.eval.*</string>
+		<string>dev.proofwalk.app.eval.run</string>
+		<string>dev.proofwalk.app.eval.resume</string>
+	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
@@ -28,8 +34,17 @@
 	<string>ProofWalk listens while you talk about a bridge part, so you don't have to type.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>ProofWalk turns what you say about each bridge part into a written note, on the phone when it can.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>processing</string>
+	</array>
 	<key>UILaunchScreen</key>
-	<dict/>
+	<dict>
+		<key>UIColorName</key>
+		<string>BrandNavy</string>
+		<key>UIImageName</key>
+		<string>LaunchLogo</string>
+	</dict>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

@@ -4,13 +4,18 @@ import SwiftUI
 @main
 struct ElementCallApp: App {
     @StateObject private var model: AppModel
+    @StateObject private var job = EvalJob.shared
+    @Environment(\.scenePhase) private var phase
 
     init() {
         let live = FirebaseLive.configureIfPresent() && ProcessInfo.processInfo.environment["EC_AI_MODE"] != "mock"
         let spec = try! Spec { name in try String(contentsOf: Bundle.main.url(forResource: "spec/" + name, withExtension: nil)!, encoding: .utf8) }
         let rc = spec.rcDefaults
         let provider = live ? FirebaseHybridProvider(routineModel: rc["model_routine"]!.str!, reviewModel: rc["model_review"]!.str!, maxOutputTokens: rc["max_output_tokens"]!.int!) : nil
-        _model = StateObject(wrappedValue: AppModel(firebase: provider))
+        let m = AppModel(firebase: provider)
+        _model = StateObject(wrappedValue: m)
+        EvalJob.shared.model = m
+        EvalJob.registerTasks()
     }
 
     static var forcedScheme: ColorScheme? {
@@ -21,7 +26,8 @@ struct ElementCallApp: App {
     var body: some Scene {
         WindowGroup {
             // Light and dark follow the device. Screenshots and demo recordings can force one with -light or -dark.
-            RootView().environmentObject(model).preferredColorScheme(Self.forcedScheme)
+            RootView().environmentObject(model).environmentObject(job)
+                .onChange(of: phase) { _, p in if p == .active { job.resumeIfNeeded() } }
                 .task {
                     guard let fb = model.firebase else { return }
                     do {
