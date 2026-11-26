@@ -1,5 +1,5 @@
 {
- "note": "Invented demo data. Every bridge, structure number, place and note is fictional. Paths are Firestore document paths. Calls and visit reports are computed by the shared core and labelled as seed data, not model output.",
+ "note": "Sample demo data. Every bridge, structure number, inspection, rating and note is invented; the road and waterway names are real San Jose places, used for illustration only. Paths are Firestore document paths. Calls and visit reports are computed by the shared core and labelled as seed data, not model output.",
  "orgId": "district-4",
  "docs": {
   "orgs/district-4": {
@@ -13,7 +13,7 @@
   },
   "orgs/district-4/bridges/33-0142": {
    "name": "Story Rd over Coyote Creek",
-   "owner": "City of San Jose",
+   "owner": "City-owned",
    "routeOrder": 1,
    "status": "today",
    "pack": "bridge",
@@ -159,7 +159,7 @@
   },
   "orgs/district-4/bridges/33-0177": {
    "name": "Lincoln Ave over Caltrain",
-   "owner": "City of San Jose",
+   "owner": "City-owned",
    "routeOrder": 2,
    "status": "today",
    "pack": "bridge",
@@ -301,7 +301,7 @@
   },
   "orgs/district-4/bridges/33-0201": {
    "name": "Bascom Ave over I-280",
-   "owner": "Caltrans",
+   "owner": "State-owned",
    "routeOrder": 3,
    "status": "today",
    "pack": "bridge",
@@ -437,7 +437,7 @@
   },
   "orgs/district-4/bridges/33-0233": {
    "name": "Almaden Rd over Guadalupe River",
-   "owner": "Santa Clara County",
+   "owner": "County-owned",
    "routeOrder": 4,
    "status": "today",
    "pack": "bridge",
@@ -544,7 +544,7 @@
   },
   "orgs/district-4/bridges/33-0250": {
    "name": "Willow St over Guadalupe River",
-   "owner": "City of San Jose",
+   "owner": "City-owned",
    "routeOrder": 5,
    "status": "scheduled",
    "pack": "bridge",
@@ -593,7 +593,7 @@
   },
   "orgs/district-4/bridges/33-0255": {
    "name": "Quimby Rd over Thompson Creek",
-   "owner": "City of San Jose",
+   "owner": "City-owned",
    "routeOrder": 6,
    "status": "scheduled",
    "pack": "bridge",
@@ -671,7 +671,7 @@
   },
   "orgs/district-4/bridges/33-0262": {
    "name": "Skyport Dr over SR 87",
-   "owner": "Caltrans",
+   "owner": "State-owned",
    "routeOrder": 7,
    "status": "scheduled",
    "pack": "bridge",
@@ -749,7 +749,7 @@
   },
   "orgs/district-4/bridges/33-0310": {
    "name": "Tully Rd over Coyote Creek",
-   "owner": "City of San Jose",
+   "owner": "City-owned",
    "routeOrder": 10,
    "status": "synced",
    "pack": "bridge",
@@ -978,7 +978,7 @@
   },
   "orgs/district-4/bridges/33-0315": {
    "name": "Capitol Expwy over Silver Creek",
-   "owner": "Santa Clara County",
+   "owner": "County-owned",
    "routeOrder": 11,
    "status": "synced",
    "pack": "bridge",
@@ -1185,7 +1185,7 @@
   },
   "orgs/district-4/bridges/33-0322": {
    "name": "Hamilton Ave over Los Gatos Creek",
-   "owner": "City of San Jose",
+   "owner": "City-owned",
    "routeOrder": 12,
    "status": "synced",
    "pack": "bridge",
@@ -1402,7 +1402,7 @@
   },
   "orgs/district-4/bridges/33-0330": {
    "name": "Curtner Ave over Guadalupe River",
-   "owner": "City of San Jose",
+   "owner": "City-owned",
    "routeOrder": 13,
    "status": "synced",
    "pack": "bridge",
@@ -1558,7 +1558,7 @@
   },
   "orgs/district-4/bridges/33-0338": {
    "name": "Julian St over Caltrain",
-   "owner": "City of San Jose",
+   "owner": "City-owned",
    "routeOrder": 14,
    "status": "synced",
    "pack": "bridge",
@@ -1790,7 +1790,7 @@
   },
   "orgs/district-4/bridges/33-0341": {
    "name": "Camden Ave over SR 85",
-   "owner": "Caltrans",
+   "owner": "State-owned",
    "routeOrder": 15,
    "status": "synced",
    "pack": "bridge",
@@ -1999,7 +1999,7 @@
   },
   "orgs/district-4/bridges/33-0346": {
    "name": "Hillsdale Ave over Canoas Creek",
-   "owner": "City of San Jose",
+   "owner": "City-owned",
    "routeOrder": 16,
    "status": "synced",
    "pack": "bridge",
@@ -2152,7 +2152,7 @@
   },
   "orgs/district-4/bridges/33-0352": {
    "name": "Montague Expwy over Guadalupe River",
-   "owner": "Santa Clara County",
+   "owner": "County-owned",
    "routeOrder": 17,
    "status": "synced",
    "pack": "bridge",
@@ -2375,7 +2375,7 @@
   },
   "orgs/district-4/bridges/33-0360": {
    "name": "Branham Ln over Ross Creek",
-   "owner": "City of San Jose",
+   "owner": "City-owned",
    "routeOrder": 18,
    "status": "synced",
    "pack": "bridge",
@@ -2529,7 +2529,7 @@
   },
   "orgs/district-4/bridges/33-0364": {
    "name": "Senter Rd over UP rail line",
-   "owner": "City of San Jose",
+   "owner": "City-owned",
    "routeOrder": 19,
    "status": "synced",
    "pack": "bridge",
@@ -2690,7 +2690,7 @@
   },
   "orgs/district-4/bridges/33-0371": {
    "name": "Gold St over Alviso Slough",
-   "owner": "Santa Clara County",
+   "owner": "County-owned",
    "routeOrder": 20,
    "status": "synced",
    "pack": "bridge",
@@ -2853,7 +2853,7 @@
   },
   "orgs/district-4/bridges/33-0377": {
    "name": "Blossom Hill Rd over Coyote Creek",
-   "owner": "City of San Jose",
+   "owner": "City-owned",
    "routeOrder": 21,
    "status": "synced",
    "pack": "bridge",
