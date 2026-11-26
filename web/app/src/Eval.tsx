@@ -4,7 +4,7 @@ import { nav } from "./App";
 import { EVAL, ROWS, pct, type Row } from "./evalData";
 import { Icon } from "./ui";
 
-const WHERE: Record<Row["where"], string> = { phone: "On the phone", cloud: "In the cloud", both: "Phone, then cloud", code: "Code only" };
+const WHERE: Record<Row["where"], string> = { phone: "On the phone", cloud: "In the cloud", both: "Simulated routing", code: "Code only" };
 
 /** Horizontal bars with 95% interval whiskers. Rows share one label column; each metric is its own panel on a 0-100% scale. */
 export function EvalChart({ rows, metrics, compact }: { rows: Row[]; metrics: { key: "exact" | "severe"; label: string }[]; compact?: boolean }) {
@@ -38,7 +38,7 @@ export default function Eval() {
       <div className="tiles" data-testid="eval-headline">
         <div className="tile phone"><span className="tk"><Icon n="phone" />Phone, spotty signal</span><b>{pct(phone.exact.v)}</b><span>exact</span><span className="ts"><b>{pct(phone.severe.v)}</b> of Poor or Severe parts caught</span></div>
         <div className="tile cloud"><span className="tk"><Icon n="cloud" />Cloud, Gemini 3.5 Flash-Lite</span><b>{pct(cloud.exact.v)}</b><span>exact</span><span className="ts"><b>{pct(cloud.severe.v)}</b> of Poor or Severe parts caught</span></div>
-        <div className="tile both"><span className="tk"><Icon n="sync" />Phone first, cloud as fallback</span><b>{pct(routed.exact.v)}</b><span>exact</span><span className="ts">Cloud used on <b>{routed.toCloud}</b> of {n} notes ({pct(routed.toCloud! / n, 0)})</span></div>
+        <div className="tile both"><span className="tk"><Icon n="sync" />Phone first, cloud fallback (simulated)</span><b>{pct(routed.exact.v)}</b><span>exact</span><span className="ts">Cloud used on <b>{routed.toCloud}</b> of {n} notes ({pct(routed.toCloud! / n, 0)})</span></div>
       </div>
 
       <section>
@@ -80,8 +80,8 @@ export default function Eval() {
           <li><b>Held-out only.</b> {EVAL.devN} dev notes tuned the prompts and rules. The {n} test notes above were not used for tuning. Notes a blind relabel flagged as ambiguous are left out.</li>
           <li><b>Who checked the labels.</b> A second, blind Claude session relabelled all 540; the author spot-checked 30. No certified inspector has reviewed them yet.</li>
           <li><b>Phone row.</b> Apple's on-device model through Firebase AI Logic on the author's iPhone 17, run from the app. Notes the phone's safety filter refused fall back to code, as in the app.</li>
-          <li><b>Phone first + cloud.</b> Worked out from the stored answers: the phone's rating, or the cloud's on the {routed.toCloud} notes where the phone had no usable answer.</li>
-          <li><b>Not yet measured.</b> Real field notes, other phones, and the cloud row of the visit-report eval (96 synthetic visits).</li>
+          <li><b>Phone + cloud is simulated.</b> Worked out from the stored answers: the phone's rating, or the cloud's on the {routed.toCloud} notes where the phone had no usable answer. The app does not route this way: it leaves those notes for the inspector and sends only on-device safety refusals to the cloud, when there is signal.</li>
+          <li><b>Not yet measured.</b> Real field notes, other phones, a phone rerun on the build with the new shorthand rule, and the cloud row of the visit-report eval (96 synthetic visits).</li>
         </ul>
         <p className="src">Source: <code>eval/results/v2/summary.json</code> (generated {new Date(EVAL.generatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}), tables in <code>eval/results/v2/TABLES.md</code>, method in <code>eval/notes/DATASHEET-v2.md</code>.</p>
       </section>

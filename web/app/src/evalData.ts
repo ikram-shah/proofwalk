@@ -27,7 +27,7 @@ function sys(key: string, name: string, short: string, where: Row["where"], spli
 }
 function routed(cloud: string): Row {
   const s = test[`phoneFirst_${cloud}`] as Routed;
-  return { key: `phoneFirst_${cloud}`, name: "Phone first, cloud only where the phone had no usable answer", short: "Phone first + cloud", where: "both",
+  return { key: `phoneFirst_${cloud}`, name: "Phone first, cloud where the phone had no usable answer (simulated)", short: "Phone + cloud (sim.)", where: "both",
     exact: rate(s.k, s.n), severe: rate(s.sevK, s.sevN), missing: null, p50: null, over: null, under: null, toCloud: s.cloudNotes };
 }
 
