@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { askOf, callElement, parseCall, parseVisit, checkVisit, partIdsToWords, quantityChip, todayText, visitHistory, draftVisit, compileCard, liveCall, runCall, MockProvider, FixtureProvider, fixtureKey, sha256, mask, trustedConstant, buildCallPrompt, SPEC, RC_DEFAULTS, PACKS, type InferenceProvider } from "../src";
+import { normalizeNote, askOf, callElement, parseCall, parseVisit, checkVisit, partIdsToWords, quantityChip, todayText, visitHistory, draftVisit, compileCard, liveCall, runCall, MockProvider, FixtureProvider, fixtureKey, sha256, mask, trustedConstant, buildCallPrompt, SPEC, RC_DEFAULTS, PACKS, type InferenceProvider } from "../src";
 
 const deck = compileCard("bridge", { structureId: "33-0142", bridgeName: "County Rd 18", elementId: "12", totalQty: 4200, fractureCritical: false, last: { year: 2024, cs: 1, qty: 0, defect: null, note: "No cracking noted." }, overrides: [] });
 
@@ -42,6 +42,26 @@ describe("guard in code", () => {
     const r = await runCall({ card: deck, note: "map cracking span 2", provider: bad });
     expect(r.status).toBe("ERROR");
     expect(r.result.confidence.label).toBe("NEEDS_CALL");
+  });
+  test("an on-device safety refusal goes to the cloud in hybrid mode, and to code when the cloud fails or the mode is device-only", async () => {
+    const seen: string[] = [];
+    const ok = { json: '{"d":"1130","cs":2,"q":40,"m":[]}', source: "IN_CLOUD" as const, modelId: "t", latencyMs: 0, bytesSent: 1, providerName: "MOCK" as const };
+    const refuse: InferenceProvider = { name: "MOCK", call: async (_p, _n, mode) => { seen.push(mode); if (mode === "ONLY_IN_CLOUD") return ok; throw new Error("Response may contain sensitive or unsafe content"); }, cloud: async () => { throw new Error("no"); } };
+    const r = await runCall({ card: deck, note: "map cracking span 2, 40 sf, 0.02 in", provider: refuse });
+    expect(seen).toEqual(["PREFER_ON_DEVICE", "ONLY_IN_CLOUD"]);
+    expect(r.status).toBe("OK"); expect(r.inference?.source).toBe("IN_CLOUD");
+    seen.length = 0;
+    const d = await runCall({ card: deck, note: "map cracking span 2", provider: refuse, mode: "ONLY_ON_DEVICE" });
+    expect(seen).toEqual(["ONLY_ON_DEVICE"]); expect(d.status).toBe("ERROR");
+    const offline: InferenceProvider = { name: "MOCK", call: async (_p, _n, mode) => { throw new Error(mode === "ONLY_IN_CLOUD" ? "network down" : "Response may contain sensitive or unsafe content"); }, cloud: async () => { throw new Error("no"); } };
+    const o = await runCall({ card: deck, note: "map cracking span 2", provider: offline });
+    expect(o.status).toBe("ERROR"); expect(o.error).toMatch(/unsafe content/); expect(o.result.confidence.label).toBe("NEEDS_CALL");
+  });
+  test("inspector shorthand is read as whole words", () => {
+    const steel = compileCard("bridge", { structureId: "T", bridgeName: "T", elementId: "107", totalQty: 240, fractureCritical: false, last: null, overrides: [] });
+    expect(liveCall(steel, "girder 4 end at abutment 2: pk rust, 2 ft").cs).toBe(3);
+    expect(normalizeNote("exp rebar w/ SL, needs struct review").replace(/\s+/g, " ")).toBe("exposed rebar with section loss, needs structural review");
+    expect(normalizeNote("slab spalled, 2 sf")).toBe("slab spalled, 2 sf");
   });
   test("mock provider end to end", async () => {
     const r = await runCall({ card: deck, note: "map cracking span 2, 40 sf, 0.02 in", provider: new MockProvider() });

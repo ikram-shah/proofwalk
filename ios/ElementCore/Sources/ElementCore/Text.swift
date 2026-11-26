@@ -5,15 +5,22 @@ public struct PhraseMatch: Equatable { public let start: Int; public let len: In
 /// Normalization and tokenization shared by the evidence parser, cues and confidence. Works on Unicode scalars (same as JS for...of).
 public final class TextNorm {
     let pre: [(String, String)]; let negators: Set<String>
+    /// Inspector shorthand ("pk rust", "exp rebar w/ SL"), whole words only (evidence.json shorthand).
+    let shorthand: [(NSRegularExpression, String)]
     let postNegators: [String]; let post: [[String]]; let negFiller, negStop: Set<String>
     public init(_ spec: Spec) {
         pre = (spec.evidence["preReplace"]?.arr ?? []).map { ($0[0]!.str!, $0[1]!.str!) }
+        shorthand = (spec.evidence["shorthand"]?.arr ?? []).map { (try! NSRegularExpression(pattern: "(?<![a-z0-9])" + NSRegularExpression.escapedPattern(for: $0[0]!.str!) + "(?![a-z0-9])"), NSRegularExpression.escapedTemplate(for: $0[1]!.str!)) }
         negators = Set(spec.evidence["negators"]!.strings)
         let sc = spec.evidence["scan"]!
         postNegators = sc["postNegators"]!.strings; post = postNegators.map { TextNorm.rawTokens($0) }
         negFiller = Set(sc["negFiller"]!.strings); negStop = Set(sc["negStop"]!.strings)
     }
-    public func preNormalize(_ s: String) -> String { var t = s.lowercased(); for (f, to) in pre { t = t.replacingOccurrences(of: f, with: to) }; return t }
+    public func preNormalize(_ s: String) -> String {
+        var t = s.lowercased(); for (f, to) in pre { t = t.replacingOccurrences(of: f, with: to) }
+        for (re, to) in shorthand { t = re.stringByReplacingMatches(in: t, range: NSRange(location: 0, length: (t as NSString).length), withTemplate: to) }
+        return t
+    }
 
     static func isTok(_ u: Unicode.Scalar) -> Bool { ("a"..."z").contains(u) || ("0"..."9").contains(u) || u == "'" }
     public static func rawTokens(_ s: String) -> [String] {

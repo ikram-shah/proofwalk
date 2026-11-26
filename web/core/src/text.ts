@@ -1,9 +1,14 @@
 import { EVIDENCE } from "./spec";
 
-/** Lowercase, apply evidence preReplace pairs in order. */
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** Inspector shorthand ("pk rust", "exp rebar w/ SL"), whole words only. */
+const SHORTHAND = ((EVIDENCE.shorthand ?? []) as [string, string][]).map(([from, to]) => [new RegExp(`(?<![a-z0-9])${esc(from)}(?![a-z0-9])`, "g"), to] as const);
+
+/** Lowercase, apply evidence preReplace pairs in order, then the shorthand pairs as whole words. */
 export function preNormalize(s: string): string {
   let t = s.toLowerCase();
   for (const [from, to] of EVIDENCE.preReplace as [string, string][]) t = t.split(from).join(to);
+  for (const [re, to] of SHORTHAND) t = t.replace(re, to);
   return t;
 }
 

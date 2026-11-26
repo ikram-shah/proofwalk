@@ -106,16 +106,24 @@ public struct RunResult { public let status: String; public let prompt: BuiltCal
 public final class Engine {
     public let spec: Spec; public let caller: Caller; public let prompts: Prompts; public let cloud: Cloud; public let records: Records; public let mask: Mask
     public init(_ spec: Spec) { self.spec = spec; caller = Caller(spec); prompts = Prompts(caller); cloud = Cloud(spec); records = Records(spec); mask = Mask(spec) }
+    /// The on-device safety filter's refusal ("Response may contain sensitive or unsafe content").
+    public static func isOnDeviceRefusal(_ msg: String) -> Bool { msg.range(of: "unsafe content|guardrail", options: [.regularExpression, .caseInsensitive]) != nil }
     public func live(_ card: Card, _ note: String, attachments: [String] = []) -> CallResult { caller.call(card, note, nil, attachments: attachments) }
     public func run(card: Card, note: String, provider: InferenceProvider, attachments: [String] = [], mode: InferenceMode = .preferOnDevice) async -> RunResult {
         let prompt = prompts.build(card, note)
         func fallback(_ status: String, _ err: String) -> RunResult { RunResult(status: status, prompt: prompt, inference: nil, rawText: "", schemaValid: false, parseErrors: [], result: caller.call(card, note, nil, attachments: attachments), error: err) }
         if prompt.budget.status == "NOTE_TOO_LONG" { return fallback("NOTE_TOO_LONG", "note too long for one element call") }
         if prompt.budget.status != "OK" { return fallback("ERROR", prompt.budget.status) }
-        do {
-            let inf = try await provider.call(prompt: prompt.text, note: note, mode: mode)
-            let parsed = parseCall(inf.json)
-            return RunResult(status: "OK", prompt: prompt, inference: inf, rawText: inf.json, schemaValid: parsed.ok, parseErrors: parsed.errors, result: caller.call(card, note, parsed.call, attachments: attachments), error: nil)
-        } catch { return fallback("ERROR", "\(error)") }
+        let inf: InferenceResult
+        do { inf = try await provider.call(prompt: prompt.text, note: note, mode: mode) }
+        catch {
+            // The on-device safety filter sometimes refuses an ordinary note (17 of 660 in eval v2). In hybrid mode that note
+            // goes to the cloud model instead of a code-only rating; with no signal the cloud call fails and code rates it. Same as engine.ts.
+            let msg = "\(error)"
+            guard mode == .preferOnDevice, Engine.isOnDeviceRefusal(msg) else { return fallback("ERROR", msg) }
+            do { inf = try await provider.call(prompt: prompt.text, note: note, mode: .onlyInCloud) } catch { return fallback("ERROR", msg) }
+        }
+        let parsed = parseCall(inf.json)
+        return RunResult(status: "OK", prompt: prompt, inference: inf, rawText: inf.json, schemaValid: parsed.ok, parseErrors: parsed.errors, result: caller.call(card, note, parsed.call, attachments: attachments), error: nil)
     }
 }

@@ -1,7 +1,7 @@
 {
- "version": "1",
+ "version": "2",
  "algorithm": [
-  "1. Lowercase the note, apply preReplace pairs in order (literal), then spoken numbers to digits (scan.ts spokenToDigits: point oh six, a sixteenth, two inches). Call the result T.",
+  "1. Lowercase the note, apply preReplace pairs in order (literal), then shorthand pairs in order as whole words only (the characters on either side are not a-z or 0-9), then spoken numbers to digits (scan.ts spokenToDigits: point oh six, a sixteenth, two inches). Call the result T.",
   "2. Numbers (scan.ts scanNumbers): every mixed fraction, fraction, decimal or integer in T with the unit right after it (scan.units, in order). Ranges and AxBxC sizes share the last unit; in a 3-D size the last number is depth and the others diameter.",
   "3. Kind of an inch/mm number: the word right after it (kindAfter, one skip word allowed), else a word up to 4 before it in the same clause (kindBefore); none = size. 'other' (long, from, spacing...) and member sizes (number then members word, or member word then number then a depth/width word) are dropped. A bare decimal up to 0.1 next to wide/width/w/crack counts as width in inches (flag: assumed inches).",
   "4. Dropped too: a number with a negator up to 6 words before it in its clause. Comparators right before (more, less) add or take 0.0001. Clauses break at punctuation (not inside a number) and clauseWords.",
@@ -59,6 +59,93 @@
   [
    "sq.ft",
    "sq ft"
+  ]
+ ],
+ "shorthandNote": "Inspector shorthand, matched as whole words after preReplace. Taken only from the dev split of eval v2 (eval/runner/src/rescore.ts); the held-out split was not used to pick it.",
+ "shorthand": [
+  [
+   "pk",
+   "pack"
+  ],
+  [
+   "frkld",
+   "freckled"
+  ],
+  [
+   "exp rebar",
+   "exposed rebar"
+  ],
+  [
+   "sl",
+   "section loss"
+  ],
+  [
+   "crks",
+   "cracks"
+  ],
+  [
+   "crk",
+   "crack"
+  ],
+  [
+   "thru",
+   "through"
+  ],
+  [
+   "btm",
+   "bottom"
+  ],
+  [
+   "struct",
+   "structural"
+  ],
+  [
+   "brg",
+   "bearing"
+  ],
+  [
+   "conc",
+   "concrete"
+  ],
+  [
+   "diag",
+   "diagonal"
+  ],
+  [
+   "trans",
+   "transverse"
+  ],
+  [
+   "spn",
+   "span"
+  ],
+  [
+   "ftg",
+   "fatigue"
+  ],
+  [
+   "efflo",
+   "efflorescence"
+  ],
+  [
+   "stn",
+   "staining"
+  ],
+  [
+   "prtly",
+   "partly"
+  ],
+  [
+   "jt",
+   "joint"
+  ],
+  [
+   "min",
+   "minor"
+  ],
+  [
+   "ea",
+   "each"
   ]
  ],
  "locations": [
