@@ -351,7 +351,7 @@ export function BridgeReport({ id }: { id: string }) {
         <div className="rcol">
           {rep ? <>
             <div className="panel cloud" data-testid="changes">
-              <h3><Icon n="cloud" />What's changing<span className="aitag">{cloudOk ? "Cloud draft" : "Worked out in code"}</span></h3>
+              <h3><Icon n="cloud" />What's changing<span className="aitag">{cloudOk ? "Cloud draft" : "Sample draft"}</span></h3>
               {!rep.changes.some((c) => c.dir !== "SAME") && rep.links.length === 0 && <div className="quiet">No change since the last inspection.</div>}
               {rep.changes.filter((c) => c.dir !== "SAME" || rep.links.some((l) => l.elements.includes(c.elementId))).map((c) => (
                 <div className="li" key={c.elementId}><Icon n={c.dir === "WORSE" ? "up" : c.dir === "BETTER" ? "better" : "flat"} className={c.dir === "WORSE" ? "up" : c.dir === "BETTER" ? "better" : "flat"} /><span>{words(c.text, b.pack)}</span></div>
@@ -359,7 +359,7 @@ export function BridgeReport({ id }: { id: string }) {
               {rep.links.map((l) => <div className="li" key={l.elements.join()}><Icon n="link" className="flat" /><span>{words(l.text, b.pack)}</span></div>)}
             </div>
             <div className="panel cloud" data-testid="repairs">
-              <h3><Icon n="wrench" />Repairs, most urgent first<span className="aitag">{cloudOk ? "Cloud draft" : "Worked out in code"}</span></h3>
+              <h3><Icon n="wrench" />Repairs, most urgent first<span className="aitag">{cloudOk ? "Cloud draft" : "Sample draft"}</span></h3>
               {rep.repairs.length === 0 && <div className="quiet">No repairs due.</div>}
               {rep.repairs.map((x, i) => (
                 <div className="rep" key={x.elementId + i}><span className="n">{i + 1}</span><span><b>{words(x.action, b.pack)}</b><span className="w">{words(x.why, b.pack)}</span></span><span className={"tag " + WHEN[x.when][0]}>{WHEN[x.when][1]}</span></div>
@@ -369,13 +369,13 @@ export function BridgeReport({ id }: { id: string }) {
               <div className="panel" data-testid="issues"><h3><Icon n="alert" />Check before you sign</h3>
                 {rep.issues.map((x, i) => <div className="li" key={i}><Icon n="info" className="flat" /><span>{issueText(x, b.pack)}</span></div>)}</div>
             )}
-            <div className="by"><Icon n={cloudOk ? "cloud" : "info"} /><span>{cloudOk ? `Written by one cloud call (${by!.modelId}) from this visit's notes, ${day(by!.at)}.` : by?.modelId?.includes("cloud report") ? `The cloud's report disagreed with today's ratings, so this one is worked out in code.` : "Demo: the report is worked out in code. Live, one cloud call writes it per visit."} Alex, the inspector, and Sam, the engineer, decide.</span></div>
+            <div className="by"><Icon n={cloudOk ? "cloud" : "info"} /><span>{cloudOk ? `Written by one cloud call (${by!.modelId}) from this visit's notes, ${day(by!.at)}.` : by?.modelId?.includes("cloud report") ? `The cloud's report disagreed with today's ratings, so this draft comes from today's ratings instead.` : "Sample report for this demo, drafted without the cloud. Live, one cloud call writes it per visit."} Alex, the inspector, and Sam, the engineer, decide.</span></div>
           </> : r.stage !== "SCHEDULED" && <div className="panel"><div className="empty"><Icon n="cloud" /><b>No report yet</b><span>What changed and what to fix comes once the visit is sent.</span></div></div>}
           {rep && r.visit && <div className="panel" data-testid="audit">
             <h3><Icon n="shield" />Record</h3>
             <ol className="tl">
               <li><b>Inspected {day(r.visit.doneAt)}</b><span data-testid="ledger">{ledgerText(ledger(r.calls, by), "the inspector's phone")}</span></li>
-              <li><b>Visit report {by ? day(by.at) : ""}</b><span>{cloudOk ? "One cloud call for the whole visit" : "Worked out in code"}</span></li>
+              <li><b>Visit report {by ? day(by.at) : ""}</b><span>{cloudOk ? "One cloud call for the whole visit" : "Drafted without the cloud"}</span></li>
               {needEngineer && <li className={notified ? "" : "pend"}><b>{notified ? `Sent to the repair queue${notifiedAt[id] ? " " + clock(notifiedAt[id]) : ""}` : "Repair not queued yet"}</b><span>{notified ? `By ${me.name}` : "A Severe part or a repair to do first"}</span></li>}
               <li className={signed ? "" : "pend"}><b>{signed ? `Signed off ${day(signed.at)}` : "Not signed off"}</b><span>{signed ? (signed.by === "you" ? `By ${me.name}` : "By the district") : "Your sign-off makes it the record"}</span></li>
             </ol>

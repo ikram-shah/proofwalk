@@ -21,6 +21,6 @@ export function ledgerText(l: Ledger, phone = "this phone"): string {
     `${l.phone} rated on ${phone}`,
     n(l.cloud, "cloud call", "cloud calls"),
     ...(l.replay ? [n(l.replay, "recorded answer", "recorded answers")] : []),
-    ...(l.reportInCode ? ["report worked out in code"] : []),
+    ...(l.reportInCode ? ["report drafted without the cloud"] : []),
   ].join(" · ");
 }

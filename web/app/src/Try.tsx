@@ -105,7 +105,7 @@ export default function Try() {
       seenReports.current.add(v.inspectionId);
       const b = getState().bridges.find((x) => x.id === v.structureId);
       const cloud = v.reportBy?.source === "IN_CLOUD" || v.reportBy?.source === "FIXTURE";
-      ev(cloud ? "cloud" : "code", `Visit report for ${b?.name ?? v.structureId}`, cloud ? "1 cloud call for the whole visit" : "Worked out in code in this demo");
+      ev(cloud ? "cloud" : "code", `Visit report for ${b?.name ?? v.structureId}`, cloud ? "1 cloud call for the whole visit" : "Drafted without the cloud in this demo");
       ev("person", "On the dashboard, ready to sign", "Nothing enters the record until a person signs");
       setPhToast(`${b?.name ?? "Visit"} sent. Report ready.`); setTimeout(() => setPhToast(null), 2600);
     }
