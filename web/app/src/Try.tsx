@@ -548,7 +548,7 @@ function SettingsScreen() {
         {row("shield", "Ratings run", "On this phone first")}
         <a className="row set" href="/eval" onClick={nav("/eval")}><Icon n="gauge" className="si" /><span className="m"><b>On-device check</b></span><span className="val">Results</span><Icon n="chev" className="chev" /></a>
       </div>
-      <p className="foot">On the iPhone, Apple's on-device model rates every note with no signal. This browser {dm === "ready" ? "has Chrome's built-in model ready." : "rates in the cloud or in code, and says which."}</p>
+      <p className="foot">On the iPhone, Apple's on-device model rates every note, even with no signal. This browser {dm === "ready" ? "has Chrome's built-in model ready." : "rates in the cloud or in code, and says which."}</p>
       <div className="sec s"><span>Preferences</span></div>
       <div className="grp">
         {row("contrast", "Appearance", <label className="pop"><select aria-label="Appearance" value={theme} onChange={(e) => setTheme(e.target.value as Theme)}>{(["system", "light", "dark"] as Theme[]).map((t) => <option key={t} value={t}>{t[0].toUpperCase() + t.slice(1)}</option>)}</select><Icon n="updown" /></label>)}
