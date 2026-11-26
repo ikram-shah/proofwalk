@@ -14,6 +14,11 @@ Held-out split: 348 synthetic notes (360 minus 12 marked ambiguous by the blind 
 
 95% Wilson intervals in brackets.
 
+Cloud refresh on 4af5fd5 (Nov 26, same prompt c2, cached answers reused, 3.1's last 7 Eval D calls made today):
+- Held-out: Gemini 3.5 Flash-Lite 98.3% [96-99] exact, 196/196 Poor or Severe, Eval D 80/80. Gemini 3.1 Flash-Lite 99.1% [97-100], 196/196, Eval D 79/80. 3.1 minus 3.5 = +0.9 points (95% CI -0.3 to 2.3), McNemar p = 0.38, so no measurable difference.
+- Dev (175 notes, now on c2 for both): 3.5 172/175 exact, 97/97 Poor or Severe, Eval D 40/40; 3.1 171/175, 97/97, Eval D 39/40.
+- Latency: 3.5 has the steadier tail (held-out p95 6.5 s vs 48.7 s; dev today 4.4 s vs 36 s). The medians swap between runs (held-out 0.9 s vs 5.3 s; dev today 1.7 s vs 0.8 s), so "faster" alone is not a fair claim.
+
 Which baseline is which:
 - "Keyword rules miss 62 (68.4% caught)" is the keyword baseline: severity words only, it reads no numbers. It does not use the code rules, so the shorthand rule does not change it.
 - "35 missed" and "13 missed" are the code rules on their own (the evidence parser, card thresholds and severity cues, no model), before and after the shorthand rule.

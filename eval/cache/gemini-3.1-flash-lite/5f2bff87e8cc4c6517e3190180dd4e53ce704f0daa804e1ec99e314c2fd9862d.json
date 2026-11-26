@@ -1,0 +1,1 @@
+{"json":"{\"d\":\"1000\",\"cs\":3,\"q\":1.5,\"m\":[5],\"a\":\"What is the remaining thickness of the bottom flange on girder 3, span 2?\"}","source":"IN_CLOUD","modelId":"gemini-3.1-flash-lite","latencyMs":4037,"bytesSent":1714,"providerName":"FIREBASE"}

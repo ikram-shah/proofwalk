@@ -4,16 +4,16 @@ dev: 175 notes, 97 gold CS3/CS4
 | rule | exact | CS3/CS4 caught | silent misses (<=CS2, not NEEDS_CALL) | rated too high | NEEDS_CALL | sent to cloud | READY wrong |
 |---|---|---|---|---|---|---|---|
 | As shipped (stored by the phone) | 78.3% (137) | 96.9% (94/97) | 3 | 30 | 28 | 0 | 1 | missed: V180 V196 V268
-| Worse of model and code alone, as shipped | 76.0% (133) | 96.9% (94/97) | 3 | 34 | 28 | 0 | 1 | missed: V180 V196 V268
+| Worse of model and code alone, as shipped | 79.4% (139) | 100.0% (97/97) | 0 | 34 | 28 | 0 | 0 | missed: 
 | Code reads shorthand (today's code) | 81.7% (143) | 100.0% (97/97) | 0 | 30 | 32 | 0 | 0 | missed: 
 | Shorthand + refusals go to the cloud (chosen) | 82.3% (144) | 100.0% (97/97) | 0 | 30 | 30 | 2 | 0 | missed: 
-| Shorthand + every NEEDS_CALL goes to the cloud | 83.4% (146) | 96.9% (94/97) | 3 | 25 | 0 | 32 | 0 | missed: V046 V403 V472
-| Code alone, as shipped | 86.9% (152) | 83.5% (81/97) | 0 | 0 | 175 | 0 | 0 | missed: V004 V109 V180 V196 V243 V264 V268 V281 V284 V381 V424 V445 V460 V464 V509 V524
+| Shorthand + every NEEDS_CALL goes to the cloud | 85.7% (150) | 100.0% (97/97) | 0 | 24 | 0 | 32 | 0 | missed: 
+| Code alone, as shipped | 94.3% (165) | 94.8% (92/97) | 0 | 0 | 175 | 0 | 0 | missed: V004 V109 V264 V424 V509
 | Code alone, today's code | 94.3% (165) | 94.8% (92/97) | 0 | 0 | 175 | 0 | 0 | missed: V004 V109 V264 V424 V509
 
 Cloud answers on the same notes, as shipped and with today's code:
 
-- gemini-3.5-flash-lite: as shipped exact 164/175, CS3/CS4 caught 93/97, rated too high 3; today's code exact 171/175, CS3/CS4 caught 97/97, rated too high 2
-- gemini-3.1-flash-lite: as shipped exact 162/175, CS3/CS4 caught 92/97, rated too high 3; today's code exact 172/175, CS3/CS4 caught 97/97, rated too high 1
+- gemini-3.5-flash-lite: as shipped exact 172/175, CS3/CS4 caught 97/97, rated too high 1; today's code exact 172/175, CS3/CS4 caught 97/97, rated too high 1
+- gemini-3.1-flash-lite: as shipped exact 171/175, CS3/CS4 caught 97/97, rated too high 2; today's code exact 171/175, CS3/CS4 caught 97/97, rated too high 2
 
 Missing detail caught on the phone's answers: as shipped 33/40, today's code 35/40.

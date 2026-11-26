@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-26T05:54:59.491Z",
+  "generatedAt": "2026-11-26T09:38:14.523Z",
   "split": "dev",
   "note": "Today's code rules (with the shorthand rule) re-run offline on the stored model answers. Same notes and model answers as summary.json.",
   "apple-on-device": {
@@ -29,11 +29,11 @@
   },
   "phoneFirst_gemini-3.5-flash-lite": {
     "n": 175,
-    "k": 146,
+    "k": 150,
     "sevN": 97,
-    "sevK": 94,
-    "over": 0.14285714285714285,
-    "under": 0.022857142857142857,
+    "sevK": 97,
+    "over": 0.13714285714285715,
+    "under": 0.005714285714285714,
     "cloudNotes": 32,
     "labels": {
       "CHECK": {
@@ -42,7 +42,7 @@
       },
       "CLOUD": {
         "n": 32,
-        "k": 28
+        "k": 32
       },
       "READY": {
         "n": 20,
@@ -67,21 +67,6 @@
   },
   "gemini-3.5-flash-lite": {
     "n": 175,
-    "k": 171,
-    "sevN": 97,
-    "sevK": 97,
-    "over": 0.011428571428571429,
-    "under": 0.011428571428571429,
-    "cloudNotes": 0,
-    "labels": {
-      "CLOUD": {
-        "n": 175,
-        "k": 171
-      }
-    }
-  },
-  "gemini-3.1-flash-lite": {
-    "n": 175,
     "k": 172,
     "sevN": 97,
     "sevK": 97,
@@ -92,6 +77,21 @@
       "CLOUD": {
         "n": 175,
         "k": 172
+      }
+    }
+  },
+  "gemini-3.1-flash-lite": {
+    "n": 175,
+    "k": 171,
+    "sevN": 97,
+    "sevK": 97,
+    "over": 0.011428571428571429,
+    "under": 0.011428571428571429,
+    "cloudNotes": 0,
+    "labels": {
+      "CLOUD": {
+        "n": 175,
+        "k": 171
       }
     }
   }

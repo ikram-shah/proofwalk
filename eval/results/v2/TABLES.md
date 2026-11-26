@@ -7,27 +7,27 @@ Synthetic notes written from the rule-pack cells (see eval/notes/DATASHEET-v2.md
 | system | n | exact (as shipped) | model only | within one | CS3/CS4 recall | CS4 recall | hard notes | defect (CS2-4) | p50 / p95 latency | schema failures |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Keyword rules | 348 | 48.0% [43%-53%] | - | 89.4% | 68.4% [62%-74%] | 43/60 | 39.3% [33%-47%] | - | - | - |
-| Code layer only | 348 | 85.3% [81%-89%] | - | 88.2% | 82.1% [76%-87%] | 43/60 | 74.3% [68%-80%] | 88.6% | - | - |
+| Code layer only | 348 | 93.1% [90%-95%] | - | 95.1% | 93.4% [89%-96%] | 58/60 | 89.1% [84%-93%] | 95.1% | - | - |
 | On-device (Apple Foundation Models) | 348 | 76.4% [72%-81%] | 54.9% [50%-60%] | 97.4% | 96.4% [93%-98%] | 51/60 | 73.8% [67%-80%] | 71.3% | 2135 / 3401 ms | 9 (0 unusable) |
-| Gemini 3.1 Flash-Lite | 348 | 97.4% [95%-99%] | 94.3% [91%-96%] | 99.1% | 100.0% [98%-100%] | 60/60 | 95.6% [92%-98%] | 99.3% | 5311 / 48714 ms | 2 (0 unusable) |
-| Gemini 3.5 Flash-Lite | 348 | 97.4% [95%-99%] | 95.1% [92%-97%] | 99.7% | 100.0% [98%-100%] | 60/60 | 95.6% [92%-98%] | 99.0% | 858 / 6477 ms | 0 (0 unusable) |
+| Gemini 3.1 Flash-Lite | 348 | 99.1% [97%-100%] | 94.3% [91%-96%] | 99.7% | 100.0% [98%-100%] | 60/60 | 98.9% [96%-100%] | 99.3% | 5311 / 48714 ms | 2 (0 unusable) |
+| Gemini 3.5 Flash-Lite | 348 | 98.3% [96%-99%] | 95.1% [92%-97%] | 100.0% | 100.0% [98%-100%] | 60/60 | 97.3% [94%-99%] | 99.0% | 858 / 6477 ms | 0 (0 unusable) |
 
 Missing evidence (Eval D): share of cases where the deleted item is listed as missing.
 
 | system | n | recall | flags per note |
 |---|---|---|---|
 | Keyword rules | 80 | 71.3% [61%-80%] | 1.07 |
-| Code layer only | 80 | 96.3% [90%-99%] | 1.07 |
+| Code layer only | 80 | 98.8% [93%-100%] | 1.04 |
 | On-device (Apple Foundation Models) | 80 | 87.5% [78%-93%] | 1.44 |
-| Gemini 3.1 Flash-Lite | 73 | 98.6% [93%-100%] | 1.05 |
+| Gemini 3.1 Flash-Lite | 80 | 98.8% [93%-100%] | 1.06 |
 | Gemini 3.5 Flash-Lite | 80 | 100.0% [95%-100%] | 1.06 |
 
-Including the ambiguous notes: Keyword rules 48.1% [43%-53%]; Code layer only 85.6% [82%-89%]; On-device (Apple Foundation Models) 76.9% [72%-81%]; Gemini 3.1 Flash-Lite 97.5% [95%-99%]; Gemini 3.5 Flash-Lite 97.5% [95%-99%].
+Including the ambiguous notes: Keyword rules 48.1% [43%-53%]; Code layer only 93.3% [90%-95%]; On-device (Apple Foundation Models) 76.9% [72%-81%]; Gemini 3.1 Flash-Lite 99.2% [98%-100%]; Gemini 3.5 Flash-Lite 98.3% [96%-99%].
 
 Safety-critical misses (gold CS3 or CS4, called CS2 or lower, as shipped):
 
 - Keyword rules: 62 (V003, V021, V026, V053, V056, V064, V067, V075, V083, V084, V087, V089, ...)
-- Code layer only: 35 (V021, V023, V063, V108, V121, V129, V141, V146, V154, V169, V179, V191, ...)
+- Code layer only: 13 (V021, V121, V141, V169, V227, V355, V404, V439, V469, V517, V518, V523, ...)
 - On-device (Apple Foundation Models): 7 (V146, V227, V293, V380, V459, V517, V534)
 - Gemini 3.1 Flash-Lite: 0
 - Gemini 3.5 Flash-Lite: 0
@@ -45,14 +45,14 @@ Exact match by note type:
 | range | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
 | rcband | 0/2 | 2/2 | 1/2 | 2/2 | 2/2 |
 | severity | 22/31 | 24/31 | 24/31 | 31/31 | 30/31 |
-| shorthand | 11/48 | 12/48 | 32/48 | 48/48 | 47/48 |
-| units | 6/15 | 14/15 | 8/15 | 8/15 | 10/15 |
+| shorthand | 11/48 | 39/48 | 32/48 | 48/48 | 47/48 |
+| units | 6/15 | 14/15 | 8/15 | 14/15 | 13/15 |
 
 Paired comparison (same notes):
 
-- As shipped: On-device (Apple Foundation Models) minus Gemini 3.1 Flash-Lite = -21.0% (95% CI -25.6% to -16.7%); only On-device (Apple Foundation Models) right on 4, only Gemini 3.1 Flash-Lite right on 77; exact McNemar p = 1.4e-18.
-- As shipped: On-device (Apple Foundation Models) minus Gemini 3.5 Flash-Lite = -21.0% (95% CI -25.6% to -16.4%); only On-device (Apple Foundation Models) right on 4, only Gemini 3.5 Flash-Lite right on 77; exact McNemar p = 1.4e-18.
-- As shipped: Gemini 3.1 Flash-Lite minus Gemini 3.5 Flash-Lite = 0.0% (95% CI -1.4% to 1.4%); only Gemini 3.1 Flash-Lite right on 4, only Gemini 3.5 Flash-Lite right on 4; exact McNemar p = 1.0.
+- As shipped: On-device (Apple Foundation Models) minus Gemini 3.1 Flash-Lite = -22.7% (95% CI -27.0% to -18.4%); only On-device (Apple Foundation Models) right on 0, only Gemini 3.1 Flash-Lite right on 79; exact McNemar p = 3.3e-24.
+- As shipped: On-device (Apple Foundation Models) minus Gemini 3.5 Flash-Lite = -21.8% (95% CI -26.4% to -17.5%); only On-device (Apple Foundation Models) right on 2, only Gemini 3.5 Flash-Lite right on 78; exact McNemar p = 5.4e-21.
+- As shipped: Gemini 3.1 Flash-Lite minus Gemini 3.5 Flash-Lite = 0.9% (95% CI -0.3% to 2.3%); only Gemini 3.1 Flash-Lite right on 4, only Gemini 3.5 Flash-Lite right on 1; exact McNemar p = 0.38.
 - Model only: On-device (Apple Foundation Models) minus Gemini 3.1 Flash-Lite = -39.4% (95% CI -44.5% to -33.9%); only On-device (Apple Foundation Models) right on 5, only Gemini 3.1 Flash-Lite right on 142; exact McNemar p = 6.2e-36.
 - Model only: On-device (Apple Foundation Models) minus Gemini 3.5 Flash-Lite = -40.2% (95% CI -45.7% to -35.1%); only On-device (Apple Foundation Models) right on 4, only Gemini 3.5 Flash-Lite right on 144; exact McNemar p = 1.1e-37.
 - Model only: Gemini 3.1 Flash-Lite minus Gemini 3.5 Flash-Lite = -0.9% (95% CI -3.2% to 1.1%); only Gemini 3.1 Flash-Lite right on 6, only Gemini 3.5 Flash-Lite right on 9; exact McNemar p = 0.61.
@@ -65,19 +65,19 @@ Confidence label (READY = shown as ready, CHECK = inspector should look, NEEDS_C
 
 | system | READY | CHECK | NEEDS_CALL | CS3/CS4 labelled READY | prompt tokens (mean / max) |
 |---|---|---|---|---|---|
-| Code layer only | 0 | 0 | 100% of notes, 85.3% [81%-89%] right | 0 | - |
+| Code layer only | 0 | 0 | 100% of notes, 93.1% [90%-95%] right | 0 | - |
 | On-device (Apple Foundation Models) | 11% of notes, 95.0% [83%-99%] right | 70% of notes, 72.3% [66%-78%] right | 19% of notes, 80.3% [69%-88%] right | 1 | 898 / 998 |
-| Gemini 3.1 Flash-Lite | 27% of notes, 100.0% [96%-100%] right | 66% of notes, 100.0% [98%-100%] right | 6% of notes, 59.1% [39%-77%] right | 0 | 898 / 998 |
-| Gemini 3.5 Flash-Lite | 28% of notes, 100.0% [96%-100%] right | 69% of notes, 98.3% [96%-99%] right | 4% of notes, 61.5% [36%-82%] right | 0 | 898 / 998 |
+| Gemini 3.1 Flash-Lite | 27% of notes, 100.0% [96%-100%] right | 67% of notes, 100.0% [98%-100%] right | 6% of notes, 85.7% [65%-95%] right | 0 | 898 / 998 |
+| Gemini 3.5 Flash-Lite | 28% of notes, 100.0% [96%-100%] right | 69% of notes, 98.7% [96%-100%] right | 4% of notes, 76.9% [50%-92%] right | 0 | 898 / 998 |
 
 Confusion, Code layer only (rows gold, columns called, as shipped):
 
 | gold \ called | CS1 | CS2 | CS3 | CS4 | none |
 |---|---|---|---|---|---|
 | CS1 | 35 | 1 | 0 | 0 | 5 |
-| CS2 | 0 | 102 | 0 | 0 | 9 |
-| CS3 | 0 | 8 | 117 | 0 | 11 |
-| CS4 | 0 | 5 | 1 | 43 | 11 |
+| CS2 | 0 | 106 | 0 | 0 | 5 |
+| CS3 | 0 | 6 | 125 | 0 | 5 |
+| CS4 | 0 | 0 | 0 | 58 | 2 |
 
 Confusion, On-device (Apple Foundation Models) (rows gold, columns called, as shipped):
 
@@ -92,8 +92,8 @@ Confusion, Gemini 3.1 Flash-Lite (rows gold, columns called, as shipped):
 
 | gold \ called | CS1 | CS2 | CS3 | CS4 | none |
 |---|---|---|---|---|---|
-| CS1 | 35 | 3 | 2 | 0 | 1 |
-| CS2 | 0 | 108 | 3 | 0 | 0 |
+| CS1 | 40 | 0 | 0 | 0 | 1 |
+| CS2 | 0 | 109 | 2 | 0 | 0 |
 | CS3 | 0 | 0 | 136 | 0 | 0 |
 | CS4 | 0 | 0 | 0 | 60 | 0 |
 
@@ -101,7 +101,7 @@ Confusion, Gemini 3.5 Flash-Lite (rows gold, columns called, as shipped):
 
 | gold \ called | CS1 | CS2 | CS3 | CS4 | none |
 |---|---|---|---|---|---|
-| CS1 | 38 | 2 | 1 | 0 | 0 |
+| CS1 | 41 | 0 | 0 | 0 | 0 |
 | CS2 | 0 | 106 | 5 | 0 | 0 |
 | CS3 | 0 | 0 | 135 | 1 | 0 |
 | CS4 | 0 | 0 | 0 | 60 | 0 |

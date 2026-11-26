@@ -1,0 +1,1 @@
+{"json":"{\n  \"d\": \"1080\",\n  \"cs\": 3,\n  \"q\": 3,\n  \"m\": [\n    6\n  ],\n  \"a\": \"Can you provide a photo with scale for the spall on girder 1 span 3?\"\n}","source":"IN_CLOUD","modelId":"gemini-3.1-flash-lite","latencyMs":3936,"bytesSent":2345,"providerName":"FIREBASE"}

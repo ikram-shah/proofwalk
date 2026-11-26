@@ -1,0 +1,1 @@
+{"json":"{\n  \"d\": \"2210\",\n  \"cs\": 4,\n  \"q\": 1,\n  \"m\": [\n    \"8\"\n  ],\n  \"a\": \"Has the engineer been notified regarding the seized bearing at pier 1?\"\n}","source":"IN_CLOUD","modelId":"gemini-3.1-flash-lite","latencyMs":3123,"bytesSent":1953,"providerName":"FIREBASE"}

@@ -1,0 +1,1 @@
+{"json":"[\n  {\"d\":\"1130\",\"cs\":2,\"q\":null,\"m\":[4],\"a\":\"What is the crack width of the transverse cracks on girder 4 end at abutment 1?\"},\n  {\"d\":\"1120\",\"cs\":3,\"q\":null,\"m\":[],\"a\":\"\"}\n]","source":"IN_CLOUD","modelId":"gemini-3.5-flash-lite","latencyMs":1934,"bytesSent":2387,"providerName":"FIREBASE"}

@@ -1,0 +1,1 @@
+{"json":"{\n  \"d\": \"1090\",\n  \"cs\": 3,\n  \"q\": 60,\n  \"m\": [\n    \"6\"\n  ],\n  \"a\": \"Can you provide a photo with scale of the exposed rebar on the north approach?\"\n}","source":"IN_CLOUD","modelId":"gemini-3.1-flash-lite","latencyMs":579,"bytesSent":2149,"providerName":"FIREBASE"}

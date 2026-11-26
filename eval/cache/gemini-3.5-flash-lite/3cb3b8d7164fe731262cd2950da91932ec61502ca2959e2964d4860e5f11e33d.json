@@ -1,0 +1,1 @@
+{"json":"{\"d\":\"1000\",\"cs\":3,\"q\":2.0,\"m\":[5],\"a\":\"What is the remaining thickness of bearing 1 pier 2 girder 4?\"}","source":"IN_CLOUD","modelId":"gemini-3.5-flash-lite","latencyMs":2727,"bytesSent":1943,"providerName":"FIREBASE"}

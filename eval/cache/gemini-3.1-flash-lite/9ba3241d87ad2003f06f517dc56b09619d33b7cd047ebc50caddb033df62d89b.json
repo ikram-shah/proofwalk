@@ -1,0 +1,1 @@
+{"json":"[\n  {\n    \"d\": \"2230\",\n    \"cs\": 2,\n    \"q\": 6,\n    \"m\": [\n      \"6\"\n    ],\n    \"a\": \"Can you provide a photo with a scale of the bearing?\"\n  }\n]","source":"IN_CLOUD","modelId":"gemini-3.1-flash-lite","latencyMs":713,"bytesSent":2174,"providerName":"FIREBASE"}

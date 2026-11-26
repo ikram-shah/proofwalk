@@ -4,16 +4,16 @@ test: 348 notes, 196 gold CS3/CS4
 | rule | exact | CS3/CS4 caught | silent misses (<=CS2, not NEEDS_CALL) | rated too high | NEEDS_CALL | sent to cloud | READY wrong |
 |---|---|---|---|---|---|---|---|
 | As shipped (stored by the phone) | 76.4% (266) | 96.4% (189/196) | 6 | 66 | 66 | 0 | 2 | missed: V146 V227 V293 V380 V459 V517 V534
-| Worse of model and code alone, as shipped | 74.7% (260) | 96.4% (189/196) | 6 | 72 | 66 | 0 | 2 | missed: V146 V227 V293 V380 V459 V517 V534
+| Worse of model and code alone, as shipped | 77.9% (271) | 99.0% (194/196) | 2 | 72 | 66 | 0 | 1 | missed: V227 V517
 | Code reads shorthand (today's code) | 79.6% (277) | 99.0% (194/196) | 2 | 66 | 74 | 0 | 1 | missed: V227 V517
 | Shorthand + refusals go to the cloud (chosen) | 79.6% (277) | 99.0% (194/196) | 2 | 67 | 61 | 13 | 1 | missed: V227 V517
 | Shorthand + every NEEDS_CALL goes to the cloud | 82.5% (287) | 99.0% (194/196) | 2 | 57 | 0 | 74 | 1 | missed: V227 V517
-| Code alone, as shipped | 85.3% (297) | 82.1% (161/196) | 0 | 1 | 348 | 0 | 0 | missed: V021 V023 V063 V108 V121 V129 V141 V146 V154 V169 V179 V191 V192 V193 V227 V278 V293 V296 V302 V355 V380 V401 V404 V439 V440 V447 V459 V469 V483 V495 V517 V518 V523 V534 V535
+| Code alone, as shipped | 93.1% (324) | 93.4% (183/196) | 0 | 1 | 348 | 0 | 0 | missed: V021 V121 V141 V169 V227 V355 V404 V439 V469 V517 V518 V523 V535
 | Code alone, today's code | 93.1% (324) | 93.4% (183/196) | 0 | 1 | 348 | 0 | 0 | missed: V021 V121 V141 V169 V227 V355 V404 V439 V469 V517 V518 V523 V535
 
 Cloud answers on the same notes, as shipped and with today's code:
 
-- gemini-3.5-flash-lite: as shipped exact 339/348, CS3/CS4 caught 196/196, rated too high 9; today's code exact 342/348, CS3/CS4 caught 196/196, rated too high 6
-- gemini-3.1-flash-lite: as shipped exact 339/348, CS3/CS4 caught 196/196, rated too high 8; today's code exact 345/348, CS3/CS4 caught 196/196, rated too high 2
+- gemini-3.5-flash-lite: as shipped exact 342/348, CS3/CS4 caught 196/196, rated too high 6; today's code exact 342/348, CS3/CS4 caught 196/196, rated too high 6
+- gemini-3.1-flash-lite: as shipped exact 345/348, CS3/CS4 caught 196/196, rated too high 2; today's code exact 345/348, CS3/CS4 caught 196/196, rated too high 2
 
 Missing detail caught on the phone's answers: as shipped 70/80, today's code 70/80.

@@ -1,0 +1,1 @@
+{"json":"{\n  \"d\": \"1080\",\n  \"cs\": 2,\n  \"q\": 8,\n  \"m\": [\n    7\n  ],\n  \"a\": \"What is the depth of the spall at the span 1 north joint?\"\n}","source":"IN_CLOUD","modelId":"gemini-3.1-flash-lite","latencyMs":3298,"bytesSent":2330,"providerName":"FIREBASE"}

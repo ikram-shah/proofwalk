@@ -65,7 +65,7 @@ What it shows:
 - Adding the phone's model to the code rules cuts misses from 13 to 2. The two still missed are "patch cracked and unsound" (word order) and `spld … 1.5" dp` (shorthand that only appears in the held-out notes, left out so the test stays untuned).
 - On the phone the model alone is much weaker (54.9% exact on held-out, against 95.1% for Gemini 3.5 Flash-Lite) and mostly rates too high, so the phone's exact rating (79.6%) is below code alone (93.1%). It errs high: a Fair called Poor costs a second look, a Poor called Fair can miss a repair.
 - When the phone marks a rating ready it is right 38 of 39 times. Everything else asks the inspector to look.
-- Gemini 3.1 and 3.5 Flash-Lite are close on the held-out notes (99.1% and 98.3% exact); 3.5 Flash-Lite answers several times faster, so it is the cloud model.
+- Gemini 3.1 and 3.5 Flash-Lite are close on the held-out notes (99.1% and 98.3% exact); 3.5 Flash-Lite is the cloud model because its latency is steadier (p95 6.5 s against 48.7 s on the held-out run, 4.4 s against 36 s on the Nov 26 dev run); the medians swap between runs.
 - The cloud rows rate each part in the cloud. They show how far a model can go with the same card; the on-device row is the one the phone ships.
 
 Limits: the notes are synthetic, so they show whether a model applies the manual's cells to inspector-style wording, not how often real notes look like this. Labels come from the writer of the notes and a blind second labeller, both Claude sessions; Ikram spot-checked 30 notes and changed none, and he is not a certified inspector. Public NBI element data for Delaware (2023 vs 2025, 2,933 elements) shows the worst condition state changed between cycles for 11% of elements, so "Was Fair in 2024" is a meaningful flag.
