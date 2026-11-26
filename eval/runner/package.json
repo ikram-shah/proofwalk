@@ -14,7 +14,8 @@
     "generate": "vite-node src/generate.ts --",
     "smoke": "vite-node src/run.ts -- --provider keyword --no-write && vite-node src/run.ts -- --provider code --no-write",
     "device": "vite-node src/device.ts --",
-    "visit": "vite-node src/visit.ts --"
+    "visit": "vite-node src/visit.ts --",
+    "rescore": "vite-node src/rescore.ts --"
   },
   "devDependencies": {
     "vite-node": "^2.1.0"
