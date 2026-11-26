@@ -108,7 +108,7 @@ final class FieldTests: XCTestCase {
         XCTAssertNil(engine.cloud.parseVisit("nope").report)
         let tagged = engine.cloud.parseVisit(#"{"issues":[],"narrative":"n","changes":[{"elementId":"12","dir":"WORSE","text":"[12] No cracking in 2024, map cracking today."}],"links":[{"elements":["300","12"],"text":"Leak at [300] stains the deck [12] below."}],"repairs":[{"elementId":"300","action":"[300] Reseal the joint","when":"NOW"}]}"#).report
         XCTAssertEqual(tagged?.changes.first?.text, "No cracking in 2024, map cracking today.")
-        XCTAssertEqual(tagged?.links.first?.text, "Leak at stains the deck below.")
+        XCTAssertEqual(tagged?.links.first?.text, "Leak stains the deck below.")
         XCTAssertEqual(tagged?.repairs.first?.action, "Reseal the joint")
         let named = engine.cloud.parseVisit(#"{"issues":[],"narrative":"n","links":[{"elements":["300","12"],"text":"Leaking joint at element 300 above span 2 is causing map cracking in the deck at element 12."},{"elements":["300","310"],"text":"Dripping at the north joint in element 300 is causing staining on the bearing pads below in element 310."}]}"#).report
         XCTAssertEqual(named?.links.map { $0.text }, ["Leaking joint above span 2 is causing map cracking in the deck.", "Dripping at the north joint is causing staining on the bearing pads below."])
@@ -121,5 +121,42 @@ final class FieldTests: XCTestCase {
         XCTAssertEqual(s.visits.count, 1); XCTAssertEqual(s.waitingVisits.count, 1)
         s.updateVisit("33-0142") { $0.reportJSON = "{}"; $0.reportBy = "code" }
         XCTAssertTrue(s.waitingVisits.isEmpty)
+    }
+
+    // MARK: visit report: today's ratings win (same cases as web/core core.test.ts)
+    func testTodayRatingsWin() throws {
+        let c = engine.cloud
+        let today: [(String, Int?)] = [("12", 2), ("300", 2), ("215", 3)]
+        let last = ["12": 1, "300": 2, "215": 2]
+        func rep(changes: String = #"[{"elementId":"12","dir":"WORSE","text":"The deck went from Good in 2024 to Fair today."}]"#, links: String = "[]",
+                 narrative: String = "Deck went from Good to Fair; the joint leaks onto the abutment.") -> VisitReport {
+            c.parseVisit(#"{"issues":[],"narrative":"\#(narrative)","changes":\#(changes),"links":\#(links),"repairs":[{"elementId":"300","action":"Reseal the joint","why":"It leaks onto the abutment.","when":"SOON"}]}"#, pack: "bridge").report!
+        }
+        XCTAssertEqual(c.todayText("bridge", today), "[12] Deck, reinforced concrete: Fair (CS2)\n[300] Joint, strip seal: Fair (CS2)\n[215] Abutment, reinforced concrete: Poor (CS3)")
+        XCTAssertEqual(c.checkVisit("bridge", rep(), today: today, last: last), [])
+        XCTAssertFalse(c.checkVisit("bridge", rep(changes: #"[{"elementId":"12","dir":"SAME","text":"The deck remained Good, as in 2024."}]"#), today: today, last: last).isEmpty)
+        XCTAssertTrue(c.checkVisit("bridge", rep(narrative: "Overall the deck remained Good this visit."), today: today, last: last).first?.contains("deck: says Good, rated Fair") == true)
+        XCTAssertEqual(c.checkVisit("bridge", rep(changes: #"[{"elementId":"215","dir":"WORSE","text":"The abutment remained Fair in 2022 and 2024, and is Poor today."}]"#), today: today, last: last), [])
+        XCTAssertTrue(c.checkVisit("bridge", rep(changes: #"[{"elementId":"12","dir":"SAME","text":"No change on the deck."}]"#), today: today, last: last).first?.contains("SAME, but Good last time and Fair today") == true)
+        let named = rep(links: #"[{"elements":["300","215"],"text":"Leakage from element 300 has caused cracking at the abutment."}]"#)
+        XCTAssertEqual(named.links[0].text, "Leakage from the joint has caused cracking at the abutment.")
+        XCTAssertEqual(c.checkVisit("bridge", named, today: today, last: last), [])
+        let broken = rep(links: #"[{"elements":["300","215"],"text":"Leakage from has caused cracking at the abutment."}]"#)
+        XCTAssertTrue(c.checkVisit("bridge", broken, today: today, last: last).first?.hasPrefix("broken phrase") == true)
+        XCTAssertEqual(c.partIdsToWords("Leak at [300] stains the deck [12] below.", "bridge"), "Leak at the joint stains the deck below.")
+        XCTAssertEqual(c.partIdsToWords("Leaking joint at element 300 above span 2.", "bridge"), "Leaking joint above span 2.")
+        XCTAssertEqual(c.partIdsToWords("[12] No cracking in 2024.", "bridge"), "No cracking in 2024.")
+        XCTAssertEqual(c.partIdsToWords("Leak at [300] stains the deck [12] below."), "Leak stains the deck below.")
+    }
+
+    // MARK: quantity chip: "span 2" is not 2 sf (same cases as web/core)
+    func testQuantityChip() throws {
+        let card = try engine.caller.cards.compile("bridge", CardInput(structureId: "33-0142", bridgeName: "Story Rd", elementId: "12", totalQty: 4200, fractureCritical: false, last: nil, overrides: []))
+        let note = "unsealed map cracking span 2 near north joint, widest 0.02 in"
+        let r = engine.caller.call(card, note, parseCall(#"{"d":"1130","cs":2,"q":2,"m":[]}"#).call)
+        XCTAssertEqual(r.qSource, "model")
+        XCTAssertNil(quantityChip(r, note: note))
+        let withQty = "unsealed map cracking span 2 near north joint, about 40 sf, widest 0.02 in"
+        XCTAssertEqual(quantityChip(engine.caller.call(card, withQty, parseCall(#"{"d":"1130","cs":2,"q":40,"m":[]}"#).call), note: withQty), "40 sf")
     }
 }

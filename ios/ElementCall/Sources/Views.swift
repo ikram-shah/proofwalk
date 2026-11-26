@@ -437,7 +437,7 @@ struct PartView: View {
             let measured: [String?] = [("width", "wide"), ("thickness", "left"), ("depth", "deep"), ("diameter", "across")].map { (p: (String, String)) -> String? in
                 r.measurements.filter { $0.kind == p.0 }.map(\.value).max().map { "\(fmt($0)) in \(p.1)" }
             }
-            let head: [String?] = [m.partName(sid, eid), r.defectName?.replacingOccurrences(of: #"\s*\(.*\)$"#, with: "", options: .regularExpression), r.q.map { "\(fmt($0)) \(r.unit)" }]
+            let head: [String?] = [m.partName(sid, eid), r.defectName?.replacingOccurrences(of: #"\s*\(.*\)$"#, with: "", options: .regularExpression), quantityChip(r, note: note)]
             let chips: [String?] = head + measured + [r.location]
             let shownChips = chips.compactMap { $0 }.filter { !$0.isEmpty }
             VStack(alignment: .leading, spacing: 8) {

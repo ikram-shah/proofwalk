@@ -25,16 +25,84 @@ public struct VisitCall { public let elementId: String; public let cs: Int?; pub
     public init(elementId: String, cs: Int?, q: Double?, note: String, defect: String?) { self.elementId = elementId; self.cs = cs; self.q = q; self.note = note; self.defect = defect } }
 
 extension Cloud {
-    public func parseVisit(_ raw: String) -> (ok: Bool, report: VisitReport?, errors: [String]) {
+    /// Short part word for report text: "deck", "joint", "girder". Same as web/core partWord.
+    public func partWord(_ packName: String, _ id: String) -> String? {
+        guard let n = spec.packs[packName]?.element(id)?.name else { return nil }
+        var w = n.components(separatedBy: ",")[0]
+        if w.hasPrefix("Open ") { w.removeFirst(5) }
+        return w.components(separatedBy: "/")[0].trimmingCharacters(in: .whitespaces).lowercased()
+    }
+
+    /// Part ids the model echoes ("[300]", "element 300") become words: "leakage from element 300 has caused" reads
+    /// "leakage from the joint has caused"; an id right after the part's own word is dropped; without a pack the id is dropped.
+    /// Same as web/core partIdsToWords.
+    public func partIdsToWords(_ t: String, _ packName: String? = nil) -> String {
+        var s = t.replacingOccurrences(of: #"^\s*\[\d{1,4}\]\s*"#, with: "", options: .regularExpression)
+        let re = try! NSRegularExpression(pattern: #"(\s*)(\b(?:in|at|on|of|for|from|to|by|with)\s+)?(\bthe\s+)?(?:\belements?\s+(\d{1,4})\b|\[(\d{1,4})\])"#, options: [.caseInsensitive])
+        let ns = s as NSString
+        var out = ""; var pos = 0
+        for m in re.matches(in: s, range: NSRange(location: 0, length: ns.length)) {
+            out += ns.substring(with: NSRange(location: pos, length: m.range.location - pos))
+            let g = { (i: Int) -> String? in m.range(at: i).location == NSNotFound ? nil : ns.substring(with: m.range(at: i)) }
+            let id = g(4) ?? g(5) ?? ""
+            let w = packName.flatMap { partWord($0, id) }
+            let before = ns.substring(with: NSRange(location: max(0, m.range.location - 32), length: m.range.location - max(0, m.range.location - 32))).lowercased()
+            if let w, before.range(of: "\\b\(NSRegularExpression.escapedPattern(for: w))s?\\W*(?:\\w+\\W+)?$", options: .regularExpression) == nil {
+                out += (g(1) ?? "") + (g(2) ?? "") + "the " + w
+            } else { out += " " }
+            pos = m.range.location + m.range.length
+        }
+        out += ns.substring(from: pos)
+        s = out.replacingOccurrences(of: #"\s+([.,;:])"#, with: "$1", options: .regularExpression)
+            .replacingOccurrences(of: #"\s{2,}"#, with: " ", options: .regularExpression)
+        return s.trimmingCharacters(in: .whitespaces)
+    }
+
+    /// Today's ratings win. Why a cloud visit report can't be used (empty when it can). Same rules as web/core checkVisit.
+    public func checkVisit(_ packName: String, _ report: VisitReport, today: [(String, Int?)], last: [String: Int] = [:]) -> [String] {
+        guard let p = spec.packs[packName] else { return [] }
+        var errs: [String] = []
+        let W = "(Good|Fair|Poor|Severe|CS[1-4])"
+        let word = { (k: Int) in p.levels[String(k)] ?? String(k) }
+        func lvl(_ w: String) -> Int? {
+            if w.uppercased().hasPrefix("CS"), let k = Int(w.dropFirst(2)) { return k }
+            return p.levels.first { $0.value.lowercased() == w.lowercased() }.flatMap { Int($0.key) }
+        }
+        let past = #"(?!\s+(?:in|through|until|by|back in|as of)\s+(?:19|20)\d\d)"#
+        let claimNow = [#"\b(?:remain(?:s|ed|ing)?|still|stay(?:s|ed)?|unchanged at|now|currently|is|rated)\s+(?:at\s+|in\s+|as\s+)?(?:a\s+)?(?:still\s+|now\s+)?"# + W + #"\b"# + past,
+                        #"\b"# + W + #"\s+(?:condition\s+)?(?:today|now|this\s+(?:visit|inspection|cycle))\b"#]
+        func groups(_ pattern: String, _ text: String) -> [String] {
+            let re = try! NSRegularExpression(pattern: pattern, options: [.caseInsensitive]); let ns = text as NSString
+            return re.matches(in: text, range: NSRange(location: 0, length: ns.length)).map { ns.substring(with: $0.range(at: 1)) }
+        }
+        let todayCs = Dictionary(today.map { ($0.0, $0.1) }, uniquingKeysWith: { a, _ in a })
+        for c in report.changes {
+            guard let t = todayCs[c.elementId] ?? nil else { continue }
+            for k in claimNow.flatMap({ groups($0, c.text) }).compactMap(lvl) where k != t { errs.append("change \(c.elementId): says \(word(k)), rated \(word(t)) today") }
+            if let l = last[c.elementId] {
+                if t > l && c.dir != "WORSE" { errs.append("change \(c.elementId): \(c.dir), but \(word(l)) last time and \(word(t)) today") }
+                if t < l && c.dir == "WORSE" { errs.append("change \(c.elementId): WORSE, but better than last time") }
+            }
+        }
+        let free = report.links.map(\.text) + report.repairs.map(\.why) + [report.narrative]
+        for (id, cs) in today {
+            guard let cs, let w = partWord(packName, id) else { continue }
+            let pat = #"\b"# + NSRegularExpression.escapedPattern(for: w) + #"s?\b[^.;:]{0,40}?\b(?:remain(?:s|ed|ing)?|still|stay(?:s|ed)?|unchanged at|is now|rated)\s+(?:at\s+|in\s+|as\s+)?(?:a\s+)?"# + W + #"\b"# + past
+            for text in free { for k in groups(pat, text).compactMap(lvl) where k != cs { errs.append("\(w): says \(word(k)), rated \(word(cs)) today") } }
+        }
+        let broken = #"\b(?:from|of|at|on|to|by|with|into|onto|the|an?)\s+(?:has|have|had|is|are|was|were)\b|\b(?:the|an?)\s+(?:the|an?)\b"#
+        for text in report.changes.map(\.text) + report.links.map(\.text) + report.repairs.flatMap({ [$0.action, $0.why] }) + [report.narrative] {
+            if let r = text.range(of: broken, options: [.regularExpression, .caseInsensitive]) { errs.append("broken phrase: \"\(text[r])\"") }
+        }
+        for c in report.changes where c.text.trimmingCharacters(in: .whitespaces).isEmpty { errs.append("change \(c.elementId): empty") }
+        return errs
+    }
+
+    public func parseVisit(_ raw: String, pack packName: String? = nil) -> (ok: Bool, report: VisitReport?, errors: [String]) {
         guard let o = jsonObject(raw) else { return (false, nil, ["no JSON object"]) }
         let base = parseRecord(raw)
         let arr: (String) -> [JSON] = { o[$0]?.arr ?? [] }
-        // Same as web/core parseVisit: drop "[12]" part tags and "at element 300" the model echoes from the history lines.
-        let plain: (String) -> String = {
-            $0.replacingOccurrences(of: #"(?i)\s*\[\d{1,4}\]\s*|\s*\b(?:(?:in|at|on|of|for)\s+)?(?:the\s+)?elements?\s+\d{1,4}\b"#, with: " ", options: .regularExpression)
-                .replacingOccurrences(of: #"\s+([.,;:])"#, with: "$1", options: .regularExpression)
-                .replacingOccurrences(of: #"\s{2,}"#, with: " ", options: .regularExpression).trimmingCharacters(in: .whitespaces)
-        }
+        let plain: (String) -> String = { self.partIdsToWords($0, packName) }
         let changes = arr("changes").compactMap { x -> VisitChange? in
             guard let e = x["elementId"]?.str, let t = x["text"]?.str else { return nil }
             let d = x["dir"]?.str ?? ""; return VisitChange(elementId: e, dir: ["WORSE", "BETTER", "SAME"].contains(d) ? d : "SAME", text: plain(t))
@@ -47,7 +115,7 @@ extension Cloud {
             guard let e = x["elementId"]?.str, let a = x["action"]?.str else { return nil }
             let w = x["when"]?.str ?? ""; return VisitRepair(elementId: e, action: plain(a), why: plain(x["why"]?.str ?? ""), when: ["NOW", "SOON", "PLAN"].contains(w) ? w : "PLAN")
         }
-        return (base.errors.isEmpty, VisitReport(changes: changes, links: links, issues: base.issues, repairs: repairs, narrative: base.narrative), base.errors)
+        return (base.errors.isEmpty, VisitReport(changes: changes, links: links, issues: base.issues, repairs: repairs, narrative: plain(base.narrative)), base.errors)
     }
 
     /// History for the visit payload: every past inspection of every part, each line tagged with the part id.

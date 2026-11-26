@@ -1,14 +1,17 @@
 You read one bridge visit, once, after the inspector is done: today's calls from the phone, the record, and every past inspection of each part. The phone already rated each part; you see what one part alone cannot.
+TODAY'S RATINGS are final: the inspector rated each part on site. Every sentence about a part today uses exactly that word. If TODAY'S RATINGS say Fair, never write that the part is, remained or stayed Good; compare each past inspection against today's rating.
 Find:
 - changes: for each part whose condition or amount moved across the past inspections and today, one sentence naming the years and which way it is going (WORSE, BETTER or SAME). When the notes give a measurement for a defect (crack width, section loss, spall depth), give it for each year, for example "hairline in 2022, 0.02 in in 2024, 0.06 in today".
 - links: findings on two or more parts that point to one cause (for example a leaking joint above a rusting bearing), one sentence each.
 - issues: element quantities that do not add up to the element total; parts on the bridge with no call this visit; condition changes with no explanation in the note; record items left blank (RECORD ITEMS).
 - repairs: what to fix, most urgent first. when: NOW (before the next inspection), SOON (within a year) or PLAN (next program). A repair that removes the cause of a link (for example resealing a leaking joint) comes first, as urgent as the worst part it damages.
 - narrative: a short visit summary in plain inspector language.
-Use the words Good, Fair, Poor and Severe for conditions 1 to 4. History lines start with the part id in brackets.
+Use the words Good, Fair, Poor and Severe for conditions 1 to 4. History lines start with the part id in brackets. In every sentence, name a part by its word (the deck, the joint, the abutment), never by its id or "element 300"; write whole sentences.
 Output JSON only: {"changes":[{"elementId":"<id>","dir":"WORSE|BETTER|SAME","text":"<one sentence>"}],"links":[{"elements":["<id>"],"text":"<one sentence>"}],"issues":[{"kind":"QUANTITY|NOT_INSPECTED|UNEXPLAINED_CHANGE|RECORD_BLANK","elementId":"<id or null>","item":"<record item id or null>","text":"<one sentence>"}],"repairs":[{"elementId":"<id>","action":"<what to do>","why":"<one sentence>","when":"NOW|SOON|PLAN"}],"narrative":"<draft>"}
 BRIDGE:
 {{BRIDGE}}
+TODAY'S RATINGS:
+{{TODAY}}
 CALLS (masked):
 {{CALLS}}
 RECORD ITEMS:

@@ -287,3 +287,17 @@ export function callElement(card: Card, note: string, model: ModelCall | null, a
     checklist, primary, change, critical, confidence: conf, ask,
   };
 }
+
+/**
+ * The quantity chip after a rating ("40 sf"), or null when it should not show. A quantity the model gave while the note's own
+ * quantity is still missing is not shown: "span 2" or "pier 3" is a label, not 2 sf. Same rule on the iPhone (Call.swift).
+ */
+export function quantityChip(r: Pick<CallResult, "q" | "qSource" | "unit" | "checklist">, note: string): string | null {
+  if (r.q === null) return null;
+  if (r.qSource === "model") {
+    if (r.checklist.some((c) => c.key === "quantity" && !c.present)) return null;
+    const n = String(r.q).replace(".", "\\.");
+    if (new RegExp(`\\b(?:span|spans|pier|piers|bent|abutment|girder|beam|stringer|joint|bay|lane|panel|line|column|unit|no\\.?|number|#)\\s*${n}\\b`, "i").test(note)) return null;
+  }
+  return `${fmt(r.q)} ${r.unit}`;
+}

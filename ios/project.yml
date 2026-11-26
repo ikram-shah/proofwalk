@@ -47,10 +47,9 @@ targets:
         product: FirebaseFirestore
       - package: Firebase
         product: FirebaseRemoteConfig
-    entitlements:
-      path: ElementCall/ElementCall.entitlements
-      properties:
-        com.apple.developer.devicecheck.appattest-environment: production
+    # Entitlements are plain files, not generated: xcodegen used to rewrite ElementCall.entitlements with App Attest on every
+    # run, which breaks Debug signing on a personal team. Debug (simulator, debug App Check token) has none; Release, which
+    # uses the App Attest provider (FirebaseLive.swift), gets ElementCall.Release.entitlements.
     info:
       path: ElementCall/Info.plist
       properties:
@@ -73,6 +72,11 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_STYLE: Automatic
+      configs:
+        Debug:
+          CODE_SIGN_ENTITLEMENTS: ElementCall/ElementCall.entitlements
+        Release:
+          CODE_SIGN_ENTITLEMENTS: ElementCall/ElementCall.Release.entitlements
   ElementCallUITests:
     type: bundle.ui-testing
     platform: iOS

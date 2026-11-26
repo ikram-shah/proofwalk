@@ -144,8 +144,14 @@ import SwiftUI
                 let payload = engine.cloud.recordPayload(b.pack, summary, calls: calls.map { (state.fieldCall($0), $0.note) }, history: Cloud.visitHistory(hist))
                 do {
                     let res = try await provider.cloud(payload, kind: .record, image: nil)
-                    if let r = engine.cloud.parseVisit(res.json).report { report = r; by = res.modelId; source = res.source }
-                    else { message = "The visit report for \(b.name) came back unreadable; it will try again." ; continue }
+                    // Today's ratings win: a report that contradicts them, or reads broken, is not used; the code report stands in.
+                    let last = Dictionary(b.elements.compactMap { e in pastCycles(b.id, e.id).last.map { (e.id, $0.cs) } }, uniquingKeysWith: { a, _ in a })
+                    if let r = engine.cloud.parseVisit(res.json, pack: b.pack).report {
+                        let bad = engine.cloud.checkVisit(b.pack, r, today: calls.map { ($0.elementId, $0.cs) }, last: last)
+                        if bad.isEmpty { report = r; by = res.modelId; source = res.source }
+                        else { NSLog("ProofWalk: cloud visit report rejected: %@", bad.joined(separator: "; ")); by = "code (cloud report contradicted today's ratings)" }
+                    } else { by = "code (cloud report unreadable)" }
+                    if report == nil { report = engine.cloud.draftVisit(b.pack, calls: calls.map { VisitCall(elementId: $0.elementId, cs: $0.cs, q: $0.q, note: $0.note, defect: $0.defect) }, history: hist, issues: issues) }
                 } catch { message = "The visit report for \(b.name) is waiting: \(cloudErrorText(error))"; continue }
             } else {
                 report = engine.cloud.draftVisit(b.pack, calls: calls.map { VisitCall(elementId: $0.elementId, cs: $0.cs, q: $0.q, note: $0.note, defect: $0.defect) }, history: hist, issues: issues)

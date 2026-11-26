@@ -69,7 +69,14 @@ public final class Cloud {
         let cs = JSON.array(calls.map { c, note in .object([("element", .string(c.elementId)), ("d", c.defect.map { .string($0) } ?? .null), ("cs", c.cs.map { .number(Double($0)) } ?? .null), ("q", c.q.map { .number($0) } ?? .null),
                                                          ("location", c.location.map { .string($0) } ?? .null), ("photo", .bool(c.photo)), ("note", .string(note))]) })
         let rec = p.recordItems.map { r -> String in let v = (b.record[r.id] ?? nil) ?? ""; return "\(r.id) \(r.label): \(v.isEmpty ? "BLANK" : v)" }.joined(separator: "\n")
-        return .trusted(Cloud.fill(spec.recordTemplate, ["BRIDGE": mask.run(bridge.description).text.value, "CALLS": mask.run(cs.description).text.value, "RECORD": rec.isEmpty ? "none" : rec, "HISTORY": historyText(packName, history)]))
+        return .trusted(Cloud.fill(spec.recordTemplate, ["BRIDGE": mask.run(bridge.description).text.value, "CALLS": mask.run(cs.description).text.value, "RECORD": rec.isEmpty ? "none" : rec, "HISTORY": historyText(packName, history),
+                                                    "TODAY": todayText(packName, calls.map { ($0.0.elementId, $0.0.cs) })]))
+    }
+    /// Today's rating per part, in words, as the final word for the visit report: "[12] Deck, reinforced concrete: Fair (CS2)". Same as web/core todayText.
+    public func todayText(_ packName: String, _ calls: [(String, Int?)]) -> String {
+        let p = spec.packs[packName]!
+        let lines = calls.map { id, cs in "[\(id)] \(p.element(id)?.name ?? id): " + (cs.map { "\(p.levels[String($0)] ?? String($0)) (\(p.levelName($0)))" } ?? "not rated") }
+        return lines.isEmpty ? "none" : lines.joined(separator: "\n")
     }
     public func compilePayload(_ card: Card, history: [LastCycle]) -> MaskedText {
         .trusted(Cloud.fill(spec.compileTemplate, ["CARD_JSON": mask.run(card.json.description).text.value, "MANUAL": manualText(card.pack, card.element.id),

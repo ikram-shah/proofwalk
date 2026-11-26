@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { askOf, callElement, parseCall, parseVisit, visitHistory, draftVisit, compileCard, liveCall, runCall, MockProvider, FixtureProvider, fixtureKey, sha256, mask, trustedConstant, buildCallPrompt, SPEC, RC_DEFAULTS, PACKS, type InferenceProvider } from "../src";
+import { askOf, callElement, parseCall, parseVisit, checkVisit, partIdsToWords, quantityChip, todayText, visitHistory, draftVisit, compileCard, liveCall, runCall, MockProvider, FixtureProvider, fixtureKey, sha256, mask, trustedConstant, buildCallPrompt, SPEC, RC_DEFAULTS, PACKS, type InferenceProvider } from "../src";
 
 const deck = compileCard("bridge", { structureId: "33-0142", bridgeName: "County Rd 18", elementId: "12", totalQty: 4200, fractureCritical: false, last: { year: 2024, cs: 1, qty: 0, defect: null, note: "No cracking noted." }, overrides: [] });
 
@@ -82,7 +82,7 @@ describe("visit report and follow-up question", () => {
     const tagged = parseVisit(JSON.stringify({ issues: [], narrative: "n", changes: [{ elementId: "12", dir: "WORSE", text: "[12] No cracking in 2024, map cracking today." }],
       links: [{ elements: ["300", "12"], text: "Leak at [300] stains the deck [12] below." }], repairs: [{ elementId: "300", action: "[300] Reseal the joint", when: "NOW" }] })).report!;
     expect(tagged.changes[0].text).toBe("No cracking in 2024, map cracking today.");
-    expect(tagged.links[0].text).toBe("Leak at stains the deck below.");
+    expect(tagged.links[0].text).toBe("Leak stains the deck below."); // no pack given: the id and its preposition are dropped
     expect(tagged.repairs[0].action).toBe("Reseal the joint");
     const named = parseVisit(JSON.stringify({ issues: [], narrative: "n", links: [{ elements: ["300", "12"], text: "Leaking joint at element 300 above span 2 is causing map cracking in the deck at element 12." }, { elements: ["300", "310"], text: "Dripping at the north joint in element 300 is causing staining on the bearing pads below in element 310." }] })).report!;
     expect(named.links.map((l) => l.text)).toEqual(["Leaking joint above span 2 is causing map cracking in the deck.", "Dripping at the north joint is causing staining on the bearing pads below."]);
@@ -153,5 +153,61 @@ describe("a crack width in millimetres settles an over-rated call", () => {
     expect(callElement(card, "shrinkage cracks, 0.2 in wide, 12 ft", model).cs).toBe(3);
     expect(callElement(card, "cracks 0.2 mm wide with rust staining and efflorescence, 12 ft", model).cs).toBe(3);
     expect(callElement(card, "cracks 2 mm wide, 12 ft", model).cs).toBe(3);
+  });
+});
+
+describe("visit report: today's ratings win", () => {
+  const today = [{ elementId: "12", cs: 2 }, { elementId: "300", cs: 2 }, { elementId: "215", cs: 3 }];
+  const last = { "12": 1, "300": 2, "215": 2 };
+  const rep = (over: Partial<{ changes: any[]; links: any[]; repairs: any[]; narrative: string }>) => parseVisit(JSON.stringify({ issues: [], narrative: "Deck went from Good to Fair; the joint leaks onto the abutment.",
+    changes: [{ elementId: "12", dir: "WORSE", text: "The deck went from Good in 2024 to Fair today." }], links: [], repairs: [{ elementId: "300", action: "Reseal the joint", why: "It leaks onto the abutment.", when: "SOON" }], ...over }), "bridge").report!;
+  test("the payload lists today's ratings in words as final", () => {
+    expect(todayText("bridge", today)).toBe("[12] Deck, reinforced concrete: Fair (CS2)\n[300] Joint, strip seal: Fair (CS2)\n[215] Abutment, reinforced concrete: Poor (CS3)");
+  });
+  test("a sound report passes", () => { expect(checkVisit("bridge", rep({}), today, last)).toEqual([]); });
+  test("'the deck remained Good' when it was rated Fair today is rejected", () => {
+    expect(checkVisit("bridge", rep({ changes: [{ elementId: "12", dir: "SAME", text: "The deck remained Good, as in 2024." }] }), today, last).length).toBeGreaterThan(0);
+    expect(checkVisit("bridge", rep({ narrative: "Overall the deck remained Good this visit." }), today, last)[0]).toMatch(/deck: says Good, rated Fair/);
+    expect(checkVisit("bridge", rep({ changes: [{ elementId: "12", dir: "WORSE", text: "Deck: Good today." }] }), today, last).length).toBe(1);
+  });
+  test("past years may name other conditions", () => {
+    expect(checkVisit("bridge", rep({ changes: [{ elementId: "215", dir: "WORSE", text: "The abutment remained Fair in 2022 and 2024, and is Poor today." }] }), today, last)).toEqual([]);
+  });
+  test("a direction against today's rating is rejected", () => {
+    expect(checkVisit("bridge", rep({ changes: [{ elementId: "12", dir: "SAME", text: "No change on the deck." }] }), today, last)[0]).toMatch(/SAME, but Good last time and Fair today/);
+  });
+  test("a broken phrase ('from has caused') is rejected; named parts fix it at the source", () => {
+    const raw = { elements: ["300", "215"], text: "Leakage from element 300 has caused cracking at the abutment." };
+    const dropped = parseVisit(JSON.stringify({ issues: [], narrative: "n", links: [raw] })).report!;
+    expect(dropped.links[0].text).toBe("Leakage has caused cracking at the abutment."); // no pack: the id and its preposition go
+    const broken = parseVisit(JSON.stringify({ issues: [], narrative: "n", links: [{ ...raw, text: "Leakage from has caused cracking at the abutment." }] }), "bridge").report!;
+    expect(checkVisit("bridge", broken, today, last)[0]).toMatch(/broken phrase/);
+    const named = parseVisit(JSON.stringify({ issues: [], narrative: "n", links: [raw] }), "bridge").report!;
+    expect(named.links[0].text).toBe("Leakage from the joint has caused cracking at the abutment.");
+    expect(checkVisit("bridge", named, today, last)).toEqual([]);
+  });
+  test("part ids become words, and an id right after its own word is dropped", () => {
+    expect(partIdsToWords("Leak at [300] stains the deck [12] below.", "bridge")).toBe("Leak at the joint stains the deck below.");
+    expect(partIdsToWords("Leaking joint at element 300 above span 2.", "bridge")).toBe("Leaking joint above span 2.");
+    expect(partIdsToWords("[12] No cracking in 2024.", "bridge")).toBe("No cracking in 2024.");
+  });
+});
+
+describe("quantity chip", () => {
+  const base = { unit: "sf", checklist: [{ id: 2, key: "quantity", label: "Quantity", present: true, reason: "always" as const }] };
+  test("'span 2' read by the model as 2 sf is not shown", () => {
+    expect(quantityChip({ ...base, q: 2, qSource: "model", checklist: [{ ...base.checklist[0], present: false }] }, "unsealed map cracking span 2 near north joint")).toBeNull();
+    expect(quantityChip({ ...base, q: 2, qSource: "model" }, "deck span 2, map cracking")).toBeNull();
+  });
+  test("a quantity from the note is shown", () => {
+    expect(quantityChip({ ...base, q: 40, qSource: "note" }, "map cracking span 2, about 40 sf")).toBe("40 sf");
+    expect(quantityChip({ ...base, q: 40, qSource: "model" }, "about forty square feet")).toBe("40 sf");
+    expect(quantityChip({ ...base, q: null, qSource: null }, "x")).toBeNull();
+  });
+  test("end to end: the deck note without a quantity shows no quantity chip", () => {
+    const card = compileCard("bridge", { structureId: "33-0142", bridgeName: "Story Rd", elementId: "12", totalQty: 4200, fractureCritical: false, last: null, overrides: [] });
+    const note = "unsealed map cracking span 2 near north joint, widest 0.02 in";
+    const r = callElement(card, note, parseCall('{"d":"1130","cs":2,"q":2,"m":[]}').call);
+    expect(quantityChip(r, note)).toBeNull();
   });
 });

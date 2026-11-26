@@ -1,7 +1,7 @@
 // /try: the inspector's iPhone, drawn at true size and run on the same core as the app.
 // Talk about a part, the phone rates it (no signal needed) and asks for the one missing detail; Done with this bridge sends the visit.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { liveCall, runCall, parseCall, callElement, askOf, maxOf, pack as getPack, type Card, type CallResult } from "@elementcall/core";
+import { liveCall, runCall, parseCall, callElement, askOf, maxOf, quantityChip, pack as getPack, type Card, type CallResult } from "@elementcall/core";
 import { getProvider, LIVE, HYBRID } from "./ai";
 import { nav } from "./App";
 import { cardFor, finishVisit, getState, latestCalls, now, partName, pastCycles, runVisitReports, setState, uid, useStore, visitOf, type Bridge, type Call } from "./store";
@@ -219,8 +219,8 @@ type Phase = "talk" | "ask" | "rated";
 
 const MEAS: [string, string][] = [["width", "wide"], ["thickness", "left"], ["depth", "deep"], ["diameter", "across"]];
 /** What the phone read from the note, as chips, and where the reading ran ("On this phone · 1.2 s"). No model names. */
-function Read({ nm, r, by, need }: { nm: string; r: CallResult; by: { source: string; latencyMs: number; modelId?: string } | null; need?: string }) {
-  const chips = [nm, r.defectName?.replace(/\s*\(.*\)$/, ""), r.q !== null ? `${r.q} ${r.unit}` : null,
+function Read({ nm, r, note, by, need }: { nm: string; r: CallResult; note: string; by: { source: string; latencyMs: number; modelId?: string } | null; need?: string }) {
+  const chips = [nm, r.defectName?.replace(/\s*\(.*\)$/, ""), quantityChip(r, note),
     ...MEAS.map(([k, w]) => { const v = maxOf(r.measurements ?? [], k); return v === null ? null : `${v} in ${w}`; }), r.location].filter((x): x is string => !!x);
   const t = by ? `${(by.latencyMs / 1000).toFixed(1)} s` : "";
   const where = !by || by.source === "RULES" ? "Worked out in code" : by.source === "ON_DEVICE" ? `On this phone · ${t}` : by.source === "IN_CLOUD" ? `In the cloud · ${t}` : by.source === "FIXTURE" ? `${by.modelId?.includes("IN_CLOUD") ? "Saved cloud answer" : "Saved answer"} · ${t}` : "Demo answer, no model";
@@ -276,7 +276,7 @@ function PartScreen({ sid, eid, back }: { sid: string; eid: string; back: () => 
       {phase !== "rated" ? <>
         <textarea ref={txRef} className="txin" aria-label="What you see" data-testid="note" maxLength={2000} value={note + (talk.interim ? (note ? " " : "") + talk.interim : "")}
           onChange={(e) => { talk.stop(); setNote(e.target.value); }} placeholder={talk.on ? "Listening. Say what you see." : "Say or type what you see."} />
-        {phase === "ask" && rated && <Read nm={nm} r={rated.r} by={rated} need={firstMissing?.label} />}
+        {phase === "ask" && rated && <Read nm={nm} r={rated.r} note={note} by={rated} need={firstMissing?.label} />}
         {!note && demo.map((d) => <button key={d} className="demo" onClick={() => { talk.stop(); setNote(d); }}>Use the demo note: “{d}”</button>)}
         {note.trim() && phase !== "ask" && <>
           <div className="hd">What I have so far</div>
@@ -294,7 +294,7 @@ function PartScreen({ sid, eid, back }: { sid: string; eid: string; back: () => 
         <div className="sug">{pick && pick !== shown.cs ? "Your rating" : "Suggested rating"}</div>
         <div className="rate"><CondBar cs={cs} /><b className={"cw k" + cs}>{condWord(cs, b.pack)}</b></div>
         {last && cs ? <div className={"was" + (cs > last.cs ? " up" : "")} data-testid="was">{cs === last.cs ? `Same as ${last.year}` : `Was ${condWord(last.cs, b.pack)} in ${last.year}`}{cs > last.cs ? " · worse" : cs < last.cs ? " · better" : ""}</div> : null}
-        <Read nm={nm} r={shown} by={rated} />
+        <Read nm={nm} r={shown} note={note} by={rated} />
         {shown.critical && <div className="pcard crit"><Icon n="alert" /> Tell the engineer before you leave the site.</div>}
         {missing.length > 0 && <div className="pcard"><div className="k">Saved without</div><p>{missing.map((m) => m.label).join(", ")}. The report shows it as missing.</p></div>}
       </div>}

@@ -43,7 +43,13 @@ export function recordPayload(packName: string, b: BridgeSummary, calls: (FieldC
     CALLS: mask(JSON.stringify(calls.map((c) => ({ element: c.elementId, d: c.defect, cs: c.cs, q: c.q, location: c.location, photo: c.photo, note: c.note })))).text,
     RECORD: p.recordItems.map((r) => `${r.id} ${r.label}: ${b.record[r.id] ? b.record[r.id] : "BLANK"}`).join("\n") || "none",
     HISTORY: historyText(packName, history),
+    TODAY: todayText(packName, calls),
   }));
+}
+/** Today's rating per part, in words, as the final word for the visit report: "[12] Deck, reinforced concrete: Fair (CS2)". */
+export function todayText(packName: string, calls: { elementId: string; cs: number | null }[]): string {
+  const p = pack(packName);
+  return calls.map((c) => `[${c.elementId}] ${elementOf(p, c.elementId)?.name ?? c.elementId}: ${c.cs ? `${p.levels[String(c.cs)] ?? c.cs} (${levelName(p, c.cs)})` : "not rated"}`).join("\n") || "none";
 }
 export function compilePayload(card: Card, history: LastCycle[]): MaskedText {
   return trustedConstant(fill(PROMPTS.compileCard, {
@@ -94,7 +100,29 @@ export interface VisitLink { elements: string[]; text: string }
 export interface VisitRepair { elementId: string; action: string; why: string; when: "NOW" | "SOON" | "PLAN" }
 export interface VisitReport { changes: VisitChange[]; links: VisitLink[]; issues: RecordIssue[]; repairs: VisitRepair[]; narrative: string }
 const DIRS = ["WORSE", "BETTER", "SAME"], WHEN = ["NOW", "SOON", "PLAN"];
-export function parseVisit(raw: string): { ok: boolean; report: VisitReport | null; errors: string[] } {
+/** Short part word for report text: "deck", "joint", "girder" (pack name up to the comma, without "Open", before any slash). */
+export function partWord(packName: string, id: string): string | null {
+  const el = elementOf(pack(packName), id); if (!el) return null;
+  return el.name.split(",")[0].replace(/^Open /, "").split("/")[0].trim().toLowerCase();
+}
+/**
+ * Part ids the model echoes ("[300]", "element 300") become words. With a pack: "leakage from element 300 has caused" reads
+ * "leakage from the joint has caused", and a tag right after the part's own word ("the deck [12]") is dropped. Without one,
+ * the id is dropped. A tag that opens the text is always dropped.
+ */
+export function partIdsToWords(t: string, packName?: string): string {
+  const word = (id: string) => (packName ? partWord(packName, id) : null);
+  const out = t.replace(/^\s*\[\d{1,4}\]\s*/, "").replace(/(\s*)(\b(?:in|at|on|of|for|from|to|by|with)\s+)?(\bthe\s+)?(?:\belements?\s+(\d{1,4})\b|\[(\d{1,4})\])/gi,
+    (all, sp: string, prep: string | undefined, the: string | undefined, a: string | undefined, b: string | undefined, at: number, src: string) => {
+      const w = word(a ?? b ?? "");
+      const before = src.slice(Math.max(0, at - 32), at).toLowerCase();
+      // Already named just before ("joint at element 300", "the deck [12]"), or no name known: drop it.
+      if (!w || new RegExp(`\\b${w}s?\\W*(?:\\w+\\W+)?$`).test(before)) return " ";
+      return `${sp}${prep ?? ""}the ${w}`;
+    });
+  return out.replace(/\s+([.,;:])/g, "$1").replace(/\s{2,}/g, " ").trim();
+}
+export function parseVisit(raw: string, packName?: string): { ok: boolean; report: VisitReport | null; errors: string[] } {
   const base = parseRecord(raw);
   const o = jsonObject(raw) as any;
   if (!o || typeof o !== "object") return { ok: false, report: null, errors: ["no JSON object"] };
@@ -102,15 +130,52 @@ export function parseVisit(raw: string): { ok: boolean; report: VisitReport | nu
   const arr = (k: string) => (Array.isArray(o[k]) ? o[k] : []) as any[];
   const str = (v: unknown) => (typeof v === "string" ? v : "");
   // The history lines carry "[12]" part tags (visitHistory); the inspector reads words, so a tag or "at element 300" the model echoes is dropped.
-  const plain = (t: string) => t.replace(/\s*\[\d{1,4}\]\s*|\s*\b(?:(?:in|at|on|of|for)\s+)?(?:the\s+)?elements?\s+\d{1,4}\b/gi, " ")
-    .replace(/\s+([.,;:])/g, "$1").replace(/\s{2,}/g, " ").trim();
+  const plain = (t: string) => partIdsToWords(t, packName);
   const changes = arr("changes").filter((x) => x && typeof x.elementId === "string" && typeof x.text === "string")
     .map((x) => ({ elementId: x.elementId, dir: (DIRS.includes(x.dir) ? x.dir : "SAME") as VisitChange["dir"], text: plain(x.text) }));
   const links = arr("links").filter((x) => x && Array.isArray(x.elements) && typeof x.text === "string")
     .map((x) => ({ elements: x.elements.filter((e: unknown) => typeof e === "string"), text: plain(x.text) }));
   const repairs = arr("repairs").filter((x) => x && typeof x.elementId === "string" && typeof x.action === "string")
     .map((x) => ({ elementId: x.elementId, action: plain(x.action), why: plain(str(x.why)), when: (WHEN.includes(x.when) ? x.when : "PLAN") as VisitRepair["when"] }));
-  return { ok: errors.length === 0, report: { changes, links, issues: base.issues, repairs, narrative: base.narrative }, errors };
+  return { ok: errors.length === 0, report: { changes, links, issues: base.issues, repairs, narrative: plain(base.narrative) }, errors };
+}
+
+/**
+ * Today's ratings win. Returns why a cloud visit report can't be used (empty when it can): a sentence that gives a part a
+ * different condition today than the inspector's rating ("the deck remained Good" when it was rated Fair), a change whose
+ * direction goes against today's rating and the last one, or a broken phrase ("leakage from has caused").
+ * The caller drops a report that fails and uses the code report instead; it never patches the model's words.
+ */
+export function checkVisit(packName: string, report: VisitReport, today: { elementId: string; cs: number | null }[], last: Record<string, number | undefined> = {}): string[] {
+  const p = pack(packName); const errs: string[] = [];
+  const W = "(Good|Fair|Poor|Severe|CS[1-4])";
+  const lvl = (w: string) => { const m = /^CS([1-4])$/i.exec(w); if (m) return Number(m[1]); const k = Object.entries(p.levels).find(([, v]) => v.toLowerCase() === w.toLowerCase()); return k ? Number(k[0]) : null; };
+  const past = "(?!\\s+(?:in|through|until|by|back in|as of)\\s+(?:19|20)\\d\\d)";
+  // "remained Good", "still Fair", "is now Poor", "Fair today", "rated Good this visit".
+  const claimNow = [new RegExp(`\\b(?:remain(?:s|ed|ing)?|still|stay(?:s|ed)?|unchanged at|now|currently|is|rated)\\s+(?:at\\s+|in\\s+|as\\s+)?(?:a\\s+)?(?:still\\s+|now\\s+)?${W}\\b${past}`, "gi"),
+    new RegExp(`\\b${W}\\s+(?:condition\\s+)?(?:today|now|this\\s+(?:visit|inspection|cycle))\\b`, "gi")];
+  const claims = (text: string) => claimNow.flatMap((re) => [...text.matchAll(re)].map((m) => lvl(m[1])).filter((x): x is number => x !== null));
+  for (const c of report.changes) {
+    const t = today.find((x) => x.elementId === c.elementId)?.cs; if (!t) continue;
+    for (const k of claims(c.text)) if (k !== t) errs.push(`change ${c.elementId}: says ${p.levels[String(k)]}, rated ${p.levels[String(t)]} today`);
+    const l = last[c.elementId];
+    if (l !== undefined && t > l && c.dir !== "WORSE") errs.push(`change ${c.elementId}: ${c.dir}, but ${p.levels[String(l)]} last time and ${p.levels[String(t)]} today`);
+    if (l !== undefined && t < l && c.dir === "WORSE") errs.push(`change ${c.elementId}: WORSE, but better than last time`);
+  }
+  // In free text, a claim right after a part's word ("the deck remained Good") is about that part.
+  const free = [...report.links.map((l) => l.text), ...report.repairs.map((r) => r.why), report.narrative];
+  for (const { elementId, cs } of today) {
+    const w = partWord(packName, elementId); if (!w || !cs) continue;
+    const re = new RegExp(`\\b${w}s?\\b[^.;:]{0,40}?\\b(?:remain(?:s|ed|ing)?|still|stay(?:s|ed)?|unchanged at|is now|rated)\\s+(?:at\\s+|in\\s+|as\\s+)?(?:a\\s+)?${W}\\b${past}`, "gi");
+    for (const text of free) for (const m of text.matchAll(re)) { const k = lvl(m[1]); if (k !== null && k !== cs) errs.push(`${w}: says ${p.levels[String(k)]}, rated ${p.levels[String(cs)]} today`); }
+  }
+  // Broken phrases: a preposition or article straight into a verb ("from has caused"), a doubled article, an empty sentence.
+  const broken = /\b(?:from|of|at|on|to|by|with|into|onto|the|an?)\s+(?:has|have|had|is|are|was|were)\b|\b(?:the|an?)\s+(?:the|an?)\b/i;
+  for (const text of [...report.changes.map((c) => c.text), ...report.links.map((l) => l.text), ...report.repairs.flatMap((r) => [r.action, r.why]), report.narrative]) {
+    if (broken.test(text)) errs.push(`broken phrase: "${text.match(broken)![0]}"`);
+  }
+  for (const c of report.changes) if (!c.text.trim()) errs.push(`change ${c.elementId}: empty`);
+  return errs;
 }
 
 /** History for the visit payload: every past inspection of every part, each line tagged with the part id. */

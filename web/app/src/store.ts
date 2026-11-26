@@ -2,7 +2,7 @@
 // One cloud call per bridge visit (the visit report); the phone rates every part on its own.
 import { useSyncExternalStore } from "react";
 import {
-  compileCard, recordCheck, recordPayload, parseVisit, draftVisit, visitHistory, pack as getPack, toCsv,
+  compileCard, recordCheck, recordPayload, parseVisit, checkVisit, draftVisit, visitHistory, pack as getPack, toCsv,
   type Card, type CardInput, type LastCycle, type RecordIssue, type VisitReport, type InferenceProvider, type CsvRow,
 } from "@elementcall/core";
 
@@ -116,7 +116,12 @@ export async function runVisitReports(provider: InferenceProvider) {
           calls.map((c) => ({ pack: c.pack, elementId: c.elementId, defect: c.defect, cs: c.cs, q: c.q, unit: c.unit, location: c.location, photo: false, source: c.source, note: c.note })), visitHistory(hist));
         try {
           const res = await provider.cloud(payload, "RECORD");
-          report = parseVisit(res.json).report; by = { source: res.source, modelId: res.modelId, at: now() };
+          report = parseVisit(res.json, b.pack).report; by = { source: res.source, modelId: res.modelId, at: now() };
+          // Today's ratings win: a report that contradicts them (or reads broken) is not used; the code report stands in, labelled.
+          const last = Object.fromEntries(b.elements.map((e) => [e.id, pastCycles(s, b.id, e.id).pop()?.cs]));
+          const bad = report ? checkVisit(b.pack, report, calls, last) : [];
+          if (bad.length) { console.warn("ProofWalk: cloud visit report rejected:", bad.join("; ")); report = null; }
+          if (!report) { report = draftVisit(b.pack, calls, hist, issues); by = { source: "RULES", modelId: `worked out in code (the cloud report ${bad.length ? "contradicted today's ratings" : "was unreadable"})`, at: now() }; }
           // Code record checks always stand; the model adds what code cannot see.
           if (report) report = { ...report, issues: [...issues, ...report.issues.filter((i) => !issues.some((x) => x.kind === i.kind && x.elementId === i.elementId && x.item === i.item))] };
         } catch {

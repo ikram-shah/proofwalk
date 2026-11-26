@@ -331,3 +331,15 @@ public final class Caller {
                           critical: critical, confidence: conf, ask: ask)
     }
 }
+
+/// The quantity chip after a rating ("40 sf"), or nil when it should not show. A quantity the model gave while the note's own
+/// quantity is still missing is not shown: "span 2" or "pier 3" is a label, not 2 sf. Same rule as web/core quantityChip.
+public func quantityChip(_ r: CallResult, note: String) -> String? {
+    guard let q = r.q else { return nil }
+    if r.qSource == "model" {
+        if r.checklist.contains(where: { $0.key == "quantity" && !$0.present }) { return nil }
+        let n = NSRegularExpression.escapedPattern(for: fmt(q))
+        if note.range(of: #"\b(?:span|spans|pier|piers|bent|abutment|girder|beam|stringer|joint|bay|lane|panel|line|column|unit|no\.?|number|#)\s*"# + n + #"\b"#, options: [.regularExpression, .caseInsensitive]) != nil { return nil }
+    }
+    return "\(fmt(q)) \(r.unit)"
+}
