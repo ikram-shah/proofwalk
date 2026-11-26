@@ -2,50 +2,82 @@ import { useEffect, useState, type MouseEvent } from "react";
 import Landing from "./Landing";
 import Try from "./Try";
 import { DistrictList, BridgeReport } from "./District";
+import { About, Settings } from "./Pages";
+import { TopBar } from "./Shell";
 import { loadDistrict } from "./data";
 import { getProvider } from "./ai";
 import { runVisitReports, useStore } from "./store";
-import { Icon, ThemeToggle } from "./ui";
+import { Icon, Mark, Skel, Toasts } from "./ui";
 
 export function go(path: string) { history.pushState(null, "", path); window.dispatchEvent(new PopStateEvent("popstate")); scrollTo(0, 0); }
-export const nav = (to: string) => (e: MouseEvent) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go(to); };
+export const nav = (to: string) => (e: MouseEvent) => { if (e.metaKey || e.ctrlKey || e.button === 1) return; e.preventDefault(); go(to); };
 export const districtName = (org: string) => org.replace(/^district-/i, "District ") + " · San Jose";
+
+type Route = { page: "landing" | "try" | "district" | "report" | "about" | "settings" | "notfound"; id?: string };
+export function route(path: string): Route {
+  if (path === "/" || path === "") return { page: "landing" };
+  if (/^\/try\/?$/.test(path)) return { page: "try" };
+  const m = path.match(/^\/(?:district|review)(?:\/([^/]+))?\/?$/);
+  if (m) return m[1] ? { page: "report", id: decodeURIComponent(m[1]) } : { page: "district" };
+  if (/^\/about\/?$/.test(path)) return { page: "about" };
+  if (/^\/settings\/?$/.test(path)) return { page: "settings" };
+  return { page: "notfound" };
+}
+const TITLES: Record<Route["page"], string> = { landing: "ProofWalk · Bridge inspection, voice first", try: "Inspector's phone · ProofWalk", district: "District dashboard · ProofWalk", report: "Bridge report · ProofWalk", about: "How it works · ProofWalk", settings: "Settings · ProofWalk", notfound: "Page not found · ProofWalk" };
+
+// Loading the district: a branded skeleton, a time limit, and a clear error with Retry. It never hangs silently.
+type Boot = { s: "loading"; slow: boolean } | { s: "ready" } | { s: "error"; msg: string };
+const SLOW_MS = 6000, GIVE_UP_MS = 20000;
 
 export default function App() {
   const [path, setPath] = useState(location.pathname);
+  const [boot, setBoot] = useState<Boot>({ s: "loading", slow: false });
+  const [attempt, setAttempt] = useState(0);
   const online = useStore((s) => s.online);
   const loaded = useStore((s) => s.bridges.length > 0);
   useEffect(() => { const f = () => setPath(location.pathname); addEventListener("popstate", f); return () => removeEventListener("popstate", f); }, []);
-  useEffect(() => { loadDistrict().catch((e) => console.error("ProofWalk: district data failed to load", e)); }, []);
+  useEffect(() => {
+    let done = false; setBoot({ s: "loading", slow: false });
+    const slow = setTimeout(() => { if (!done) setBoot({ s: "loading", slow: true }); }, SLOW_MS);
+    const giveUp = setTimeout(() => { if (!done) { done = true; setBoot({ s: "error", msg: "The district is taking too long to load." }); } }, GIVE_UP_MS);
+    loadDistrict().then(() => { if (!done) { done = true; setBoot({ s: "ready" }); } })
+      .catch((e) => { console.error("ProofWalk: district data failed to load", e); if (!done) { done = true; setBoot({ s: "error", msg: "The district data could not be loaded." }); } })
+      .finally(() => { clearTimeout(slow); clearTimeout(giveUp); });
+    return () => { done = true; clearTimeout(slow); clearTimeout(giveUp); };
+  }, [attempt]);
   // Back in coverage: each finished visit gets its one report call.
   useEffect(() => { if (online && loaded) getProvider().then(({ provider }) => runVisitReports(provider)); }, [online, loaded]);
-  const onTry = path.startsWith("/try");
-  const onDistrict = path.startsWith("/district") || path.startsWith("/review");
-  const bridgeId = path.match(/^\/(?:district|review)\/([^/]+)/)?.[1] ?? null;
-  useEffect(() => { document.title = onTry ? "Phone · ProofWalk" : onDistrict ? "District · ProofWalk" : "ProofWalk"; }, [onTry, onDistrict]);
-  if (!onTry && !onDistrict) return <Landing />;
-  return (
-    <>
-      <TopBar tab={onTry ? "try" : "district"} />
-      {!loaded ? <div className="page quiet">Loading the district…</div> : onTry ? <Try /> : bridgeId ? <BridgeReport id={decodeURIComponent(bridgeId)} /> : <DistrictList />}
-    </>
-  );
+  const r = route(path);
+  useEffect(() => { document.title = TITLES[r.page]; }, [r.page]);
+  if (r.page === "landing") return <><Landing /><Toasts /></>;
+  const needsData = r.page === "try" || r.page === "district" || r.page === "report";
+  let body;
+  if (needsData && !loaded) body = boot.s === "error" ? <BootError msg={boot.msg} retry={() => setAttempt((a) => a + 1)} /> : <BootSkeleton page={r.page} slow={boot.s === "loading" && boot.slow} />;
+  else if (r.page === "try") body = <Try />;
+  else if (r.page === "district") body = <DistrictList />;
+  else if (r.page === "report") body = <BridgeReport id={r.id!} />;
+  else if (r.page === "about") body = <About />;
+  else if (r.page === "settings") body = <Settings />;
+  else body = <NotFound />;
+  return <><TopBar page={r.page} />{body}<Toasts /></>;
 }
 
-function TopBar({ tab }: { tab: "try" | "district" }) {
-  const source = useStore((s) => s.source);
-  return (
-    <header className="top">
-      <a className="lg" href="/" onClick={nav("/")}><img className="lgi" src="/icon.svg" alt="" /><span>ProofWalk</span></a>
-      <nav className="tabs" aria-label="App">
-        <a className={tab === "district" ? "on" : ""} aria-current={tab === "district" ? "page" : undefined} href="/district" onClick={nav("/district")}>District</a>
-        <a className={tab === "try" ? "on" : ""} aria-current={tab === "try" ? "page" : undefined} href="/try" onClick={nav("/try")}>Phone</a>
-      </nav>
-      <div className="r">
-        <span className="src">{source === "live Firestore" ? "Live data" : source.startsWith("seed") ? "Demo: real places, invented bridges" : ""}</span>
-        <a href="/" onClick={nav("/")}>About</a>
-        <ThemeToggle />
-      </div>
-    </header>
+function BootSkeleton({ page, slow }: { page: Route["page"]; slow: boolean }) {
+  const msg = page === "try" ? "Getting the inspector's phone ready" : "Loading the district";
+  if (page === "district") return (
+    <div className="dash-skel" data-testid="loading" aria-busy="true" aria-label={msg}>
+      <div><Skel w={180} h={24} /><Skel w={120} h={14} /><div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 6 }}>{[0, 1, 2, 3].map((i) => <Skel key={i} h={52} r={10} />)}</div>
+        <Skel h={150} r={14} />{[0, 1, 2, 3, 4].map((i) => <Skel key={i} h={40} r={10} />)}</div>
+      <div><div className="boot"><div className="box"><Mark size={48} /><b>{msg}…</b>{slow && <p>Still working. The map and reports are on their way.</p>}<div className="bar"><i /></div></div></div></div>
+    </div>
   );
+  return <div className="boot" data-testid="loading" aria-busy="true"><div className="box"><Mark size={56} /><h2>{msg}…</h2>{slow ? <p>Still working. This can take a few seconds on a slow connection.</p> : <p>Bridges, past inspections and today's route.</p>}<div className="bar"><i /></div></div></div>;
+}
+function BootError({ msg, retry }: { msg: string; retry: () => void }) {
+  return <div className="boot" role="alert" data-testid="load-error"><div className="box"><Mark size={56} /><h2>{msg}</h2><p>Check your connection and try again. Nothing you did was lost.</p>
+    <div style={{ display: "flex", gap: 8, marginTop: 8 }}><button className="btn primary" onClick={retry} data-testid="retry"><Icon n="sync" />Try again</button><a className="btn line" href="/" onClick={nav("/")}>Home</a></div></div></div>;
+}
+function NotFound() {
+  return <div className="nf" data-testid="not-found"><div><div className="big">404</div><h1>This page isn't on the route</h1><p>The link may be old, or the bridge may have been renamed. Try the dashboard or search for a bridge.</p>
+    <div className="row"><a className="btn primary" href="/district" onClick={nav("/district")}><Icon n="map" />Open the dashboard</a><a className="btn line" href="/" onClick={nav("/")}>Home</a></div></div></div>;
 }

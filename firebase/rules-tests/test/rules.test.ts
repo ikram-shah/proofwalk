@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, test } from "vitest";
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from "@firebase/rules-unit-testing";
-import { deleteDoc, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDoc, getDocs, setDoc, updateDoc } from "firebase/firestore";
 
 let env: RulesTestEnvironment;
 const ORG = "orgs/district-4";
@@ -138,6 +138,19 @@ describe("managed org: certification and overrides", () => {
 });
 
 describe("public demo (open org): read the district, change nothing, sandbox your own visits", () => {
+  test("the web app's exact load (web/app/src/data.ts): a new anonymous visitor joins, then every read it makes succeeds", async () => {
+    const db = as("anon-new");
+    await assertFails(getDoc(doc(db, `${ORG}/members/anon-new`))); // not joined yet: the app reads this failure as "join"
+    await assertSucceeds(setDoc(doc(db, `${ORG}/members/anon-new`), { role: "manager", joinedAt: Date.now() }));
+    await assertSucceeds(getDocs(collection(db, `${ORG}/bridges`)));
+    await assertSucceeds(getDocs(collection(db, `${ORG}/overrides`)));
+    await assertSucceeds(getDocs(collection(db, `${ORG}/certifications`)));
+    await assertSucceeds(getDocs(collection(db, `${B}/history`)));
+    await assertSucceeds(getDocs(collection(db, `${ORG}/inspections`)));
+    await assertSucceeds(getDocs(collection(db, `${ORG}/inspections/i1/calls`)));
+    // A returning visitor reads their member doc directly.
+    await assertSucceeds(getDoc(doc(db, `${ORG}/members/anon-new`)));
+  });
   test("a visitor who joined as manager reads the district but cannot change it", async () => {
     await assertSucceeds(setDoc(doc(as("v1"), `${ORG}/members/v1`), { role: "manager", joinedAt: 2 }));
     await assertSucceeds(getDoc(doc(as("v1"), B)));

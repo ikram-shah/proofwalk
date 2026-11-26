@@ -13,10 +13,25 @@ async function loadSeed(): Promise<{ orgId: string; docs: Record<string, unknown
   return s as { orgId: string; docs: Record<string, unknown> };
 }
 
+/** Rejects after ms with a plain message, so a stalled sign-in or read never leaves the page waiting. */
+const within = <T,>(p: Promise<T>, ms: number, what: string) => Promise.race([p, new Promise<never>((_, no) => setTimeout(() => no(new Error(`${what} took longer than ${ms / 1000} s`)), ms))]);
+const LIVE_MS = 12000;
+
 export async function loadDistrict(): Promise<void> {
-  const seed = await loadSeed();
+  const seed = await within(loadSeed(), 15000, "the demo district");
   if (!LIVE) { setState(() => fromSeed(seed)); return; }
-  try {
+  const run = { late: false };
+  try { await within(loadLive(seed, run), LIVE_MS, "loading the live district"); }
+  catch (e) {
+    run.late = true; // a live read that finishes after this must not replace what the person is already doing
+    // Live data failed or stalled (App Check, sign-in, rules, network): show the bundled demo district and say so in the top bar.
+    console.warn("ProofWalk: live district unavailable, showing the bundled demo district:", (e as Error).message);
+    setState(() => ({ ...fromSeed(seed), source: `seed (live load failed: ${(e as Error).message})` }));
+  }
+}
+
+async function loadLive(seed: { orgId: string; docs: Record<string, unknown> }, run: { late: boolean }): Promise<void> {
+  {
     const { app } = await getProvider();
     const { getAuth, signInAnonymously } = await import("firebase/auth");
     const { getFirestore, collection, doc, getDoc, getDocs, setDoc } = await import("firebase/firestore");
@@ -37,8 +52,6 @@ export async function loadDistrict(): Promise<void> {
     add(inspections);
     await Promise.all(inspections.docs.map(async (i) => add(await getDocs(collection(db, `${i.ref.path}/calls`)))));
     const s: State = fromSeed({ orgId: org, docs: Object.fromEntries(Object.entries(docs).filter(([p]) => p.startsWith(`orgs/${org}/`))) });
-    setState(() => ({ ...s, source: "live Firestore" }));
-  } catch (e) {
-    setState(() => ({ ...fromSeed(seed), source: `seed (live load failed: ${(e as Error).message})` }));
+    if (!run.late) setState(() => ({ ...s, source: "live Firestore" }));
   }
 }

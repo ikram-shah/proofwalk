@@ -27,7 +27,7 @@ try {
   // Phone, no signal: deck on Story Rd.
   await page.goto(BASE + "/try");
   await page.getByTestId("today").waitFor(); await snap("today");
-  await page.getByLabel("No signal").check({ force: true });
+  await page.getByRole("switch", { name: "No signal" }).check({ force: true });
   await page.getByTestId("bridge-33-0142").click();
   await page.getByTestId("bridge").waitFor(); await snap("bridge");
   await page.getByRole("button", { name: "Talk about the Deck" }).click();
@@ -55,7 +55,7 @@ try {
   check((await page.getByTestId("tab-sent").innerText()).includes("1"), "Sent tab counts one visit waiting");
 
   // Signal back: the one visit call runs.
-  await page.getByLabel("No signal").uncheck({ force: true });
+  await page.getByRole("switch", { name: "No signal" }).uncheck({ force: true });
   await page.getByTestId("tab-sent").click();
   await page.getByTestId("sent-33-0142").getByText("Tap to see the report").waitFor();
   await page.getByTestId("sent-33-0142").click();
@@ -64,7 +64,7 @@ try {
   check((await page.getByTestId("ledger").innerText()).match(/\d rated on this phone/) !== null, "the report says where each step ran");
 
   // District: the new visit waits for sign-off; a Severe bridge asks for the engineer.
-  await page.getByRole("link", { name: "Open the district view" }).click();
+  await page.getByRole("link", { name: "Open the dashboard" }).first().click();
   await page.getByTestId("district").waitFor(); await snap("district", true);
   const brief = await page.getByTestId("briefing").innerText();
   check(brief.includes("Story Rd over Coyote Creek") && brief.includes("Just in"), "the phone's visit waits for sign-off, marked just in");
@@ -75,14 +75,20 @@ try {
   check(rep.includes("Severe") && rep.includes("Notify engineer") && rep.includes("Repairs, most urgent first"), "report: Severe part, engineer button, ranked repairs");
   await snap("report", true);
   await page.getByTestId("sign").click();
-  check((await page.getByTestId("signbar").innerText()).includes("Sign off anyway"), "signing a Severe bridge before telling the engineer asks first");
-  await page.getByTestId("sign-anyway").click();
+  check((await page.getByTestId("confirm-ok").innerText()).includes("Sign off anyway"), "signing a Severe bridge before telling the engineer asks first");
+  await page.getByTestId("confirm-ok").click();
   check((await page.getByTestId("signbar").innerText()).includes("Signed off"), "manager signs off");
   await page.getByRole("link", { name: "District 4" }).click();
   await page.getByTestId("all-bridges").click();
   await page.getByTestId("row-33-0142").click();
   check((await page.getByTestId("parts").innerText()).includes("map cracking"), "the phone's call reached the district report");
   await snap("report-new", true);
+  // The phone fits a laptop window: whole phone and its mic, no page scroll.
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto(BASE + "/try"); await page.getByTestId("today").waitFor();
+  const box = await page.getByTestId("phone").boundingBox();
+  check(box && box.y + box.height * 1.0 <= 720 && await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), "the phone fits at 1280x720 with no page scroll");
+  await page.goto(BASE + "/no-such-page"); check(await page.getByTestId("not-found").isVisible(), "unknown paths show the 404 page");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(BASE + "/try"); await page.getByTestId("today").waitFor(); await snap("mobile-try");
   await page.goto(BASE + "/district"); await page.getByTestId("district").waitFor(); await snap("mobile-district", true);

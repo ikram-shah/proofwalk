@@ -12,7 +12,7 @@ const OFM = "https://tiles.openfreemap.org";
 const css = (v: string) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
 function style(route: [number, number][]): StyleSpecification {
-  const land = css("--card"), water = css("--water"), river = css("--waterline"), road = css("--roadline"), t2 = css("--t2"), t3 = css("--t3"), navy = css("--navy");
+  const land = css("--map-land"), water = css("--map-water"), river = css("--map-river"), road = css("--map-road"), t2 = css("--t2"), t3 = css("--t3"), navy = css("--brand");
   return {
     version: 8,
     glyphs: `${OFM}/fonts/{fontstack}/{range}.pbf`,
@@ -89,7 +89,9 @@ export function LiveMap({ rs, rank, hot, onPick, onFail }: { rs: Row[]; rank: Ma
     for (const r of placed) {
       const a = pins.current.get(r.bridge.id); if (!a) continue;
       const k = rank.get(r.bridge.id); const stop = r.worst ? 0 : routeIds.indexOf(r.bridge.id) + 1;
-      a.className = "mpin" + (r.worst ? " k" + r.worst : " k0") + (r.stage === "SIGN" ? " need" : "") + (r.stage === "SIGNED" ? " done" : "") + (k ? " big" : stop ? " stop" : "") + (k === 1 ? " first" : "") + (r.visit && !r.visit.seeded ? " new" : "") + (hot === r.bridge.id ? " hot" : "");
+      // Condition colour carries urgency; the top three carry their rank. No rings, no pulse.
+      a.className = "mpin" + (r.worst ? " k" + r.worst : " k0") + (r.stage === "SIGNED" ? " done" : "") + (k ? " big" : stop ? " stop" : "") + (hot === r.bridge.id ? " hot" : "");
+      a.setAttribute("aria-label", `${r.bridge.name}${r.worst ? ", worst part " + ["", "Good", "Fair", "Poor", "Severe"][r.worst] : ""}`);
       a.textContent = k ? String(k) : "";
       a.style.zIndex = String(k ? 10 - k : hot === r.bridge.id ? 9 : 1);
     }
