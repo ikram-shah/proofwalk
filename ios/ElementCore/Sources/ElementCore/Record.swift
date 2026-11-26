@@ -7,7 +7,7 @@ public struct RecordCall { public let elementId: String; public let cs: Int?; pu
 public struct QueueRow: Equatable { public let status: String; public let disagreements, pending: [String]; public let issues: Int
     public var json: JSON { .object([("status", .string(status)), ("disagreements", .array(disagreements.map { .string($0) })), ("pending", .array(pending.map { .string($0) })), ("issues", .number(Double(issues)))]) } }
 
-/// Deterministic whole-bridge checks and the program manager's queue.
+/// Deterministic whole-bridge checks and the district engineer's queue.
 public final class Records {
     let spec: Spec
     public init(_ spec: Spec) { self.spec = spec }

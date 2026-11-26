@@ -8,7 +8,7 @@ Fill the bracketed placeholders after the final runs. Chapters follow the shot t
 
 ## Description
 ```
-Under a bridge deck there is usually no signal. ProofWalk lets a bridge inspector talk through each part: the phone rates it on the spot with its own model, asks for the one detail the rating still needs, and works in airplane mode. When the bridge is done and signal is back, one Gemini call reads the visit against past inspections, links problems between parts and ranks the repairs for the manager to sign.
+Under a bridge deck there is usually no signal. ProofWalk lets a bridge inspector talk through each part: the phone rates it on the spot with its own model, asks for the one detail the rating still needs, and works in airplane mode. When the bridge is done and signal is back, one Gemini call reads the visit against past inspections, links problems between parts and ranks the repairs for Sam, the district engineer, to sign.
 
 Built for #BuildHybridAI on Firebase AI Logic hybrid inference: Apple's on-device model on iPhone, Chrome's built-in Gemini Nano on the web, Gemini Flash-Lite in the cloud.
 

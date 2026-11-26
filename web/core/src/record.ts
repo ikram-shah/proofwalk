@@ -27,7 +27,7 @@ export function recordCheck(packName: string, b: RecordInput): RecordIssue[] {
 export type QueueStatus = "DISAGREEMENT" | "RECORD_CONFLICT" | "PENDING" | "READY";
 export interface QueueRow { status: QueueStatus; disagreements: string[]; pending: string[]; issues: number }
 
-/** One bridge's place in the program manager's queue. */
+/** One bridge's place in the district engineer's queue. */
 export function queueRow(calls: { id: string; outcome: Outcome }[], issues: RecordIssue[]): QueueRow {
   const disagreements = calls.filter((c) => c.outcome === "DISAGREE" || c.outcome === "UNSURE").map((c) => c.id);
   const pending = calls.filter((c) => c.outcome === "PENDING").map((c) => c.id);

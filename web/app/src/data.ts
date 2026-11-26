@@ -1,4 +1,4 @@
-// Load district data: live Firestore (manager view) when configured, else the bundled seed. Writes nothing in seed mode.
+// Load district data: live Firestore (district engineer view, role manager in the rules) when configured, else the bundled seed. Writes nothing in seed mode.
 import type { FirebaseApp } from "firebase/app";
 import { LIVE, getProvider } from "./ai";
 import { fromSeed, setState, type State } from "./store";

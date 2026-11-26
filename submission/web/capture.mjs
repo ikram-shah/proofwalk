@@ -55,7 +55,7 @@ check((await p.getByTestId('report').innerText()).includes('Send to repair queue
 await p.getByRole('button', { name: 'Send to repair queue' }).first().click(); await pause(900);
 await p.getByTestId('sign').click(); await pause(700); await shot('13-sign-confirm');
 await p.getByTestId('confirm-ok').click(); await pause(900);
-check((await p.getByTestId('signbar').innerText()).includes('Signed off'), 'manager signs off');
+check((await p.getByTestId('signbar').innerText()).includes('Signed off'), 'Sam signs off');
 await shot('14-signed');
 await p.goto(BASE + '/district/33-0142?theme=light'); await p.getByTestId('report').waitFor(); await pause(1500);
 const by = (await p.locator('.by').innerText().catch(() => '')) || ''; console.log('report by:', scrub(by));
