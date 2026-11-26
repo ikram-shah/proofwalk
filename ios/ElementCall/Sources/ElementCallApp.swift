@@ -8,11 +8,14 @@ struct ElementCallApp: App {
     @Environment(\.scenePhase) private var phase
 
     init() {
-        let live = FirebaseLive.configureIfPresent() && ProcessInfo.processInfo.environment["EC_AI_MODE"] != "mock"
+        // Launch stays on the system's logo screen only while this runs, so it is kept small: Firebase is configured only in live
+        // mode, the spec is read once, and the saved state loads off the main thread after the first frame (AppModel.loadTask).
+        // EC_AI_MODE=mock: labelled code answers. EC_AI_MODE=device: Apple's on-device model, no Firebase and no cloud calls.
+        let live = !["mock", "device"].contains(ProcessInfo.processInfo.environment["EC_AI_MODE"] ?? "") && FirebaseLive.configureIfPresent()
         let spec = try! Spec { name in try String(contentsOf: Bundle.main.url(forResource: "spec/" + name, withExtension: nil)!, encoding: .utf8) }
         let rc = spec.rcDefaults
         let provider = live ? FirebaseHybridProvider(routineModel: rc["model_routine"]!.str!, reviewModel: rc["model_review"]!.str!, maxOutputTokens: rc["max_output_tokens"]!.int!) : nil
-        let m = AppModel(firebase: provider)
+        let m = AppModel(spec: spec, firebase: provider)
         _model = StateObject(wrappedValue: m)
         EvalJob.shared.model = m
         EvalJob.registerTasks()
@@ -29,6 +32,7 @@ struct ElementCallApp: App {
             RootView().environmentObject(model).environmentObject(job)
                 .onChange(of: phase) { _, p in if p == .active { job.resumeIfNeeded() } }
                 .task {
+                    await model.loadTask?.value
                     guard let fb = model.firebase else { return }
                     do {
                         try await FirebaseLive.signInAndJoin(org: model.state.orgId)

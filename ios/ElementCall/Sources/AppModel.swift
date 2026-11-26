@@ -7,8 +7,21 @@ import UserNotifications
 /// App logic for Today → Bridge → part → Sent. The state machine lives in ElementCore (FieldState), tested on Linux.
 @MainActor final class AppModel: ObservableObject {
     @Published var state = FieldState()
-    @Published var online = false
+    /// The saved state (or the seed) has loaded. It loads off the main thread so the launch screen doesn't wait on it.
+    @Published private(set) var ready = false
+    /// The network path is up (NWPathMonitor).
+    @Published private(set) var netUp = false
+    /// "Pretend no signal" (Settings, or the -offline launch argument): uploads and the cloud report wait, exactly as with
+    /// no coverage. Ratings are unaffected: they run on the phone either way.
+    @Published var simulateOffline = ProcessInfo.processInfo.arguments.contains("-offline") {
+        didSet { if !simulateOffline && online { Task { await sync() } } }
+    }
+    var online: Bool { netUp && !simulateOffline }
     @Published var syncing = false
+    /// The bridge whose visit report is being written right now (the one cloud call per visit).
+    @Published var reporting: String?
+    /// Why a visit's report is still waiting after a try (cloud error), by bridge id. Retried on the next sync.
+    @Published var reportError: [String: String] = [:]
     /// When the last sync pass finished.
     @Published var lastSync: Date?
     @Published var message: String? { didSet { if let message { NSLog("ProofWalk: %@", message) } } }
@@ -27,24 +40,34 @@ import UserNotifications
     private var file: URL { docs.appendingPathComponent("elementcall-state.json") }
     var live: Bool { firebase != nil }
     var idleMs: Int { liveConfig?.idleMs ?? (spec.rcDefaults["idle_ms"]?.int ?? 700) }
-    var providerLabel: String { live ? "Firebase AI Logic: ratings on the phone first, one Gemini call per visit" : "Demo: fixture or MOCK ratings, visit report worked out in code" }
 
-    init(firebase: FirebaseHybridProvider?) {
-        spec = try! Spec { name in try String(contentsOf: Bundle.main.url(forResource: "spec/" + name, withExtension: nil)!, encoding: .utf8) }
+    private(set) var loadTask: Task<Void, Never>?
+
+    init(spec: Spec, firebase: FirebaseHybridProvider?) {
+        self.spec = spec
         engine = Engine(spec)
         let rc = spec.rcDefaults
         let pv = spec.promptVersion
         let fixtures = Bundle.main.url(forResource: "fixtures", withExtension: "json").flatMap { try? String(contentsOf: $0, encoding: .utf8) }.map {
             FixtureProvider(FixtureProvider.parse($0), promptVersion: pv, routineModel: rc["model_routine"]!.str!, reviewModel: rc["model_review"]!.str!) }
         self.firebase = firebase
-        provider = firebase ?? OfflineProvider(fixtures: fixtures, mock: MockProvider(engine.caller))
+        // Live: Firebase AI Logic hybrid. No Firebase: Apple's on-device model directly when the phone has it, else labelled mock.
+        let mode = ProcessInfo.processInfo.environment["EC_AI_MODE"]
+        if let firebase { provider = firebase }
+        else if mode != "mock" && AppleOnDeviceProvider.available { provider = AppleOnDeviceProvider() }
+        else { provider = OfflineProvider(fixtures: fixtures, mock: MockProvider(engine.caller)) }
         // UI tests and demo recordings start from the seed: -resetDemo drops this phone's saved state.
         if ProcessInfo.processInfo.arguments.contains("-resetDemo") { try? FileManager.default.removeItem(at: file); UserDefaults.standard.removeObject(forKey: "pw-install") }
-        state = load()
+        let file = self.file
+        loadTask = Task {
+            let s = await Task.detached(priority: .userInitiated) { AppModel.load(file) }.value
+            state = s; ready = true
+            if online { await sync() }
+        }
         monitor.pathUpdateHandler = { [weak self] p in
             Task { @MainActor in
                 guard let self else { return }
-                let was = self.online; self.online = p.status == .satisfied
+                let was = self.online; self.netUp = p.status == .satisfied
                 if self.online && !was { await self.sync() }
             }
         }
@@ -52,13 +75,26 @@ import UserNotifications
     }
 
     // MARK: persistence
-    func load() -> FieldState {
-        if let d = try? Data(contentsOf: file), let s = try? JSONDecoder().decode(FieldState.self, from: d), !s.bridges.isEmpty { return s }
-        let txt = try! String(contentsOf: Bundle.main.url(forResource: "seed", withExtension: "json")!, encoding: .utf8)
-        return (try? FieldState.fromSeed(txt)) ?? FieldState()
+    nonisolated static func load(_ file: URL) -> FieldState {
+        var s: FieldState
+        if let d = try? Data(contentsOf: file), let saved = try? JSONDecoder().decode(FieldState.self, from: d), !saved.bridges.isEmpty { s = saved }
+        else {
+            let txt = try! String(contentsOf: Bundle.main.url(forResource: "seed", withExtension: "json")!, encoding: .utf8)
+            s = (try? FieldState.fromSeed(txt)) ?? FieldState()
+        }
+        applyInventory(&s)
+        return s
     }
-    func save() { if let d = try? JSONEncoder().encode(state) { try? d.write(to: file, options: .atomic) } }
-    func resetDemo() { try? FileManager.default.removeItem(at: file); UserDefaults.standard.removeObject(forKey: "pw-install"); state = load(); save() }
+    /// The phone's full part list for the route bridges (Resources/inventory.json), over the seed or a live pull. Idempotent.
+    nonisolated static func applyInventory(_ s: inout FieldState) {
+        guard let u = Bundle.main.url(forResource: "inventory", withExtension: "json"), let t = try? String(contentsOf: u, encoding: .utf8) else { return }
+        try? s.applyInventory(t)
+    }
+    func save() { guard ready else { return }; if let d = try? JSONEncoder().encode(state) { try? d.write(to: file, options: .atomic) } }
+    func resetDemo() {
+        try? FileManager.default.removeItem(at: file); UserDefaults.standard.removeObject(forKey: "pw-install")
+        state = AppModel.load(file); reportError = [:]; save()
+    }
     /// One inspection doc per bridge, day and install. The public demo's rules let only the anonymous user who created an
     /// inspection change it, so the id carries this install's own suffix (new after a demo reset): a doc another install
     /// made today under the same bridge and day can never block this one's uploads.
@@ -74,7 +110,7 @@ import UserNotifications
             let docs = try await FirebaseLive.pullDistrict(org: state.orgId)
             let fresh = FieldState.fromDocs(orgId: state.orgId, docs: docs)
             if fresh.route.isEmpty { districtSource = "bundled seed (Firestore returned no route bridges)"; return }
-            state.mergeDistrict(fresh); save()
+            state.mergeDistrict(fresh); AppModel.applyInventory(&state); save()
             districtSource = "Firestore orgs/\(state.orgId) · \(fresh.bridges.count) bridges"
         } catch { districtSource = "bundled seed (Firestore: \(error.localizedDescription))" }
     }
@@ -133,22 +169,24 @@ import UserNotifications
     /// Upload the ratings, then one call per finished visit. Live: Gemini (routine model) through Firebase AI Logic.
     /// Demo: the same report worked out in code, labelled as such.
     func sync() async {
-        guard online, !syncing else { return }
-        syncing = true; defer { syncing = false; save() }
+        guard ready, online, !syncing else { return }
+        syncing = true; defer { syncing = false; reporting = nil; save() }
         for c in state.pendingUploads {
             // Live mode without a Firestore mirror (setup failed): keep the call queued rather than claim it uploaded.
             if live && mirror == nil { break }
             do {
                 if let m = mirror { try await m.call(c, inspection: inspectionId(c.structureId)) }
                 state.update(c.id) { $0.uploaded = true }
-            } catch { message = "Upload paused: \(error.localizedDescription)"; return }
+            } catch { message = "Upload paused: \(cloudErrorText(error))"; return }
         }
         for v in state.waitingVisits {
-            guard let b = state.bridge(v.structureId) else { continue }
+            guard let b = state.bridge(v.structureId), online else { continue }
+            reporting = b.id
             let calls = state.latestCalls(b.id)
             let hist = partHistory(b.id)
             let issues = state.recordIssues(engine, b.id)
-            var report: VisitReport?; var by = "code"; var source = "RULES"
+            let draft = { self.engine.cloud.draftVisit(b.pack, calls: calls.map { VisitCall(elementId: $0.elementId, cs: $0.cs, q: $0.q, note: $0.note, defect: $0.defect) }, history: hist, issues: issues) }
+            var report: VisitReport?; var by = "code"; var source = "RULES"; var note: String?
             if live {
                 let summary = BridgeSummary(structureId: b.id, name: b.name, elements: b.elements.map { (id: $0.id, totalQty: $0.totalQty) }, record: b.record.mapValues { Optional($0) })
                 let payload = engine.cloud.recordPayload(b.pack, summary, calls: calls.map { (state.fieldCall($0), $0.note) }, history: Cloud.visitHistory(hist))
@@ -159,20 +197,68 @@ import UserNotifications
                     if let r = engine.cloud.parseVisit(res.json, pack: b.pack).report {
                         let bad = engine.cloud.checkVisit(b.pack, r, today: calls.map { ($0.elementId, $0.cs) }, last: last)
                         if bad.isEmpty { report = r; by = res.modelId; source = res.source }
-                        else { NSLog("ProofWalk: cloud visit report rejected: %@", bad.joined(separator: "; ")); by = "code (cloud report contradicted today's ratings)" }
-                    } else { by = "code (cloud report unreadable)" }
-                    if report == nil { report = engine.cloud.draftVisit(b.pack, calls: calls.map { VisitCall(elementId: $0.elementId, cs: $0.cs, q: $0.q, note: $0.note, defect: $0.defect) }, history: hist, issues: issues) }
-                } catch { message = "The visit report for \(b.name) is waiting: \(cloudErrorText(error))"; continue }
-            } else {
-                report = engine.cloud.draftVisit(b.pack, calls: calls.map { VisitCall(elementId: $0.elementId, cs: $0.cs, q: $0.q, note: $0.note, defect: $0.defect) }, history: hist, issues: issues)
+                        else {
+                            NSLog("ProofWalk: cloud visit report rejected: %@", bad.joined(separator: "; "))
+                            by = "code (cloud report contradicted today's ratings)"; note = disagreement(bad[0], sid: b.id)
+                        }
+                    } else if res.json.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        by = "code (cloud declined)"; note = "The cloud model returned no report."
+                    } else { by = "code (cloud report unreadable)"; note = "The cloud answer could not be read." }
+                } catch {
+                    let why = cloudErrorText(error)
+                    // A safety-filter block won't change on a retry: write the report in code now instead of waiting forever.
+                    if Self.isRefusal(why) { by = "code (cloud declined)"; note = "The cloud model declined this visit (safety filter)." }
+                    else { reportError[b.id] = why; message = "The report for \(b.name) is waiting: \(why)"; continue }
+                }
             }
+            if report == nil { report = draft() }
             guard let report else { continue }
-            state.updateVisit(b.id) { $0.reportJSON = report.stored; $0.reportBy = by }
+            reportError[b.id] = nil
+            state.updateVisit(b.id) { $0.reportJSON = report.stored; $0.reportBy = by; $0.reportNote = note }
             sent(b.name)
             do { try await mirror?.visit(inspection: inspectionId(b.id), sid: b.id, doneAt: v.doneAt, report: report, source: source, modelId: by); state.updateVisit(b.id) { $0.uploaded = true } }
-            catch { message = "Report saved on the phone; upload paused: \(error.localizedDescription)" }
+            catch { message = "Report saved on the phone; upload paused: \(cloudErrorText(error))" }
         }
         lastSync = Date()
+    }
+
+    /// checkVisit's first reason in plain words: "change 12: says Good, rated Fair today" → "Deck: cloud said Good, you rated Fair".
+    func disagreement(_ text: String, sid: String) -> String {
+        var t = text
+        if let r = t.range(of: #"^change (\w+): "#, options: .regularExpression) {
+            let id = String(t[r].dropFirst(7).dropLast(2)); t.replaceSubrange(r, with: partName(sid, id) + ": ")
+        } else { t = t.prefix(1).uppercased() + t.dropFirst() }
+        return plain(t.replacingOccurrences(of: "says ", with: "cloud said ").replacingOccurrences(of: ", rated ", with: ", you rated ").replacingOccurrences(of: " today", with: ""))
+    }
+
+    /// A safety or policy block (Gemini finishReason SAFETY/PROHIBITED_CONTENT, Apple guardrails).
+    nonisolated static func isRefusal(_ text: String) -> Bool {
+        text.range(of: "safety|blocked|prohibited|guardrail|refus|responseStoppedEarly|unsafe", options: [.regularExpression, .caseInsensitive]) != nil
+    }
+
+    /// Where a finished visit's cloud check stands, in a few words, for the bridge card, the bridge screen, Sync and the report.
+    enum ReportState: Equatable { case notDone, waiting, checking, failed(String), cloud(String), disagreed, declined, unreadable, code }
+    func reportState(_ sid: String) -> ReportState {
+        guard let v = state.visit(sid) else { return .notDone }
+        guard v.reportJSON != nil else {
+            if reporting == sid { return .checking }
+            if let e = reportError[sid] { return .failed(e) }
+            return online ? .checking : .waiting
+        }
+        let by = v.reportBy ?? "code"
+        if by.hasPrefix("code (cloud report contradicted") { return .disagreed }
+        if by.hasPrefix("code (cloud declined") { return .declined }
+        if by.hasPrefix("code (cloud report unreadable") { return .unreadable }
+        if by.hasPrefix("code") { return .code }
+        return .cloud(modelName(by))
+    }
+
+    /// A model id from the SDK response in plain words: "gemini-3.5-flash-lite" → "Gemini 3.5 Flash-Lite".
+    func modelName(_ id: String) -> String {
+        if id.hasPrefix("apple-foundation-models") { return "Apple on-device model" }
+        guard id.hasPrefix("gemini") else { return id }
+        return id.split(separator: "-").map { w in w.first?.isNumber == true ? String(w) : w.prefix(1).uppercased() + w.dropFirst() }
+            .joined(separator: " ").replacingOccurrences(of: "Flash Lite", with: "Flash-Lite")
     }
 
     /// A visit went out: a toast in the app and a notification (shown when the app is in the background).

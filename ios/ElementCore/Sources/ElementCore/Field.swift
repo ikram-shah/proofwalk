@@ -6,7 +6,7 @@ import Foundation
 public struct ElementRec: Codable, Hashable { public let id: String; public let totalQty: Double; public let fractureCritical: Bool }
 public struct DemoNote: Codable, Hashable { public let elementId: String; public let note: String }
 public struct BridgeRec: Codable, Identifiable, Hashable {
-    public let id, name, owner, status, pack: String; public let routeOrder: Int; public let elements: [ElementRec]
+    public let id, name, owner, status, pack: String; public let routeOrder: Int; public var elements: [ElementRec]
     public var record: [String: String]; public let demoNotes: [DemoNote]
 }
 public struct HistoryRec: Codable, Hashable { public let structureId, elementId: String; public let year, cs: Int; public let qty: Double; public let defect: String?; public let note: String }
@@ -39,8 +39,10 @@ public struct CallRec: Codable, Identifiable, Hashable {
 public struct VisitRec: Codable, Hashable {
     public let structureId, doneAt: String
     public var reportJSON: String?; public var reportBy: String?; public var uploaded: Bool
-    public init(structureId: String, doneAt: String, reportJSON: String? = nil, reportBy: String? = nil, uploaded: Bool = false) {
-        self.structureId = structureId; self.doneAt = doneAt; self.reportJSON = reportJSON; self.reportBy = reportBy; self.uploaded = uploaded
+    /// Why the cloud report was not used, in plain words (the cloud disagreed with today's ratings, declined, or answered unreadably).
+    public var reportNote: String?
+    public init(structureId: String, doneAt: String, reportJSON: String? = nil, reportBy: String? = nil, uploaded: Bool = false, reportNote: String? = nil) {
+        self.structureId = structureId; self.doneAt = doneAt; self.reportJSON = reportJSON; self.reportBy = reportBy; self.uploaded = uploaded; self.reportNote = reportNote
     }
 }
 
@@ -89,6 +91,35 @@ public struct FieldState: Codable {
     public mutating func mergeDistrict(_ fresh: FieldState) {
         guard !fresh.route.isEmpty else { return }
         bridges = fresh.bridges; history = fresh.history; overrides = fresh.overrides; orgId = fresh.orgId
+    }
+
+    /// The phone's part inventory (Resources/inventory.json): the full list of rated parts on each route bridge, with their
+    /// past inspections. The shared district seed carries 3-4 parts per bridge to keep the web table short; a real element
+    /// inspection rates 6-9. Laid over the seed and over every live pull: it adds parts the district lacks (with their history)
+    /// and orders them top-down, and never removes or changes a part or a history row the district already has.
+    public mutating func applyInventory(_ text: String) throws {
+        let j = try JSON.parse(text)
+        for (sid, spec) in j["bridges"]?.obj ?? [] {
+            guard let i = bridges.firstIndex(where: { $0.id == sid }) else { continue }
+            for e in spec["parts"]?.arr ?? [] {
+                guard let eid = e["id"]?.str, let total = e["totalQty"]?.num else { continue }
+                if !bridges[i].elements.contains(where: { $0.id == eid }) {
+                    bridges[i].elements.append(ElementRec(id: eid, totalQty: total, fractureCritical: e["fractureCritical"]?.bool ?? false))
+                }
+                if !history.contains(where: { $0.structureId == sid && $0.elementId == eid }) {
+                    for c in e["past"]?.arr ?? [] {
+                        guard let row = c.arr, row.count == 5, let y = row[0].int, let cs = row[1].int, let q = row[2].num, let note = row[4].str else { continue }
+                        history.append(HistoryRec(structureId: sid, elementId: eid, year: y, cs: cs, qty: q, defect: row[3].str, note: note))
+                    }
+                }
+            }
+            let order = spec["order"]?.strings ?? []
+            if !order.isEmpty {
+                let rank = { (id: String) in order.firstIndex(of: id) ?? Int.max }
+                bridges[i].elements = bridges[i].elements.enumerated().sorted { a, b in
+                    rank(a.element.id) != rank(b.element.id) ? rank(a.element.id) < rank(b.element.id) : a.offset < b.offset }.map(\.element)
+            }
+        }
     }
 
     public var route: [BridgeRec] { bridges.filter { $0.status == "today" } }

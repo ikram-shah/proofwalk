@@ -44,24 +44,24 @@ struct OnboardingView: View {
                 if page < 2 { Button("Skip") { done() }.foregroundStyle(DS.t2).accessibilityIdentifier("onboard-skip") } }
                 .padding(.horizontal, 24).padding(.top, 8)
             TabView(selection: $page) {
-                pageView(symbol: "waveform.and.mic", tint: DS.navy, title: "Talk through the bridge",
-                         body: "Say what you see at each part. The phone pulls out the measurements, asks for the one detail still missing, and rates it Good, Fair, Poor or Severe.").tag(0)
-                pageView(symbol: "mic.fill", tint: DS.navy, title: "Your voice stays on the phone",
-                         body: "ProofWalk listens only while you hold the mic. Speech turns into text on this phone, so it works under a deck with no signal.").tag(1)
-                pageView(symbol: "bell.badge.fill", tint: DS.good, title: "Know when it's sent",
-                         body: "Finished bridges wait on the phone and send on their own when signal returns. We'll tell you when the report is in.").tag(2)
+                pageView(symbol: "waveform.and.mic", tint: DS.navy, title: "Talk, don't type",
+                         body: "Say what you see. The phone rates each part and asks for anything missing.").tag(0)
+                pageView(symbol: "antenna.radiowaves.left.and.right.slash", tint: DS.navy, title: "Works with no signal",
+                         body: "Speech and ratings run on this phone, under the deck.").tag(1)
+                pageView(symbol: "checkmark.icloud.fill", tint: DS.good, title: "Sends itself",
+                         body: "With signal back, the cloud checks the visit and writes the report.").tag(2)
             }
             .tabViewStyle(.page(indexDisplayMode: .always))
             .indexViewStyle(.page(backgroundDisplayMode: .always))
             VStack(spacing: 10) {
                 if page == 1 {
-                    Button { askMic() } label: { Label(micAsked ? "Microphone set" : "Allow microphone", systemImage: micAsked ? "checkmark" : "mic.fill") }
+                    Button { askMic() } label: { Label(micAsked ? "Microphone on" : "Allow microphone", systemImage: micAsked ? "checkmark" : "mic.fill") }
                         .buttonStyle(PrimaryButtonStyle()).accessibilityIdentifier("allow-mic")
                 } else if page == 2 {
-                    Button { askNotifications() } label: { Label(notifAsked ? "Notifications set" : "Allow notifications", systemImage: notifAsked ? "checkmark" : "bell.fill") }
+                    Button { askNotifications() } label: { Label(notifAsked ? "Notifications on" : "Allow notifications", systemImage: notifAsked ? "checkmark" : "bell.fill") }
                         .buttonStyle(PrimaryButtonStyle()).accessibilityIdentifier("allow-notifications")
                 }
-                Button(page < 2 ? "Continue" : "Get started") { if page < 2 { withAnimation { page += 1 } } else { done() } }
+                Button(page < 2 ? "Next" : "Start") { if page < 2 { withAnimation { page += 1 } } else { done() } }
                     .buttonStyle(page == 0 ? AnyButtonStyle(PrimaryButtonStyle()) : AnyButtonStyle(SecondaryButtonStyle()))
                     .accessibilityIdentifier("onboard-next")
             }
@@ -111,7 +111,7 @@ struct SignInView: View {
                 Spacer()
                 Image("LaunchLogo").resizable().frame(width: 96, height: 96).shadow(color: .black.opacity(0.3), radius: 16, y: 8)
                 Text("ProofWalk").font(.largeTitle.bold()).foregroundStyle(.white)
-                Text("Bridge inspection, voice first").font(.headline).foregroundStyle(.white.opacity(0.75))
+                Text("Bridge inspection by voice").font(.headline).foregroundStyle(.white.opacity(0.75))
                 Spacer()
                 VStack(spacing: 12) {
                     HStack(spacing: 12) {
@@ -120,13 +120,13 @@ struct SignInView: View {
                         Spacer()
                     }
                     .foregroundStyle(.white).padding(14).background(.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 16))
-                    Button { busy = true; Task { try? await Task.sleep(for: .milliseconds(500)); done() } } label: {
-                        HStack { if busy { ProgressView().tint(DS.hvInk) }; Text(busy ? "Signing in…" : "Sign in as demo inspector") }
+                    Button { busy = true; done() } label: {
+                        Text("Sign in")
                             .font(.body.weight(.bold)).frame(maxWidth: .infinity, minHeight: 54)
                             .foregroundStyle(DS.hvInk).background(DS.hv, in: RoundedRectangle(cornerRadius: 16))
                     }
                     .accessibilityIdentifier("sign-in")
-                    Text("Demo account. Real San Jose places, invented bridges and ratings.").font(.footnote).foregroundStyle(.white.opacity(0.6)).multilineTextAlignment(.center)
+                    Text("Demo account · invented bridges").font(.footnote).foregroundStyle(.white.opacity(0.6)).multilineTextAlignment(.center)
                 }
                 .padding(.horizontal, 24).padding(.bottom, 24)
             }
@@ -140,34 +140,36 @@ struct SignInView: View {
 enum RootTab: Hashable { case today, bridges, sync, settings }
 enum Dest: Hashable { case bridge(String), part(String, String), report(String) }
 
+/// Navigation for the whole app, so any screen can open a bridge or a part (Next, Next bridge).
+@MainActor final class Nav: ObservableObject {
+    @Published var tab: RootTab = .today
+    @Published var today: [Dest] = []
+    @Published var bridges: [Dest] = []
+    @Published var sync: [Dest] = []
+    func openPart(_ sid: String, _ eid: String) { tab = .today; today = [.bridge(sid), .part(sid, eid)] }
+    func openBridge(_ sid: String) { tab = .today; today = [.bridge(sid)] }
+}
+
 struct MainTabs: View {
     @EnvironmentObject var m: AppModel
-    @State private var tab: RootTab = .today
-    @State private var todayPath: [Dest] = []
-    @State private var bridgesPath: [Dest] = []
-    @State private var syncPath: [Dest] = []
+    @StateObject private var nav = Nav()
     var body: some View {
-        TabView(selection: $tab) {
-            Tab("Today", systemImage: "calendar", value: RootTab.today) {
-                NavigationStack(path: $todayPath) { TodayView(talkNext: nextPart).navigationDestination(for: Dest.self) { destination($0) } }
+        TabView(selection: $nav.tab) {
+            Tab("Today", systemImage: "list.bullet.clipboard", value: RootTab.today) {
+                NavigationStack(path: $nav.today) { TodayView().navigationDestination(for: Dest.self) { destination($0) } }
             }
-            Tab("Bridges", systemImage: "list.bullet.rectangle", value: RootTab.bridges) {
-                NavigationStack(path: $bridgesPath) { BridgesView().navigationDestination(for: Dest.self) { destination($0) } }
+            Tab("Bridges", systemImage: "road.lanes", value: RootTab.bridges) {
+                NavigationStack(path: $nav.bridges) { BridgesView().navigationDestination(for: Dest.self) { destination($0) } }
             }
             Tab("Sync", systemImage: "arrow.triangle.2.circlepath", value: RootTab.sync) {
-                NavigationStack(path: $syncPath) { SyncView().navigationDestination(for: Dest.self) { destination($0) } }
+                NavigationStack(path: $nav.sync) { SyncView().navigationDestination(for: Dest.self) { destination($0) } }
             }
             .badge(m.waitingCount)
             Tab("Settings", systemImage: "gearshape", value: RootTab.settings) {
                 NavigationStack { SettingsView() }
             }
         }
-        .tabViewBottomAccessory {
-            // One tap from anywhere: talk about the next part on today's route.
-            Button { nextPart() } label: { Label(m.nextPart.map { "Next: \(m.partName($0.0, $0.1)), \(m.state.bridge($0.0)?.name.components(separatedBy: " over ").first ?? "")" } ?? "Route done", systemImage: "mic.fill").font(.subheadline.weight(.semibold)) }
-                .disabled(m.nextPart == nil)
-                .accessibilityIdentifier("dock-mic")
-        }
+        .environmentObject(nav)
         .tint(DS.link)
         .overlay(alignment: .top) { ToastView() }
     }
@@ -177,10 +179,6 @@ struct MainTabs: View {
         case .part(let sid, let eid): PartView(sid: sid, eid: eid)
         case .report(let sid): ReportView(sid: sid)
         }
-    }
-    func nextPart() {
-        guard let next = m.nextPart else { return }
-        tab = .today; todayPath = [.bridge(next.0), .part(next.0, next.1)]
     }
 }
 
@@ -200,25 +198,26 @@ struct BrandToolbar: ViewModifier {
 }
 extension View { func brandToolbar() -> some View { modifier(BrandToolbar()) } }
 
-/// Connection, always shown: No signal, Sending, or Online. Work is saved on the phone either way.
+/// Connection, always shown. With no signal it says the work is running on the phone: "Offline · on-device".
 struct NetPill: View {
     @EnvironmentObject var m: AppModel
     var body: some View {
         let n = m.waitingCount
+        let sending = m.online && (n > 0 || m.syncing)
         HStack(spacing: 5) {
             if !m.online { Image(systemName: "antenna.radiowaves.left.and.right.slash") }
-            else if n > 0 || m.syncing { ProgressView().controlSize(.mini) }
+            else if sending { ProgressView().controlSize(.mini) }
             else { Image(systemName: "wifi") }
-            Text(!m.online ? "No signal" : n > 0 ? "Sending" : "Online")
+            Text(!m.online ? "Offline · on-device" : sending ? "Sending" : "Online")
         }
         .font(.footnote.weight(.semibold))
-        .padding(.horizontal, 10).padding(.vertical, 5)
+        .padding(.horizontal, 10).padding(.vertical, 6)
         .foregroundStyle(m.online ? DS.good : DS.bg)
         .background(m.online ? DS.goodBg : DS.t1, in: Capsule())
         .fixedSize()
         .animation(.smooth, value: m.online)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(!m.online ? "No signal. Saved on this phone" + (n > 0 ? ", \(n) to send" : "") : n > 0 ? "Sending \(n == 1 ? "1 visit" : "\(n) visits")" : "Online")
+        .accessibilityLabel(!m.online ? "Offline. Running on this phone" + (n > 0 ? ", \(n) to send" : "") : sending ? "Sending \(n == 1 ? "1 visit" : "\(n) visits")" : "Online")
         .accessibilityIdentifier("net")
     }
 }

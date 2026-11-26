@@ -1,0 +1,492 @@
+{
+ "note": "Invented demo data (iPhone part inventory). Every bridge, structure number and note is fictional. Laid over the shared seed by FieldState.applyInventory: adds parts and their past inspections, never changes the district's own.",
+ "bridges": {
+  "33-0142": {
+   "order": [
+    "12",
+    "321",
+    "300",
+    "331",
+    "109",
+    "310",
+    "234",
+    "215"
+   ],
+   "parts": [
+    {
+     "id": "321",
+     "totalQty": 900,
+     "past": [
+      [
+       2020,
+       1,
+       0,
+       null,
+       "No defects."
+      ],
+      [
+       2022,
+       1,
+       0,
+       null,
+       "No defects."
+      ],
+      [
+       2024,
+       2,
+       30,
+       "1130",
+       "Transverse cracks at the north approach, hairline."
+      ]
+     ]
+    },
+    {
+     "id": "331",
+     "totalQty": 260,
+     "past": [
+      [
+       2020,
+       1,
+       0,
+       null,
+       "No defects."
+      ],
+      [
+       2022,
+       2,
+       4,
+       "1080",
+       "Small spall at west parapet, span 1."
+      ],
+      [
+       2024,
+       2,
+       6,
+       "1080",
+       "Spall at west parapet, span 1, slightly larger."
+      ]
+     ]
+    },
+    {
+     "id": "109",
+     "totalQty": 1320,
+     "past": [
+      [
+       2020,
+       1,
+       0,
+       null,
+       "Girders sounded, no cracking."
+      ],
+      [
+       2022,
+       1,
+       0,
+       null,
+       "Girders sounded, no cracking."
+      ],
+      [
+       2024,
+       1,
+       0,
+       null,
+       "Girders sounded, no cracking."
+      ]
+     ]
+    },
+    {
+     "id": "234",
+     "totalQty": 96,
+     "past": [
+      [
+       2020,
+       1,
+       0,
+       null,
+       "No defects."
+      ],
+      [
+       2022,
+       1,
+       0,
+       null,
+       "No defects."
+      ],
+      [
+       2024,
+       2,
+       8,
+       "1120",
+       "Efflorescence below the north joint."
+      ]
+     ]
+    }
+   ]
+  },
+  "33-0177": {
+   "order": [
+    "12",
+    "301",
+    "331",
+    "107",
+    "310",
+    "234",
+    "205",
+    "215"
+   ],
+   "parts": [
+    {
+     "id": "301",
+     "totalQty": 110,
+     "past": [
+      [
+       2020,
+       1,
+       0,
+       null,
+       "Seal intact."
+      ],
+      [
+       2022,
+       1,
+       0,
+       null,
+       "Seal intact."
+      ],
+      [
+       2024,
+       2,
+       40,
+       "2350",
+       "Debris in the joint over track 2."
+      ]
+     ]
+    },
+    {
+     "id": "331",
+     "totalQty": 380,
+     "past": [
+      [
+       2020,
+       1,
+       0,
+       null,
+       "No defects noted."
+      ],
+      [
+       2022,
+       1,
+       0,
+       null,
+       "No defects noted."
+      ],
+      [
+       2024,
+       1,
+       0,
+       null,
+       "No defects noted."
+      ]
+     ]
+    },
+    {
+     "id": "234",
+     "totalQty": 140,
+     "past": [
+      [
+       2020,
+       1,
+       0,
+       null,
+       "No defects."
+      ],
+      [
+       2022,
+       2,
+       6,
+       "1120",
+       "Rust staining at pier 1 cap."
+      ],
+      [
+       2024,
+       2,
+       10,
+       "1120",
+       "Rust staining at pier 1 cap, under bearing 3."
+      ]
+     ]
+    },
+    {
+     "id": "215",
+     "totalQty": 130,
+     "past": [
+      [
+       2020,
+       1,
+       0,
+       null,
+       "Sounded, no defects."
+      ],
+      [
+       2022,
+       1,
+       0,
+       null,
+       "Sounded, no defects."
+      ],
+      [
+       2024,
+       1,
+       0,
+       null,
+       "Sounded, no defects."
+      ]
+     ]
+    }
+   ]
+  },
+  "33-0201": {
+   "order": [
+    "12",
+    "301",
+    "331",
+    "109",
+    "310",
+    "234",
+    "205",
+    "215"
+   ],
+   "parts": [
+    {
+     "id": "331",
+     "totalQty": 520,
+     "past": [
+      [
+       2020,
+       1,
+       0,
+       null,
+       "No defects."
+      ],
+      [
+       2022,
+       2,
+       10,
+       "1080",
+       "Impact damage, east barrier, span 3."
+      ],
+      [
+       2024,
+       2,
+       10,
+       "1080",
+       "Impact damage, east barrier, span 3, unchanged."
+      ]
+     ]
+    },
+    {
+     "id": "310",
+     "totalQty": 16,
+     "past": [
+      [
+       2020,
+       1,
+       0,
+       null,
+       "Pads in good condition."
+      ],
+      [
+       2022,
+       2,
+       2,
+       "2220",
+       "Two pads slightly out of line at pier 2."
+      ],
+      [
+       2024,
+       2,
+       3,
+       "2220",
+       "Three pads out of line at pier 2."
+      ]
+     ]
+    },
+    {
+     "id": "205",
+     "totalQty": 6,
+     "past": [
+      [
+       2020,
+       2,
+       1,
+       "1080",
+       "Small spall at column 2 base."
+      ],
+      [
+       2022,
+       3,
+       1,
+       "1090",
+       "Spall with exposed rebar, column 2 base."
+      ],
+      [
+       2024,
+       3,
+       2,
+       "1090",
+       "Exposed rebar at columns 2 and 4, splash zone from the freeway."
+      ]
+     ]
+    },
+    {
+     "id": "215",
+     "totalQty": 160,
+     "past": [
+      [
+       2020,
+       1,
+       0,
+       null,
+       "Sounded, no defects."
+      ],
+      [
+       2022,
+       1,
+       0,
+       null,
+       "Sounded, no defects."
+      ],
+      [
+       2024,
+       1,
+       0,
+       null,
+       "Sounded, no defects."
+      ]
+     ]
+    }
+   ]
+  },
+  "33-0233": {
+   "order": [
+    "38",
+    "321",
+    "301",
+    "331",
+    "234",
+    "205",
+    "215"
+   ],
+   "parts": [
+    {
+     "id": "321",
+     "totalQty": 700,
+     "past": [
+      [
+       2020,
+       1,
+       0,
+       null,
+       "No defects noted."
+      ],
+      [
+       2022,
+       1,
+       0,
+       null,
+       "No defects noted."
+      ],
+      [
+       2024,
+       1,
+       0,
+       null,
+       "No defects noted."
+      ]
+     ]
+    },
+    {
+     "id": "301",
+     "totalQty": 60,
+     "past": [
+      [
+       2020,
+       1,
+       0,
+       null,
+       "Seal intact."
+      ],
+      [
+       2022,
+       2,
+       20,
+       "2310",
+       "Minor leaking at the south joint."
+      ],
+      [
+       2024,
+       2,
+       30,
+       "2310",
+       "Leaking at the south joint onto the abutment seat."
+      ]
+     ]
+    },
+    {
+     "id": "234",
+     "totalQty": 80,
+     "past": [
+      [
+       2020,
+       1,
+       0,
+       null,
+       "No defects noted."
+      ],
+      [
+       2022,
+       1,
+       0,
+       null,
+       "No defects noted."
+      ],
+      [
+       2024,
+       1,
+       0,
+       null,
+       "No defects noted."
+      ]
+     ]
+    },
+    {
+     "id": "205",
+     "totalQty": 4,
+     "past": [
+      [
+       2020,
+       1,
+       0,
+       null,
+       "No defects."
+      ],
+      [
+       2022,
+       1,
+       0,
+       null,
+       "No defects."
+      ],
+      [
+       2024,
+       2,
+       1,
+       "1130",
+       "Vertical crack at pier 1 column, hairline."
+      ]
+     ]
+    }
+   ]
+  }
+ }
+}

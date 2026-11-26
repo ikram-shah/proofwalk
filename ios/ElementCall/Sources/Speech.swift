@@ -8,7 +8,7 @@ import SwiftUI
     @Published private(set) var on = false
     @Published private(set) var interim = ""
     @Published private(set) var started: Date?
-    @Published private(set) var denied = false
+    @Published private(set) var denied = Talk.permissionDenied
     /// Microphone loudness, 0 to 1, for the live waveform.
     @Published private(set) var level: Double = 0
     private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-US"))
@@ -20,6 +20,18 @@ import SwiftUI
     /// Speech needs the recogniser and, for no signal, on-device recognition. UI tests launch with -noSpeech to type instead.
     var available: Bool { !denied && (recognizer?.isAvailable ?? false) && !ProcessInfo.processInfo.arguments.contains("-noSpeech") }
     var offline: Bool { recognizer?.supportsOnDeviceRecognition ?? false }
+
+    static var permissionDenied: Bool {
+        [.denied, .restricted].contains(SFSpeechRecognizer.authorizationStatus()) || AVAudioApplication.shared.recordPermission == .denied
+    }
+    /// Speech in a few words, for the part screen and Settings: where it runs, or why it can't, so the keyboard isn't a surprise.
+    var status: (text: String, icon: String, ok: Bool) {
+        if ProcessInfo.processInfo.arguments.contains("-noSpeech") { return ("Typing (test run)", "keyboard", false) }
+        if denied { return ("Mic off · allow it in Settings", "mic.slash", false) }
+        guard let r = recognizer else { return ("No speech on this phone · type", "keyboard", false) }
+        if !r.isAvailable { return (r.supportsOnDeviceRecognition ? "Speech unavailable · type" : "Speech needs signal here · type", "keyboard", false) }
+        return r.supportsOnDeviceRecognition ? ("On-device speech", "waveform", true) : ("Speech uses the network", "waveform", true)
+    }
 
     func start(_ onFinal: @escaping (String) -> Void) {
         guard !on else { return }

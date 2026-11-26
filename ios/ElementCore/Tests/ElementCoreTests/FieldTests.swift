@@ -159,4 +159,30 @@ final class FieldTests: XCTestCase {
         let withQty = "unsealed map cracking span 2 near north joint, about 40 sf, widest 0.02 in"
         XCTAssertEqual(quantityChip(engine.caller.call(card, withQty, parseCall(#"{"d":"1130","cs":2,"q":40,"m":[]}"#).call), note: withQty), "40 sf")
     }
+
+    /// The phone's part inventory adds realistic parts (with history) over the shared seed and over a live pull, in order, and never changes the district's own parts.
+    func testInventoryOverlay() throws {
+        let seed = try String(contentsOf: FieldTests.root.appendingPathComponent("web/app/public/seed.json"), encoding: .utf8)
+        let inv = try String(contentsOf: FieldTests.root.appendingPathComponent("ios/ElementCall/Resources/inventory.json"), encoding: .utf8)
+        var s = try FieldState.fromSeed(seed)
+        let before = s.bridge("33-0142")!.elements
+        let histBefore = s.history.count
+        try s.applyInventory(inv)
+        let story = s.bridge("33-0142")!
+        XCTAssertEqual(story.elements.map(\.id), ["12", "321", "300", "331", "109", "310", "234", "215"])
+        for e in before { XCTAssertEqual(story.elements.first { $0.id == e.id }, e) }
+        XCTAssertTrue(s.route.allSatisfy { $0.elements.count >= 7 })
+        XCTAssertEqual(s.last("33-0201", "205")?.cs, 3)
+        // Applying twice (seed, then a live pull merged in) changes nothing more.
+        let once = s.history.count
+        try s.applyInventory(inv)
+        XCTAssertEqual(s.history.count, once)
+        XCTAssertEqual(s.bridge("33-0142")!.elements.count, 8)
+        XCTAssertGreaterThan(once, histBefore)
+        // Every added part is in the rule pack and every history row has a card to compile.
+        for b in s.route { for e in b.elements { XCTAssertNoThrow(try engine.caller.cards.compile(b.pack, s.cardInput(b.id, e.id)!)) } }
+        // A finished visit records why the cloud report was not used; older saved visits without the field still decode.
+        let old = #"{"structureId":"33-0142","doneAt":"x","uploaded":false}"#
+        XCTAssertNil(try JSONDecoder().decode(VisitRec.self, from: Data(old.utf8)).reportNote)
+    }
 }

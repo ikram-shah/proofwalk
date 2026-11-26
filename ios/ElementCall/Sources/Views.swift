@@ -1,4 +1,5 @@
 import ElementCore
+import MapKit
 import SwiftUI
 
 // The inspection flow, voice first. Same screens as the web phone (web/app/src/Try.tsx):
@@ -24,6 +25,13 @@ extension AppModel {
         return nil
     }
     var waitingCount: Int { state.waitingVisits.count }
+    /// "Story Rd over Coyote Creek" → "Story Rd".
+    func shortName(_ sid: String) -> String { state.bridge(sid)?.name.components(separatedBy: " over ").first ?? sid }
+    /// The next route bridge not finished yet, after this one.
+    func nextBridge(after sid: String) -> String? {
+        let r = state.route; let i = r.firstIndex { $0.id == sid } ?? -1
+        return (r.dropFirst(i + 1) + r.prefix(max(i, 0))).first { state.visit($0.id) == nil }?.id
+    }
     func pastCycles(_ sid: String, _ eid: String) -> [HistoryRec] { state.history.filter { $0.structureId == sid && $0.elementId == eid }.sorted { $0.year < $1.year } }
     /// Worst condition on a bridge: today's ratings, else the last inspection's.
     func worst(_ sid: String) -> Int? {
@@ -36,55 +44,78 @@ extension AppModel {
 // MARK: Bridge
 struct BridgeView: View {
     @EnvironmentObject var m: AppModel
+    @EnvironmentObject var nav: Nav
     let sid: String
     var body: some View {
         if let b = m.state.bridge(sid) {
             let calls = m.state.latestCalls(sid)
             let v = m.state.visit(sid)
+            let left = b.elements.count - calls.count
             List {
                 Section {
                     HStack(spacing: 16) {
                         VStack(alignment: .leading, spacing: 6) {
+                            Text(b.name).font(.title3.weight(.bold)).foregroundStyle(DS.t1).fixedSize(horizontal: false, vertical: true)
                             Text("\(calls.count) of \(b.elements.count) rated").font(.headline).foregroundStyle(calls.count == b.elements.count ? DS.good : DS.t1)
                                 .accessibilityIdentifier("rated-count")
                             Text("\(b.id) · \(b.owner)").font(.subheadline).foregroundStyle(DS.t2)
-                            HStack(spacing: 3) { ForEach(b.elements, id: \.id) { e in Capsule().fill(DS.cs(calls.first { $0.elementId == e.id }?.cs)).frame(height: 6) } }.padding(.top, 4)
+                            PartStrip(sid: sid).padding(.top, 4)
                         }
                         Ring(done: v != nil ? b.elements.count : calls.count, total: b.elements.count, size: 48)
                     }
                     .padding(.vertical, 6)
+                    if let p = bridgePoints[sid] {
+                        Button { directions(p, b.name) } label: { Label("Directions", systemImage: "arrow.triangle.turn.up.right.diamond.fill").frame(minHeight: 36) }
+                            .accessibilityIdentifier("directions")
+                    }
                 }
-                Section("Parts") {
+                Section {
                     ForEach(b.elements, id: \.id) { e in PartRow(sid: sid, e: e, call: calls.first { $0.elementId == e.id }, locked: v != nil) }
-                }
-                if !calls.isEmpty && calls.count < b.elements.count && v == nil {
-                    Section { } footer: { Text("Parts you skip are listed as not inspected.") }
+                } header: { Text("Parts") } footer: {
+                    if v == nil && !calls.isEmpty && left > 0 { Text("Unrated parts are reported as not inspected.") }
                 }
             }
             .listStyle(.insetGrouped)
-            .safeAreaInset(edge: .bottom) {
-                Group {
-                    if let v {
-                        Label(v.reportJSON != nil ? "Sent" : m.online ? "Saved on this phone. Sending now." : "Saved on this phone. Sends when signal returns.",
-                              systemImage: v.reportJSON != nil ? "checkmark.circle.fill" : "iphone")
-                            .font(.body.weight(.semibold)).foregroundStyle(v.reportJSON != nil ? DS.good : DS.t1).frame(maxWidth: .infinity, minHeight: 50)
-                            .accessibilityIdentifier("visit-state")
-                    } else {
-                        Button { m.finishVisit(sid) } label: { Label("Done with this bridge", systemImage: "checkmark") }
-                            .buttonStyle(PrimaryButtonStyle()).disabled(calls.isEmpty)
-                            .accessibilityIdentifier("finish")
-                    }
-                }
-                .padding(.horizontal, 20).padding(.vertical, 8).background(.bar)
-            }
+            .safeAreaInset(edge: .bottom) { bottomBar(b, calls: calls, v: v, left: left).padding(.horizontal, 20).padding(.vertical, 8).background(.bar) }
             .sensoryFeedback(.success, trigger: v != nil)
-            .navigationTitle(b.name)
-            .navigationBarTitleDisplayMode(.large)
+            .navigationTitle(m.shortName(sid))
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { NetPill() }.sharedBackgroundVisibility(.hidden) }
         } else {
             ContentUnavailableView("Bridge not found", systemImage: "questionmark.square.dashed", description: Text("It may have left today's route."))
         }
     }
+
+    /// One control at the bottom: Finish, then (once finished) where the report stands and Next bridge.
+    @ViewBuilder func bottomBar(_ b: BridgeRec, calls: [CallRec], v: VisitRec?, left: Int) -> some View {
+        if v != nil {
+            HStack(spacing: 12) {
+                ReportStateLabel(state: m.reportState(sid)).font(.subheadline).lineLimit(2).accessibilityIdentifier("visit-state")
+                Spacer(minLength: 8)
+                if let next = m.nextBridge(after: sid) {
+                    Button { nav.openBridge(next) } label: { Label("Next bridge", systemImage: "arrow.right").labelStyle(TrailingIcon()) }
+                        .buttonStyle(.borderedProminent).tint(DS.navy).controlSize(.large).accessibilityIdentifier("next-bridge")
+                } else if m.reportState(sid) != .waiting && m.reportState(sid) != .checking, m.state.visit(sid)?.reportJSON != nil {
+                    NavigationLink(value: Dest.report(sid)) { Text("Report") }.buttonStyle(.borderedProminent).tint(DS.navy).controlSize(.large)
+                }
+            }
+            .frame(minHeight: 50)
+        } else {
+            Button { m.finishVisit(sid) } label: { Text(left > 0 && !calls.isEmpty ? "Finish · \(left) unrated" : "Finish bridge") }
+                .buttonStyle(PrimaryButtonStyle()).disabled(calls.isEmpty)
+                .accessibilityIdentifier("finish")
+        }
+    }
+
+    func directions(_ p: CLLocationCoordinate2D, _ name: String) {
+        let item = MKMapItem(location: CLLocation(latitude: p.latitude, longitude: p.longitude), address: nil)
+        item.name = name
+        item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving])
+    }
+}
+
+struct TrailingIcon: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View { HStack(spacing: 6) { configuration.title; configuration.icon } }
 }
 
 struct PartRow: View {
@@ -112,8 +143,8 @@ struct PartRow: View {
                 // Good last time: one tap says nothing has changed, no talking needed.
                 if call == nil, last?.cs == 1, !locked {
                     Button { withAnimation(.smooth) { m.stillGood(sid: sid, eid: e.id) } } label: {
-                        Label("Still Good", systemImage: "checkmark").labelStyle(.titleAndIcon).font(.subheadline.weight(.semibold)).lineLimit(1).fixedSize().padding(.horizontal, 10).frame(height: 30)
-                            .foregroundStyle(DS.good).background(DS.goodBg, in: Capsule())
+                        Label("Still Good", systemImage: "checkmark").labelStyle(.titleAndIcon).font(.subheadline.weight(.semibold)).lineLimit(1).fixedSize().padding(.horizontal, 12).frame(minHeight: 34)
+                            .foregroundStyle(DS.good).background(DS.goodBg, in: Capsule()).padding(.vertical, 5).contentShape(Rectangle())
                     }
                     .buttonStyle(.borderless)
                     .accessibilityIdentifier("good-\(e.id)")
@@ -153,6 +184,9 @@ struct PartView: View {
     @State private var pressAt: Date?
     @State private var pressWasOn = false
     @State private var ratedTick = 0
+    /// Who wrote the follow-up question: the on-device model ("a" in its answer) or code's plain fallback.
+    @State private var questionByModel = false
+    @ScaledMetric(relativeTo: .largeTitle) private var ratingSize: CGFloat = 44
     @FocusState private var typing: Bool
 
     var full: String { (said + [note]).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: " ") }
@@ -168,6 +202,7 @@ struct PartView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
                         lastTime()
+                        if phase == .talk && said.isEmpty { speechStatus() }
                         ForEach(Array(said.enumerated()), id: \.offset) { _, t in bubble(t) }
                         if let q = question, let run, phase != .rated { askBubble(q, run) }
                         if talk.on { listening() }
@@ -186,9 +221,20 @@ struct PartView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { NetPill() }.sharedBackgroundVisibility(.hidden) }
             .onDisappear { talk.stop() }
+            // No speech on this phone (or no permission): say so above, and open the keyboard instead of a dead mic.
+            .onAppear { AppleOnDeviceProvider.prewarm(); if !talk.available && phase == .talk && rated == nil { typing = true } }
             .sensoryFeedback(.success, trigger: ratedTick)
             .sensoryFeedback(.impact(weight: .medium), trigger: talk.on)
         }
+    }
+
+    /// Where speech runs, or why it can't: "On-device speech · offline", "Speech needs signal here · type".
+    func speechStatus() -> some View {
+        let st = talk.status
+        return Label(st.text + (st.ok && !m.online ? " · offline" : ""), systemImage: st.icon)
+            .font(.footnote.weight(.semibold)).foregroundStyle(st.ok ? DS.link : DS.t2)
+            .padding(.horizontal, 10).frame(minHeight: 28).background(st.ok ? DS.navyBg : DS.concrete, in: Capsule())
+            .accessibilityIdentifier("speech-status")
     }
 
     func listen() { talk.start { t in note = note.isEmpty ? t : note.trimmingCharacters(in: .whitespaces) + " " + t } }
@@ -214,7 +260,8 @@ struct PartView: View {
     @ViewBuilder func askBubble(_ q: String, _ run: RunResult) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack { VStack(alignment: .leading, spacing: 4) {
-                Label("One more detail", systemImage: run.inference?.source == "IN_CLOUD" ? "cloud" : "iphone").font(.caption.weight(.semibold)).foregroundStyle(DS.t3)
+                Label(questionByModel ? (run.inference?.source == "IN_CLOUD" ? "Asked by the cloud model" : "Asked by the on-device model") : "One more detail",
+                      systemImage: questionByModel ? (run.inference?.source == "IN_CLOUD" ? "cloud" : "iphone") : "questionmark.bubble").font(.caption.weight(.semibold)).foregroundStyle(DS.t3)
                 Text(q).font(.title3.weight(.semibold)).foregroundStyle(DS.t1)
             }
             .padding(.horizontal, 14).padding(.vertical, 12)
@@ -253,7 +300,7 @@ struct PartView: View {
     @ViewBuilder func composer(_ items: [ChecklistItem], _ first: ChecklistItem?) -> some View {
         ZStack(alignment: .topLeading) {
             if note.isEmpty {
-                Text(!said.isEmpty ? "Add the detail, or hold the mic" : talk.available ? "Hold the mic and say what you see, or type" : "Type what you see")
+                Text(!said.isEmpty ? "Add the detail" : talk.available ? "Hold the mic and say what you see" : "Type what you see")
                     .foregroundStyle(DS.t3).padding(.horizontal, 14).padding(.vertical, 12).allowsHitTesting(false)
             }
             TextEditor(text: $note)
@@ -266,14 +313,21 @@ struct PartView: View {
         let demos = m.state.bridge(sid)?.demoNotes.filter { $0.elementId == eid } ?? []
         if full.isEmpty {
             ForEach(demos, id: \.note) { d in
-                Button { talk.stop(); note = d.note } label: { Label("Use the demo note: “\(d.note)”", systemImage: "play.circle").multilineTextAlignment(.leading) }
+                Button { talk.stop(); note = d.note } label: { Label("Demo note: “\(d.note)”", systemImage: "text.badge.plus").multilineTextAlignment(.leading) }
                     .font(.footnote.weight(.semibold)).tint(DS.link).lineLimit(2)
             }
         }
         // The checklist fills in as the inspector talks: what the phone has, and the one thing it still needs.
         if !full.trimmingCharacters(in: .whitespaces).isEmpty && phase == .talk {
             VStack(alignment: .leading, spacing: 8) {
-                Text("WHAT I HAVE SO FAR").font(.footnote.weight(.semibold)).foregroundStyle(DS.t2).padding(.top, 6)
+                // These ticks are code, not the model: the note reader runs on every word (instant, no model call).
+                // The on-device model rates the part when you let go of the mic or tap Rate.
+                HStack(alignment: .firstTextBaseline) {
+                    Text("HEARD SO FAR").font(.footnote.weight(.semibold)).foregroundStyle(DS.t2)
+                    Spacer()
+                    Label("Instant check, no AI", systemImage: "bolt.fill").font(.caption.weight(.semibold)).foregroundStyle(DS.t3).accessibilityIdentifier("instant-check")
+                }
+                .padding(.top, 6)
                 Panel {
                     if items.isEmpty { Text("Nothing more needed.").font(.subheadline) }
                     ForEach(items, id: \.id) { c in
@@ -297,7 +351,7 @@ struct PartView: View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 10) {
                 Label(pick != nil && pick != r.cs ? "YOUR RATING" : "SUGGESTED RATING", systemImage: "checkmark").font(.footnote.weight(.bold)).foregroundStyle(DS.t3).labelStyle(TintedIcon(tint: DS.good))
-                Text(m.word(cs, sid)).font(.system(size: 44, weight: .heavy)).foregroundStyle(DS.cs(cs)).contentTransition(.numericText())
+                Text(m.word(cs, sid)).font(.system(size: ratingSize, weight: .heavy)).foregroundStyle(DS.cs(cs)).contentTransition(.numericText())
                 CondBar(cs: cs, width: nil, height: 10)
                 if let l = m.pastCycles(sid, eid).last, let cs {
                     Label(cs == l.cs ? "Same as \(String(l.year))" : "Was \(m.word(l.cs, sid)) in \(String(l.year))", systemImage: cs > l.cs ? "arrow.up.right" : cs < l.cs ? "arrow.down.right" : "arrow.right")
@@ -325,7 +379,7 @@ struct PartView: View {
         if phase == .rated {
             let cs = pick ?? shown.cs
             VStack(spacing: 10) {
-                Text(pick != nil && pick != shown.cs ? "You changed it from \(m.word(shown.cs, sid))." : "Suggested on this phone. You decide.").font(.footnote).foregroundStyle(DS.t2)
+                if pick != nil && pick != shown.cs { Text("Changed from \(m.word(shown.cs, sid))").font(.footnote).foregroundStyle(DS.t2) }
                 HStack(spacing: 6) {
                     ForEach(1...4, id: \.self) { k in
                         Button(m.word(k, sid)) { withAnimation(.snappy) { pick = k == shown.cs ? nil : k } }
@@ -349,8 +403,8 @@ struct PartView: View {
                             Text(pressAt != nil ? "Let go to rate" : "Tap to stop").font(.caption).foregroundStyle(DS.t2)
                         }
                     } else if busy { HStack(spacing: 6) { ProgressView(); Text("Rating…").font(.subheadline.weight(.semibold)) } }
-                    else if talk.available { VStack(alignment: .leading, spacing: 1) { Text("Hold to talk").font(.subheadline.weight(.semibold)); Text("Tap to start or stop").font(.caption).foregroundStyle(DS.t2) } }
-                    else { Text("Type above").font(.subheadline).foregroundStyle(DS.t2) }
+                    else if talk.available { VStack(alignment: .leading, spacing: 1) { Text("Hold to talk").font(.subheadline.weight(.semibold)); Text("or tap").font(.caption).foregroundStyle(DS.t2) } }
+                    else { VStack(alignment: .leading, spacing: 1) { Text("Type").font(.subheadline.weight(.semibold)); Text("then Rate").font(.caption).foregroundStyle(DS.t2) } }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 mic(card)
@@ -410,23 +464,42 @@ struct PartView: View {
             Flow(spacing: 6) {
                 ForEach(chips, id: \.self) { c in Text(c).font(.subheadline.weight(.semibold)).foregroundStyle(DS.t1).padding(.horizontal, 11).frame(height: 30).background(DS.concrete, in: Capsule()) }
             }
-            let cloud = run?.inference?.source == "IN_CLOUD"
-            Label(readBy(run), systemImage: cloud ? "cloud" : "iphone").font(.footnote.weight(.semibold))
-                .padding(.horizontal, 10).frame(height: 26).foregroundStyle(cloud ? DS.steel : DS.link).background(cloud ? DS.steel.opacity(0.12) : DS.navyBg, in: Capsule())
+            let p = provenance(run, r)
+            Label(p.text, systemImage: p.icon).font(.footnote.weight(.semibold))
+                .padding(.horizontal, 10).frame(minHeight: 26).foregroundStyle(p.tint).background(p.tint.opacity(0.12), in: Capsule())
                 .accessibilityIdentifier("read-by")
+            // Code checks the model against the numbers and severity words in the note; when it moved the rating, say so.
+            if let why = codeChange(r) {
+                Label(why, systemImage: "ruler").font(.footnote).foregroundStyle(DS.t2).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("code-check")
+            }
         }
         .accessibilityElement(children: .combine).accessibilityIdentifier("read")
     }
 
-    func readBy(_ run: RunResult?) -> String {
-        guard let i = run?.inference else { return "Rated on this phone, in code" }
+    /// Who rated it, from the SDK response: the on-device model (with "offline" when there is no signal), the cloud fallback,
+    /// a recorded answer, or code alone when no model could answer (declined, unavailable, or the demo build without one).
+    func provenance(_ run: RunResult?, _ r: CallResult) -> (text: String, icon: String, tint: Color) {
+        let off = m.online ? "" : " · offline"
+        guard let run, let i = run.inference else {
+            if let e = run?.error, AppModel.isRefusal(e) { return ("Model declined · rated by code", "hand.raised", DS.fair) }
+            return ("No model answer · rated by code" + off, "function", DS.fair)
+        }
         let t = String(format: "%.1f s", Double(i.latencyMs) / 1000)
         switch i.source {
-        case "ON_DEVICE": return "Rated on this phone · \(t)"
-        case "IN_CLOUD": return "Rated in the cloud · \(t)"
-        case "FIXTURE": return "Saved answer · \(t)"
-        default: return "Demo rating, no model"
+        case "ON_DEVICE": return (run.schemaValid ? "On-device model · \(t)\(off)" : "On-device model, partial answer · \(t)\(off)", "iphone", DS.link)
+        case "IN_CLOUD": return ("Cloud fallback · \(t)", "cloud", DS.steel)
+        case "FIXTURE": return ("Recorded answer · replay", "play.rectangle", DS.steel)
+        default: return ("Demo build · code stands in for the model", "function", DS.t2)
         }
+    }
+
+    /// "Model said Fair · 0.06 in crack makes it Poor". Nil when the model's rating stood.
+    func codeChange(_ r: CallResult) -> String? {
+        guard let mc = r.modelCs, let cs = r.cs, mc != cs, r.raised || r.lowered else { return nil }
+        let why = (r.measured?.why ?? r.cue?.why ?? "").components(separatedBy: " → ")[0]
+        let because = why.isEmpty ? "" : " · \(m.plain(why))"
+        return r.raised ? "Model said \(m.word(mc, sid)); raised to \(m.word(cs, sid)) by code\(because)"
+                        : "Model said \(m.word(mc, sid)); the measurement says \(m.word(cs, sid))\(because). Check it."
     }
 
     /// The phone rates the part (no signal needed), then asks once, as a chat bubble, for the detail the rating still needs.
@@ -444,7 +517,10 @@ struct PartView: View {
         if !missing.isEmpty && question == nil, let p = m.pack(sid) {
             let first = res.result.primary.flatMap { id in missing.first { $0.id == id } } ?? p.priority.compactMap { id in missing.first { $0.id == id } }.first ?? missing[0]
             // The phone model writes the follow-up question; code falls back to a plain one. Never a photo request.
-            let q = (first.key == "defect" ? res.result.ask : nil) ?? m.askOf(res.rawText) ?? fallbackAsk(first.key, m.partName(sid, eid))
+            let codeAsk = first.key == "defect" ? res.result.ask : nil
+            let modelAsk = codeAsk == nil ? m.askOf(res.rawText) : nil
+            let q = codeAsk ?? modelAsk ?? fallbackAsk(first.key, m.partName(sid, eid))
+            questionByModel = modelAsk != nil
             needKey = first.key
             withAnimation(.smooth) { question = q; phase = .ask }
         } else { withAnimation(.spring(response: 0.45, dampingFraction: 0.75)) { phase = .rated }; ratedTick += 1 }
@@ -505,9 +581,10 @@ struct ReportView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text(sid).font(.subheadline).foregroundStyle(DS.t2)
+                stateBanner()
                 if let rep = m.report(sid) {
                     Label(ledger(sid), systemImage: "iphone").font(.footnote.monospacedDigit()).foregroundStyle(DS.t2).accessibilityIdentifier("ledger")
-                    CloudCard(title: "Checked against past inspections") {
+                    CloudCard(title: cardTitle, systemImage: m.reportState(sid) == .code || !isCloud ? "function" : "cloud") {
                         let moved = rep.changes.filter { $0.dir != "SAME" }
                         ForEach(moved, id: \.elementId) { c in Label(m.plain(c.text), systemImage: c.dir == "WORSE" ? "arrow.up.right" : "arrow.down.right").font(.subheadline).foregroundStyle(DS.t1).labelStyle(TintedIcon(tint: c.dir == "WORSE" ? DS.poor : DS.good)) }
                         ForEach(rep.links, id: \.text) { Label(m.plain($0.text), systemImage: "link").font(.subheadline).foregroundStyle(DS.t1).labelStyle(TintedIcon(tint: DS.steel)) }
@@ -527,9 +604,10 @@ struct ReportView: View {
                         }
                     }
                 } else {
-                    ContentUnavailableView("Report on its way", systemImage: "icloud.and.arrow.up", description: Text("It arrives once the visit is sent."))
+                    ContentUnavailableView(m.online ? "Writing the report" : "Waiting for signal", systemImage: m.online ? "icloud.and.arrow.up" : "icloud.slash",
+                                           description: Text(m.online ? "One cloud call checks the visit." : "It sends on its own when signal returns."))
                 }
-                Label("Your manager reads this and signs it off.", systemImage: "signature").font(.footnote).foregroundStyle(DS.t2)
+                if m.report(sid) != nil { Label("Your manager signs it off on the web.", systemImage: "signature").font(.footnote).foregroundStyle(DS.t2) }
             }
             .padding(.horizontal, 20).padding(.bottom, 24)
             .accessibilityElement(children: .contain).accessibilityIdentifier("phone-report")
@@ -538,6 +616,24 @@ struct ReportView: View {
         .navigationTitle(b?.name ?? sid)
         .navigationBarTitleDisplayMode(.large)
         .toolbar { ToolbarItem(placement: .topBarTrailing) { ShareLink(item: shareText(sid)) { Image(systemName: "square.and.arrow.up") } } }
+    }
+    var isCloud: Bool { if case .cloud = m.reportState(sid) { return true }; return false }
+    var cardTitle: String {
+        if case .cloud(let name) = m.reportState(sid) { return "Checked by \(name)" }
+        return "Checked against past inspections · code"
+    }
+    /// What happened to the cloud check, when it didn't simply work: disagreed, declined, unreadable, failed, or the demo build.
+    @ViewBuilder func stateBanner() -> some View {
+        let st = m.reportState(sid)
+        let note = m.state.visit(sid)?.reportNote
+        switch st {
+        case .disagreed: Banner(text: "The cloud disagreed with your ratings, so its report was not used. Your ratings stand." + (note.map { " \($0)." } ?? ""), icon: "exclamationmark.icloud.fill", tint: DS.fair).accessibilityIdentifier("report-state")
+        case .declined: Banner(text: (note ?? "The cloud declined.") + " The report below is worked out in code.", icon: "xmark.icloud", tint: DS.fair).accessibilityIdentifier("report-state")
+        case .unreadable: Banner(text: (note ?? "The cloud answer could not be read.") + " The report below is worked out in code.", icon: "xmark.icloud", tint: DS.fair).accessibilityIdentifier("report-state")
+        case .failed(let why): Banner(text: "Cloud check failed, retrying: \(why)", icon: "exclamationmark.icloud", tint: DS.poor).accessibilityIdentifier("report-state")
+        case .code: Banner(text: "Demo build: no cloud model, so the report is worked out in code on this phone.", icon: "function", tint: DS.steel).accessibilityIdentifier("report-state")
+        default: EmptyView()
+        }
     }
     func shareText(_ sid: String) -> String {
         guard let rep = m.report(sid), let b = m.state.bridge(sid) else { return sid }

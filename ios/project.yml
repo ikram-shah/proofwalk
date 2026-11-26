@@ -29,6 +29,8 @@ targets:
       - path: ElementCall/Resources/Assets.xcassets
       - path: ElementCall/Resources/seed.json
         buildPhase: resources
+      - path: ElementCall/Resources/inventory.json
+        buildPhase: resources
       - path: ElementCall/Resources/fixtures.json
         buildPhase: resources
         optional: true
