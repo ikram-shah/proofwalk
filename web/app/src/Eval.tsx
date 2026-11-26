@@ -1,5 +1,5 @@
 // /eval: the eval report. One page: the headline, one chart, the full table, how it was measured, and what it does not show.
-// Every number comes from src/evalData.ts, which reads eval/results/v2/summary.json.
+// Every number comes from src/evalData.ts, which reads eval/results/v2/rescore-test.json and summary.json.
 import { nav } from "./App";
 import { EVAL, ROWS, pct, type Row } from "./evalData";
 import { Icon } from "./ui";
@@ -27,7 +27,7 @@ export function EvalChart({ rows, metrics, compact }: { rows: Row[]; metrics: { 
 }
 
 export default function Eval() {
-  const { phone, routed, cloud, code, n } = EVAL;
+  const { phone, routed, cloud, code, n, phoneAsRun } = EVAL;
   const ready = EVAL.phoneLabels.READY;
   return (
     <div className="doc evalpage" data-testid="eval-page">
@@ -70,7 +70,8 @@ export default function Eval() {
               <td className="r num">{r.p50 ? `${(r.p50 / 1000).toFixed(1)} s` : "–"}</td>
             </tr>))}</tbody>
         </table></div>
-        <p className="cap">"+ code": the code layer reads numbers, units and negation and can raise the model's rating, never lower it. Phone times are an iPhone 17 under load; cloud times include the network.</p>
+        <p className="cap">"+ code": the code layer reads numbers, units and negation and can raise the model's rating, never lower it. Ratings use today's code rules, which read inspector shorthand, on the stored model answers. Phone times are an iPhone 17 under load; cloud times include the network.</p>
+        <p className="cap asrun" data-testid="eval-asrun">As run on the iPhone, before the shorthand rule: {pct(phoneAsRun.exact.v)} exact, {pct(phoneAsRun.severe.v)} of Poor or Severe caught ({phoneAsRun.severe.n - phoneAsRun.severe.k} missed, against {phone.severe.n - phone.severe.k} now).</p>
       </section>
 
       <section id="method">
@@ -79,11 +80,11 @@ export default function Eval() {
           <li><b>The notes are synthetic.</b> 540 field notes written from the public Caltrans Bridge Element Inspection Manual, each labelled with the condition cell it came from; half are hard cases (shorthand, negation, mixed units, values near a threshold).</li>
           <li><b>Held-out only.</b> {EVAL.devN} dev notes tuned the prompts and rules. The {n} test notes above were not used for tuning. Notes a blind relabel flagged as ambiguous are left out.</li>
           <li><b>Who checked the labels.</b> A second, blind Claude session relabelled all 540; the author spot-checked 30. No certified inspector has reviewed them yet.</li>
-          <li><b>Phone row.</b> Apple's on-device model through Firebase AI Logic on the author's iPhone 17, run from the app. Notes the phone's safety filter refused fall back to code, as in the app.</li>
+          <li><b>Phone row.</b> Apple's on-device model through Firebase AI Logic on the author's iPhone 17, run from the app. Notes the phone's safety filter refused fall back to code, as in the app. The ratings re-run today's code rules, with the shorthand rule, on the phone's stored answers; the model's answers don't change, because the prompt didn't.</li>
           <li><b>Phone + cloud is simulated.</b> Worked out from the stored answers: the phone's rating, or the cloud's on the {routed.toCloud} notes where the phone had no usable answer. The app does not route this way: it leaves those notes for the inspector and sends only on-device safety refusals to the cloud, when there is signal.</li>
           <li><b>Not yet measured.</b> Real field notes, other phones, a phone rerun on the build with the new shorthand rule, and the cloud row of the visit-report eval (96 synthetic visits).</li>
         </ul>
-        <p className="src">Source: <code>eval/results/v2/summary.json</code> (generated {new Date(EVAL.generatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}), tables in <code>eval/results/v2/TABLES.md</code>, method in <code>eval/notes/DATASHEET-v2.md</code>.</p>
+        <p className="src">Source: <code>eval/results/v2/rescore-test.json</code> and <code>eval/results/v2/summary.json</code> (run {new Date(EVAL.generatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}), tables in <code>eval/results/v2/TABLES.md</code>, method in <code>eval/notes/DATASHEET-v2.md</code>.</p>
       </section>
 
       <div className="nextrow">

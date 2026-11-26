@@ -26,15 +26,17 @@ try {
   await snap("landing", true);
 
   // Eval report: every headline number matches the eval runner's result file, and /about lands here.
-  const sum = JSON.parse(readFileSync(new URL("../../../eval/results/v2/summary.json", import.meta.url), "utf8")).splits.test;
+  const asRun = JSON.parse(readFileSync(new URL("../../../eval/results/v2/summary.json", import.meta.url), "utf8")).splits.test;
+  const sum = JSON.parse(readFileSync(new URL("../../../eval/results/v2/rescore-test.json", import.meta.url), "utf8"));
   const pc = (k, n) => `${((k / n) * 100).toFixed(1)}%`;
   await page.goto(BASE + "/about"); await page.getByTestId("eval-page").waitFor();
   check(new URL(page.url()).pathname === "/eval", "/about redirects to /eval");
   const head = await page.getByTestId("eval-headline").innerText();
   const dev = sum["apple-on-device"], cl = sum["gemini-3.5-flash-lite"], pf = sum["phoneFirst_gemini-3.5-flash-lite"];
   for (const [label, v] of [["phone exact", pc(dev.k, dev.n)], ["phone Poor/Severe", pc(dev.sevK, dev.sevN)], ["cloud exact", pc(cl.k, cl.n)], ["phone first + cloud", pc(pf.k, pf.n)]])
-    check(head.includes(v), `eval headline: ${label} ${v} from summary.json`);
-  check((await page.getByTestId("eval-table").innerText()).includes(pc(sum.code.k, sum.code.n)), "eval table: code layer row from summary.json");
+    check(head.includes(v), `eval headline: ${label} ${v} from rescore-test.json`);
+  check((await page.getByTestId("eval-table").innerText()).includes(pc(sum.code.k, sum.code.n)), "eval table: code layer row from rescore-test.json");
+  check((await page.getByTestId("eval-asrun").innerText()).includes(pc(asRun["apple-on-device"].sevK, asRun["apple-on-device"].sevN)), "eval: the as-run phone row is a labelled note");
   check(dev.n === 348 && (await page.getByTestId("eval-page").innerText()).includes("synthetic"), "eval: 348 held-out notes, labelled synthetic");
   await snap("eval", true);
 
@@ -88,12 +90,12 @@ try {
   check((await page.locator('[data-testid^="row-"]').count()) >= 50, "the district lists 50+ bridges");
   await page.getByTestId("row-33-0338").click();
   const rep = await page.getByTestId("report").innerText();
-  check(rep.includes("Severe") && rep.includes("Notify engineer") && rep.includes("Repairs, most urgent first"), "report: Severe part, engineer button, ranked repairs");
+  check(rep.includes("Severe") && rep.includes("Send to repair queue") && rep.includes("Repairs, most urgent first"), "report: Severe part, repair queue button, ranked repairs");
   await snap("report", true);
   await page.getByTestId("sign").click();
-  check((await page.getByTestId("confirm-ok").innerText()).includes("Sign off anyway"), "signing a Severe bridge before telling the engineer asks first");
+  check((await page.getByTestId("confirm-ok").innerText()).includes("Sign off anyway"), "signing a Severe bridge before queuing the repair asks first");
   await page.getByTestId("confirm-ok").click();
-  check((await page.getByTestId("signbar").innerText()).includes("Signed off"), "manager signs off");
+  check((await page.getByTestId("signbar").innerText()).includes("Signed off"), "Sam signs off");
   await page.getByRole("link", { name: "District 4" }).click();
   await page.getByTestId("all-bridges").click();
   await page.getByTestId("row-33-0142").click();
