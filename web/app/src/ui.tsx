@@ -57,6 +57,12 @@ const P: Record<string, string> = {
   wifi: '<path d="M2 8.8a15 15 0 0 1 20 0M5 12.4a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01"/>',
   dots: '<path d="M5 12h.01M12 12h.01M19 12h.01"/>',
   home: '<path d="M3 10.5 12 3l9 7.5V21H3z"/>',
+  checkc: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/>',
+  gauge: '<circle cx="12" cy="12" r="9"/><path d="M12 12l4-4M7.5 16.5h9M6 12h1M12 6v1M17.5 12h.5"/>',
+  contrast: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/>',
+  ruler: '<rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6 8v3M9 8v2M12 8v3M15 8v2M18 8v3"/>',
+  updown: '<path d="m8 9 4-4 4 4M8 15l4 4 4-4"/>',
+  share: '<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/>',
 };
 
 export function Icon({ n, className }: { n: string; className?: string }) {
@@ -127,7 +133,7 @@ const themeSubs = new Set<() => void>();
 export function getTheme(): Theme { const t = document.documentElement.dataset.theme; return t === "light" || t === "dark" ? t : "system"; }
 export function setTheme(t: Theme) {
   if (t === "system") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
-  try { if (t === "system") localStorage.removeItem("pw-theme"); else localStorage.setItem("pw-theme", t); } catch { /* private mode */ }
+  try { localStorage.setItem("pw-theme", t); } catch { /* private mode */ }
   themeSubs.forEach((f) => f());
 }
 export function useTheme(): Theme { return useSyncExternalStore((f) => { themeSubs.add(f); return () => themeSubs.delete(f); }, getTheme); }

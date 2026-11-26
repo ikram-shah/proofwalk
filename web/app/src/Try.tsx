@@ -1,7 +1,7 @@
 // /try: the inspector's iPhone in the browser, scaled to fit the window, on the same core and the same shell as the app
 // (Today, Bridges, Sync, Settings). Beside it, the steps and a live feed of what ran on this device and what ran in the cloud.
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { liveCall, runCall, parseCall, callElement, askOf, maxOf, quantityChip, pack as getPack, type Card, type CallResult } from "@elementcall/core";
+import { liveCall, runCall, parseCall, callElement, askOf, maxOf, quantityChip, pack as getPack, type Card, type CallResult, type VisitReport } from "@elementcall/core";
 import { getProvider, LIVE, HYBRID } from "./ai";
 import { nav } from "./App";
 
@@ -23,11 +23,11 @@ const useFeed = () => useSyncExternalStore((f) => { feedSubs.add(f); return () =
 const secs = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
 /** Plain words for where a rating ran. No model names on the inspector's screens. */
 function whereRan(source: string, ms: number): { kind: Ev["kind"]; text: string } {
-  if (source === "ON_DEVICE") return { kind: "phone", text: `Rated on this device · ${secs(ms)}` };
+  if (source === "ON_DEVICE") return { kind: "phone", text: `Rated on this phone · ${secs(ms)}` };
   if (source === "IN_CLOUD") return { kind: "cloud", text: `Rated in the cloud · ${secs(ms)}` };
   if (source === "FIXTURE") return { kind: "cloud", text: `Saved cloud answer · ${secs(ms)}` };
   if (source === "MOCK") return { kind: "code", text: "Demo rating, no model" };
-  return { kind: "code", text: "Rated on this device, in code" };
+  return { kind: "code", text: "Rated on this phone, in code" };
 }
 
 /** The window decides the phone's size: it always fits, mic included, with no page scroll (min 0.56, max 1). */
@@ -93,7 +93,7 @@ export default function Try() {
   useEffect(() => {
     (async () => {
       const dm = await deviceModel();
-      setEngine(!LIVE ? { kind: "code", text: "Demo ratings, no model" } : HYBRID && dm === "ready" ? { kind: "phone", text: "Rated on this device" } : { kind: "cloud", text: "Rated in the cloud" });
+      setEngine(!LIVE ? { kind: "code", text: "Demo ratings, no model" } : HYBRID && dm === "ready" ? { kind: "phone", text: "Rated on this phone" } : { kind: "cloud", text: "Rated in the cloud" });
     })();
   }, []);
   useEffect(() => { const last = items.find((x) => x.kind === "phone" || x.kind === "cloud" || x.kind === "code"); if (last && /^Rated|Demo rating|Saved cloud/.test(last.sub)) setEngine({ kind: last.kind, text: last.sub.split(" · ")[0] }); }, [items]);
@@ -159,15 +159,16 @@ export default function Try() {
   const rated = getState().calls.some((c) => !c.seeded);
   const stepAt = mine.some((v) => v.report) ? 3 : mine.length ? 2 : rated || !online ? 1 : 0;
 
-  let body; let bar: "tabs" | "none" = "tabs";
-  if (push?.s === "part") { bar = "none"; body = <PartScreen key={push.sid + push.eid} sid={push.sid} eid={push.eid} back={() => setPush({ s: "bridge", sid: push.sid })} />; }
-  else if (push?.s === "bridge") { bar = "none"; body = <BridgeScreen sid={push.sid} back={() => setPush(null)} backLabel={tab === "bridges" ? "Bridges" : "Today"} open={(eid) => setPush({ s: "part", sid: push.sid, eid })} done={() => { finish(push.sid); setPush(null); }} />; }
+  let body;
+  if (push?.s === "part") { body = <PartScreen key={push.sid + push.eid} sid={push.sid} eid={push.eid} back={() => setPush({ s: "bridge", sid: push.sid })} />; }
+  else if (push?.s === "bridge") { body = <BridgeScreen sid={push.sid} back={() => setPush(null)} backLabel={tab === "bridges" ? "Bridges" : "Today"} open={(eid) => setPush({ s: "part", sid: push.sid, eid })} done={() => { finish(push.sid); setPush(null); }} />; }
   else if (push?.s === "report") body = <ReportScreen sid={push.sid} back={() => setPush(null)} />;
   else if (tab === "today") body = <TodayScreen route={route} open={(sid) => setPush({ s: "bridge", sid })} next={next} talkNext={() => next && setPush({ s: "part", sid: next.sid, eid: next.eid })} />;
   else if (tab === "bridges") body = <BridgesScreen open={(sid) => setPush({ s: "bridge", sid })} />;
   else if (tab === "sync") body = <SyncScreen open={(sid) => setPush({ s: "report", sid })} />;
   else body = <SettingsScreen />;
 
+  const nb = next ? getState().bridges.find((b) => b.id === next.sid) : null;
   const W = 417 * scale, H = 876 * scale;
   return (
     <div className="try">
@@ -177,19 +178,23 @@ export default function Try() {
           <div className="sbar" aria-hidden="true"><span>9:41</span><span className="r"><Icon n={online ? "sig" : "nosig"} />{online && <Icon n="wifi" />}<span className="bat"><i /></span></span></div>
           {phToast && <div className="toast2" role="status"><Icon n="check" />{phToast}</div>}
           <div className="scr">{body}</div>
-          {bar === "tabs" && <nav className="tabbar" aria-label="Phone tabs">
-            {([["today", "Today", "today"], ["bridges", "Bridges", "list"], ["sync", "Sync", "sync"], ["settings", "Settings", "gear"]] as [Tab, string, string][]).map(([t, l, i]) => (
-              <button key={t} className={tab === t && !push ? "on" : ""} onClick={() => { setTab(t); setPush(null); }} data-testid={t === "sync" ? "tab-sent" : `tab-${t}`} aria-current={tab === t ? "page" : undefined}>
-                <Icon n={i} />{l}{t === "sync" && waiting > 0 && <span className="count">{waiting}</span>}</button>))}
-          </nav>}
+          {/* Same as the iPhone (iOS 26): a floating "Next" accessory over a floating tab bar, on every screen. */}
+          <div className="dock">
+            {next && nb && !(push?.s === "part" && push.eid === next.eid && push.sid === next.sid) && <button className="acc" onClick={() => setPush({ s: "part", sid: next.sid, eid: next.eid })} data-testid="next-acc"><Icon n="mic" />Next: {partName(nb.pack, next.eid)}, {nb.name.split(" over ")[0]}</button>}
+            <nav className="tabbar" aria-label="Phone tabs">
+              {([["today", "Today", "today"], ["bridges", "Bridges", "list"], ["sync", "Sync", "sync"], ["settings", "Settings", "gear"]] as [Tab, string, string][]).map(([t, l, i]) => (
+                <button key={t} className={tab === t ? "on" : ""} onClick={() => { setTab(t); setPush(null); }} data-testid={t === "sync" ? "tab-sent" : `tab-${t}`} aria-current={tab === t ? "page" : undefined}>
+                  <Icon n={i} />{l}{t === "sync" && waiting > 0 && <span className="count">{waiting}</span>}</button>))}
+            </nav>
+          </div>
         </div>
       </div>
       <aside className="side">
-        <h1>Try the inspector's phone</h1>
-        <p className="lead">Rate a bridge with no signal, then send it. Everything here runs the same code as the iPhone app.</p>
+        <h1>Try it</h1>
+        <p className="lead">Rate a bridge like an inspector, then sign its report on the dashboard.</p>
         {engine && <span className={"badge " + (engine.kind === "phone" ? "brand" : engine.kind === "cloud" ? "cloud" : "")} style={{ alignSelf: "flex-start", height: 28, fontSize: 13 }} data-testid="engine"><Icon n={engine.kind === "cloud" ? "cloud" : "phone"} />{engine.text}</span>}
         <ol className="steps">
-          {[["nosig", "Turn off signal", "Like airplane mode. Ratings still work."], ["mic", "Talk about a part", "It asks for the one detail still missing."], ["sync", "Finish, then turn signal on", "One cloud call writes the visit report."], ["sign", "Sign it on the dashboard", "Nothing enters the record unsigned."]].map(([ic, b, s], k) => (
+          {[["nosig", "Turn off signal", "Ratings keep working."], ["mic", "Talk or type about a part", "It asks for what's missing."], ["sync", "Finish, then turn signal on", "One cloud call writes the report."], ["sign", "Sign it on the dashboard", "Nothing enters the record unsigned."]].map(([ic, b, s], k) => (
             <li key={k} className={"step" + (stepAt === k ? " on" : stepAt > k ? " done" : "")}><span className="sn"><Icon n={stepAt > k ? "check" : ic} /></span><span><b>{b}</b><span>{s}</span></span></li>))}
         </ol>
         <div className="ctl">
@@ -201,15 +206,19 @@ export default function Try() {
         {step && <p className="quiet" aria-live="polite" data-testid="sample-step" style={{ fontSize: 14, marginTop: -4 }}>{step}</p>}
         {justIn && <a className="landed" href={`/district/${justIn.id}`} onClick={nav(`/district/${justIn.id}`)} data-testid="landed"><Icon n="check" />Report in for {justIn.name}. Sign it on the dashboard<Icon n="chev" /></a>}
         <div className="feed" data-testid="feed">
-          <div className="fh">What just happened<a className="btn ghost sm" href="/district" onClick={nav("/district")}>Open the dashboard<Icon n="ext" /></a></div>
-          {items.length === 0 ? <div className="fe"><Icon n="info" />Each step shows here: what ran on this device, what ran in the cloud, and what waits for signal.</div>
+          <div className="fh">Where each step ran<a className="btn ghost sm" href="/district" onClick={nav("/district")}>Open the dashboard<Icon n="ext" /></a></div>
+          {items.length === 0 ? <div className="fe"><Icon n="info" />Each step shows here: on the phone, in the cloud, or waiting for signal.</div>
             : <ol>{items.map((x) => <li key={x.id}><span className={"fi " + (x.kind === "code" ? "" : x.kind)}><Icon n={x.kind === "cloud" ? "cloud" : x.kind === "person" ? "sign" : x.kind === "wait" ? "nosig" : "phone"} /></span>
               <span><b>{x.title}</b>{x.sub && <span>{x.sub}</span>}</span><time>{new Date(x.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit" })}</time></li>)}</ol>}
         </div>
+        <p className="honest"><Icon n="info" />The browser's speech-to-text needs a connection. On the iPhone, speech and ratings run on the phone.</p>
       </aside>
     </div>
   );
 }
+
+/** The iPhone's round glass back button: a chevron, no label. */
+function Back({ to, go }: { to: string; go: () => void }) { return <button className="bk" onClick={go} aria-label={`Back to ${to}`}><Icon n="back" /></button>; }
 
 /** Connection pill, always shown: No signal, Sending, or Online. Work is saved on the phone either way. */
 function Net() {
@@ -258,7 +267,7 @@ function TodayScreen({ route, open, next, talkNext }: { route: Bridge[]; open: (
 
 function BridgesScreen({ open }: { open: (sid: string) => void }) {
   const s = getState(); const [q, setQ] = useState(""); const [view, setView] = useState<"list" | "map">("list");
-  const rs = rows(s).filter((r) => !q.trim() || (r.bridge.name + r.bridge.id).toLowerCase().includes(q.trim().toLowerCase()));
+  const rs = rows(s).filter((r) => !r.bridge.archive).filter((r) => !q.trim() || (r.bridge.name + r.bridge.id).toLowerCase().includes(q.trim().toLowerCase()));
   return <>
     <div className="brandrow"><Logo size={26} /><Net /></div>
     <div className="cnt" data-testid="bridges">
@@ -291,15 +300,15 @@ function BridgeScreen({ sid, back, backLabel, open, done }: { sid: string; back:
   const s = getState(); const b = s.bridges.find((x) => x.id === sid)!;
   const calls = myCalls(s, sid); const v = myVisit(s, sid);
   return <>
-    <div className="nb"><button className="bk" onClick={back}><Icon n="back" />{backLabel}</button><span className="tt" /><span className="end"><Net /></span></div>
+    <div className="nb"><Back to={backLabel} go={back} /><span className="tt" /><span className="end"><Net /></span></div>
     <div className="cnt" data-testid="bridge">
-      <div className="lt"><h2 style={{ fontSize: 28, lineHeight: "34px" }}>{b.name}</h2></div>
-      <div className="bhead" style={{ marginTop: 10 }}>
-        <span style={{ fontSize: 15, fontWeight: 600 }} data-testid="rated-count" className={calls.length === b.elements.length ? "cw k1" : ""}>{calls.length} of {b.elements.length} rated</span>
-        <Ring done={v ? b.elements.length : calls.length} total={b.elements.length} size={44} />
-        <span className="id">{b.id} · {b.owner}</span>
+      <div className="lt"><h2 className="one">{b.name}</h2></div>
+      <div className="bhead">
+        <span className="bt"><b data-testid="rated-count">{calls.length} of {b.elements.length} rated</b><span className="id">{b.id} · {b.owner}</span>
+          <span className="segs">{b.elements.map((e) => { const c = calls.find((x) => x.elementId === e.id); return <i key={e.id} className={c?.cs ? "k" + c.cs : ""} />; })}</span></span>
+        <Ring done={v ? b.elements.length : calls.length} total={b.elements.length} size={60} />
       </div>
-      <div className="sec"><span>Parts</span></div>
+      <div className="sec s"><span>Parts</span></div>
       <div className="grp parts">
         {b.elements.map((e) => {
           const nm = partName(b.pack, e.id); const c = calls.find((x) => x.elementId === e.id); const last = pastCycles(s, sid, e.id).pop();
@@ -308,7 +317,7 @@ function BridgeScreen({ sid, back, backLabel, open, done }: { sid: string; back:
               <button className="ri" style={{ background: "none", position: "absolute", inset: 0, width: "100%", height: "100%", borderRadius: 0 }} aria-label={c ? `Redo the ${nm}` : `Talk about the ${nm}`} onClick={() => open(e.id)} />
               <span className="ri"><Icon n={c ? "check" : partIcon(nm)} /></span>
               <span className="m"><b>{nm}</b><span>{c ? <><b className={"cw k" + c.cs} style={{ display: "inline", fontSize: 14 }}>{condWord(c.cs, b.pack)}</b> · rated just now</> : last ? `${condWord(last.cs, b.pack)} in ${last.year}` : "First inspection"}</span></span>
-              {!c && last?.cs === 1 && !v ? <button className="sgood" onClick={() => stillGood(b, e.id, e.totalQty)} data-testid={`good-${e.id}`}><Icon n="check" />Still Good</button> : <Icon n="chev" className="chev" />}
+              {!c && last?.cs === 1 && !v ? <><button className="sgood" onClick={() => stillGood(b, e.id, e.totalQty)} data-testid={`good-${e.id}`} aria-label={`${nm}: Still Good, same as ${last.year}`} title="Still Good"><Icon n="check" /></button><Icon n="chev" className="chev" /></> : <Icon n="chev" className="chev" />}
             </div>
           );
         })}
@@ -341,8 +350,8 @@ function PartScreen({ sid, eid, back }: { sid: string; eid: string; back: () => 
   const [rated, setRated] = useState<Rated | null>(null);
   const [busy, setBusy] = useState(false);
   const [pick, setPick] = useState<number | null>(null);
-  const talk = useTalk((t) => setDraft((n) => (n ? n.replace(/\s*$/, " ") : "") + t));
   const txRef = useRef<HTMLTextAreaElement>(null);
+  const talk = useTalk((t) => setDraft((n) => (n ? n.replace(/\s*$/, " ") : "") + t), () => setTimeout(() => txRef.current?.focus(), 0));
   const down = useRef(0);
   const note = [...said, draft].map((x) => x.trim()).filter(Boolean).join(" ");
   const shown = rated?.r ?? liveCall(card, note);
@@ -376,7 +385,7 @@ function PartScreen({ sid, eid, back }: { sid: string; eid: string; back: () => 
   const micUp = () => { const held = Date.now() - down.current; down.current = 0; if (!talk.available) return; if (held >= 500) rate(); else if (talk.on && held > 0 && Date.now() - talk.t0 > 600) talk.stop(); };
 
   return <>
-    <div className="nb"><button className="bk" onClick={() => { talk.stop(); back(); }}><Icon n="back" />Parts</button><span className="tt">{nm}</span><span className="end"><Net /></span></div>
+    <div className="nb"><Back to="Parts" go={() => { talk.stop(); back(); }} /><span className="tt">{nm}</span><span className="end"><Net /></span></div>
     <div className="cnt" data-testid="part">
       <div className="last"><Icon n="clock" /><span>{last ? <>Last time, {last.year}: <b className={"cw k" + last.cs}>{condWord(last.cs, b.pack)}</b>. {last.note}</> : "No past inspection on record for this part."}</span></div>
       <div className="thread">
@@ -402,6 +411,7 @@ function PartScreen({ sid, eid, back }: { sid: string; eid: string; back: () => 
         {shown.critical && <div className="crit"><Icon n="alert" />Tell the engineer before you leave the site.</div>}
         {missing.length > 0 && <div className="missing"><b>Saved without:</b> {missing.map((m) => m.label.toLowerCase()).join(", ")}. The report shows it as missing.</div>}
       </div> : <>
+        {talk.block && <div className="micnote" role="status" data-testid="mic-note"><Icon n={talk.block === "offline" ? "nosig" : "kb"} />{MIC_NOTE[talk.block]}</div>}
         {<textarea ref={txRef} className="txin" aria-label="What you see" data-testid="note" maxLength={2000} value={draft}
           onFocus={() => talk.stop()} onChange={(e) => { talk.stop(); setDraft(e.target.value); }} placeholder={said.length ? "Add the detail, or hold the mic" : talk.available ? "Hold the mic and say what you see, or type" : "Type what you see"} />}
         {!note && demo.map((d) => <button key={d} className="demo" onClick={() => { talk.stop(); setDraft(d); }}><Icon n="play" />Use the demo note: “{d}”</button>)}
@@ -423,7 +433,7 @@ function PartScreen({ sid, eid, back }: { sid: string; eid: string; back: () => 
       <button className="pbtn" onClick={save} data-testid="save">Save as {condWord(cs, b.pack)}</button>
     </div></div> : phase === "ask" ? null : (
       <div className="talkbar">
-        <span className="hint">{talk.on ? <><b>{talk.time}</b>Let go to rate</> : busy ? <b>Rating…</b> : talk.available ? <><b>Hold to talk</b>Tap to start or stop</> : <><b>Type below</b>No microphone here</>}</span>
+        <span className="hint">{talk.on ? <><b>{talk.time}</b>Let go to rate</> : busy ? <b>Rating…</b> : talk.available ? <><b>Hold to talk</b>Tap to start or stop</> : <>Type above</>}</span>
         <button className={"mic" + (talk.on ? " on" : "")} aria-label={talk.available ? (talk.on ? "Stop listening" : "Hold to talk") : "Type"} data-testid="mic"
           onPointerDown={micDown} onPointerUp={micUp} onPointerLeave={() => { if (down.current) micUp(); }} onKeyDown={(e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (talk.on) talk.stop(); else micDown(); } }}>
           <Icon n={talk.available ? "mic" : "kb"} /></button>
@@ -441,30 +451,51 @@ function fallbackAsk(key: string, part: string): string {
   } as Record<string, string>)[key] ?? `Can you add the ${key.replace(/_/g, " ")}?`;
 }
 
-/** Web Speech where the browser has it; otherwise the keyboard. Each final phrase is appended to the draft. */
-function useTalk(onFinal: (t: string) => void) {
-  type SR = { start(): void; stop(): void; continuous: boolean; interimResults: boolean; lang: string; onresult: ((e: any) => void) | null; onend: (() => void) | null };
+/** Why the mic can't be used here. The browser's speech service runs on a server, so it needs a connection (the iPhone's runs on the phone). */
+export type MicBlock = "unsupported" | "offline" | "blocked" | "nomic" | null;
+export const MIC_NOTE: Record<Exclude<MicBlock, null>, string> = {
+  unsupported: "This browser has no speech input. Type instead.",
+  offline: "No connection, so this browser can't hear you. Type instead. The iPhone app hears you with no signal.",
+  blocked: "The microphone is blocked. Type instead, or allow it from the address bar.",
+  nomic: "No microphone found. Type instead.",
+};
+/** Web Speech where the browser has it and can reach its speech service; otherwise the keyboard, with the reason. Each final phrase is appended. */
+function useTalk(onFinal: (t: string) => void, onBlocked: () => void) {
+  type SR = { start(): void; stop(): void; continuous: boolean; interimResults: boolean; lang: string; onresult: ((e: any) => void) | null; onend: (() => void) | null; onerror: ((e: { error: string }) => void) | null };
   const Ctor = (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition;
   const rec = useRef<SR | null>(null);
   const [on, setOn] = useState(false); const [interim, setInterim] = useState(""); const [t0, setT0] = useState(0); const [, tickN] = useState(0);
+  const [block, setBlock] = useState<MicBlock>(() => (!Ctor ? "unsupported" : !navigator.onLine ? "offline" : null));
   useEffect(() => { if (!on) return; const i = setInterval(() => tickN((x) => x + 1), 500); return () => clearInterval(i); }, [on]);
   useEffect(() => () => rec.current?.stop(), []);
+  useEffect(() => {
+    const off = () => { setBlock((b) => (b === null ? "offline" : b)); rec.current?.stop(); };
+    const back = () => setBlock((b) => (b === "offline" ? null : b));
+    addEventListener("offline", off); addEventListener("online", back);
+    return () => { removeEventListener("offline", off); removeEventListener("online", back); };
+  }, []);
+  const stopAll = () => { rec.current?.stop(); rec.current = null; setOn(false); setInterim(""); };
   const sec = on ? Math.floor((Date.now() - t0) / 1000) : 0;
   return {
-    available: !!Ctor, on, interim, t0, time: `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`,
+    available: !block, block, on, interim, t0, time: `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`,
     start() {
-      if (!Ctor || rec.current) return;
+      if (!Ctor || block || rec.current) return;
+      if (!navigator.onLine) { setBlock("offline"); onBlocked(); return; }
       const r: SR = new Ctor(); r.continuous = true; r.interimResults = true; r.lang = "en-US";
       r.onresult = (e) => {
         let mid = "";
         for (let i = e.resultIndex; i < e.results.length; i++) { const x = e.results[i]; if (x.isFinal) onFinal(x[0].transcript.trim()); else mid += x[0].transcript; }
         setInterim(mid.trim());
       };
+      r.onerror = (e) => {
+        const b: MicBlock = e.error === "network" ? "offline" : e.error === "not-allowed" || e.error === "service-not-allowed" ? "blocked" : e.error === "audio-capture" ? "nomic" : null;
+        if (b) { setBlock(b); stopAll(); onBlocked(); }
+      };
       r.onend = () => { rec.current = null; setOn(false); setInterim(""); };
       rec.current = r; setT0(Date.now()); setOn(true);
       try { r.start(); } catch { rec.current = null; setOn(false); }
     },
-    stop() { rec.current?.stop(); rec.current = null; setOn(false); setInterim(""); },
+    stop: stopAll,
   };
 }
 
@@ -479,20 +510,20 @@ function SyncScreen({ open }: { open: (sid: string) => void }) {
     <div className="cnt" data-testid="sent">
       <div className="lt"><h2>Sync</h2></div>
       <div className="grp" style={{ marginTop: 8 }}>
-        <div className="row"><span className={"ri " + (online ? "ok" : "gray")}><Icon n={online ? "wifi" : "nosig"} /></span><span className="m"><b>{online ? "Online" : "No signal"}</b><span>{online ? (waiting.length ? "Sending what's waiting" : "Everything is sent") : "Visits wait here and send on their own"}</span></span></div>
+        <div className="row big"><span className={"ri " + (online ? "ok" : "gray")}><Icon n={online ? "wifi" : "nosig"} /></span><span className="m"><b>{online ? "Online" : "No signal"}</b><span>{online ? (waiting.length ? "Sending what's waiting" : `Everything is sent · ${new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`) : "Visits wait here and send on their own"}</span></span></div>
       </div>
-      <div className="sec"><span>On this phone</span><span>{waiting.length + (loose ? 1 : 0)}</span></div>
-      {waiting.length === 0 && !loose ? <div className="grp"><div className="row"><span className="ri gray"><Icon n="check" /></span><span className="m"><b>Nothing waiting</b><span>Finished bridges wait here when there's no signal.</span></span></div></div> :
+      <div className="sec s"><span>On this phone</span></div>
+      {waiting.length === 0 && !loose ? <div className="grp"><div className="row plain"><Icon n="checkc" className="pi" /><span className="m"><span className="dim">Nothing waiting</span></span></div></div> :
         <div className="grp">
           {waiting.map((v) => { const b = s.bridges.find((x) => x.id === v.structureId)!; return (
             <div key={v.inspectionId} className="row" data-testid={`sent-${b.id}`}><span className="ri wait"><Icon n={online ? "sync" : "phone"} /></span>
               <span className="m"><b>{b.name}</b><span>{myCalls(s, b.id).length} ratings · {online ? "Sending…" : "Waiting for signal"}</span></span></div>); })}
           {loose > 0 && <div className="row"><span className="ri gray"><Icon n="phone" /></span><span className="m"><b>{loose} rating{loose === 1 ? "" : "s"} in progress</b><span>Sends with the visit when you finish the bridge</span></span></div>}
         </div>}
-      <div className="sec"><span>Sent</span><span>{sent.length}</span></div>
+      <div className="sec s"><span>Sent</span></div>
       {sent.length === 0 ? <div className="empty2" style={{ padding: "24px" }}><Icon n="sent" /><b>Nothing sent yet</b><span>Finish a bridge and its report shows here.</span></div> :
         <div className="grp">{sent.map((v) => { const b = s.bridges.find((x) => x.id === v.structureId)!; return (
-          <button key={v.inspectionId} className="row" onClick={() => open(b.id)} data-testid={`sent-${b.id}`}><span className="ri ok"><Icon n="check" /></span>
+          <button key={v.inspectionId} className="row" onClick={() => open(b.id)} data-testid={`sent-${b.id}`}><span className="okdot"><Icon n="check" /></span>
             <span className="m"><b>{b.name}</b><span>Sent. Tap to see the report.</span></span><Icon n="chev" className="chev" /></button>); })}</div>}
     </div>
   </>;
@@ -501,52 +532,61 @@ function SyncScreen({ open }: { open: (sid: string) => void }) {
 function SettingsScreen() {
   const theme = useTheme(); const [dm, setDm] = useState<"ready" | "downloading" | "none" | "…">("…");
   useEffect(() => { deviceModel().then(setDm); }, []);
-  const row = (icon: string, title: string, val: React.ReactNode, cls = "") => <div className="row"><span className={"ri " + cls}><Icon n={icon} /></span><span className="m"><b>{title}</b></span>{typeof val === "string" ? <span className="val">{val}</span> : val}</div>;
+  const row = (icon: string, title: string, val: React.ReactNode) => <div className="row set"><Icon n={icon} className="si" /><span className="m"><b>{title}</b></span>{typeof val === "string" ? <span className="val">{val}</span> : val}</div>;
+  const status = dm === "ready" ? "Ready" : dm === "downloading" ? "Downloading" : dm === "none" ? "iPhone only" : "Checking…";
   return <>
     <div className="brandrow"><Logo size={26} /><Net /></div>
     <div className="cnt" data-testid="settings-phone">
       <div className="lt"><h2>Settings</h2></div>
-      <div className="prof" style={{ marginTop: 8 }}><span className="avatar">SO</span><span><b>Sam Ortiz</b><span>Bridge inspector · District 4</span></span></div>
-      <div className="sec"><span>On-device model</span></div>
+      <div className="prof"><span className="avatar">SO</span><span><b>Sam Ortiz</b><span>Bridge inspector · District 4 · San Jose</span></span></div>
+      <div className="sec s"><span>On-device model</span></div>
       <div className="grp">
-        {row("phone", "Status", <span className={"badge " + (dm === "ready" ? "ok" : "")}>{dm === "ready" ? "Ready" : dm === "downloading" ? "Downloading" : dm === "none" ? (LIVE ? "Cloud only here" : "Demo") : "Checking…"}</span>, dm === "ready" ? "ok" : "gray")}
+        {row("phone", "Model", <span className={"val" + (dm === "ready" ? " okv" : "")}>{status}</span>)}
         {row("shield", "Ratings run", "On this phone first")}
+        <a className="row set" href="/eval" onClick={nav("/eval")}><Icon n="gauge" className="si" /><span className="m"><b>On-device check</b></span><span className="val">Results</span><Icon n="chev" className="chev" /></a>
       </div>
-      <div className="sec"><span>Preferences</span></div>
+      <p className="foot">On the iPhone, Apple's on-device model rates every note with no signal. This browser {dm === "ready" ? "has Chrome's built-in model ready." : "rates in the cloud or in code, and says which."}</p>
+      <div className="sec s"><span>Preferences</span></div>
       <div className="grp">
-        {row("chart", "Units", "US (in, ft)", "gray")}
-        {row("sun", "Appearance", <span className="seg3p">{(["system", "light", "dark"] as Theme[]).map((t) => <button key={t} className={theme === t ? "on" : ""} onClick={() => setTheme(t)}>{t[0].toUpperCase() + t.slice(1)}</button>)}</span>, "gray")}
+        {row("contrast", "Appearance", <label className="pop"><select aria-label="Appearance" value={theme} onChange={(e) => setTheme(e.target.value as Theme)}>{(["system", "light", "dark"] as Theme[]).map((t) => <option key={t} value={t}>{t[0].toUpperCase() + t.slice(1)}</option>)}</select><Icon n="updown" /></label>)}
+        {row("ruler", "Units", <span className="pop">US (in, ft)<Icon n="updown" /></span>)}
       </div>
-      <div className="sec"><span>About</span></div>
+      <div className="sec s"><span>Data</span></div>
       <div className="grp">
-        {row("info", "Version", "1.0.0", "gray")}
-        <a className="row" href="/about" onClick={nav("/about")} style={{ textDecoration: "none" }}><span className="ri gray"><Icon n="file" /></span><span className="m"><b>How it works</b></span><Icon n="chev" className="chev" /></a>
+        {row("sync", "District data", LIVE ? "Live" : "Demo")}
       </div>
-      <p className="quiet" style={{ fontSize: 13, textAlign: "center", margin: "16px 0" }}>Demo inspector. Real places, invented bridges.</p>
+      <p className="foot">Demo inspector. Real places, invented bridges.</p>
     </div>
   </>;
 }
 
 function ReportScreen({ sid, back }: { sid: string; back: () => void }) {
+  const [copied, setCopied] = useState(false);
+  const share = (name: string, r: VisitReport | null) => {
+    if (!r) return;
+    const text = [name, ...r.changes.filter((c) => c.dir !== "SAME").map((c) => "- " + plain(c.text)), ...r.repairs.map((x, i) => `${i + 1}. ${plain(x.action)}`)].join("\n");
+    navigator.clipboard?.writeText(text).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }, () => {});
+  };
   const s = getState(); const b = s.bridges.find((x) => x.id === sid)!; const v = myVisit(s, sid); const rep = v?.report;
   const when: Record<string, [string, string]> = { NOW: ["now", "First"], SOON: ["soon", "Next"], PLAN: ["", "Later"] };
   return <>
-    <div className="nb"><button className="bk" onClick={back}><Icon n="back" />Sync</button><span className="tt" /><span className="end"><Net /></span></div>
+    <div className="nb"><Back to="Sync" go={back} /><span className="tt" /><span className="end"><button className="bk" aria-label="Copy the report" onClick={() => share(b.name, rep ?? null)}><Icon n="share" /></button></span></div>
     <div className="cnt" data-testid="phone-report">
       <div className="lt"><h2 style={{ fontSize: 28, lineHeight: "34px" }}>{b.name}</h2></div>
       <div className="id">{b.id}</div>
       {rep && <div className="ledger" data-testid="ledger"><Icon n="phone" />{ledgerText(ledger(myCalls(s, sid), v?.reportBy))}</div>}
+      {copied && <div className="copied" role="status"><Icon n="check" />Copied</div>}
       {rep && <div className="rcard cl">
         <div className="k"><Icon n="cloud" />Checked against past inspections</div>
-        {rep.changes.filter((c) => c.dir !== "SAME").map((c) => <p key={c.elementId}>{plain(c.text, b.pack)}</p>)}
-        {rep.links.map((l) => <p key={l.elements.join()}>{plain(l.text, b.pack)}</p>)}
+        {rep.changes.filter((c) => c.dir !== "SAME").map((c) => <p key={c.elementId} className="li"><Icon n={c.dir === "WORSE" ? "up" : c.dir === "BETTER" ? "better" : "flat"} className={c.dir === "WORSE" ? "up" : ""} /><span>{plain(c.text, b.pack)}</span></p>)}
+        {rep.links.map((l) => <p key={l.elements.join()} className="li"><Icon n="link" /><span>{plain(l.text, b.pack)}</span></p>)}
         {rep.changes.every((c) => c.dir === "SAME") && rep.links.length === 0 && <p>No change since last time.</p>}
       </div>}
       {rep && rep.repairs.length > 0 && <div className="rcard">
         <div className="k"><Icon n="wrench" />Repairs, most urgent first</div>
         {rep.repairs.map((x, i) => <div className="prk" key={i}><span className="no">{i + 1}</span><span>{plain(x.action, b.pack)}</span><span className={"tag " + when[x.when][0]}>{when[x.when][1]}</span></div>)}
       </div>}
-      <p className="quiet" style={{ fontSize: 13, textAlign: "center", marginTop: 14 }}>Your manager reads this and signs it off.</p>
+      <p className="signs"><Icon n="sign" />Your manager reads this and signs it off.</p>
     </div>
   </>;
 }
