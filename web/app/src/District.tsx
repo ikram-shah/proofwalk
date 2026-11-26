@@ -73,7 +73,7 @@ function Today({ s, rs, hot, onPick }: { s: State; rs: Row[]; hot: string | null
       {rest.map((x) => {
         const k = top.indexOf(x) + 1; const same = x.dir === "flat"; const id = x.r.bridge.id;
         return (
-          <a key={id} className={"brow" + (hot === id ? " hot" : "") + (fresh(x.r) ? " landed" : "")} href={`/district/${id}`} onClick={nav(`/district/${id}`)} onMouseEnter={() => onPick(id)} onMouseLeave={() => onPick(null)} data-testid={`brief-${id}`}>
+          <a key={id} className={"brow" + (hot === id ? " hot" : "") + (fresh(x.r) ? " fresh" : "")} href={`/district/${id}`} onClick={nav(`/district/${id}`)} onMouseEnter={() => onPick(id)} onMouseLeave={() => onPick(null)} data-testid={`brief-${id}`}>
             <span className={"rk k" + (x.r.worst ?? 0)} title={condWord(x.r.worst, x.r.bridge.pack)}>{k > 0 ? k : <Icon n="bridge" />}</span>
             <span className="bt"><b>{x.r.bridge.name}</b>
               <span>{fresh(x.r) && <span className="new">Just in</span>}<Icon n={same ? "flat" : "up"} className={same ? "" : "up"} /><span className={"tx" + (x.first ? " first" : "")}>{x.first ? `First: ${x.first.replace(/^./, (ch) => ch.toLowerCase())}` : x.why}</span></span></span>

@@ -6,3 +6,4 @@ example\.(com|org)
 @vitejs/
 @testing-library/
 33-0[0-9]{3} [A-Z][a-z]+ Rd
+"filename" : "[a-z-]+@[123]x\.png"
