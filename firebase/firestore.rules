@@ -15,10 +15,13 @@ service cloud.firestore {
     function isManager(orgId) { return isMember(orgId) && get(memberPath(orgId)).data.role == 'manager'; }
     function orgOpen(orgId) { return get(orgPath(orgId)).data.open == true; }
     function managed(orgId) { return !orgOpen(orgId); }
+    // Public demo freeze: set frozen == true on the open org doc (admin only) and no visitor can write a visit, call or
+    // re-check there. Turn it on once the demo video is recorded, so nothing new appears on the public dashboard.
+    function frozen(orgId) { return get(orgPath(orgId)).data.get('frozen', false) == true; }
     function inspectionPath(orgId, iId) { return /databases/$(database)/documents/orgs/$(orgId)/inspections/$(iId); }
     // In the public demo, only the visitor who created an inspection may write under it.
     function ownsInspection(orgId, iId) { return get(inspectionPath(orgId, iId)).data.get('by', null) == request.auth.uid; }
-    function writesUnder(orgId, iId) { return isMember(orgId) && (managed(orgId) || ownsInspection(orgId, iId)); }
+    function writesUnder(orgId, iId) { return isMember(orgId) && (managed(orgId) || (!frozen(orgId) && ownsInspection(orgId, iId))); }
     // A spoken or typed note for one part: a string of at most 4000 characters (the prompt budget caps it lower).
     function noteOk() { return !('note' in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() <= 4000); }
 
@@ -56,9 +59,9 @@ service cloud.firestore {
       match /inspections/{iId} {
         allow read: if isMember(orgId);
         // Public demo: you create your own visit (by == you, known fields only) and only you change it.
-        allow create: if isMember(orgId) && (managed(orgId) || (request.resource.data.by == request.auth.uid
+        allow create: if isMember(orgId) && (managed(orgId) || (!frozen(orgId) && request.resource.data.by == request.auth.uid
           && request.resource.data.keys().hasOnly(['structureId', 'by', 'syncedAt', 'doneAt', 'report', 'reportBy'])));
-        allow update: if isMember(orgId) && (managed(orgId) || (resource.data.get('by', null) == request.auth.uid
+        allow update: if isMember(orgId) && (managed(orgId) || (!frozen(orgId) && resource.data.get('by', null) == request.auth.uid
           && request.resource.data.by == request.auth.uid
           && request.resource.data.keys().hasOnly(['structureId', 'by', 'syncedAt', 'doneAt', 'report', 'reportBy'])));
         allow delete: if false;
@@ -69,9 +72,10 @@ service cloud.firestore {
           allow update: if writesUnder(orgId, iId) && request.resource.data.rev == resource.data.rev + 1 && noteOk();
           allow delete: if false;
           // Photo thumbnail (downscaled JPEG, base64) so the reviewer sees it without a Storage bucket. Write once.
+          // Never in the public demo: the apps are voice only, and a public image upload is an abuse risk.
           match /photo/{pId} {
             allow read: if isMember(orgId);
-            allow create: if writesUnder(orgId, iId) && request.resource.data.jpegBase64 is string && request.resource.data.jpegBase64.size() < 1000000;
+            allow create: if managed(orgId) && writesUnder(orgId, iId) && request.resource.data.jpegBase64 is string && request.resource.data.jpegBase64.size() < 1000000;
             allow update, delete: if false;
           }
           // Cloud re-check results: append-only, tied to the call rev they read.

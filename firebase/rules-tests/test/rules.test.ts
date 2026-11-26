@@ -197,4 +197,17 @@ describe("public demo (open org): read the district, change nothing, sandbox you
   test("a non-member cannot write a visit even with by == self", async () => {
     await assertFails(setDoc(doc(as("new1"), `${ORG}/inspections/n1`), { structureId: "33-0142", by: "new1" }));
   });
+  test("no photo uploads in the public demo, even under your own visit", async () => {
+    await assertFails(setDoc(doc(as("insp1"), `${ORG}/inspections/mine/calls/c1/photo/main`), { jpegBase64: "AAAA" }));
+  });
+  test("a frozen demo: reads still work, nobody writes a visit, call or re-check", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => { await updateDoc(doc(ctx.firestore(), ORG), { frozen: true }); });
+    await assertSucceeds(getDocs(collection(as("insp1"), `${ORG}/inspections`)));
+    await assertSucceeds(setDoc(doc(as("v2"), `${ORG}/members/v2`), { role: "manager", joinedAt: 3 }));
+    await assertFails(setDoc(doc(as("insp1"), `${ORG}/inspections/new`), { structureId: "33-0142", by: "insp1" }));
+    await assertFails(updateDoc(doc(as("insp1"), `${ORG}/inspections/mine`), { doneAt: "x" }));
+    await assertFails(setDoc(doc(as("insp1"), `${ORG}/inspections/mine/calls/c2`), { rev: 0, cs: 1 }));
+    await assertFails(updateDoc(doc(as("insp1"), `${ORG}/inspections/mine/calls/c1`), { rev: 1, cs: 3 }));
+    await assertFails(setDoc(doc(as("insp1"), `${ORG}/inspections/mine/calls/c1/rechecks/r1`), { v: "AGREE", baseRev: 0 }));
+  });
 });

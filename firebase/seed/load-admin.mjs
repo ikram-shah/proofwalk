@@ -16,6 +16,8 @@
 //   node firebase/seed/load-admin.mjs --project <your-project-id> --replace --yes    delete them, then load
 //   node firebase/seed/load-admin.mjs --project <your-project-id>                    load only (overwrites seed docs, keeps others)
 // --replace --yes also deletes visits made by the phone, so run it before recording.
+// --freeze (after loading) sets frozen: true on the demo org, so the Firestore rules refuse every visitor write (visits,
+// calls, re-checks); reads keep working. Use it once the video is recorded. --unfreeze turns visitor writes back on.
 // GOOGLE_CLOUD_PROJECT=<id> works in place of --project.
 import fs from "node:fs";
 const { initializeApp, applicationDefault } = await import("firebase-admin/app");
@@ -54,3 +56,8 @@ for (const [path, data] of Object.entries(seed.docs)) {
 }
 await batch.commit();
 console.log(`loaded ${n} docs into ${seed.orgId}`);
+const freeze = args.includes("--freeze") ? true : args.includes("--unfreeze") ? false : null;
+if (freeze !== null) {
+  await db.doc(`orgs/${seed.orgId}`).set({ frozen: freeze }, { merge: true });
+  console.log(freeze ? "demo frozen: visitors can read, nobody can write a visit" : "demo unfrozen: visitors can write their own visits again");
+}
