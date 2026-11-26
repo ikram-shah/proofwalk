@@ -1,4 +1,4 @@
-// /settings: the demo manager's profile and preferences (this browser only).
+// /settings: the demo district engineer's profile and preferences (this browser only).
 import { useState } from "react";
 import { go, nav } from "./App";
 import { initials, setProfile, useProfile } from "./Shell";
@@ -32,7 +32,7 @@ export function Settings() {
           </div>
           <div className="panel" id="data">
             <h3><Icon n="sync" />Data</h3>
-            <div className="srow"><span><b>District data</b><span>{live ? "Live: read from Firestore. The demo district can't be changed from here." : "Demo: the bundled district. Real places, invented bridges and ratings."}</span></span><span className={"badge" + (live ? " ok" : "")}>{live ? "Live" : "Demo"}</span></div>
+            <div className="srow"><span><b>District data</b><span>{live ? "Live: read from Firestore. The demo district can't be changed from here." : "Demo: the bundled district. Real place names, sample bridges and ratings."}</span></span><span className={"badge" + (live ? " ok" : "")}>{live ? "Live" : "Demo"}</span></div>
             <div className="srow"><span><b>Start the demo again</b><span>Clears visits and sign-offs made in this browser.</span></span><button className="btn line sm" onClick={() => { location.assign("/district"); }}>Reset</button></div>
           </div>
           <div className="panel" id="about">

@@ -916,3 +916,18 @@ table.dt { border-collapse: collapse; width: 100%; font-size: 14px; line-height:
 .ph .last b.cw.k1 { color: var(--good); } .ph .last b.cw.k2 { color: var(--fair); } .ph .last b.cw.k3 { color: var(--poor); } .ph .last b.cw.k4 { color: var(--sev); }
 .mwrap { text-decoration: none; display: block; line-height: 0; }
 @media (prefers-reduced-motion: reduce) { .before li { opacity: 1; transform: none; } }
+
+/* Disclaimer footer: on every page. */
+.legal { max-width: 1200px; margin: 0 auto; padding: 20px 24px 28px; color: var(--t3); font-size: 12px; line-height: 18px; }
+.legal p { margin: 0; max-width: 72em; } .legal p + p { margin-top: 6px; }
+.side .legal { padding: 4px 0 0; margin: 0; }
+@media (min-width: 901px) { .dash + .legal { display: none; } }
+/* Landing: the two personas, inspector first. */
+.personas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+.persona { display: flex; flex-direction: column; gap: 6px; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+.persona .pi { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--concrete); color: var(--brand); font-size: 18px; }
+.persona b { font-size: 17px; line-height: 24px; } .persona .pw { color: var(--t3); font-size: 13px; line-height: 18px; }
+.persona p { color: var(--t2); margin: 4px 0 6px; } .persona .btn { align-self: flex-start; }
+@media (max-width: 720px) { .personas { grid-template-columns: 1fr; } }
+.dhead .who { color: var(--t2); font-size: 13px; line-height: 18px; margin-top: 2px; }
+.dscroll .legal { padding: 16px 0 8px; }

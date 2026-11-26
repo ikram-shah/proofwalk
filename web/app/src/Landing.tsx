@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { nav } from "./App";
 import { EVAL, pct } from "./evalData";
 import { EvalChart } from "./Eval";
-import { Icon, Logo, isDark, useTheme } from "./ui";
+import { DISCLAIMER, Icon, Logo, isDark, useTheme } from "./ui";
 
 function useTick(n: number, ms: number) {
   const [i, setI] = useState(0);
@@ -40,7 +40,7 @@ export default function Landing() {
             <div>
               <span className="kick"><i className="dot" />Bridge inspection, voice first</span>
               <h1>Talk through the bridge. <em>Leave with the report.</em></h1>
-              <p>The inspector talks; the phone rates each part, even with spotty signal. The district engineer gets the report, ranked, with nothing to retype.</p>
+              <p>Alex, the field inspector, talks; the phone rates each part, even with spotty signal. Sam, the district engineer, gets the report, ranked, with nothing to retype.</p>
               <div className="cta">
                 <a className="btn primary lg" href="/try" onClick={nav("/try")}><Icon n="mic" />Try it: rate a part</a>
                 <a className="btn line lg" href="/district" onClick={nav("/district")}><Icon n="map" />See the dashboard</a>
@@ -49,6 +49,17 @@ export default function Landing() {
             <Shot />
           </section>
         </div>
+
+        <section className="lsec" id="who">
+          <div className="lwrap">
+            <div className="eyebrow">Who it's for</div>
+            <h2>Two people, one inspection.</h2>
+            <div className="personas">
+              <div className="persona"><span className="pi"><Icon n="phone" /></span><b>Alex, field inspector</b><span className="pw">iPhone app, under the bridge</span><p>Walks each part, talks through what they see, and leaves with every rating settled, even with no signal.</p><a className="btn ghost sm" href="/try" onClick={nav("/try")}>Try Alex's phone<Icon n="chev" /></a></div>
+              <div className="persona"><span className="pi"><Icon n="map" /></span><b>Sam, district engineer</b><span className="pw">Web dashboard, at the office</span><p>Reviews and signs off each visit, sees what got worse, and decides which repairs get money first.</p><a className="btn ghost sm" href="/district" onClick={nav("/district")}>Open Sam's dashboard<Icon n="chev" /></a></div>
+            </div>
+          </div>
+        </section>
 
         <section className="lsec alt" id="problem">
           <div className="lwrap">
@@ -87,7 +98,8 @@ export default function Landing() {
           </div>
           <footer className="lfoot">
             <div className="fr"><Logo size={24} /><nav><a href="/district" onClick={nav("/district")}>Dashboard</a><a href="/try" onClick={nav("/try")}>Try it</a><a href="/eval" onClick={nav("/eval")}>Eval report</a></nav></div>
-            <p>Demo district: real San Jose roads and waterways; every bridge, number, note and rating is invented. ProofWalk suggests; a certified inspector makes the call and a person signs. Built with Firebase AI Logic.</p>
+            <p data-testid="disclaimer">{DISCLAIMER}</p>
+            <p>ProofWalk suggests; a certified inspector makes the call and a person signs. Built with Firebase AI Logic.</p>
           </footer>
         </div>
       </main>
@@ -138,7 +150,7 @@ function Before() {
 const STATIONS = [
   { cls: "", icon: "mic", where: "Under the bridge", b: "The phone rates each part", p: "On-device model plus code. Asks for the one missing detail.", tag: <span className="badge brand"><Icon n="phone" />Works with spotty signal</span> },
   { cls: "cl", icon: "cloud", where: "Signal is back", b: "One cloud call per visit", p: "Gemini compares past inspections and ranks the repairs.", tag: <span className="badge cloud"><Icon n="cloud" />Gemini 3.5 Flash-Lite</span> },
-  { cls: "mg", icon: "sign", where: "At the office", b: "The engineer decides", p: "What changed, what to fix first. A person signs.", tag: <span className="badge ok"><Icon n="shield" />Nothing unsigned</span> },
+  { cls: "mg", icon: "sign", where: "At the office", b: "Sam, the engineer, decides", p: "What changed, what to fix first. Sam signs.", tag: <span className="badge ok"><Icon n="shield" />Nothing unsigned</span> },
 ];
 function Flow() {
   const [i, setI] = useTick(3, 2600);

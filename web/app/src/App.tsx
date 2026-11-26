@@ -11,7 +11,7 @@ import Eval from "./Eval"; // small, and the overview already uses its chart
 import { loadDistrict } from "./data";
 import { getProvider } from "./ai";
 import { runVisitReports, useStore } from "./store";
-import { Icon, Mark, Skel, Toasts } from "./ui";
+import { Icon, Mark, SiteFooter, Skel, Toasts } from "./ui";
 
 export function go(path: string) { history.pushState(null, "", path); window.dispatchEvent(new PopStateEvent("popstate")); scrollTo(0, 0); }
 export const nav = (to: string) => (e: MouseEvent) => { if (e.metaKey || e.ctrlKey || e.button === 1) return; e.preventDefault(); go(to); };
@@ -56,7 +56,7 @@ export default function App() {
   // Old links to /about land on the eval report.
   useEffect(() => { if (/^\/about/.test(path)) history.replaceState(null, "", "/eval" + location.hash); }, [path]);
   if (r.page === "landing") return <><Landing /><Toasts /></>;
-  if (r.page === "eval") return <><SiteNav page="eval" /><Suspense fallback={<BootSkeleton page="eval" slow={false} />}><Eval /></Suspense><Toasts /></>;
+  if (r.page === "eval") return <><SiteNav page="eval" /><Suspense fallback={<BootSkeleton page="eval" slow={false} />}><Eval /></Suspense><SiteFooter /><Toasts /></>;
   const needsData = r.page === "try" || r.page === "district" || r.page === "report";
   let body;
   if (needsData && !loaded) body = boot.s === "error" ? <BootError msg={boot.msg} retry={() => setAttempt((a) => a + 1)} /> : <BootSkeleton page={r.page} slow={boot.s === "loading" && boot.slow} />;
@@ -65,7 +65,9 @@ export default function App() {
   else if (r.page === "report") body = <BridgeReport id={r.id!} />;
   else if (r.page === "settings") body = <Settings />;
   else body = <NotFound />;
-  return <><TopBar page={r.page} /><AppBanner /><Suspense fallback={<BootSkeleton page={r.page} slow={false} />}>{body}</Suspense><Toasts /></>;
+  // The dashboard and /try carry the disclaimer inside their own panels (both fill the window); every other page ends with it.
+  const footer = r.page === "district" || r.page === "try" ? null : <SiteFooter />;
+  return <><TopBar page={r.page} /><AppBanner /><Suspense fallback={<BootSkeleton page={r.page} slow={false} />}>{body}</Suspense>{footer}<Toasts /></>;
 }
 
 function BootSkeleton({ page, slow }: { page: Route["page"]; slow: boolean }) {

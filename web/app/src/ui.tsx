@@ -202,3 +202,12 @@ export function Confirm({ title, body, ok, cancel = "Cancel", tone, onOk, onCanc
 export function Skel({ w = "100%", h = 14, r = 6, style }: { w?: number | string; h?: number; r?: number; style?: React.CSSProperties }) {
   return <span className="skel" style={{ width: w, height: h, borderRadius: r, ...style }} aria-hidden="true" />;
 }
+
+/** The one disclaimer, word for word on every surface (README, Devpost, app, deck, video). Change it here and in docs/PUBLIC_LAUNCH.md together. */
+export const DISCLAIMER = "ProofWalk is a demo. Bridge names and places are used for illustration, and every inspection, rating and report is sample data that does not reflect any real structure's condition; it is not for engineering or safety decisions and is not affiliated with or endorsed by any agency.";
+/** What leaves the browser on /try, in plain words. */
+export const PRIVACY_NOTE = "Notes you type or speak on this page may be sent to Google (Gemini through Firebase to rate them, Chrome's speech service to hear them). ProofWalk keeps your visits only in this browser. Please don't enter personal information.";
+/** The footer every web page ends with. */
+export function SiteFooter({ privacy = false }: { privacy?: boolean }) {
+  return <footer className="legal" data-testid="disclaimer"><p>{DISCLAIMER}</p>{privacy && <p>{PRIVACY_NOTE}</p>}</footer>;
+}

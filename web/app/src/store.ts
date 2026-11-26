@@ -84,7 +84,7 @@ export function issuesFor(s: State, sid: string): RecordIssue[] {
   return recordCheck(b.pack, { elements: els, calls, record: b.record });
 }
 
-/** Where a bridge stands for the manager. */
+/** Where a bridge stands for Sam, the district engineer. */
 export type Stage = "SIGN" | "FIELD" | "WAITING" | "SIGNED" | "SCHEDULED";
 export interface Row { bridge: Bridge; stage: Stage; calls: Call[]; visit: Visit | null; worst: number | null; worse: number; now: number; soon: number }
 export function rows(s: State): Row[] {
@@ -142,7 +142,7 @@ export async function runVisitReports(provider: InferenceProvider) {
 }
 
 export function signOff(sid: string) { setState((st) => ({ ...st, signoffs: [...st.signoffs, { structureId: sid, at: now(), calls: latestCalls(st, sid).length, by: "you" }] })); }
-/** When the manager notified the engineer, per bridge (this browser only). */
+/** When Sam sent a bridge's urgent repair to the repair queue, per bridge (this browser only). */
 export const notifiedAt: Record<string, string> = {};
 export function notifyEngineer(sid: string) { notifiedAt[sid] = now(); setState((st) => ({ ...st, notified: [...st.notified, sid] })); }
 

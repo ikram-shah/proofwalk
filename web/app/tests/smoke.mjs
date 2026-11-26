@@ -21,7 +21,7 @@ try {
   const snap = async (name, full = false) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${String(++shot).padStart(2, "0")}-${name}.png`, fullPage: full, animations: "disabled" }); };
   const errors = []; page.on("pageerror", (e) => errors.push(String(e)));
   await page.goto(BASE + "/");
-  check((await page.getByText("Live data").count()) === 0, "mock build, not live data");
+  check((await page.getByText("Live demo").count()) === 0, "mock build, not live data");
   check(await page.getByRole("heading", { name: "Talk through the bridge. Leave with the report." }).isVisible(), "landing renders");
   await snap("landing", true);
 

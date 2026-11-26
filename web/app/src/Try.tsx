@@ -5,7 +5,7 @@ import { liveCall, runCall, parseCall, callElement, askOf, maxOf, quantityChip, 
 import { getProvider, LIVE, HYBRID } from "./ai";
 import { nav } from "./App";
 
-import { CondBar, Icon, Logo, Ring, condWord, partIcon, plain, setTheme, useTheme, type Theme } from "./ui";
+import { CondBar, Icon, Logo, Ring, SiteFooter, condWord, partIcon, plain, setTheme, useTheme, type Theme } from "./ui";
 import { ledger, ledgerText } from "./ledger";
 import { cardFor, finishVisit, getState, myCalls, myVisit, now, partName, pastCycles, rows, runVisitReports, setState, uid, useStore, type Bridge, type Call } from "./store";
 import { SAMPLE_BRIDGE, SAMPLE_NOTES } from "./sample";
@@ -194,7 +194,7 @@ export default function Try() {
       </div>
       <aside className="side">
         <h1>Try it</h1>
-        <p className="lead">Rate a bridge like an inspector, then sign its report on the dashboard.</p>
+        <p className="lead">You're Alex, a field inspector. Rate a bridge on Alex's phone, then sign its report on the dashboard as Sam, the district engineer.</p>
         {engine && <span className={"badge " + (engine.kind === "phone" ? "brand" : engine.kind === "cloud" ? "cloud" : "")} style={{ alignSelf: "flex-start", height: 28, fontSize: 13 }} data-testid="engine"><Icon n={engine.kind === "cloud" ? "cloud" : "phone"} />{engine.text}</span>}
         <ol className="steps">
           {[["nosig", "Turn off signal", "Ratings keep working."], ["mic", "Talk or type about a part", "It asks for what's missing."], ["sync", "Finish, then turn signal on", "One cloud call writes the report."], ["sign", "Sign it on the dashboard", "Nothing enters the record unsigned."]].map(([ic, b, s], k) => (
@@ -215,6 +215,7 @@ export default function Try() {
               <span><b>{x.title}</b>{x.sub && <span>{x.sub}</span>}</span><time>{new Date(x.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit" })}</time></li>)}</ol>}
         </div>
         <p className="honest"><Icon n="info" />The browser's speech-to-text needs a connection. On the iPhone, speech and ratings run on the phone.</p>
+        <SiteFooter privacy />
       </aside>
     </div>
   );
@@ -411,7 +412,7 @@ function PartScreen({ sid, eid, back }: { sid: string; eid: string; back: () => 
           <div className="chips" data-testid="read">{chipsOf(nm, shown, note).map((c) => <span key={c}>{c}</span>)}</div>
           {(() => { const w = whereRan(rated.source, rated.latencyMs); return <span className={"where" + (w.kind === "cloud" ? " cloud" : w.kind === "code" ? " code" : "")} data-testid="read-by"><Icon n={w.kind === "cloud" ? "cloud" : "phone"} />{w.text}</span>; })()}
         </div>
-        {shown.critical && <div className="crit"><Icon n="alert" />Tell the engineer before you leave the site.</div>}
+        {shown.critical && <div className="crit"><Icon n="alert" />Call Sam, the district engineer, before you leave the site.</div>}
         {missing.length > 0 && <div className="missing"><b>Saved without:</b> {missing.map((m) => m.label.toLowerCase()).join(", ")}. The report shows it as missing.</div>}
       </div> : <>
         {talk.block && <div className="micnote" role="status" data-testid="mic-note"><Icon n={talk.block === "offline" ? "nosig" : "kb"} />{MIC_NOTE[talk.block]}</div>}
@@ -450,7 +451,7 @@ function fallbackAsk(key: string, part: string): string {
   const p = part.toLowerCase();
   return ({
     defect: `What do you see on the ${p}?`, location: `Where on the ${p} is it?`, quantity: `How much of the ${p} does it cover?`,
-    crack_width: "How wide is the widest crack?", remaining_thickness: "What thickness of steel is left?", spall_size: "How deep or wide is the spall?", engineer_notified: "Have you told the engineer?",
+    crack_width: "How wide is the widest crack?", remaining_thickness: "What thickness of steel is left?", spall_size: "How deep or wide is the spall?", engineer_notified: "Have you told the district engineer?",
   } as Record<string, string>)[key] ?? `Can you add the ${key.replace(/_/g, " ")}?`;
 }
 
@@ -541,7 +542,7 @@ function SettingsScreen() {
     <div className="brandrow"><Logo size={26} /><Net /></div>
     <div className="cnt" data-testid="settings-phone">
       <div className="lt"><h2>Settings</h2></div>
-      <div className="prof"><span className="avatar">SO</span><span><b>Sam Ortiz</b><span>Bridge inspector · District 4 · San Jose</span></span></div>
+      <div className="prof"><span className="avatar">AO</span><span><b>Alex Ortiz</b><span>Field inspector · District 4 · San Jose</span></span></div>
       <div className="sec s"><span>On-device model</span></div>
       <div className="grp">
         {row("phone", "Model", <span className={"val" + (dm === "ready" ? " okv" : "")}>{status}</span>)}
@@ -558,7 +559,7 @@ function SettingsScreen() {
       <div className="grp">
         {row("sync", "District data", LIVE ? "Live" : "Demo")}
       </div>
-      <p className="foot">Demo inspector. Real places, invented bridges.</p>
+      <p className="foot">Demo inspector. Real place names, sample bridges and ratings. Not for engineering or safety decisions.</p>
     </div>
   </>;
 }
@@ -589,7 +590,7 @@ function ReportScreen({ sid, back }: { sid: string; back: () => void }) {
         <div className="k"><Icon n="wrench" />Repairs, most urgent first</div>
         {rep.repairs.map((x, i) => <div className="prk" key={i}><span className="no">{i + 1}</span><span>{plain(x.action, b.pack)}</span><span className={"tag " + when[x.when][0]}>{when[x.when][1]}</span></div>)}
       </div>}
-      <p className="signs"><Icon n="sign" />Your manager reads this and signs it off.</p>
+      <p className="signs"><Icon n="sign" />Sam, the district engineer, reads this and signs it off.</p>
     </div>
   </>;
 }

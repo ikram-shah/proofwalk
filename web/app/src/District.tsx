@@ -1,4 +1,4 @@
-// /district: the manager's dashboard (what needs a decision, what to sign, everything else behind filters) beside the map.
+// /district: Sam's dashboard, the district engineer: what needs a decision, what to sign, everything else behind filters, beside the map.
 // /district/:id: one bridge: condition history, parts, the visit report, the record, and the sign-off.
 import { crackWidth, pack as getPack } from "@elementcall/core";
 import { districtName, go, nav } from "./App";
@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { csvFor, notifiedAt, notifyEngineer, partName, pastCycles, rows, signOff, useStore, type Row, type Stage, type State } from "./store";
 import { BAY, LABELS, POINTS, ROADS, WATER, type LL } from "./places";
 import { LiveMap, Tip } from "./LiveMap";
-import { CondChip, Confirm, Icon, condWord, partIcon, plain, toast } from "./ui";
+import { CondChip, Confirm, Icon, SiteFooter, condWord, partIcon, plain, toast } from "./ui";
 import { ledger, ledgerText } from "./ledger";
 import { useProfile } from "./Shell";
 
@@ -37,7 +37,7 @@ function why(s: State, r: Row): Item | null {
   const first = rep.repairs[0]; const cause = rep.links[0]?.elements[0];
   return { r, kind: "sign", dir: "up", why: change, first: first && first.elementId === cause && first.elementId !== c.elementId ? words(first.action, pk) : undefined };
 }
-/** What needs the manager today, ranked in code from the cloud's visit reports: the engineer first, then what got worse, then the rest. */
+/** What needs Sam today, ranked in code from the cloud's visit reports: an urgent repair to queue first, then what got worse, then the rest. */
 function briefing(s: State, rs: Row[]) {
   const sign = rs.filter((r) => r.stage === "SIGN").sort(urgency);
   const ranked = sign.map((r) => why(s, r)).filter((x): x is Item => !!x);
@@ -89,13 +89,13 @@ function Decision({ s, it, hot, onPick }: { s: State; it: Item; hot: boolean; on
   const r = it.r; const id = r.bridge.id; const told = s.notified.includes(id);
   return (
     <div className={"decision" + (hot ? " hot" : "")} onMouseEnter={() => onPick(id)} onMouseLeave={() => onPick(null)} data-testid="hero">
-      <div className="dl"><Icon n="alert" />{told ? "Engineer notified" : "Needs a decision"}{fresh(r) && <span className="new" style={{ marginLeft: "auto" }}>Just in</span>}</div>
+      <div className="dl"><Icon n="alert" />{told ? "In the repair queue" : "Needs a decision"}{fresh(r) && <span className="new" style={{ marginLeft: "auto" }}>Just in</span>}</div>
       <a className="dn" href={`/district/${id}`} onClick={nav(`/district/${id}`)}><b>{r.bridge.name}</b><CondChip cs={r.worst} packName={r.bridge.pack} /></a>
       <div className="dw"><Icon n="up" />{it.why}.</div>
-      <div className="dm">Rated on site {day(r.visit!.doneAt)}, {ago(r.visit!.doneAt)}.{told ? "" : " The engineer hasn't been told."}</div>
+      <div className="dm">Rated on site {day(r.visit!.doneAt)}, {ago(r.visit!.doneAt)}.{told ? "" : " The repair isn't queued yet."}</div>
       <div className="da">
-        {told ? <span className="okb"><Icon n="check" />Engineer notified{notifiedAt[id] ? ` ${clock(notifiedAt[id])}` : ""}</span>
-          : <button className="btn primary" onClick={() => { notifyEngineer(id); toast(`Engineer notified about ${r.bridge.name}`, { tone: "ok", icon: "bell" }); }} data-testid="notify"><Icon n="bell" />Notify engineer</button>}
+        {told ? <span className="okb"><Icon n="check" />In the repair queue{notifiedAt[id] ? ` ${clock(notifiedAt[id])}` : ""}</span>
+          : <button className="btn primary" onClick={() => { notifyEngineer(id); toast(`${r.bridge.name} sent to the repair queue`, { tone: "ok", icon: "wrench" }); }} data-testid="notify"><Icon n="wrench" />Send to repair queue</button>}
         <a className="btn line" href={`/district/${id}`} onClick={nav(`/district/${id}`)}>Open report</a>
       </div>
     </div>
@@ -124,7 +124,7 @@ function Today({ s, rs, hot, onPick }: { s: State; rs: Row[]; hot: string | null
           </a>
         );
       })}
-      {!eng && rest.length === 0 && <div className="empty"><Icon n="check" /><b>Nothing needs you today.</b><span>{field ? `${field} bridges are in the field. Reports land here when the inspector sends them.` : "New visit reports land here."}</span></div>}
+      {!eng && rest.length === 0 && <div className="empty"><Icon n="check" /><b>Nothing needs you today.</b><span>{field ? `${field} bridges are in the field. Reports land here when Alex, the inspector, sends them.` : "New visit reports land here."}</span></div>}
     </section>
   );
 }
@@ -180,6 +180,7 @@ export function DistrictList() {
       <div className="dside">
         <div className="dhead">
           <div className="t"><h1>{districtName(s.orgId)}</h1></div><div className="date">{rs.length} bridges · {today}</div>
+          <div className="who" data-testid="persona">Sam, district engineer: sign off each visit and decide which repairs come first.</div>
           <div className="kpis">
             <button className={"kpi" + (k.dec ? " sev" : "")} onClick={() => setView("today")}><b>{k.dec}</b><span>Decisions</span></button>
             <button className="kpi" onClick={() => setView("today")}><b>{k.sign}</b><span>To sign</span></button>
@@ -192,7 +193,7 @@ export function DistrictList() {
           <button role="tab" aria-selected={view === "today"} onClick={() => setView("today")}>Today</button>
           <button role="tab" aria-selected={view === "all"} onClick={() => setView("all")} data-testid="all-bridges">All bridges<span>{rs.length}</span></button>
         </div>
-        <div className="dscroll">{view === "today" ? <Today s={s} rs={rs} hot={hot} onPick={setHot} /> : <All rs={rs} hot={hot} onPick={setHot} cond={cond} setCond={setCond} />}</div>
+        <div className="dscroll">{view === "today" ? <Today s={s} rs={rs} hot={hot} onPick={setHot} /> : <All rs={rs} hot={hot} onPick={setHot} cond={cond} setCond={setCond} />}<SiteFooter /></div>
       </div>
       <div className="dmap">
         {sketch ? <Sketch rs={rs} rank={rank} hot={hot} onPick={setHot} /> : <LiveMap rs={rs} rank={rank} hot={hot} onPick={setHot} onFail={() => setSketch(true)} />}
@@ -368,14 +369,14 @@ export function BridgeReport({ id }: { id: string }) {
               <div className="panel" data-testid="issues"><h3><Icon n="alert" />Check before you sign</h3>
                 {rep.issues.map((x, i) => <div className="li" key={i}><Icon n="info" className="flat" /><span>{issueText(x, b.pack)}</span></div>)}</div>
             )}
-            <div className="by"><Icon n={cloudOk ? "cloud" : "info"} /><span>{cloudOk ? `Written by one cloud call (${by!.modelId}) from this visit's notes, ${day(by!.at)}.` : by?.modelId?.includes("cloud report") ? `The cloud's report disagreed with today's ratings, so this one is worked out in code.` : "Demo: the report is worked out in code. Live, one cloud call writes it per visit."} The inspector and engineer decide.</span></div>
+            <div className="by"><Icon n={cloudOk ? "cloud" : "info"} /><span>{cloudOk ? `Written by one cloud call (${by!.modelId}) from this visit's notes, ${day(by!.at)}.` : by?.modelId?.includes("cloud report") ? `The cloud's report disagreed with today's ratings, so this one is worked out in code.` : "Demo: the report is worked out in code. Live, one cloud call writes it per visit."} Alex, the inspector, and Sam, the engineer, decide.</span></div>
           </> : r.stage !== "SCHEDULED" && <div className="panel"><div className="empty"><Icon n="cloud" /><b>No report yet</b><span>What changed and what to fix comes once the visit is sent.</span></div></div>}
           {rep && r.visit && <div className="panel" data-testid="audit">
             <h3><Icon n="shield" />Record</h3>
             <ol className="tl">
               <li><b>Inspected {day(r.visit.doneAt)}</b><span data-testid="ledger">{ledgerText(ledger(r.calls, by), "the inspector's phone")}</span></li>
               <li><b>Visit report {by ? day(by.at) : ""}</b><span>{cloudOk ? "One cloud call for the whole visit" : "Worked out in code"}</span></li>
-              {needEngineer && <li className={notified ? "" : "pend"}><b>{notified ? `Engineer notified${notifiedAt[id] ? " " + clock(notifiedAt[id]) : ""}` : "Engineer not told yet"}</b><span>{notified ? `By ${me.name}` : "A Severe part or a repair to do first"}</span></li>}
+              {needEngineer && <li className={notified ? "" : "pend"}><b>{notified ? `Sent to the repair queue${notifiedAt[id] ? " " + clock(notifiedAt[id]) : ""}` : "Repair not queued yet"}</b><span>{notified ? `By ${me.name}` : "A Severe part or a repair to do first"}</span></li>}
               <li className={signed ? "" : "pend"}><b>{signed ? `Signed off ${day(signed.at)}` : "Not signed off"}</b><span>{signed ? (signed.by === "you" ? `By ${me.name}` : "By the district") : "Your sign-off makes it the record"}</span></li>
             </ol>
           </div>}
@@ -383,21 +384,21 @@ export function BridgeReport({ id }: { id: string }) {
       </div>
       {rep && (
         <div className="signbar" data-testid="signbar">
-          <span className="msg"><Icon n={signed ? "check" : needEngineer && !notified ? "alert" : "sign"} />{signed ? <span><b>Signed off {day(signed.at)}.</b> It's in the record.</span> : needEngineer && !notified ? <span><b>Tell the engineer first,</b> then sign off.</span> : <span>Read the parts and the report, then sign off.</span>}</span>
+          <span className="msg"><Icon n={signed ? "check" : needEngineer && !notified ? "alert" : "sign"} />{signed ? <span><b>Signed off {day(signed.at)}.</b> It's in the record.</span> : needEngineer && !notified ? <span><b>Queue the repair first,</b> then sign off.</span> : <span>Read the parts and the report, then sign off.</span>}</span>
           <a className="btn ghost sm" href={csv} download={`${id}.csv`}><Icon n="download" />CSV</a>
-          {needEngineer && (notified ? <span className="okb"><Icon n="check" />Engineer notified</span> : <button className="btn line" onClick={() => { notifyEngineer(id); toast(`Engineer notified about ${b.name}`, { tone: "ok", icon: "bell" }); }}><Icon n="bell" />Notify engineer</button>)}
+          {needEngineer && (notified ? <span className="okb"><Icon n="check" />In the repair queue</span> : <button className="btn line" onClick={() => { notifyEngineer(id); toast(`${b.name} sent to the repair queue`, { tone: "ok", icon: "wrench" }); }}><Icon n="wrench" />Send to repair queue</button>)}
           {signed ? <span className="okb"><Icon n="check" />Signed off</span> : <button className="btn primary" onClick={() => setAsk(true)} data-testid="sign"><Icon n="sign" />Sign off</button>}
         </div>
       )}
       {ask && !signed && (needEngineer && !notified
-        ? <Confirm title="Sign off before the engineer knows?" body={<>The {worstPart(r)} on {b.name} is Severe or needs a repair first, and the engineer hasn't been told.</>} ok="Sign off anyway" cancel="Not yet" tone="danger" onOk={doSign} onCancel={() => setAsk(false)} />
+        ? <Confirm title="Sign off before queuing the repair?" body={<>The {worstPart(r)} on {b.name} is Severe or needs a repair first, and it isn't in the repair queue yet.</>} ok="Sign off anyway" cancel="Not yet" tone="danger" onOk={doSign} onCancel={() => setAsk(false)} />
         : <Confirm title={`Sign off ${b.name}?`} body={<>{r.calls.length} part ratings and this visit report go into the record, signed by {me.name}.</>} ok="Sign off" onOk={doSign} onCancel={() => setAsk(false)} />)}
     </div>
   );
 }
 const worstPart = (r: Row) => { const c = [...r.calls].sort((a, b) => (b.cs ?? 0) - (a.cs ?? 0))[0]; return c ? partName(r.bridge.pack, c.elementId).toLowerCase() : "worst part"; };
 
-/** Report text in the manager's words: part names, not element numbers, and Good/Fair/Poor/Severe, not CS codes. */
+/** Report text in Sam's words: part names, not element numbers, and Good/Fair/Poor/Severe, not CS codes. */
 function words(text: string, packName: string): string {
   return plain(text.replace(/\bElement (\d+)\b/g, (_, id) => partName(packName, id)), packName);
 }

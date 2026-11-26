@@ -4,22 +4,23 @@ import { go, nav } from "./App";
 import { rows, useStore, type State } from "./store";
 import { CondChip, Icon, Logo, Menu, setTheme, toast, useTheme, type Theme } from "./ui";
 
-// The demo manager's profile (this browser only; there are no real accounts in the demo).
+// The demo district engineer's profile (this browser only; there are no real accounts in the demo).
 export interface Profile { name: string; role: string; district: string; units: "us" | "metric" }
-const DEF: Profile = { name: "Alex Rivera", role: "Bridge program manager", district: "District 4 · San Jose", units: "us" };
-let profile: Profile = (() => { try { return { ...DEF, ...JSON.parse(localStorage.getItem("pw-profile") ?? "{}") }; } catch { return DEF; } })();
+const DEF: Profile = { name: "Sam Rivera", role: "District engineer", district: "District 4 · San Jose", units: "us" };
+// pw-profile-v2: the persona changed on Nov 26, so a profile saved under the old key is not read back.
+let profile: Profile = (() => { try { return { ...DEF, ...JSON.parse(localStorage.getItem("pw-profile-v2") ?? "{}") }; } catch { return DEF; } })();
 const psubs = new Set<() => void>();
-export function setProfile(p: Partial<Profile>) { profile = { ...profile, ...p }; try { localStorage.setItem("pw-profile", JSON.stringify(profile)); } catch { /* private mode */ } psubs.forEach((f) => f()); }
+export function setProfile(p: Partial<Profile>) { profile = { ...profile, ...p }; try { localStorage.setItem("pw-profile-v2", JSON.stringify(profile)); } catch { /* private mode */ } psubs.forEach((f) => f()); }
 export function useProfile(): Profile { return useSyncExternalStore((f) => { psubs.add(f); return () => psubs.delete(f); }, () => profile); }
 export const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
-/** What the manager should hear about, newest first: the engineer, reports just in, the sign-off pile. */
+/** What Sam should hear about, newest first: urgent repairs to queue, reports just in, the sign-off pile. */
 function notices(s: State) {
   const rs = rows(s); const out: { id: string; to: string; icon: string; tone: string; title: string; sub: string }[] = [];
   for (const r of rs) if (r.stage === "SIGN" && (r.worst === 4 || r.now > 0) && !s.notified.includes(r.bridge.id))
-    out.push({ id: `eng-${r.bridge.id}`, to: `/district/${r.bridge.id}`, icon: "alert", tone: "k4", title: `${r.bridge.name} needs the engineer`, sub: "Severe part. The engineer hasn't been told." });
+    out.push({ id: `eng-${r.bridge.id}`, to: `/district/${r.bridge.id}`, icon: "alert", tone: "k4", title: `${r.bridge.name} needs an urgent repair`, sub: "Severe part. Not in the repair queue yet." });
   for (const r of rs) if (r.visit && !r.visit.seeded && r.visit.report)
-    out.push({ id: `in-${r.visit.inspectionId}`, to: `/district/${r.bridge.id}`, icon: "file", tone: "ok", title: `Report in: ${r.bridge.name}`, sub: "Sent from the inspector's phone. Ready to sign." });
+    out.push({ id: `in-${r.visit.inspectionId}`, to: `/district/${r.bridge.id}`, icon: "file", tone: "ok", title: `Report in: ${r.bridge.name}`, sub: "Sent from Alex's phone. Ready to sign." });
   const sign = rs.filter((r) => r.stage === "SIGN").length;
   if (sign) out.push({ id: `sign-${sign}`, to: "/district", icon: "sign", tone: "", title: `${sign} visit${sign === 1 ? "" : "s"} ready for sign-off`, sub: "Nothing enters the record until you sign." });
   return out;
@@ -52,7 +53,7 @@ export function TopBar({ page }: { page: string }) {
       </nav>
       <span className="sp" />
       {loaded && <Search s={s} />}
-      <span className={"databadge" + (live ? "" : " demo")} title={live ? "Reading the district from Firestore" : "Demo district: real San Jose places, invented bridges and ratings"}><i className="dot" /><span className="lbl">{live ? "Live data" : "Demo data"}</span></span>
+      <span className={"databadge" + (live ? "" : " demo")} title={live ? "Reading the demo district from Firestore. Every bridge, rating and report is sample data." : "Demo district: real place names, sample bridges and ratings"}><i className="dot" /><span className="lbl">{live ? "Live demo" : "Sample data"}</span></span>
       <Menu label={`Notifications${unread ? `, ${unread} new` : ""}`} button={<span className="iconbtn" onClick={markRead}><Icon n="bell" />{unread > 0 && <span className="count">{unread}</span>}</span>}>
         {(close) => <>
           <div className="lab">Notifications</div>
