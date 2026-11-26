@@ -7,7 +7,8 @@ import {
 } from "@elementcall/core";
 
 interface ElementRec { id: string; totalQty: number; fractureCritical: boolean }
-export interface Bridge { id: string; name: string; owner: string; status: string; routeOrder: number; pack: string; elements: ElementRec[]; record: Record<string, string>; demoNotes: { elementId: string; note: string }[] }
+/** archive: a web-only dashboard bridge (district-archive.json), never on the inspector's phone. at: [lat, lng] for the map. */
+export interface Bridge { id: string; name: string; owner: string; status: string; routeOrder: number; pack: string; elements: ElementRec[]; record: Record<string, string>; demoNotes: { elementId: string; note: string }[]; archive?: boolean; at?: [number, number] }
 export interface History { structureId: string; elementId: string; year: number; cs: number; qty: number; defect: string | null; note: string }
 export interface Call {
   id: string; inspectionId: string; structureId: string; elementId: string; pack: string; note: string; defect: string | null; cs: number | null; q: number | null; unit: string;
@@ -36,7 +37,7 @@ export function fromSeed(seed: { orgId: string; docs: Record<string, any> }): St
   const s: State = { orgId: seed.orgId, bridges: [], history: [], overrides: [], calls: [], visits: [], signoffs: [], notified: [], online: true, source: "seed" };
   for (const [path, d] of Object.entries(seed.docs)) {
     const p = path.split("/");
-    if (p.length === 4 && p[2] === "bridges") s.bridges.push({ id: p[3], name: d.name, owner: d.owner, status: d.status, routeOrder: d.routeOrder, pack: d.pack ?? "bridge", elements: d.elements, record: d.record ?? {}, demoNotes: d.demoNotes ?? [] });
+    if (p.length === 4 && p[2] === "bridges") s.bridges.push({ id: p[3], name: d.name, owner: d.owner, status: d.status, routeOrder: d.routeOrder, pack: d.pack ?? "bridge", elements: d.elements, record: d.record ?? {}, demoNotes: d.demoNotes ?? [], ...(d.archive ? { archive: true } : {}), ...(Array.isArray(d.at) ? { at: d.at } : {}) });
     if (p.length === 6 && p[2] === "bridges" && p[4] === "history") s.history.push({ structureId: p[3], elementId: d.elementId, year: d.year, cs: d.cs, qty: d.qty, defect: d.defect ?? null, note: d.note ?? "" });
     if (p.length === 4 && p[2] === "overrides") s.overrides.push({ elementId: d.elementId ?? null, text: d.text });
     if (p.length === 4 && p[2] === "inspections" && d.doneAt)

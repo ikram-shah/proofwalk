@@ -2,6 +2,7 @@
 import type { FirebaseApp } from "firebase/app";
 import { LIVE, getProvider } from "./ai";
 import { fromSeed, setState, type State } from "./store";
+import { POINTS } from "./places";
 
 /** The bundled demo district. Fails loudly on a missing or malformed file instead of rendering an empty district. */
 async function loadSeed(): Promise<{ orgId: string; docs: Record<string, unknown> }> {
@@ -11,6 +12,16 @@ async function loadSeed(): Promise<{ orgId: string; docs: Record<string, unknown
   const s = seed as { orgId?: unknown; docs?: unknown };
   if (typeof s?.orgId !== "string" || typeof s.docs !== "object" || s.docs === null || Array.isArray(s.docs)) throw new Error("seed.json: expected { orgId, docs }");
   return s as { orgId: string; docs: Record<string, unknown> };
+}
+
+/** The rest of the demo district for the dashboard (web only; the phone's seed.json is shared with the iPhone app). Optional: missing means 19 bridges. */
+async function loadArchive(): Promise<Record<string, unknown>> {
+  try { const r = await fetch("/district-archive.json"); if (!r.ok) return {}; const a = await r.json(); return a?.docs && typeof a.docs === "object" ? a.docs : {}; }
+  catch (e) { console.warn("ProofWalk: district archive not loaded:", (e as Error).message); return {}; }
+}
+/** Map points for archive bridges come with the data. */
+function placeAll(docs: Record<string, unknown>) {
+  for (const [p, d] of Object.entries(docs)) { const at = (d as { at?: unknown }).at; const k = p.split("/"); if (k.length === 4 && k[2] === "bridges" && Array.isArray(at)) POINTS[k[3]] ??= at as [number, number]; }
 }
 
 /** Rejects after ms with a plain message, so a stalled sign-in or read never leaves the page waiting. */
@@ -26,10 +37,12 @@ export function loadDistrict(): Promise<void> {
 let loaded = false;
 async function load(): Promise<void> {
   if (loaded) return;
-  const seed = await within(loadSeed(), 15000, "the demo district");
+  const [base, archive] = await Promise.all([within(loadSeed(), 15000, "the demo district"), loadArchive()]);
+  placeAll(archive);
+  const seed = { orgId: base.orgId, docs: { ...archive, ...base.docs } };
   if (!LIVE) { setState(() => fromSeed(seed)); loaded = true; return; }
   const run = { late: false };
-  try { await within(loadLive(seed, run), LIVE_MS, "loading the live district"); }
+  try { await within(loadLive(base, archive, run), LIVE_MS, "loading the live district"); }
   catch (e) {
     run.late = true; // a live read that finishes after this must not replace what the person is already doing
     // Live data failed or stalled (App Check, sign-in, rules, network): show the bundled demo district and say so in the top bar.
@@ -39,7 +52,7 @@ async function load(): Promise<void> {
   loaded = true;
 }
 
-async function loadLive(seed: { orgId: string; docs: Record<string, unknown> }, run: { late: boolean }): Promise<void> {
+async function loadLive(seed: { orgId: string; docs: Record<string, unknown> }, archiveDocs: Record<string, unknown>, run: { late: boolean }): Promise<void> {
   {
     const { app } = await getProvider();
     const { getAuth, signInAnonymously } = await import("firebase/auth");
@@ -61,7 +74,8 @@ async function loadLive(seed: { orgId: string; docs: Record<string, unknown> }, 
     const inspections = await getDocs(collection(db, `orgs/${org}/inspections`));
     add(inspections);
     await Promise.all(inspections.docs.map(async (i) => add(await getDocs(collection(db, `${i.ref.path}/calls`)))));
-    const s: State = fromSeed({ orgId: org, docs: Object.fromEntries(Object.entries(docs).filter(([p]) => p.startsWith(`orgs/${org}/`))) });
+    // The web-only archive bridges are not in Firestore; they join the live district, which wins on any shared path.
+    const s: State = fromSeed({ orgId: org, docs: { ...archiveDocs, ...Object.fromEntries(Object.entries(docs).filter(([p]) => p.startsWith(`orgs/${org}/`))) } });
     if (!run.late) setState(() => ({ ...s, source: "live Firestore" }));
   }
 }

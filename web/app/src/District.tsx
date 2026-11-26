@@ -46,6 +46,45 @@ function briefing(s: State, rs: Row[]) {
   return { eng, rest: items.filter((x) => x !== eng), top: ranked.slice(0, 3) };
 }
 
+/** Where the money goes first: every repair in every visit report, ranked First > Next > Later, then by how bad the part is. */
+const ORDER: Record<string, number> = { NOW: 0, SOON: 1, PLAN: 2 };
+function fixFirst(rs: Row[]) {
+  const out: { r: Row; action: string; when: string; cs: number | null; eid: string }[] = [];
+  for (const r of rs) for (const x of r.visit?.report?.repairs ?? []) out.push({ r, action: x.action, when: x.when, eid: x.elementId, cs: r.calls.find((c) => c.elementId === x.elementId)?.cs ?? null });
+  return out.sort((a, b) => ORDER[a.when] - ORDER[b.when] || (b.cs ?? 0) - (a.cs ?? 0) || b.r.worse - a.r.worse || a.r.bridge.name.localeCompare(b.r.bridge.name));
+}
+function FixFirst({ rs, hot, onPick }: { rs: Row[]; hot: string | null; onPick: (id: string | null) => void }) {
+  const all = fixFirst(rs); const top = all.slice(0, 5);
+  const now = all.filter((x) => x.when === "NOW").length, soon = all.filter((x) => x.when === "SOON").length;
+  if (!top.length) return null;
+  return (
+    <div className="fixfirst" data-testid="fix-first">
+      <div className="lh">Fix first<span>{now} urgent · {soon} soon</span><span className="bh"><Icon n="cloud" />Ranked from visit reports</span></div>
+      {top.map((x, i) => (
+        <a key={x.r.bridge.id + x.eid + i} className={"frow" + (hot === x.r.bridge.id ? " hot" : "")} href={`/district/${x.r.bridge.id}`} onClick={nav(`/district/${x.r.bridge.id}`)} onMouseEnter={() => onPick(x.r.bridge.id)} onMouseLeave={() => onPick(null)}>
+          <span className="n">{i + 1}</span>
+          <span className="ft"><b>{words(x.action, x.r.bridge.pack)}</b><span>{x.r.bridge.name} · {partName(x.r.bridge.pack, x.eid)}</span></span>
+          <span className={"tag " + WHEN[x.when][0]}>{WHEN[x.when][1]}</span>
+        </a>
+      ))}
+    </div>
+  );
+}
+
+/** Worst part per bridge across the district, as one bar. A click filters the list. */
+function Mix({ rs, pick }: { rs: Row[]; pick: (cs: number) => void }) {
+  const c = [1, 2, 3, 4].map((k) => rs.filter((r) => r.worst === k).length); const tot = c.reduce((a, b) => a + b, 0) || 1;
+  const none = rs.length - c.reduce((a, b) => a + b, 0);
+  return (
+    <div className="mix" data-testid="mix">
+      <div className="mixbar" role="img" aria-label={`Worst part per bridge: ${c.map((n, i) => `${condWord(i + 1)} ${n}`).join(", ")}${none ? `, ${none} not rated this cycle` : ""}`}>
+        {c.map((n, i) => n ? <button key={i} className={"k" + (i + 1)} style={{ flexGrow: n / tot }} onClick={() => pick(i + 1)} aria-label={`Show ${n} ${condWord(i + 1)} bridges`} /> : null)}
+      </div>
+      <div className="mixkey">{c.map((n, i) => <button key={i} onClick={() => pick(i + 1)}><i className={"k" + (i + 1)} />{condWord(i + 1)} <b>{n}</b></button>)}{none > 0 && <span>Not yet <b>{none}</b></span>}</div>
+    </div>
+  );
+}
+
 function Decision({ s, it, hot, onPick }: { s: State; it: Item; hot: boolean; onPick: (id: string | null) => void }) {
   const r = it.r; const id = r.bridge.id; const told = s.notified.includes(id);
   return (
@@ -69,6 +108,7 @@ function Today({ s, rs, hot, onPick }: { s: State; rs: Row[]; hot: string | null
   return (
     <section data-testid="briefing">
       {eng && <Decision s={s} it={eng} hot={hot === eng.r.bridge.id} onPick={onPick} />}
+      <FixFirst rs={rs} hot={hot} onPick={onPick} />
       {rest.length > 0 && <div className="lh">Ready for your sign-off<span>{rest.length}</span><span className="bh"><Icon n="cloud" />From visit reports</span></div>}
       {rest.map((x) => {
         const k = top.indexOf(x) + 1; const same = x.dir === "flat"; const id = x.r.bridge.id;
@@ -139,13 +179,14 @@ export function DistrictList() {
     <div className="dash" data-testid="district">
       <div className="dside">
         <div className="dhead">
-          <div className="t"><h1>{districtName(s.orgId)}</h1><span className="date">{today}</span></div>
+          <div className="t"><h1>{districtName(s.orgId)}</h1></div><div className="date">{rs.length} bridges · {today}</div>
           <div className="kpis">
             <button className={"kpi" + (k.dec ? " sev" : "")} onClick={() => setView("today")}><b>{k.dec}</b><span>Decisions</span></button>
             <button className="kpi" onClick={() => setView("today")}><b>{k.sign}</b><span>To sign</span></button>
             <button className="kpi" onClick={() => showAll()}><b>{k.field}</b><span>In the field</span></button>
             <button className={"kpi" + (k.worse ? " poor" : "")} onClick={() => setView("today")}><b>{k.worse}</b><span>Worse</span></button>
           </div>
+          <Mix rs={rs} pick={(c) => showAll([c])} />
         </div>
         <div className="seg" role="tablist">
           <button role="tab" aria-selected={view === "today"} onClick={() => setView("today")}>Today</button>
