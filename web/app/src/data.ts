@@ -17,9 +17,17 @@ async function loadSeed(): Promise<{ orgId: string; docs: Record<string, unknown
 const within = <T,>(p: Promise<T>, ms: number, what: string) => Promise.race([p, new Promise<never>((_, no) => setTimeout(() => no(new Error(`${what} took longer than ${ms / 1000} s`)), ms))]);
 const LIVE_MS = 12000;
 
-export async function loadDistrict(): Promise<void> {
+/** One load at a time: a second caller (React StrictMode, a quick Retry) shares it; after a failure the next call starts fresh. */
+let inflight: Promise<void> | null = null;
+export function loadDistrict(): Promise<void> {
+  inflight ??= load().finally(() => { inflight = null; });
+  return inflight;
+}
+let loaded = false;
+async function load(): Promise<void> {
+  if (loaded) return;
   const seed = await within(loadSeed(), 15000, "the demo district");
-  if (!LIVE) { setState(() => fromSeed(seed)); return; }
+  if (!LIVE) { setState(() => fromSeed(seed)); loaded = true; return; }
   const run = { late: false };
   try { await within(loadLive(seed, run), LIVE_MS, "loading the live district"); }
   catch (e) {
@@ -28,6 +36,7 @@ export async function loadDistrict(): Promise<void> {
     console.warn("ProofWalk: live district unavailable, showing the bundled demo district:", (e as Error).message);
     setState(() => ({ ...fromSeed(seed), source: `seed (live load failed: ${(e as Error).message})` }));
   }
+  loaded = true;
 }
 
 async function loadLive(seed: { orgId: string; docs: Record<string, unknown> }, run: { late: boolean }): Promise<void> {
@@ -40,7 +49,8 @@ async function loadLive(seed: { orgId: string; docs: Record<string, unknown> }, 
     const me = doc(db, `orgs/${org}/members/${user.uid}`);
     // Non-members can't read their own member doc, so a failed read means "not joined yet": join, then read as a member.
     const joined = await getDoc(me).then((d) => d.exists(), () => false);
-    if (!joined) await setDoc(me, { role: "manager", joinedAt: Date.now() });
+    // Join once. If another tab joined a moment ago the write is refused (members can't rewrite joinedAt); the reads below still work.
+    if (!joined) await setDoc(me, { role: "manager", joinedAt: Date.now() }).catch((e) => console.warn("ProofWalk: join skipped:", (e as Error).message));
     const docs: Record<string, unknown> = {};
     const add = (snap: { docs: { ref: { path: string }; data: () => unknown }[] }) => snap.docs.forEach((d) => { docs[d.ref.path] = d.data(); });
     // Walk the org's own paths: the rules match nested paths only, so an unfiltered collection-group query is denied.

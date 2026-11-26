@@ -65,12 +65,16 @@ export function cardFor(s: State, sid: string, eid: string): Card | null {
 export function partName(packName: string, eid: string): string { return (getPack(packName).elements.find((e) => e.id === eid)?.name ?? eid).split(",")[0].replace(/^Open /, "").split("/")[0].replace(/^./, (c) => c.toUpperCase()); }
 
 /** Latest call per element; a newer call on the same element replaces the older one in the record. */
-export function latestCalls(s: State, sid: string): Call[] {
+export function latestCalls(s: State, sid: string, mine = false): Call[] {
   const by = new Map<string, Call>();
-  for (const c of s.calls) if (c.structureId === sid) { const x = by.get(c.elementId); if (!x || x.createdAt <= c.createdAt) by.set(c.elementId, c); }
+  for (const c of s.calls) if (c.structureId === sid && (!mine || !c.seeded)) { const x = by.get(c.elementId); if (!x || x.createdAt <= c.createdAt) by.set(c.elementId, c); }
   return (s.bridges.find((b) => b.id === sid)?.elements ?? []).map((e) => by.get(e.id)).filter((c): c is Call => !!c);
 }
-export function visitOf(s: State, sid: string): Visit | null { return s.visits.filter((v) => v.structureId === sid).sort((a, b) => (a.doneAt < b.doneAt ? 1 : -1))[0] ?? null; }
+export function visitOf(s: State, sid: string, mine = false): Visit | null { return s.visits.filter((v) => v.structureId === sid && (!mine || !v.seeded)).sort((a, b) => (a.doneAt < b.doneAt ? 1 : -1))[0] ?? null; }
+// The phone on /try is this browser's phone: it shows only the ratings and visits made here, never another visitor's
+// (an iPhone that sent a visit to the live demo district must not mark the sample bridge done for everyone).
+export const myCalls = (s: State, sid: string) => latestCalls(s, sid, true);
+export const myVisit = (s: State, sid: string) => visitOf(s, sid, true);
 export function issuesFor(s: State, sid: string): RecordIssue[] {
   const b = s.bridges.find((x) => x.id === sid)!;
   const p = getPack(b.pack);
@@ -95,7 +99,7 @@ export function rows(s: State): Row[] {
 
 /** The inspector taps Done with this bridge. The visit report comes now with signal, or when signal returns. */
 export function finishVisit(sid: string) {
-  if (visitOf(getState(), sid) && !getState().signoffs.some((x) => x.structureId === sid)) return;
+  if (myVisit(getState(), sid) && !getState().signoffs.some((x) => x.structureId === sid)) return;
   setState((s) => ({ ...s, visits: [...s.visits, { inspectionId: `web-${sid}-${now().slice(0, 10)}`, structureId: sid, doneAt: now(), report: null, reportBy: null, seeded: false }] }));
 }
 
@@ -104,9 +108,10 @@ let reportRunning = false;
 export async function runVisitReports(provider: InferenceProvider) {
   if (reportRunning || !getState().online) return; reportRunning = true;
   try {
-    for (const v of getState().visits.filter((x) => !x.report)) {
+    // Only visits finished in this browser: a live visit from someone else's phone is theirs to report.
+    for (const v of getState().visits.filter((x) => !x.report && !x.seeded)) {
       const s = getState(); const b = s.bridges.find((x) => x.id === v.structureId)!;
-      const calls = latestCalls(s, b.id);
+      const calls = myCalls(s, b.id).length ? myCalls(s, b.id) : latestCalls(s, b.id);
       const hist = s.history.filter((h) => h.structureId === b.id).map((h) => ({ elementId: h.elementId, year: h.year, cs: h.cs, qty: h.qty, defect: h.defect, note: h.note }));
       const issues = issuesFor(s, b.id);
       let report: VisitReport | null = null; let by = { source: "MOCK", modelId: "worked out in code (no model in this demo)", at: now() };

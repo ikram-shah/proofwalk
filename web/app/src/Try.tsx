@@ -4,9 +4,10 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { liveCall, runCall, parseCall, callElement, askOf, maxOf, quantityChip, pack as getPack, type Card, type CallResult } from "@elementcall/core";
 import { getProvider, LIVE, HYBRID } from "./ai";
 import { nav } from "./App";
-import { cardFor, finishVisit, getState, latestCalls, now, partName, pastCycles, rows, runVisitReports, setState, uid, useStore, visitOf, type Bridge, type Call } from "./store";
+
 import { CondBar, Icon, Logo, Ring, condWord, partIcon, plain, setTheme, useTheme, type Theme } from "./ui";
 import { ledger, ledgerText } from "./ledger";
+import { cardFor, finishVisit, getState, myCalls, myVisit, now, partName, pastCycles, rows, runVisitReports, setState, uid, useStore, type Bridge, type Call } from "./store";
 import { SAMPLE_BRIDGE, SAMPLE_NOTES } from "./sample";
 import { POINTS } from "./places";
 
@@ -116,22 +117,26 @@ export default function Try() {
   const justIn = lastIn ? getState().bridges.find((b) => b.id === lastIn.structureId) : null;
   const next = (() => {
     const s = getState();
-    const b = route.find((x) => !visitOf(s, x.id) && latestCalls(s, x.id).length < x.elements.length);
-    const e = b?.elements.find((x) => !latestCalls(s, b.id).some((c) => c.elementId === x.id));
+    const b = route.find((x) => !myVisit(s, x.id) && myCalls(s, x.id).length < x.elements.length);
+    const e = b?.elements.find((x) => !myCalls(s, b.id).some((c) => c.elementId === x.id));
     return b && e ? { sid: b.id, eid: e.id } : null;
   })();
-  const setSignal = (on: boolean) => { setState((s) => ({ ...s, online: on })); ev(on ? "cloud" : "wait", on ? "Signal is back" : "No signal", on ? (waiting ? "Waiting visits send now" : "Nothing waiting to send") : "Ratings keep working; visits wait on the phone"); };
+  const setSignal = (on: boolean) => {
+    const n = getState().visits.filter((v) => !v.seeded && !v.report).length;
+    setState((s) => ({ ...s, online: on }));
+    ev(on ? "cloud" : "wait", on ? "Signal is back" : "No signal", on ? (n ? `${n === 1 ? "1 visit sends" : `${n} visits send`} now` : "Nothing waiting to send") : "Ratings keep working; visits wait on the phone");
+  };
 
   // One full visit with no signal, then one cloud call for the report: what a judge can watch in a minute.
   const sample = getState().bridges.find((x) => x.id === SAMPLE_BRIDGE);
-  const sampleDone = !!(sample && visitOf(getState(), sample.id) && !getState().signoffs.some((x) => x.structureId === SAMPLE_BRIDGE));
+  const sampleDone = !!(sample && myVisit(getState(), sample.id) && !getState().signoffs.some((x) => x.structureId === SAMPLE_BRIDGE));
   const runSample = async () => {
     if (!sample || runningSample) return; setRunningSample(true);
     try {
       if (getState().online) setSignal(false);
       setTab("today"); setPush({ s: "bridge", sid: sample.id }); await tick();
       for (const e of sample.elements) {
-        if (latestCalls(getState(), sample.id).some((c) => c.elementId === e.id)) continue;
+        if (myCalls(getState(), sample.id).some((c) => c.elementId === e.id)) continue;
         const nm = partName(sample.pack, e.id); const note = SAMPLE_NOTES[e.id];
         if (!note) continue;
         if (note === "GOOD") { setStep(`${nm}: Still Good, same as last time.`); stillGood(sample, e.id, e.totalQty); await wait(700); continue; }
@@ -144,7 +149,7 @@ export default function Try() {
       finish(sample.id); setStep("Done with this bridge. No signal, so the visit waits on the phone."); await wait(1800);
       setTab("sync"); setPush(null); setSignal(true); setStep("Signal is back. One cloud call writes the visit report.");
       const { provider } = await getProvider(); await runVisitReports(provider);
-      if (visitOf(getState(), sample.id)?.report) { setPush({ s: "report", sid: sample.id }); setStep(""); }
+      if (myVisit(getState(), sample.id)?.report) { setPush({ s: "report", sid: sample.id }); setStep(""); }
       else setStep("The visit report didn't come back. It tries again the next time signal is on.");
     } finally { setRunningSample(false); }
   };
@@ -218,7 +223,7 @@ function Net() {
 function TodayScreen({ route, open, next, talkNext }: { route: Bridge[]; open: (sid: string) => void; next: { sid: string; eid: string } | null; talkNext: () => void }) {
   const s = getState();
   const total = route.reduce((n, b) => n + b.elements.length, 0);
-  const done = route.reduce((n, b) => n + (visitOf(s, b.id) ? b.elements.length : latestCalls(s, b.id).length), 0);
+  const done = route.reduce((n, b) => n + (myVisit(s, b.id) ? b.elements.length : myCalls(s, b.id).length), 0);
   const dateStr = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
   const nb = next ? s.bridges.find((b) => b.id === next.sid) : null;
   return <>
@@ -229,13 +234,13 @@ function TodayScreen({ route, open, next, talkNext }: { route: Bridge[]; open: (
       <div className="hero" style={{ marginTop: 14 }}>
         <div className="k">Today's route</div>
         <div className="big">{route.length} bridges · {done} of {total} parts</div>
-        <div className="meter">{route.map((b) => <i key={b.id} className={visitOf(s, b.id) ? "on" : ""} />)}</div>
+        <div className="meter">{route.map((b) => <i key={b.id} className={myVisit(s, b.id) ? "on" : ""} />)}</div>
         <button className="go" onClick={talkNext} disabled={!next} data-testid="dock-mic"><Icon n="mic" />{nb ? `Next: ${partName(nb.pack, next!.eid)}, ${nb.name.split(" over ")[0]}` : "Route done"}</button>
       </div>
-      <div className="sec"><span>Route</span><span>{route.filter((b) => visitOf(s, b.id)).length} done</span></div>
+      <div className="sec"><span>Route</span><span>{route.filter((b) => myVisit(s, b.id)).length} done</span></div>
       {route.length === 0 && <div className="empty2"><Icon n="today" /><b>No bridges today</b><span>Your route shows here when the district schedules it.</span></div>}
       {route.map((b) => {
-        const calls = latestCalls(s, b.id); const v = visitOf(s, b.id);
+        const calls = myCalls(s, b.id); const v = myVisit(s, b.id);
         const last = Math.max(0, ...s.history.filter((h) => h.structureId === b.id).map((h) => h.year));
         return (
           <button key={b.id} className="bcard" data-testid={`bridge-${b.id}`} onClick={() => open(b.id)}>
@@ -284,7 +289,7 @@ function MiniMap({ rs, open }: { rs: ReturnType<typeof rows>; open: (sid: string
 
 function BridgeScreen({ sid, back, backLabel, open, done }: { sid: string; back: () => void; backLabel: string; open: (eid: string) => void; done: () => void }) {
   const s = getState(); const b = s.bridges.find((x) => x.id === sid)!;
-  const calls = latestCalls(s, sid); const v = visitOf(s, sid);
+  const calls = myCalls(s, sid); const v = myVisit(s, sid);
   return <>
     <div className="nb"><button className="bk" onClick={back}><Icon n="back" />{backLabel}</button><span className="tt" /><span className="end"><Net /></span></div>
     <div className="cnt" data-testid="bridge">
@@ -481,7 +486,7 @@ function SyncScreen({ open }: { open: (sid: string) => void }) {
         <div className="grp">
           {waiting.map((v) => { const b = s.bridges.find((x) => x.id === v.structureId)!; return (
             <div key={v.inspectionId} className="row" data-testid={`sent-${b.id}`}><span className="ri wait"><Icon n={online ? "sync" : "phone"} /></span>
-              <span className="m"><b>{b.name}</b><span>{latestCalls(s, b.id).length} ratings · {online ? "Sending…" : "Waiting for signal"}</span></span></div>); })}
+              <span className="m"><b>{b.name}</b><span>{myCalls(s, b.id).length} ratings · {online ? "Sending…" : "Waiting for signal"}</span></span></div>); })}
           {loose > 0 && <div className="row"><span className="ri gray"><Icon n="phone" /></span><span className="m"><b>{loose} rating{loose === 1 ? "" : "s"} in progress</b><span>Sends with the visit when you finish the bridge</span></span></div>}
         </div>}
       <div className="sec"><span>Sent</span><span>{sent.length}</span></div>
@@ -523,14 +528,14 @@ function SettingsScreen() {
 }
 
 function ReportScreen({ sid, back }: { sid: string; back: () => void }) {
-  const s = getState(); const b = s.bridges.find((x) => x.id === sid)!; const v = visitOf(s, sid); const rep = v?.report;
+  const s = getState(); const b = s.bridges.find((x) => x.id === sid)!; const v = myVisit(s, sid); const rep = v?.report;
   const when: Record<string, [string, string]> = { NOW: ["now", "First"], SOON: ["soon", "Next"], PLAN: ["", "Later"] };
   return <>
     <div className="nb"><button className="bk" onClick={back}><Icon n="back" />Sync</button><span className="tt" /><span className="end"><Net /></span></div>
     <div className="cnt" data-testid="phone-report">
       <div className="lt"><h2 style={{ fontSize: 28, lineHeight: "34px" }}>{b.name}</h2></div>
       <div className="id">{b.id}</div>
-      {rep && <div className="ledger" data-testid="ledger"><Icon n="phone" />{ledgerText(ledger(latestCalls(s, sid), v?.reportBy))}</div>}
+      {rep && <div className="ledger" data-testid="ledger"><Icon n="phone" />{ledgerText(ledger(myCalls(s, sid), v?.reportBy))}</div>}
       {rep && <div className="rcard cl">
         <div className="k"><Icon n="cloud" />Checked against past inspections</div>
         {rep.changes.filter((c) => c.dir !== "SAME").map((c) => <p key={c.elementId}>{plain(c.text, b.pack)}</p>)}
