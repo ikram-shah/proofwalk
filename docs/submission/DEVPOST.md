@@ -58,17 +58,7 @@ These rows use the code with the shorthand rule: it teaches the code 21 inspecto
 
 As run, before the shorthand rule: phone 96.4% caught and 76.4% exact (7 missed), code alone 82.1% caught (35 missed), Gemini 3.5 Flash-Lite 97.4% exact (0 missed). Full tables: `eval/results/v2/rescore-test.md` and `TABLES.md`.
 
-Dev split (175 notes):
-
-| System | Exact rating | Poor or Severe caught | Missing detail caught | Median / p95 time |
-| --- | --- | --- | --- | --- |
-| Keyword rules | 57.1% [50-64] | 77.3% | 65.0% | - |
-| Code layer only | 86.9% [81-91] | 83.5% | 87.5% | - |
-| Gemini 3.1 Flash-Lite + code | 92.6% [88-96] | 94.8% | 97.5% | 837 / 15,672 ms |
-| Gemini 3.5 Flash-Lite + code | 93.7% [89-96] | 95.9% | 97.5% | 631 / 1,091 ms |
-| On-device (iPhone 17) + code | 78.3% [72-84] | 96.9% | 82.5% | 2,893 / 3,263 ms |
-
-The dev cloud rows ran on the earlier prompt version (c1); the on-device rows and the held-out cloud rows ran on the shipped one (c2), so the phone and the cloud are compared on the held-out split only.
+The 175 dev notes tuned the prompts and rules, so they are never the headline; their rows are in `eval/results/v2/TABLES.md`.
 
 What it shows:
 - On the held-out notes the cloud model with code missed no Poor or Severe part. The phone, fully offline, missed 2, code alone 13 and keyword rules 62.

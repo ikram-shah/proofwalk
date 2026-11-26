@@ -144,6 +144,13 @@ export async function runVisitReports(provider: InferenceProvider) {
 export function signOff(sid: string) { setState((st) => ({ ...st, signoffs: [...st.signoffs, { structureId: sid, at: now(), calls: latestCalls(st, sid).length, by: "you" }] })); }
 /** When Sam sent a bridge's urgent repair to the repair queue, per bridge (this browser only). */
 export const notifiedAt: Record<string, string> = {};
+const SESSION_START = now();
+/** Start over: drop every rating, visit, sign-off and repair-queue entry made in this browser, back to the sample data. */
+export function resetMine() {
+  for (const k of Object.keys(notifiedAt)) delete notifiedAt[k];
+  setState((st) => ({ ...st, calls: st.calls.filter((c) => c.seeded), visits: st.visits.filter((v) => v.seeded),
+    signoffs: st.signoffs.filter((x) => x.at < SESSION_START), notified: [], online: true }));
+}
 export function notifyEngineer(sid: string) { notifiedAt[sid] = now(); setState((st) => ({ ...st, notified: [...st.notified, sid] })); }
 
 export function csvFor(s: State, sid: string): string {

@@ -131,6 +131,8 @@ try {
   await p2.getByTestId("phone-report").waitFor();
   check((await p2.getByTestId("ledger").innerText()).includes("4 rated on this phone"), "sample bridge: all 4 parts rated on the phone, report on the phone");
   check((await p2.getByTestId("phone-report").innerText()).includes("Reseal the joint"), "sample bridge: the joint over the abutment is fixed first");
+  await p2.getByTestId("sample-reset").click();
+  check(await p2.getByTestId("sample-run").isEnabled(), "start over: the sample bridge can run again");
   await p2.close();
   if (SHOTS) { // dark mode captures
     await page.setViewportSize({ width: 1280, height: 900 });

@@ -6,6 +6,15 @@ Entry for #BuildHybridAI. Apache-2.0.
 
 > **Disclaimer.** ProofWalk is a demo. Bridge names and places are used for illustration, and every inspection, rating and report is sample data that does not reflect any real structure's condition; it is not for engineering or safety decisions and is not affiliated with or endorsed by any agency.
 
+## Where Firebase AI Logic hybrid is called
+
+The phone rates each part with `PREFER_ON_DEVICE` (Apple's on-device model on iPhone, Chrome's built-in model on the web), falling back to the cloud model only when there's signal and no usable on-device answer. Once per visit, with signal, one `ONLY_IN_CLOUD` call to Gemini 3.5 Flash-Lite writes the visit report.
+
+- iPhone, each part: [`FirebaseHybridProvider.swift` lines 42-52](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L42-L52) (`HybridModel` of `SystemLanguageModel` and Gemini, `.hybrid` options)
+- iPhone, the visit report in the cloud: [`FirebaseHybridProvider.swift` lines 61-64](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L61-L64)
+- Web, each part: [`web/core/src/providers/firebase.ts` lines 33-40](web/core/src/providers/firebase.ts#L33-L40) (`getGenerativeModel` with `mode`)
+- Which mode a rating uses, and the cloud only for an on-device refusal: [`web/core/src/engine.ts` lines 23-31](web/core/src/engine.ts#L23-L31)
+
 ## Who it's for
 
 - **Alex, field inspector** (iPhone app): under the bridge with spotty or no signal. Talks through each part and leaves with every rating settled.

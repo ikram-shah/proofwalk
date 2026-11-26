@@ -51,6 +51,9 @@ export function getProvider() {
       }
       if (env.VITE_RECAPTCHA_SITE_KEY) initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(env.VITE_RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true });
       else if (env.DEV) initializeAppCheck(app, { provider: new CustomProvider({ getToken: () => Promise.reject(new Error("debug token only")) }), isTokenAutoRefreshEnabled: true });
+      // A live production build with no site key sends no App Check token: once enforcement is on, every model call is refused
+      // and the page falls back to saved answers or code. Say so loudly, so it is caught before judges see it.
+      else console.error("App Check: VITE_RECAPTCHA_SITE_KEY is not set in this build. Leave App Check enforcement off, or rebuild with the key.");
       const live = new FirebaseHybridProvider({ app, routineModel: RC_DEFAULTS.model_routine, reviewModel: RC_DEFAULTS.model_review, maxOutputTokens: RC_DEFAULTS.max_output_tokens, allowOnDevice: env.VITE_HYBRID_ON_DEVICE === "true" });
       // Public page: a rate limit that stops scripted loops, and saved real answers when the limit or the daily quota is hit.
       const guarded = new GuardedProvider(live, { budget: new CallBudget(TRY_PAGE_BUDGET, budgetStore), fixtures: await loadFixtures(), onRecord: recorder(),

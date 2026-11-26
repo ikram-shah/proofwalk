@@ -7,7 +7,7 @@ import { nav } from "./App";
 
 import { CondBar, Icon, Logo, Ring, SiteFooter, condWord, partIcon, plain, setTheme, useTheme, type Theme } from "./ui";
 import { ledger, ledgerText } from "./ledger";
-import { cardFor, finishVisit, getState, myCalls, myVisit, now, partName, pastCycles, rows, runVisitReports, setState, uid, useStore, type Bridge, type Call } from "./store";
+import { cardFor, finishVisit, getState, myCalls, myVisit, now, partName, pastCycles, resetMine, rows, runVisitReports, setState, uid, useStore, type Bridge, type Call } from "./store";
 import { SAMPLE_BRIDGE, SAMPLE_NOTES } from "./sample";
 import { POINTS } from "./places";
 
@@ -132,7 +132,9 @@ export default function Try() {
 
   // One full visit with no signal, then one cloud call for the report: what a judge can watch in a minute.
   const sample = getState().bridges.find((x) => x.id === SAMPLE_BRIDGE);
-  const sampleDone = !!(sample && myVisit(getState(), sample.id) && !getState().signoffs.some((x) => x.structureId === SAMPLE_BRIDGE));
+  // Once the sample has been used (rated, sent or signed), the same button starts over, so a second run always works.
+  const sampleUsed = !!(sample && (myVisit(getState(), sample.id) || myCalls(getState(), sample.id).length));
+  const startOver = () => { resetMine(); feed = []; feedSubs.forEach((f) => f()); seenReports.current.clear(); setStep(""); setPush(null); setTab("today"); };
   const runSample = async () => {
     if (!sample || runningSample) return; setRunningSample(true);
     try {
@@ -204,7 +206,9 @@ export default function Try() {
           <label className="sw" title="Like airplane mode: ratings still work, the visit waits to send">
             <input type="checkbox" role="switch" aria-label="No signal" checked={!online} onChange={(e) => setSignal(!e.target.checked)} /><i />No signal
           </label>
-          <button className="btn primary" onClick={runSample} disabled={!sample || sampleDone || runningSample} data-testid="sample-run"><Icon n="play" />{sampleDone ? "Sample bridge done" : runningSample ? "Running…" : "Run a sample bridge"}</button>
+          {sampleUsed && !runningSample
+            ? <button className="btn line" onClick={startOver} data-testid="sample-reset"><Icon n="sync" />Start over</button>
+            : <button className="btn primary" onClick={runSample} disabled={!sample || runningSample} data-testid="sample-run"><Icon n="play" />{runningSample ? "Running…" : "Run a sample bridge"}</button>}
         </div>
         {step && <p className="quiet" aria-live="polite" data-testid="sample-step" style={{ fontSize: 14, marginTop: -4 }}>{step}</p>}
         {justIn && <a className="landed" href={`/district/${justIn.id}`} onClick={nav(`/district/${justIn.id}`)} data-testid="landed"><Icon n="check" />Report in for {justIn.name}. Sign it on the dashboard<Icon n="chev" /></a>}
