@@ -812,3 +812,21 @@ table.dt { border-collapse: collapse; width: 100%; font-size: 14px; line-height:
 }
 @media (max-height: 760px) and (min-width: 901px) { .side { gap: 12px; } .side h1 { font-size: 24px; line-height: 30px; } .step { padding: 7px 10px; } .step .sn { width: 28px; height: 28px; } }
 @media (max-width: 600px) { .srow { grid-template-columns: minmax(0, 1fr); } .srow input[type=text] { width: 100%; } }
+/* Notifications: two-line items, not the 36 px menu rows. */
+.menu:has(.notif) { width: 340px; max-width: calc(100vw - 24px); }
+.menu .notif, .menu .notif[role=menuitem] { height: auto; min-height: 52px; align-items: flex-start; padding: 10px; gap: 12px; }
+.menu .notif > span:last-child { display: block; flex: 1; min-width: 0; }
+.menu .notif b { white-space: normal; }
+.menu .notif .ni .ico { color: inherit; font-size: 16px; }
+/* Account menu: the avatar keeps its centred initials; the appearance choice is a proper segmented control. */
+.menu:has(.seg3) { width: 288px; }
+.menu .mh > span:last-child { min-width: 0; }
+.menu .mh .avatar { display: grid; place-items: center; }
+.menu .seg3 { display: flex; gap: 2px; padding: 3px; margin: 2px 6px 6px; border-radius: 10px; background: var(--concrete); }
+.menu .seg3 button[role=menuitemradio] { flex: 1; width: auto; height: 32px; padding: 0 6px; gap: 5px; justify-content: center; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--t2); background: none; }
+.menu .seg3 button[role=menuitemradio] .ico { font-size: 15px; color: inherit; }
+.menu .seg3 button[role=menuitemradio][aria-checked=true] { background: var(--panel); color: var(--t1); box-shadow: 0 1px 2px rgba(0, 0, 0, .14); }
+.menu .seg3 button[role=menuitemradio]:hover:not([aria-checked=true]) { background: color-mix(in srgb, var(--t1) 6%, transparent); }
+.menu .mh .avatar { color: var(--hv-ink); }
+.menu .seg3 button[role=menuitemradio][aria-checked=true] { background: var(--brand); color: var(--brand-ink); box-shadow: none; }
+.menu .mh b, .menu .notif b { color: var(--t1); }
