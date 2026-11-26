@@ -729,7 +729,7 @@ table.dt { border-collapse: collapse; width: 100%; font-size: 14px; line-height:
   .search { display: none; }
   .databadge { display: none; }
   .dash { grid-template-columns: minmax(0, 1fr); }
-  .dmap { height: 420px; order: -1; }
+  .dmap { height: 360px; }
   .dside { border-right: 0; }
   .dscroll { overflow: visible; }
   .rgrid, .lhero, .split3, .settings { grid-template-columns: minmax(0, 1fr); }
@@ -913,3 +913,6 @@ table.dt { border-collapse: collapse; width: 100%; font-size: 14px; line-height:
 .ph .tabbar .count { top: 4px; }
 .ph .bbar, .ph .talkbar { padding-bottom: 10px; border-top: 0; background: transparent; backdrop-filter: none; }
 .ph .talkbar .hint { font-size: 17px; color: var(--t2); }
+.ph .last b.cw.k1 { color: var(--good); } .ph .last b.cw.k2 { color: var(--fair); } .ph .last b.cw.k3 { color: var(--poor); } .ph .last b.cw.k4 { color: var(--sev); }
+.mwrap { text-decoration: none; display: block; line-height: 0; }
+@media (prefers-reduced-motion: reduce) { .before li { opacity: 1; transform: none; } }

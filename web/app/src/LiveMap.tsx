@@ -68,7 +68,8 @@ export function LiveMap({ rs, rank, hot, onPick, onFail }: { rs: Row[]; rank: Ma
       m.once("load", () => { clearTimeout(timer); loaded.current = true; setReady(true); });
       m.on("move", () => tick((t) => t + 1));
       for (const r of placed) {
-        const a = document.createElement("a"); a.href = `/district/${r.bridge.id}`; a.title = r.bridge.name;
+        // MapLibre positions the outer element (its maplibregl-marker class and transform); the look lives on the inner dot.
+        const a = document.createElement("a"); a.href = `/district/${r.bridge.id}`; a.title = r.bridge.name; a.className = "mwrap"; a.appendChild(document.createElement("span"));
         a.addEventListener("click", (e) => nav(`/district/${r.bridge.id}`)(e as never));
         a.addEventListener("mouseenter", () => onPick(r.bridge.id)); a.addEventListener("mouseleave", () => onPick(null));
         pins.current.set(r.bridge.id, a);
@@ -90,9 +91,10 @@ export function LiveMap({ rs, rank, hot, onPick, onFail }: { rs: Row[]; rank: Ma
       const a = pins.current.get(r.bridge.id); if (!a) continue;
       const k = rank.get(r.bridge.id); const stop = r.worst ? 0 : routeIds.indexOf(r.bridge.id) + 1;
       // Condition colour carries urgency; the top three carry their rank. No rings, no pulse.
-      a.className = "mpin" + (r.worst ? " k" + r.worst : " k0") + (r.stage === "SIGNED" ? " done" : "") + (k ? " big" : stop ? " stop" : "") + (hot === r.bridge.id ? " hot" : "");
+      const dot = a.firstElementChild as HTMLElement;
+      dot.className = "mpin" + (r.worst ? " k" + r.worst : " k0") + (r.stage === "SIGNED" ? " done" : "") + (k ? " big" : stop ? " stop" : "") + (hot === r.bridge.id ? " hot" : "");
       a.setAttribute("aria-label", `${r.bridge.name}${r.worst ? ", worst part " + ["", "Good", "Fair", "Poor", "Severe"][r.worst] : ""}`);
-      a.textContent = k ? String(k) : "";
+      dot.textContent = k ? String(k) : "";
       a.style.zIndex = String(k ? 10 - k : hot === r.bridge.id ? 9 : 1);
     }
   });

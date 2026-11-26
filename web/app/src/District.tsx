@@ -350,7 +350,7 @@ export function BridgeReport({ id }: { id: string }) {
         <div className="rcol">
           {rep ? <>
             <div className="panel cloud" data-testid="changes">
-              <h3><Icon n="cloud" />What's changing<span className="aitag">Cloud draft</span></h3>
+              <h3><Icon n="cloud" />What's changing<span className="aitag">{cloudOk ? "Cloud draft" : "Worked out in code"}</span></h3>
               {!rep.changes.some((c) => c.dir !== "SAME") && rep.links.length === 0 && <div className="quiet">No change since the last inspection.</div>}
               {rep.changes.filter((c) => c.dir !== "SAME" || rep.links.some((l) => l.elements.includes(c.elementId))).map((c) => (
                 <div className="li" key={c.elementId}><Icon n={c.dir === "WORSE" ? "up" : c.dir === "BETTER" ? "better" : "flat"} className={c.dir === "WORSE" ? "up" : c.dir === "BETTER" ? "better" : "flat"} /><span>{words(c.text, b.pack)}</span></div>
@@ -358,7 +358,7 @@ export function BridgeReport({ id }: { id: string }) {
               {rep.links.map((l) => <div className="li" key={l.elements.join()}><Icon n="link" className="flat" /><span>{words(l.text, b.pack)}</span></div>)}
             </div>
             <div className="panel cloud" data-testid="repairs">
-              <h3><Icon n="wrench" />Repairs, most urgent first<span className="aitag">Cloud draft</span></h3>
+              <h3><Icon n="wrench" />Repairs, most urgent first<span className="aitag">{cloudOk ? "Cloud draft" : "Worked out in code"}</span></h3>
               {rep.repairs.length === 0 && <div className="quiet">No repairs due.</div>}
               {rep.repairs.map((x, i) => (
                 <div className="rep" key={x.elementId + i}><span className="n">{i + 1}</span><span><b>{words(x.action, b.pack)}</b><span className="w">{words(x.why, b.pack)}</span></span><span className={"tag " + WHEN[x.when][0]}>{WHEN[x.when][1]}</span></div>

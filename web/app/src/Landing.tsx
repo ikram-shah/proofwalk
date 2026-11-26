@@ -128,7 +128,7 @@ function Before() {
       {([["Today", TODAY, "was"], ["With ProofWalk", WITH, "pw"]] as const).map(([t, steps, cls]) => (
         <div key={t} className={"lane " + cls}>
           <div className="lt">{t}</div>
-          <ol>{steps.map((s, k) => <li key={k} className={i > k ? "on" : ""}><span className="li"><Icon n={s.i} /></span><b>{s.b}</b><span>{s.s}</span></li>)}</ol>
+          <ol>{steps.map((s, k) => <li key={k} className={i >= k ? "on" : ""}><span className="li"><Icon n={s.i} /></span><b>{s.b}</b><span>{s.s}</span></li>)}</ol>
         </div>
       ))}
     </div>

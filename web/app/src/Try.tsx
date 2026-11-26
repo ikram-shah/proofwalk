@@ -127,6 +127,9 @@ export default function Try() {
     ev(on ? "cloud" : "wait", on ? "Signal is back" : "No signal", on ? (n ? `${n === 1 ? "1 visit sends" : `${n} visits send`} now` : "Nothing waiting to send") : "Ratings keep working; visits wait on the phone");
   };
 
+  // A browser that really loses its connection puts the phone in No signal too: ratings keep working, the visit waits.
+  useEffect(() => { const f = () => { if (getState().online) setSignal(false); }; if (!navigator.onLine) f(); addEventListener("offline", f); return () => removeEventListener("offline", f); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   // One full visit with no signal, then one cloud call for the report: what a judge can watch in a minute.
   const sample = getState().bridges.find((x) => x.id === SAMPLE_BRIDGE);
   const sampleDone = !!(sample && myVisit(getState(), sample.id) && !getState().signoffs.some((x) => x.structureId === SAMPLE_BRIDGE));
@@ -180,7 +183,7 @@ export default function Try() {
           <div className="scr">{body}</div>
           {/* Same as the iPhone (iOS 26): a floating "Next" accessory over a floating tab bar, on every screen. */}
           <div className="dock">
-            {next && nb && !(push?.s === "part" && push.eid === next.eid && push.sid === next.sid) && <button className="acc" onClick={() => setPush({ s: "part", sid: next.sid, eid: next.eid })} data-testid="next-acc"><Icon n="mic" />Next: {partName(nb.pack, next.eid)}, {nb.name.split(" over ")[0]}</button>}
+            {next && nb && <button className="acc" onClick={() => setPush({ s: "part", sid: next.sid, eid: next.eid })} data-testid="next-acc"><Icon n="mic" />Next: {partName(nb.pack, next.eid)}, {nb.name.split(" over ")[0]}</button>}
             <nav className="tabbar" aria-label="Phone tabs">
               {([["today", "Today", "today"], ["bridges", "Bridges", "list"], ["sync", "Sync", "sync"], ["settings", "Settings", "gear"]] as [Tab, string, string][]).map(([t, l, i]) => (
                 <button key={t} className={tab === t ? "on" : ""} onClick={() => { setTab(t); setPush(null); }} data-testid={t === "sync" ? "tab-sent" : `tab-${t}`} aria-current={tab === t ? "page" : undefined}>
