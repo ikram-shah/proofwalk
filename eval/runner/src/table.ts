@@ -20,12 +20,12 @@ const fromRun = (f: string, system: string, note: string) => {
 fromRun("keyword.json", "Keyword rules (baseline)", "Severity keywords; reads no numbers. Eval D: static regex form checker (stands in for a rule-based entry error checker).");
 fromRun("code.json", "Code layer only (no model)", "Evidence parser + card thresholds + severity cues. Optimistic on the seed set: the same session wrote the notes and the lexicon.");
 
-// On-device + card: produced on the iPhone (Today → long-press the provider line → Run on-device eval), saved to eval/results/device/*.json.
+// On-device + card: produced on the iPhone (Today → long-press the provider line → Run on-device eval), saved to eval/results/device/*.json. Only seed rows count here (they carry gold); v2 rows are scored by `npm run device -- ingest`.
 const devDir = path.join(RESULTS, "device");
 const devFiles = fs.existsSync(devDir) ? fs.readdirSync(devDir).filter((f) => f.endsWith(".json")) : [];
 if (devFiles.length) {
   const gold = new Map(notes.map((n) => [n.id, n]));
-  const dev: ARow[] = devFiles.flatMap((f) => read(path.join(devDir, f)) as any[]).map((x) => ({ id: x.id, gold: x.gold, pred: x.cs ?? null, hard: gold.get(x.id)?.hard ?? false, latencyMs: x.latencyMs, source: x.source }));
+  const dev: ARow[] = devFiles.flatMap((f) => read(path.join(devDir, f)) as any[]).filter((x) => typeof x.gold === "number").map((x) => ({ id: x.id, gold: x.gold, pred: x.cs ?? null, hard: gold.get(x.id)?.hard ?? false, latencyMs: x.latencyMs, source: x.source }));
   const m = metricsA(dev);
   rows.push({ system: "On-device + card (iPhone)", n: m.n, recall34: m.recall34, exact: m.exact, within1: m.within1, hardExact: m.hardExact, missingRecall: null, medianLatencyMs: m.medianLatencyMs, note: `Measured on device; ${dev.filter((d) => d.source === "ON_DEVICE").length}/${dev.length} answered on-device.` });
 } else rows.push({ system: "On-device + card (iPhone)", n: 0, recall34: null, exact: null, within1: null, hardExact: null, missingRecall: null, medianLatencyMs: null, note: "Not run: needs the iPhone 17 with Apple Intelligence (HUMAN_TODO E-H6)." });
