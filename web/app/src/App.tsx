@@ -1,9 +1,13 @@
-import { useEffect, useState, type MouseEvent } from "react";
-import Landing from "./Landing";
-import Try from "./Try";
-import { DistrictList, BridgeReport } from "./District";
-import { About, Settings } from "./Pages";
+import { lazy, Suspense, useEffect, useState, type MouseEvent } from "react";
+import Landing, { SiteNav } from "./Landing";
 import { TopBar } from "./Shell";
+import { AppBanner } from "./Banner";
+// The app routes load on demand, so the overview and the eval report open fast.
+const Try = lazy(() => import("./Try"));
+const DistrictList = lazy(() => import("./District").then((m) => ({ default: m.DistrictList })));
+const BridgeReport = lazy(() => import("./District").then((m) => ({ default: m.BridgeReport })));
+const Settings = lazy(() => import("./Pages").then((m) => ({ default: m.Settings })));
+import Eval from "./Eval"; // small, and the overview already uses its chart
 import { loadDistrict } from "./data";
 import { getProvider } from "./ai";
 import { runVisitReports, useStore } from "./store";
@@ -13,17 +17,17 @@ export function go(path: string) { history.pushState(null, "", path); window.dis
 export const nav = (to: string) => (e: MouseEvent) => { if (e.metaKey || e.ctrlKey || e.button === 1) return; e.preventDefault(); go(to); };
 export const districtName = (org: string) => org.replace(/^district-/i, "District ") + " · San Jose";
 
-type Route = { page: "landing" | "try" | "district" | "report" | "about" | "settings" | "notfound"; id?: string };
+type Route = { page: "landing" | "try" | "district" | "report" | "eval" | "settings" | "notfound"; id?: string };
 export function route(path: string): Route {
   if (path === "/" || path === "") return { page: "landing" };
   if (/^\/try\/?$/.test(path)) return { page: "try" };
   const m = path.match(/^\/(?:district|review)(?:\/([^/]+))?\/?$/);
   if (m) return m[1] ? { page: "report", id: decodeURIComponent(m[1]) } : { page: "district" };
-  if (/^\/about\/?$/.test(path)) return { page: "about" };
+  if (/^\/(eval|about)\/?$/.test(path)) return { page: "eval" };
   if (/^\/settings\/?$/.test(path)) return { page: "settings" };
   return { page: "notfound" };
 }
-const TITLES: Record<Route["page"], string> = { landing: "ProofWalk · Bridge inspection, voice first", try: "Inspector's phone · ProofWalk", district: "District dashboard · ProofWalk", report: "Bridge report · ProofWalk", about: "How it works · ProofWalk", settings: "Settings · ProofWalk", notfound: "Page not found · ProofWalk" };
+const TITLES: Record<Route["page"], string> = { landing: "ProofWalk · Talk through the bridge", try: "Try it · ProofWalk", district: "District dashboard · ProofWalk", report: "Bridge report · ProofWalk", eval: "Eval report · ProofWalk", settings: "Settings · ProofWalk", notfound: "Page not found · ProofWalk" };
 
 // Loading the district: a branded skeleton, a time limit, and a clear error with Retry. It never hangs silently.
 type Boot = { s: "loading"; slow: boolean } | { s: "ready" } | { s: "error"; msg: string };
@@ -49,21 +53,23 @@ export default function App() {
   useEffect(() => { if (online && loaded) getProvider().then(({ provider }) => runVisitReports(provider)); }, [online, loaded]);
   const r = route(path);
   useEffect(() => { document.title = TITLES[r.page]; }, [r.page]);
+  // Old links to /about land on the eval report.
+  useEffect(() => { if (/^\/about/.test(path)) history.replaceState(null, "", "/eval" + location.hash); }, [path]);
   if (r.page === "landing") return <><Landing /><Toasts /></>;
+  if (r.page === "eval") return <><SiteNav page="eval" /><Suspense fallback={<BootSkeleton page="eval" slow={false} />}><Eval /></Suspense><Toasts /></>;
   const needsData = r.page === "try" || r.page === "district" || r.page === "report";
   let body;
   if (needsData && !loaded) body = boot.s === "error" ? <BootError msg={boot.msg} retry={() => setAttempt((a) => a + 1)} /> : <BootSkeleton page={r.page} slow={boot.s === "loading" && boot.slow} />;
   else if (r.page === "try") body = <Try />;
   else if (r.page === "district") body = <DistrictList />;
   else if (r.page === "report") body = <BridgeReport id={r.id!} />;
-  else if (r.page === "about") body = <About />;
   else if (r.page === "settings") body = <Settings />;
   else body = <NotFound />;
-  return <><TopBar page={r.page} />{body}<Toasts /></>;
+  return <><TopBar page={r.page} /><AppBanner /><Suspense fallback={<BootSkeleton page={r.page} slow={false} />}>{body}</Suspense><Toasts /></>;
 }
 
 function BootSkeleton({ page, slow }: { page: Route["page"]; slow: boolean }) {
-  const msg = page === "try" ? "Getting the inspector's phone ready" : "Loading the district";
+  const msg = page === "try" ? "Getting the inspector's phone ready" : page === "eval" ? "Loading the eval report" : page === "settings" ? "Loading settings" : "Loading the district";
   if (page === "district") return (
     <div className="dash-skel" data-testid="loading" aria-busy="true" aria-label={msg}>
       <div><Skel w={180} h={24} /><Skel w={120} h={14} /><div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 6 }}>{[0, 1, 2, 3].map((i) => <Skel key={i} h={52} r={10} />)}</div>
@@ -71,7 +77,7 @@ function BootSkeleton({ page, slow }: { page: Route["page"]; slow: boolean }) {
       <div><div className="boot"><div className="box"><Mark size={48} /><b>{msg}…</b>{slow && <p>Still working. The map and reports are on their way.</p>}<div className="bar"><i /></div></div></div></div>
     </div>
   );
-  return <div className="boot" data-testid="loading" aria-busy="true"><div className="box"><Mark size={56} /><h2>{msg}…</h2>{slow ? <p>Still working. This can take a few seconds on a slow connection.</p> : <p>Bridges, past inspections and today's route.</p>}<div className="bar"><i /></div></div></div>;
+  return <div className="boot" data-testid="loading" aria-busy="true"><div className="box"><Mark size={56} /><h2>{msg}…</h2>{slow ? <p>Still working. This can take a few seconds on a slow connection.</p> : null}<div className="bar"><i /></div></div></div>;
 }
 function BootError({ msg, retry }: { msg: string; retry: () => void }) {
   return <div className="boot" role="alert" data-testid="load-error"><div className="box"><Mark size={56} /><h2>{msg}</h2><p>Check your connection and try again. Nothing you did was lost.</p>

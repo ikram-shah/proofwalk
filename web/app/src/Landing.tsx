@@ -1,15 +1,11 @@
-// Public landing page: a product site with little text. Hero with real product shots, the three-station diagram,
-// a looping one-part demo, visual stats and the headline result. Details live on /about.
+// The overview: the story in under a minute. Problem, who it's for, how hybrid works, the result, then into the app or the eval.
+// One medium per idea: an animated before/after for the problem, a three-station animation for hybrid, one chart for the result,
+// and real iPhone and dashboard screens. Numbers come from src/evalData.ts (the eval result file).
 import { useEffect, useState } from "react";
 import { nav } from "./App";
-import { CondBar, Icon, Logo, ThemeToggle, isDark, useTheme } from "./ui";
-
-// Eval v2, dev split (175 synthetic notes). Source: eval/results/v2/TABLES.md. Model names stay on /about.
-const RESULTS = [
-  { label: "ProofWalk: model + code checks", v: 93.7, lead: true },
-  { label: "Code checks alone", v: 86.9 },
-  { label: "Keyword rules (baseline)", v: 57.1 },
-];
+import { EVAL, pct } from "./evalData";
+import { EvalChart } from "./Eval";
+import { Icon, Logo, isDark, useTheme } from "./ui";
 
 function useTick(n: number, ms: number) {
   const [i, setI] = useState(0);
@@ -17,83 +13,81 @@ function useTick(n: number, ms: number) {
   return [i, setI] as const;
 }
 
+export function SiteNav({ page }: { page: "landing" | "eval" }) {
+  return (
+    <header className="lnav">
+      <a className="logo" href="/" onClick={nav("/")} aria-label="ProofWalk overview"><Logo size={30} /></a>
+      <nav aria-label="Site">
+        <a href="/" onClick={nav("/")} aria-current={page === "landing" ? "page" : undefined}>Overview</a>
+        <a href="/district" onClick={nav("/district")}>Dashboard</a>
+        <a href="/try" onClick={nav("/try")}>Try it</a>
+        <a href="/eval" onClick={nav("/eval")} aria-current={page === "eval" ? "page" : undefined}>Eval report</a>
+      </nav>
+      <span className="sp" />
+      <a className="btn primary sm" href="/district" onClick={nav("/district")} data-testid="open-app">Open the app</a>
+    </header>
+  );
+}
+
 export default function Landing() {
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => { const f = () => setScrolled(scrollY > 8); addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f); }, []);
+  const { phone, cloud, routed, code, keyword, n } = EVAL;
   return (
     <div className="site">
-      <header className={"lnav" + (scrolled ? " scrolled" : "")}>
-        <a className="logo" href="/" onClick={nav("/")}><Logo size={30} /></a>
-        <a href="#how">How it works</a><a href="#demo">Demo</a><a href="#results">Results</a><a href="/about" onClick={nav("/about")}>About</a>
-        <span className="sp" />
-        <ThemeToggle />
-        <a className="btn line sm" href="/try" onClick={nav("/try")}>Try the phone</a>
-        <a className="btn primary sm" href="/district" onClick={nav("/district")} data-testid="open-app">Open the app</a>
-      </header>
+      <SiteNav page="landing" />
       <main>
         <div className="lwrap">
           <section className="lhero">
             <div>
               <span className="kick"><i className="dot" />Bridge inspection, voice first</span>
               <h1>Talk through the bridge. <em>Leave with the report.</em></h1>
-              <p>The phone rates every part as you talk, with no signal. Once per visit, the cloud sees what's changing and ranks the repairs.</p>
+              <p>The inspector talks; the phone rates each part, even with spotty signal. The district engineer gets the report, ranked, with nothing to retype.</p>
               <div className="cta">
-                <a className="btn primary lg" href="/try" onClick={nav("/try")}><Icon n="mic" />Try the inspector's phone</a>
-                <a className="btn line lg" href="/district" onClick={nav("/district")}>See the dashboard</a>
+                <a className="btn primary lg" href="/try" onClick={nav("/try")}><Icon n="mic" />Try it: rate a part</a>
+                <a className="btn line lg" href="/district" onClick={nav("/district")}><Icon n="map" />See the dashboard</a>
               </div>
-              <div className="proof"><span><Icon n="check" />Works with no signal</span><span><Icon n="check" />One cloud call per visit</span><span><Icon n="check" />A person signs every record</span></div>
             </div>
             <Shot />
           </section>
         </div>
 
-        <section className="lsec alt" id="how">
+        <section className="lsec alt" id="problem">
           <div className="lwrap">
-            <div className="eyebrow">How it works</div>
-            <h2>The phone gets every detail at the bridge. The cloud sees what's changing across bridges and years.</h2>
+            <div className="eyebrow">The problem</div>
+            <h2>Inspections get written twice.</h2>
+            <Before />
+          </div>
+        </section>
+
+        <section className="lsec" id="how">
+          <div className="lwrap">
+            <div className="eyebrow">How hybrid works</div>
+            <h2>The phone works under the bridge. The cloud works once signal is back.</h2>
             <Flow />
           </div>
         </section>
 
-        <section className="lsec" id="demo">
+        <section className="lsec alt" id="results">
           <div className="lwrap">
-            <div className="eyebrow">One part, start to finish</div>
-            <h2>Under the deck, with no bars.</h2>
-            <Loop />
-          </div>
-        </section>
-
-        <section className="lsec alt">
-          <div className="lwrap">
-            <div className="eyebrow">Why it matters</div>
-            <h2>Hundreds of thousands of bridges, short crews, and a recoding deadline.</h2>
-            <Stats />
-          </div>
-        </section>
-
-        <section className="lsec" id="results">
-          <div className="lwrap">
-            <div className="eyebrow">Results</div>
-            <h2>Rates like the manual says.</h2>
-            <p className="lede">Exact condition on 175 inspection notes written from the public Caltrans element manual. Poor or Severe parts caught: 95.9%.</p>
-            <div className="bars" data-testid="eval">
-              {RESULTS.map((r) => <div key={r.label} className={"bar" + (r.lead ? " lead" : "")}><span>{r.label}</span><span className="bt"><i style={{ width: `${r.v}%` }} /></span><b>{r.v}%</b></div>)}
-            </div>
-            <p style={{ marginTop: 20 }}><a className="btn ghost sm" href="/about#results" onClick={nav("/about")}>Full results and method<Icon n="chev" /></a></p>
+            <div className="eyebrow">The result</div>
+            <h2>The phone catches {pct(phone.severe.v, 0)} of Poor and Severe parts.</h2>
+            <p className="lede">{n} held-out synthetic notes. The cloud is more exact ({pct(cloud.exact.v)}); the phone works without it.</p>
+            <EvalChart compact rows={[keyword, code, phone, routed, cloud]} metrics={[{ key: "severe", label: "Poor or Severe caught" }, { key: "exact", label: "Exact rating" }]} />
+            <p style={{ marginTop: 16 }}><a className="btn ghost sm" href="/eval" onClick={nav("/eval")}>Eval report: method and full table<Icon n="chev" /></a></p>
           </div>
         </section>
 
         <div className="lwrap">
           <div className="ctaband">
-            <div><h2>Try it in your browser.</h2><p>No sign-up. Turn off signal, talk about a part, watch the report land.</p></div>
+            <div><h2>See it in two minutes.</h2><p>Rate a sample bridge, then sign its report.</p></div>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-              <a className="btn hv lg" href="/try" onClick={nav("/try")}><Icon n="mic" />Try the phone</a>
-              <a className="btn line lg" href="/district" onClick={nav("/district")}>Open the dashboard</a>
+              <a className="btn hv lg" href="/try" onClick={nav("/try")}><Icon n="mic" />Try it</a>
+              <a className="btn line lg" href="/district" onClick={nav("/district")}>Dashboard</a>
+              <a className="btn line lg" href="/eval" onClick={nav("/eval")}>Eval report</a>
             </div>
           </div>
           <footer className="lfoot">
-            <div className="fr"><Logo size={24} /><nav><a href="/try" onClick={nav("/try")}>Phone</a><a href="/district" onClick={nav("/district")}>Dashboard</a><a href="/about" onClick={nav("/about")}>How it works</a></nav></div>
-            <p>Demo data: the San Jose roads and waterways are real; every structure, number, note and rating is invented. ProofWalk suggests; a certified inspector makes the call and a program manager signs off. Built with Firebase AI Logic.</p>
+            <div className="fr"><Logo size={24} /><nav><a href="/district" onClick={nav("/district")}>Dashboard</a><a href="/try" onClick={nav("/try")}>Try it</a><a href="/eval" onClick={nav("/eval")}>Eval report</a></nav></div>
+            <p>Demo district: real San Jose roads and waterways; every bridge, number, note and rating is invented. ProofWalk suggests; a certified inspector makes the call and a person signs. Built with Firebase AI Logic.</p>
           </footer>
         </div>
       </main>
@@ -101,25 +95,50 @@ export default function Landing() {
   );
 }
 
-/** Real product shots: the dashboard behind, the inspector's phone in front, each in the current theme. */
+/** Real screens: the dashboard behind, the iPhone app in front (simulator captures from the iOS build), in the current theme. */
 function Shot() {
   useTheme(); const m = isDark() ? "dark" : "light";
   return (
-    <div className="shot" aria-label="The ProofWalk dashboard and the inspector's phone">
+    <div className="shot">
       <div className="dashimg"><div className="chrome"><i /><i /><i /></div>
-        <img src={`/img/dashboard-${m}.jpg`} alt="District dashboard: what needs a decision and what to sign, on a map of San Jose" width={1280} height={720} />
+        <img src={`/img/dashboard-${m}.jpg`} alt="The district dashboard: what needs a decision and what to sign, on a map of San Jose" width={1280} height={720} />
       </div>
-      <div className="phimg"><img src={`/img/phone-${m}.jpg`} alt="The inspector's phone after rating a deck Fair" width={393} height={852} /></div>
-      <span className="callout c1"><Icon n="phone" />Rated on this phone · no signal</span>
+      <div className="phimg"><img src={`/img/iphone-rated-${m}.jpg`} alt="The iPhone app after rating a deck Fair: was Good in 2024, rated on this phone" width={600} height={1305} /></div>
+      <span className="callout c1"><Icon n="phone" />Rated on the phone</span>
       <span className="callout c2"><Icon n="cloud" />1 cloud call per visit</span>
     </div>
   );
 }
 
+/** Today vs ProofWalk, one step at a time. */
+const TODAY = [
+  { i: "file", b: "Notes on paper or a tablet", s: "Under the bridge" },
+  { i: "truck", b: "Drive back", s: "Detail missing? Come back another day" },
+  { i: "kb", b: "Retype into BrM", s: "At the office, from notes and photos" },
+];
+const WITH = [
+  { i: "mic", b: "Talk about each part", s: "Rated on the phone" },
+  { i: "alert", b: "Asked for what's missing", s: "While still at the part" },
+  { i: "sign", b: "Report waits at the office", s: "Read, sign, export" },
+];
+function Before() {
+  const [i] = useTick(4, 1600);
+  return (
+    <div className="before" aria-label="Today: notes, drive back, retype. With ProofWalk: talk, answer the follow-up, sign.">
+      {([["Today", TODAY, "was"], ["With ProofWalk", WITH, "pw"]] as const).map(([t, steps, cls]) => (
+        <div key={t} className={"lane " + cls}>
+          <div className="lt">{t}</div>
+          <ol>{steps.map((s, k) => <li key={k} className={i > k ? "on" : ""}><span className="li"><Icon n={s.i} /></span><b>{s.b}</b><span>{s.s}</span></li>)}</ol>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 const STATIONS = [
-  { cls: "", icon: "mic", where: "At the bridge · no signal", b: "Talk. The phone rates it.", p: "Pulls out the measurements, asks for the one missing detail, rates Good to Severe.", tag: <span className="badge brand"><Icon n="phone" />On this phone</span> },
-  { cls: "cl", icon: "cloud", where: "Once per visit · signal back", b: "One call writes the report.", p: "Compares past inspections, links problems between parts, ranks the repairs.", tag: <span className="badge cloud"><Icon n="cloud" />1 cloud call</span> },
-  { cls: "mg", icon: "sign", where: "At the office", b: "A person signs.", p: "What's getting worse, what to fix first. Nothing enters the record unsigned.", tag: <span className="badge ok"><Icon n="shield" />Signed by a person</span> },
+  { cls: "", icon: "mic", where: "Under the bridge", b: "The phone rates each part", p: "On-device model plus code. Asks for the one missing detail.", tag: <span className="badge brand"><Icon n="phone" />Works with spotty signal</span> },
+  { cls: "cl", icon: "cloud", where: "Signal is back", b: "One cloud call per visit", p: "Gemini compares past inspections and ranks the repairs.", tag: <span className="badge cloud"><Icon n="cloud" />Gemini 3.5 Flash-Lite</span> },
+  { cls: "mg", icon: "sign", where: "At the office", b: "The engineer decides", p: "What changed, what to fix first. A person signs.", tag: <span className="badge ok"><Icon n="shield" />Nothing unsigned</span> },
 ];
 function Flow() {
   const [i, setI] = useTick(3, 2600);
@@ -131,60 +150,6 @@ function Flow() {
   );
 }
 function FlowStation({ s, on, pick, after }: { s: (typeof STATIONS)[number]; on: boolean; pick: () => void; after: React.ReactNode }) {
-  return <><button className={"stn " + s.cls + (on ? " on" : "")} onMouseEnter={pick} onFocus={pick}>
-    <span className="si"><Icon n={s.icon} /></span><span className="where">{s.where}</span><b>{s.b}</b><p>{s.p}</p><span className="tagrow">{s.tag}</span></button>{after}</>;
-}
-
-const LOOP = [
-  { b: "Hold and talk", s: "Say what you see. No signal needed." },
-  { b: "It asks for the one missing detail", s: "Written by the on-device model." },
-  { b: "Rated on the spot", s: "Good, Fair, Poor or Severe, with what it read." },
-  { b: "Saved on the phone", s: "Sends with the visit when signal returns." },
-];
-function Loop() {
-  const [i, setI] = useTick(5, 2200); const st = Math.min(i, 3);
-  return (
-    <div className="loop">
-      <div className="minph" aria-hidden="true">
-        <div className="mh"><b>Deck</b><span className="pill"><Icon n="nosig" />No signal</span></div>
-        <div className="last">Last time, 2024: <b style={{ color: "var(--good)" }}>Good</b>. No cracking.</div>
-        <div className={"b me" + (i >= 0 ? " show" : "")}>Map cracking in span 2, about 40 square feet.</div>
-        <div className={"b ai" + (i >= 1 ? " show" : "")}><small><Icon n="phone" />On this phone</small>How wide is the widest crack?</div>
-        <div className={"b me" + (i >= 2 ? " show" : "")}>About two hundredths of an inch.</div>
-        <div className={"rc" + (i >= 2 ? " show" : "")}><div className="w">Fair</div><CondBar cs={2} /><span className="on"><Icon n="phone" />Rated on this phone · 1.2 s</span></div>
-        <div className={"mic" + (i === 0 || i === 2 ? " on" : "")}><Icon n="mic" /></div>
-      </div>
-      <ol className="lsteps">
-        {LOOP.map((x, k) => <li key={k} className={st === k ? "on" : ""} onClick={() => setI(k)}><span className="n">{k + 1}</span><span><b>{x.b}</b><span>{x.s}</span></span></li>)}
-      </ol>
-    </div>
-  );
-}
-
-function Stats() {
-  const end = new Date("2028-03-15T00:00:00"); const now = new Date();
-  const months = Math.max(0, (end.getFullYear() - now.getFullYear()) * 12 + end.getMonth() - now.getMonth());
-  const days = Math.max(0, Math.round((end.getTime() - now.getTime()) / 864e5));
-  return (
-    <div className="stats">
-      <div className="stat">
-        <div className="sv"><span className="si"><Icon n="bridge" /></span><b>624,193</b></div>
-        <span className="sl">US bridges. 6.7% are rated poor.</span>
-        <div className="waffle" role="img" aria-label="About 7 in 100 bridges rated poor">{Array.from({ length: 100 }, (_, k) => <i key={k} className={k >= 93 ? "p" : ""} />)}</div>
-        <span className="src">National Bridge Inventory 2025 (CRS R47194)</span>
-      </div>
-      <div className="stat">
-        <div className="sv"><span className="si"><Icon n="cal" /></span><b>Mar 15, 2028</b></div>
-        <span className="sl">Every bridge record recoded to the new national standard.</span>
-        <div className="countdown"><div><b>{Math.floor(months / 12)}</b><span>years</span></div><div><b>{months % 12}</b><span>months</span></div><div><b>{days.toLocaleString("en-US")}</b><span>days</span></div></div>
-        <span className="src">FHWA SNBI memo, May 2022</span>
-      </div>
-      <div className="stat">
-        <div className="sv"><span className="si"><Icon n="truck" /></span><b>$3,500–7,000</b></div>
-        <span className="sl">One day of under-bridge truck and crew. A missed detail means a second day.</span>
-        <div className="costbar" aria-hidden="true"><span className="a">Day 1</span><span className="b2">Day 2, return trip</span></div>
-        <span className="src">Typical snooper truck day rates</span>
-      </div>
-    </div>
-  );
+  return <><div className={"stn " + s.cls + (on ? " on" : "")} onMouseEnter={pick} tabIndex={0} onFocus={pick}>
+    <span className="si"><Icon n={s.icon} /></span><span className="where">{s.where}</span><b>{s.b}</b><p>{s.p}</p><span className="tagrow">{s.tag}</span></div>{after}</>;
 }

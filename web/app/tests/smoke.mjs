@@ -4,6 +4,7 @@
 // SMOKE_SHOTS=<dir> also saves a screenshot at each step. PW_CHROMIUM=<path> uses that Chromium binary.
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const PORT = 4173, BASE = `http://127.0.0.1:${PORT}`;
@@ -23,6 +24,19 @@ try {
   check((await page.getByText("Live data").count()) === 0, "mock build, not live data");
   check(await page.getByRole("heading", { name: "Talk through the bridge. Leave with the report." }).isVisible(), "landing renders");
   await snap("landing", true);
+
+  // Eval report: every headline number matches the eval runner's result file, and /about lands here.
+  const sum = JSON.parse(readFileSync(new URL("../../../eval/results/v2/summary.json", import.meta.url), "utf8")).splits.test;
+  const pc = (k, n) => `${((k / n) * 100).toFixed(1)}%`;
+  await page.goto(BASE + "/about"); await page.getByTestId("eval-page").waitFor();
+  check(new URL(page.url()).pathname === "/eval", "/about redirects to /eval");
+  const head = await page.getByTestId("eval-headline").innerText();
+  const dev = sum["apple-on-device"], cl = sum["gemini-3.5-flash-lite"], pf = sum["phoneFirst_gemini-3.5-flash-lite"];
+  for (const [label, v] of [["phone exact", pc(dev.k, dev.n)], ["phone Poor/Severe", pc(dev.sevK, dev.sevN)], ["cloud exact", pc(cl.k, cl.n)], ["phone first + cloud", pc(pf.k, pf.n)]])
+    check(head.includes(v), `eval headline: ${label} ${v} from summary.json`);
+  check((await page.getByTestId("eval-table").innerText()).includes(pc(sum.code.k, sum.code.n)), "eval table: code layer row from summary.json");
+  check(dev.n === 348 && (await page.getByTestId("eval-page").innerText()).includes("synthetic"), "eval: 348 held-out notes, labelled synthetic");
+  await snap("eval", true);
 
   // Phone, no signal: deck on Story Rd.
   await page.goto(BASE + "/try");
@@ -69,7 +83,9 @@ try {
   const brief = await page.getByTestId("briefing").innerText();
   check(brief.includes("Story Rd over Coyote Creek") && brief.includes("Just in"), "the phone's visit waits for sign-off, marked just in");
   check((await page.getByTestId("hero").innerText()).includes("Julian St over Caltrain"), "Severe bridge leads the briefing");
+  check((await page.getByTestId("fix-first").innerText()).includes("Fix first"), "the dashboard ranks repairs across the district");
   await page.getByTestId("all-bridges").click();
+  check((await page.locator('[data-testid^="row-"]').count()) >= 50, "the district lists 50+ bridges");
   await page.getByTestId("row-33-0338").click();
   const rep = await page.getByTestId("report").innerText();
   check(rep.includes("Severe") && rep.includes("Notify engineer") && rep.includes("Repairs, most urgent first"), "report: Severe part, engineer button, ranked repairs");
@@ -93,6 +109,18 @@ try {
   await page.goto(BASE + "/try"); await page.getByTestId("today").waitFor(); await snap("mobile-try");
   await page.goto(BASE + "/district"); await page.getByTestId("district").waitFor(); await snap("mobile-district", true);
   check(await page.evaluate(() => document.documentElement.scrollWidth <= 390), "no sideways scroll at 390 px");
+  // Offline browser: the mic says why it can't listen and the note box takes typing.
+  const p3 = await browser.newPage({ viewport: { width: 1280, height: 900 } }); p3.setDefaultTimeout(8000);
+  p3.on("pageerror", (e) => errors.push(String(e)));
+  await p3.goto(BASE + "/try"); await p3.getByTestId("today").waitFor();
+  await p3.getByTestId("bridge-33-0177").click(); await p3.getByRole("button", { name: "Talk about the Deck" }).click();
+  await p3.context().setOffline(true);
+  await p3.getByTestId("mic").dispatchEvent("pointerdown"); await p3.getByTestId("mic").dispatchEvent("pointerup");
+  check((await p3.getByTestId("mic-note").innerText()).includes("Type instead"), "offline: the mic explains and switches to typing");
+  await p3.getByTestId("note").fill("two sound patches in span 1, about 120 sf"); await p3.getByTestId("rate").click();
+  await p3.getByTestId("ask").or(p3.getByTestId("rated")).first().waitFor();
+  check(true, "offline: a typed note still rates");
+  await p3.context().setOffline(false); await p3.close();
   // One tap: the sample bridge runs a whole visit with no signal, then sends it.
   const p2 = await browser.newPage({ viewport: { width: 1280, height: 900 } }); p2.setDefaultTimeout(15000);
   p2.on("pageerror", (e) => errors.push(String(e)));

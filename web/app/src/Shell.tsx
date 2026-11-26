@@ -41,11 +41,14 @@ export function TopBar({ page }: { page: string }) {
   const tab = (to: string, label: string, icon: string, on: boolean) => <a className={on ? "on" : ""} aria-current={on ? "page" : undefined} href={to} onClick={nav(to)}><Icon n={icon} /><span className="lbl">{label}</span></a>;
   return (
     <header className="top">
-      <a className="logo" href="/" onClick={nav("/")} aria-label="ProofWalk home"><Logo size={28} /></a>
+      <a className="logo" href="/" onClick={nav("/")} aria-label="ProofWalk overview"><Logo size={28} /></a>
       <nav aria-label="App">
+        {tab("/", "Overview", "home", false)}
+        <span className="navsep" aria-hidden="true" />
         {tab("/district", "Dashboard", "map", page === "district" || page === "report")}
-        {tab("/try", "Inspector's phone", "phone", page === "try")}
-        {tab("/about", "How it works", "info", page === "about")}
+        {tab("/try", "Try it", "mic", page === "try")}
+        <span className="navsep" aria-hidden="true" />
+        {tab("/eval", "Eval report", "chart", page === "eval")}
       </nav>
       <span className="sp" />
       {loaded && <Search s={s} />}
