@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-25T16:41:07.453Z",
+ "generatedAt": "2026-11-26T04:58:55.304Z",
  "splits": {
   "test": {
    "keyword": {
@@ -257,6 +257,104 @@
      }
     }
    },
+   "apple-on-device": {
+    "n": 348,
+    "k": 266,
+    "exact": 0.764367816091954,
+    "within1": 0.9741379310344828,
+    "sevN": 196,
+    "sevK": 189,
+    "cs4N": 60,
+    "cs4K": 51,
+    "safetyMisses": [
+     "V146",
+     "V227",
+     "V293",
+     "V380",
+     "V459",
+     "V517",
+     "V534"
+    ],
+    "over": 0.1896551724137931,
+    "under": 0.040229885057471264,
+    "hardN": 183,
+    "hardK": 135,
+    "defectN": 307,
+    "defectK": 219,
+    "p50": 2135,
+    "p95": 3401,
+    "invalid": 9,
+    "unusable": 0,
+    "dN": 80,
+    "dK": 70,
+    "flagsPerNote": 1.4375,
+    "byType": {
+     "plain": [
+      131,
+      165
+     ],
+     "hedged": [
+      7,
+      9
+     ],
+     "negation": [
+      30,
+      40
+     ],
+     "severity": [
+      24,
+      31
+     ],
+     "shorthand": [
+      32,
+      48
+     ],
+     "rcband": [
+      1,
+      2
+     ],
+     "edge": [
+      8,
+      13
+     ],
+     "units": [
+      8,
+      15
+     ],
+     "multi": [
+      19,
+      19
+     ],
+     "onedim": [
+      5,
+      5
+     ],
+     "range": [
+      1,
+      1
+     ]
+    },
+    "modelOnly": {
+     "k": 191,
+     "n": 348,
+     "exact": 0.5488505747126436,
+     "sevK": 138
+    },
+    "labels": {
+     "READY": {
+      "n": 40,
+      "k": 38
+     },
+     "CHECK": {
+      "n": 242,
+      "k": 175
+     },
+     "NEEDS_CALL": {
+      "n": 66,
+      "k": 53
+     }
+    }
+   },
    "gemini-3.1-flash-lite": {
     "n": 348,
     "k": 339,
@@ -439,6 +537,26 @@
    },
    "paired_pred": [
     {
+     "a": "apple-on-device",
+     "b": "gemini-3.1-flash-lite",
+     "diff": -0.20977011494252873,
+     "lo": -0.2557471264367816,
+     "hi": -0.16666666666666666,
+     "bOnly": 4,
+     "cOnly": 77,
+     "p": 1.449536416186909e-18
+    },
+    {
+     "a": "apple-on-device",
+     "b": "gemini-3.5-flash-lite",
+     "diff": -0.20977011494252873,
+     "lo": -0.2557471264367816,
+     "hi": -0.16379310344827586,
+     "bOnly": 4,
+     "cOnly": 77,
+     "p": 1.449536416186909e-18
+    },
+    {
      "a": "gemini-3.1-flash-lite",
      "b": "gemini-3.5-flash-lite",
      "diff": 0,
@@ -451,6 +569,26 @@
    ],
    "paired_modelCs": [
     {
+     "a": "apple-on-device",
+     "b": "gemini-3.1-flash-lite",
+     "diff": -0.3936781609195402,
+     "lo": -0.4454022988505747,
+     "hi": -0.3390804597701149,
+     "bOnly": 5,
+     "cOnly": 142,
+     "p": 6.201799122350141e-36
+    },
+    {
+     "a": "apple-on-device",
+     "b": "gemini-3.5-flash-lite",
+     "diff": -0.40229885057471265,
+     "lo": -0.45689655172413796,
+     "hi": -0.3505747126436782,
+     "bOnly": 4,
+     "cOnly": 144,
+     "p": 1.1059623694380112e-37
+    },
+    {
      "a": "gemini-3.1-flash-lite",
      "b": "gemini-3.5-flash-lite",
      "diff": -0.008620689655172414,
@@ -460,7 +598,21 @@
      "cOnly": 9,
      "p": 0.6072387695312504
     }
-   ]
+   ],
+   "phoneFirst_gemini-3.1-flash-lite": {
+    "n": 348,
+    "k": 279,
+    "sevN": 196,
+    "sevK": 190,
+    "cloudNotes": 66
+   },
+   "phoneFirst_gemini-3.5-flash-lite": {
+    "n": 348,
+    "k": 277,
+    "sevN": 196,
+    "sevK": 190,
+    "cloudNotes": 66
+   }
   },
   "dev": {
    "keyword": {
@@ -659,6 +811,100 @@
      }
     }
    },
+   "apple-on-device": {
+    "n": 175,
+    "k": 137,
+    "exact": 0.7828571428571428,
+    "within1": 0.9771428571428571,
+    "sevN": 97,
+    "sevK": 94,
+    "cs4N": 30,
+    "cs4K": 25,
+    "safetyMisses": [
+     "V180",
+     "V196",
+     "V268"
+    ],
+    "over": 0.17142857142857143,
+    "under": 0.04,
+    "hardN": 92,
+    "hardK": 68,
+    "defectN": 156,
+    "defectK": 105,
+    "p50": 2893,
+    "p95": 3263,
+    "invalid": 8,
+    "unusable": 0,
+    "dN": 40,
+    "dK": 33,
+    "flagsPerNote": 1.3,
+    "byType": {
+     "units": [
+      6,
+      9
+     ],
+     "severity": [
+      17,
+      19
+     ],
+     "plain": [
+      69,
+      83
+     ],
+     "multi": [
+      9,
+      9
+     ],
+     "negation": [
+      15,
+      21
+     ],
+     "rcband": [
+      0,
+      1
+     ],
+     "hedged": [
+      2,
+      2
+     ],
+     "edge": [
+      4,
+      7
+     ],
+     "shorthand": [
+      11,
+      20
+     ],
+     "range": [
+      2,
+      2
+     ],
+     "onedim": [
+      2,
+      2
+     ]
+    },
+    "modelOnly": {
+     "k": 108,
+     "n": 175,
+     "exact": 0.6171428571428571,
+     "sevK": 78
+    },
+    "labels": {
+     "READY": {
+      "n": 22,
+      "k": 21
+     },
+     "CHECK": {
+      "n": 125,
+      "k": 95
+     },
+     "NEEDS_CALL": {
+      "n": 28,
+      "k": 21
+     }
+    }
+   },
    "gemini-3.1-flash-lite": {
     "n": 175,
     "k": 162,
@@ -852,6 +1098,26 @@
    },
    "paired_pred": [
     {
+     "a": "apple-on-device",
+     "b": "gemini-3.1-flash-lite",
+     "diff": -0.14285714285714285,
+     "lo": -0.21142857142857144,
+     "hi": -0.08,
+     "bOnly": 6,
+     "cOnly": 31,
+     "p": 0.00004125759005546581
+    },
+    {
+     "a": "apple-on-device",
+     "b": "gemini-3.5-flash-lite",
+     "diff": -0.15428571428571428,
+     "lo": -0.21714285714285714,
+     "hi": -0.09142857142857143,
+     "bOnly": 5,
+     "cOnly": 32,
+     "p": 0.000007427530363202119
+    },
+    {
      "a": "gemini-3.1-flash-lite",
      "b": "gemini-3.5-flash-lite",
      "diff": -0.011428571428571429,
@@ -864,6 +1130,26 @@
    ],
    "paired_modelCs": [
     {
+     "a": "apple-on-device",
+     "b": "gemini-3.1-flash-lite",
+     "diff": -0.32,
+     "lo": -0.4,
+     "hi": -0.24,
+     "bOnly": 6,
+     "cOnly": 62,
+     "p": 8.181953378705301e-13
+    },
+    {
+     "a": "apple-on-device",
+     "b": "gemini-3.5-flash-lite",
+     "diff": -0.34285714285714286,
+     "lo": -0.41714285714285715,
+     "hi": -0.26857142857142857,
+     "bOnly": 4,
+     "cOnly": 64,
+     "p": 5.873990530091947e-15
+    },
+    {
      "a": "gemini-3.1-flash-lite",
      "b": "gemini-3.5-flash-lite",
      "diff": -0.022857142857142857,
@@ -873,7 +1159,21 @@
      "cOnly": 5,
      "p": 0.21875000000000006
     }
-   ]
+   ],
+   "phoneFirst_gemini-3.1-flash-lite": {
+    "n": 175,
+    "k": 140,
+    "sevN": 97,
+    "sevK": 90,
+    "cloudNotes": 28
+   },
+   "phoneFirst_gemini-3.5-flash-lite": {
+    "n": 175,
+    "k": 140,
+    "sevN": 97,
+    "sevK": 91,
+    "cloudNotes": 28
+   }
   }
  }
 }

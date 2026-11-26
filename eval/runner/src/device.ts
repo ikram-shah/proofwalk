@@ -55,9 +55,9 @@ if (args[0] === "export") {
   const file = opt("file"); if (!file) throw new Error("--file <device results JSON> is required");
   const rows: any[] = JSON.parse(fs.readFileSync(file, "utf8")).filter((r: any) => r.k === "A");
   const notes = new Map<string, any>();
-  for (const f of ["notes/seed.jsonl", "notes/v2-device.jsonl"]) {
+  for (const f of ["notes/seed.jsonl", "notes/v2.jsonl", "notes/v2-device.jsonl"]) {
     const p = path.join(EVAL, f); if (!fs.existsSync(p)) continue;
-    for (const l of fs.readFileSync(p, "utf8").split("\n")) if (l.trim()) { const n = JSON.parse(l); if (!n.k || n.k === "A") notes.set(n.id, n); }
+    for (const l of fs.readFileSync(p, "utf8").split("\n")) if (l.trim()) { const n = JSON.parse(l); if (!n.k || n.k === "A") notes.set(n.id, { ...notes.get(n.id), ...n }); }
   }
   const pct = (a: number, b: number) => `${a}/${b} (${b ? ((100 * a) / b).toFixed(1) : "0"}%)`;
   const count = (xs: string[]) => [...xs.reduce((m, x) => m.set(x, (m.get(x) ?? 0) + 1), new Map<string, number>())].map(([k, v]) => `${k} ${v}`).join(", ");

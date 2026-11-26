@@ -48,7 +48,7 @@ Held-out test (348 notes):
 | Code layer only (no model) | 85.3% [81-89] | 82.1% | 96.3% |
 | Gemini 3.5 Flash-Lite + code | 97.4% [95-99] | 100% | 100% |
 | Gemini 3.1 Flash-Lite + code | 97.4% [95-99] | 100% | 98.6% (73 of 80 scored) |
-| On-device (iPhone 17) + code | [DEVICE] | [DEVICE] | [DEVICE] |
+| On-device (iPhone 17) + code | 76.4% [72-81] | 96.4% | 87.5% |
 
 Dev split (175 notes):
 
@@ -58,14 +58,17 @@ Dev split (175 notes):
 | Code layer only | 86.9% [81-91] | 83.5% | 87.5% | - |
 | Gemini 3.1 Flash-Lite + code | 92.6% [88-96] | 94.8% | 97.5% | 837 / 15,672 ms |
 | Gemini 3.5 Flash-Lite + code | 93.7% [89-96] | 95.9% | 97.5% | 631 / 1,091 ms |
+| On-device (iPhone 17) + code | 78.3% [72-84] | 96.9% | 82.5% | 2,893 / 3,263 ms |
 
-The dev cloud rows ran on the earlier prompt version (c1); the held-out rows above ran on the shipped one (c2).
+The dev cloud rows ran on the earlier prompt version (c1); the on-device rows and the held-out cloud rows ran on the shipped one (c2), so the phone and the cloud are compared on the held-out split only.
 
 What it shows:
 - On the held-out notes the model with code missed no Poor or Severe part. Code alone missed 35, keyword rules 62.
 - The model adds most where words matter: shorthand notes went from 12 of 48 right with code alone to 47 of 48 with Gemini 3.5 Flash-Lite (held-out).
 - Code is still better on mixed units: 14 of 15 with code alone, 10 of 15 with the model. That is the next case to fix.
-- When the app says a rating is ready, it was right every time (100% of READY ratings on held-out), and no Poor or Severe part was ever marked ready.
+- With the cloud model, a rating marked ready was right every time (100% of READY ratings on held-out), and no Poor or Severe part was marked ready.
+- On the phone the model alone is much weaker (54.9% exact on held-out, against 95.1% for Gemini 3.5 Flash-Lite) and mostly rates too high. Code lifts it to 76.4%, below code alone (85.3%) on exact, but it catches far more Poor or Severe parts than code alone (96.4% against 82.1%; 7 missed against 35). The phone marks 11% of ratings ready and 95% of those were right; one Poor part was marked ready as Fair.
+- Sending only the phone's NEEDS_CALL ratings (19%) to the cloud gives 80% exact and 96.9% Poor or Severe caught.
 - Gemini 3.1 and 3.5 Flash-Lite tie on the held-out notes (each right on 4 notes the other missed; paired test p = 1.0). 3.5 Flash-Lite answers several times faster, so it is the cloud model.
 - The cloud rows rate each part in the cloud. They show how far a model can go with the same card; the on-device row is the one the phone ships.
 
