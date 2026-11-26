@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-24T07:43:59.008Z",
+ "generatedAt": "2026-11-26T04:21:36.585Z",
  "notes": "61 hand-written seed notes (the ~1,500 generated set is a HUMAN_TODO cloud run)",
  "rows": [
   {
@@ -26,14 +26,14 @@
   },
   {
    "system": "On-device + card (iPhone)",
-   "n": 0,
-   "recall34": null,
-   "exact": null,
-   "within1": null,
-   "hardExact": null,
+   "n": 61,
+   "recall34": 1,
+   "exact": 0.885,
+   "within1": 1,
+   "hardExact": 0.611,
    "missingRecall": null,
-   "medianLatencyMs": null,
-   "note": "Not run: needs the iPhone 17 with Apple Intelligence (HUMAN_TODO E-H6)."
+   "medianLatencyMs": 1358,
+   "note": "Measured on device; 59/61 answered on-device."
   },
   {
    "system": "Cloud + card (Gemini)",
