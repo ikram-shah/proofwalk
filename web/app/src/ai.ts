@@ -39,17 +39,17 @@ export function getProvider() {
   cached ??= (async () => {
     if (LIVE) {
       const { initializeApp } = await import("firebase/app");
-      const { initializeAppCheck, ReCaptchaV3Provider, CustomProvider } = await import("firebase/app-check");
+      const { initializeAppCheck, ReCaptchaEnterpriseProvider, CustomProvider } = await import("firebase/app-check");
       const { FirebaseHybridProvider } = await import("@elementcall/core/src/providers/firebase");
       const app = initializeApp({ apiKey: env.VITE_FB_API_KEY, authDomain: env.VITE_FB_AUTH_DOMAIN, projectId: env.VITE_FB_PROJECT_ID, appId: env.VITE_FB_APP_ID });
       // App Check. Dev server only: debug provider with the fixed token VITE_APPCHECK_DEBUG_TOKEN from web/app/.env.development.local
       // (gitignored; scripts/setup-appcheck-dev.sh writes it once, you register it once under App Check > Apps > Manage debug tokens).
-      // Production builds never read it (env.DEV is false there) and use reCAPTCHA v3 when a site key is set.
+      // Production builds never read it (env.DEV is false there) and use reCAPTCHA Enterprise (Fraud Defense) when a site key is set.
       if (env.DEV) {
         if (!env.VITE_APPCHECK_DEBUG_TOKEN) console.warn("App Check: no fixed debug token; run scripts/setup-appcheck-dev.sh once and restart the dev server. Using a per-browser token for now.");
         (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN: string | boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN = env.VITE_APPCHECK_DEBUG_TOKEN || true;
       }
-      if (env.VITE_RECAPTCHA_SITE_KEY) initializeAppCheck(app, { provider: new ReCaptchaV3Provider(env.VITE_RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true });
+      if (env.VITE_RECAPTCHA_SITE_KEY) initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(env.VITE_RECAPTCHA_SITE_KEY), isTokenAutoRefreshEnabled: true });
       else if (env.DEV) initializeAppCheck(app, { provider: new CustomProvider({ getToken: () => Promise.reject(new Error("debug token only")) }), isTokenAutoRefreshEnabled: true });
       const live = new FirebaseHybridProvider({ app, routineModel: RC_DEFAULTS.model_routine, reviewModel: RC_DEFAULTS.model_review, maxOutputTokens: RC_DEFAULTS.max_output_tokens, allowOnDevice: env.VITE_HYBRID_ON_DEVICE === "true" });
       // Public page: a rate limit that stops scripted loops, and saved real answers when the limit or the daily quota is hit.

@@ -28,7 +28,7 @@ emit $W 'getAI\(cfg\.app' "getAI(app, { backend: new GoogleAIBackend() })"
 emit $W 'getGenerativeModel\(this\.ai' "getGenerativeModel(ai, { mode, inCloudParams, onDeviceParams })"
 emit $W 'model\.generateContent\(' "generateContent, retried on 429/500/503"
 emit $W 'InferenceSource\.ON_DEVICE' "which model answered, from response.inferenceSource"
-emit web/app/src/ai.ts 'initializeAppCheck' "App Check with reCAPTCHA v3"
+emit web/app/src/ai.ts 'initializeAppCheck' "App Check with reCAPTCHA Enterprise (Fraud Defense)"
 echo "<!-- AI:END -->"
 } > "$out"
 node -e '

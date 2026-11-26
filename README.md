@@ -63,7 +63,7 @@ scripts/setup-appcheck-dev.sh --copy web        # Console > App Check > Apps > w
 scripts/setup-appcheck-dev.sh --copy ios        # same for the iOS app (dev.proofwalk.app)
 scripts/setup-appcheck-dev.sh --check           # both files hold a valid token? (values not shown)
 ```
-The script keeps a token that is already in its file, so a token you registered before stays valid. Production web builds never read the token (reCAPTCHA v3 when `VITE_RECAPTCHA_SITE_KEY` is set) and Release builds use App Attest. A shell `APPCHECK_DEBUG_TOKEN` (or `FIRAAppCheckDebugToken` in an Xcode scheme or UI test) still overrides the file. If a call fails with HTTP 403 from App Check, the token in that file isn't registered for that app yet.
+The script keeps a token that is already in its file, so a token you registered before stays valid. Production web builds never read the token (reCAPTCHA Enterprise, now called Fraud Defense, when `VITE_RECAPTCHA_SITE_KEY` is set) and Release builds use App Attest. A shell `APPCHECK_DEBUG_TOKEN` (or `FIRAAppCheckDebugToken` in an Xcode scheme or UI test) still overrides the file. If a call fails with HTTP 403 from App Check, the token in that file isn't registered for that app yet.
 
 ## Evaluation
 
@@ -96,10 +96,10 @@ All inference goes through Firebase AI Logic. The evidence parser, thresholds, g
 **iOS** (firebase-ios-sdk 12.13.0+, FirebaseAILogic): the demo device
 - [ios/ElementCall/Sources/FirebaseHybridProvider.swift:11](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L11): FirebaseAI.firebaseAI(backend: .googleAI())
 - [ios/ElementCall/Sources/FirebaseHybridProvider.swift:6](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L6): HybridModel(primary: SystemLanguageModel.default, secondary: Gemini): the element call
-- [ios/ElementCall/Sources/FirebaseHybridProvider.swift:45](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L45): respond(to:options:) with the on-device output cap (spec.json maxOutputTokens)
-- [ios/ElementCall/Sources/FirebaseHybridProvider.swift:50](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L50): which model answered, from rawResponse.modelVersion
-- [ios/ElementCall/Sources/FirebaseHybridProvider.swift:24](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L24): on-device availability banner
-- [ios/ElementCall/Sources/FirebaseHybridProvider.swift:60](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L60): cloud-only model for the visit report (one call per visit)
+- [ios/ElementCall/Sources/FirebaseHybridProvider.swift:49](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L49): respond(to:options:) with the on-device output cap (spec.json maxOutputTokens)
+- [ios/ElementCall/Sources/FirebaseHybridProvider.swift:54](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L54): which model answered, from rawResponse.modelVersion
+- [ios/ElementCall/Sources/FirebaseHybridProvider.swift:26](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L26): on-device availability banner
+- [ios/ElementCall/Sources/FirebaseHybridProvider.swift:64](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L64): cloud-only model for the visit report (one call per visit)
 - [ios/ElementCall/Sources/FirebaseLive.swift:22](ios/ElementCall/Sources/FirebaseLive.swift#L22): App Check debug provider before FirebaseApp.configure()
 - [ios/ElementCall/Sources/FirebaseLive.swift:11](ios/ElementCall/Sources/FirebaseLive.swift#L11): App Attest (release)
 
@@ -108,7 +108,7 @@ All inference goes through Firebase AI Logic. The evidence parser, thresholds, g
 - [web/core/src/providers/firebase.ts:35](web/core/src/providers/firebase.ts#L35): getGenerativeModel(ai, { mode, inCloudParams, onDeviceParams })
 - [web/core/src/providers/firebase.ts:44](web/core/src/providers/firebase.ts#L44): generateContent, retried on 429/500/503
 - [web/core/src/providers/firebase.ts:56](web/core/src/providers/firebase.ts#L56): which model answered, from response.inferenceSource
-- [web/app/src/ai.ts:22](web/app/src/ai.ts#L22): App Check with reCAPTCHA v3
+- [web/app/src/ai.ts:42](web/app/src/ai.ts#L42): App Check with reCAPTCHA Enterprise (Fraud Defense)
 <!-- AI:END -->
 
 ## Limits, said plainly
