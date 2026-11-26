@@ -2,7 +2,11 @@
 
 **Tagline:** Talk through the bridge. Leave with the report.
 
-**Subheading (proposed, not final):** The phone rates each bridge part as the inspector talks, with no signal, and one cloud call per visit writes the report the manager signs.
+**Subheading (proposed, not final):** The phone rates each bridge part as the inspector talks, with no signal, and one cloud call per visit writes the report the district engineer signs.
+
+## Who it's for
+- **Alex, field inspector** (iPhone app): under the bridge, signal spotty or gone, hands busy. Leaves with every rating settled and nothing to retype.
+- **Sam, district engineer** (web dashboard): signs off each visit and decides which repairs get money first across the district.
 
 ## Inspiration
 Under a bridge deck there is usually no signal. An inspector on a rented lift looks at a cracked abutment, writes "cracks wider than last time" and moves on. Back at the office someone has to turn that into a rating, and if the rating needed the crack width, the lift has to come back.
@@ -24,8 +28,8 @@ The judgment, the condition state of each element, is often made later at the of
 ## How we built it
 - One JSON spec (rule packs, evidence parser, schemas, prompts, token budget) drives a TypeScript reference engine and a Swift port; 181 golden vectors pass identically on both.
 - iPhone (SwiftUI): Firebase AI Logic `HybridModel(primary: SystemLanguageModel.default, secondary: Gemini)`, one call per part with a fresh session, output capped at 128 tokens; where each answer ran is read from the response and counted on the report. Offline state machine in a Swift package tested on Linux.
-- Web (React + Vite): `/try` phone flow in a browser and `/district` for the program manager, Firebase JS SDK `getGenerativeModel` with hybrid modes, so desktop Chrome rates parts with its built-in Gemini Nano.
-- Firebase: Firestore (rules with emulator tests: only a manager signs, sign-offs are append-only), Remote Config (model names, output cap), App Check, Anonymous Auth. Spark plan only, no Storage bucket.
+- Web (React + Vite): `/try` phone flow in a browser and `/district` for the district engineer, Firebase JS SDK `getGenerativeModel` with hybrid modes, so desktop Chrome rates parts with its built-in Gemini Nano.
+- Firebase: Firestore (rules with emulator tests: only the district engineer's role signs, sign-offs are append-only), Remote Config (model names, output cap), App Check, Anonymous Auth. Spark plan only, no Storage bucket.
 
 ## Why hybrid
 | Reason | Why it needs both |
@@ -100,4 +104,4 @@ An SDK for the inspection apps states already run, so the per-part rating and th
 ## Built with
 Firebase AI Logic (hybrid), Gemini, Apple Foundation Models via Firebase, Firestore, Remote Config, App Check, SwiftUI, React, Vite, TypeScript.
 
-Demo data: every bridge, structure number and note is invented.
+**Disclaimer.** ProofWalk is a demo. Bridge names and places are used for illustration, and every inspection, rating and report is sample data that does not reflect any real structure's condition; it is not for engineering or safety decisions and is not affiliated with or endorsed by any agency.

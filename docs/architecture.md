@@ -25,7 +25,7 @@ web/core (TypeScript reference)  ──►  ios/ElementCore (Swift port)
 3. **On-device call** (`runCall`, one per part). `buildCallPrompt` fits system + card + note + output within the on-device budget. The provider answers `{"d","cs","q","m"}`; `parseCall` validates.
 4. **Guard in code** (`callElement`). Final CS = max(model CS, measured CS, cue floor). Quantity from the note beats the model's. Clear elements are CS1 for the whole quantity. Confidence: schema valid, defect on card, evidence complete, no hedge words, threshold agrees → Ready / Check this / Needs your call.
 5. **Visit report** (one cloud call per visit, kind `RECORD`). When the inspector finishes the bridge, `recordPayload` sends masked text only; `recordCheck` runs the same checks in code (quantities over the element total, parts not inspected, CS rises without change evidence, record items blank) and the cloud answer is merged with them.
-6. **District** (`/district` on the web). Bridges sorted by what needs a person; a manager signs the visit.
+6. **District** (`/district` on the web). Bridges sorted by what needs a person; Sam, the district engineer (role `manager` in the rules), signs the visit.
 
 The spec still carries the `recheck` and `compile_card` prompts and schemas. Neither app calls them today; they stay until the Swift port can be rebuilt and tested without them.
 

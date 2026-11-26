@@ -40,7 +40,7 @@ Sources
 - Lift truck cost: Roads & Bridges (May 2025)
 - Rating rules: Caltrans Bridge Element Inspection Manual (2017)
 
-Demo data: the San Jose roads and waterways are real; every bridge, structure number, note and rating is invented. The app suggests; a certified inspector makes the call and a manager signs off.
+ProofWalk is a demo. Bridge names and places are used for illustration, and every inspection, rating and report is sample data that does not reflect any real structure's condition; it is not for engineering or safety decisions and is not affiliated with or endorsed by any agency.
 ```
 
 ## Upload settings

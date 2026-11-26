@@ -1,8 +1,17 @@
 # ProofWalk
 
-**Talk through the bridge. Leave with the report.** ProofWalk is a bridge inspection app for places with no signal, built on Firebase AI Logic hybrid inference. The inspector talks about each part, and the phone rates it on the spot, then asks for the one detail the rating still needs. When the bridge is done and signal is back, one cloud call reads the visit against past inspections and ranks the repairs for the manager to sign.
+**Talk through the bridge. Leave with the report.** ProofWalk is a bridge inspection app for places with no signal, built on Firebase AI Logic hybrid inference. The inspector talks about each part, and the phone rates it on the spot, then asks for the one detail the rating still needs. When the bridge is done and signal is back, one cloud call reads the visit against past inspections and ranks the repairs for the district engineer to sign.
 
-Entry for #BuildHybridAI. iPhone app for the inspector, web app for the program manager. Apache-2.0.
+Entry for #BuildHybridAI. Apache-2.0.
+
+> **Disclaimer.** ProofWalk is a demo. Bridge names and places are used for illustration, and every inspection, rating and report is sample data that does not reflect any real structure's condition; it is not for engineering or safety decisions and is not affiliated with or endorsed by any agency.
+
+## Who it's for
+
+- **Alex, field inspector** (iPhone app): under the bridge with spotty or no signal. Talks through each part and leaves with every rating settled.
+- **Sam, district engineer** (web dashboard, `/district`): reviews and signs off each visit, sees what got worse, and decides which repairs get money first.
+
+`/try` lets a judge try Alex's flow in a browser.
 
 ## For judges: two minutes
 
@@ -21,7 +30,7 @@ flowchart LR
   end
   G -->|visit done, signal back| R["One cloud call per visit<br/>ONLY_IN_CLOUD, Gemini Flash-Lite"]
   R --> V[Visit report: trends, part links, record checks, ranked repairs]
-  V --> S[Manager signs off on the web]
+  V --> S[District engineer signs off on the web]
 ```
 
 The model can raise a rating but never lower it. With no signal, a note is never sent to the cloud: the phone's model or code answers.
@@ -43,7 +52,7 @@ npm ci
 npm -w web/app run build && npm -w web/app run preview   # http://localhost:4173
 ```
 - `/try`: the phone flow in a browser (today's route, talk or type a note per part, follow-up question, rating, visit report), with an airplane-mode toggle.
-- `/district`: the program manager's view of the demo district (real San Jose roads and waterways, invented bridges): briefing, map, visit reports, sign-off, CSV.
+- `/district`: Sam's view, the district engineer, of the demo district (real San Jose place names, sample bridges and ratings): briefing, map, visit reports, sign-off, CSV.
 - iPhone app: `make ios` on a Mac. It runs `scripts/spec-sync.sh` before `xcodegen generate`.
 
 Without Firebase config everything runs on the MOCK provider (rule-based, labelled on screen, never passed off as a model) or on recorded fixtures. With config, the label shows what answered, read from the SDK response.
@@ -67,7 +76,7 @@ The script keeps a token that is already in its file, so a token you registered 
 
 ## Evaluation
 
-Held-out test, 348 notes: Gemini 3.5 Flash-Lite with the code layer 97.4% exact [95-99] and no Poor or Severe part missed; code layer alone 85.3% [81-89]; keyword rules 48.0%. Every rating the app marked ready was right. The iPhone on-device run is not in yet.
+Held-out test: 348 synthetic notes, 196 of them Poor or Severe. Poor or Severe parts missed: keyword rules 62 (68.4% caught); code rules alone 13 (93.4%); the phone offline, Apple's on-device model plus code, 2 (99.0% caught, 79.6% exact); Gemini 3.5 Flash-Lite plus code 0 (98.3% exact). Adding the phone's model to the code rules cuts misses about 6.5 times (13 to 2). The notes are synthetic, and the rows with the shorthand rule re-score stored answers with today's code, a change checked on the dev split rather than a fresh test. Numbers to quote and every caveat: [eval/results/v2/headline.md](eval/results/v2/headline.md). The web's `/eval` page shows the measured rows, before the shorthand rule (phone 96.4% caught, 76.4% exact).
 
 The cloud task, the visit report, has its own eval: 96 synthetic visits with planted trends, links and repair order ([eval/visits/README.md](eval/visits/README.md), results in [eval/results/visit/TABLE.md](eval/results/visit/TABLE.md)).
 
@@ -79,7 +88,7 @@ Synthetic notes written from the public Caltrans Bridge Element Inspection Manua
 | --- | --- |
 | `spec/` | Single source of truth: the bridge rule pack, the note reader's lexicon (`evidence.json`), schemas, prompts, token budget, Remote Config defaults, golden vectors |
 | `web/core` | TypeScript reference engine |
-| `web/app` | Landing, `/try` (phone flow), `/district` (manager) |
+| `web/app` | Landing, `/try` (Alex's phone flow), `/district` (Sam's dashboard) |
 | `ios/ElementCore` | Swift port of the engine, incl. the offline field state machine and the visit report; runs the same golden vectors |
 | `ios/ElementCall` | The SwiftUI iPhone app |
 | `firebase/` | Firestore rules + emulator tests, indexes, Remote Config template, seed builder and loader |
@@ -116,4 +125,5 @@ All inference goes through Firebase AI Logic. The evidence parser, thresholds, g
 - Firebase AI Logic hybrid inference is experimental; SDK versions are pinned.
 - On iPhone the on-device model is text only, so the app works from the spoken note.
 - Several condition-state cells and bands are marked `verified: false` in the rule pack (2220, 2230, 2350, the 1110 lower edge). The app still applies them.
-- All bridges, structure numbers and notes in the demo data are invented.
+- All bridges, structure numbers, inspections, ratings and notes in the demo data are invented; road and waterway names are real San Jose places used for illustration. Bridge owners are shown as City-, State- or County-owned, never as a named agency.
+- Privacy on `/try`: Notes typed or spoken on /try may be sent to Google (Gemini through Firebase AI Logic to rate them, Chrome's speech service to hear them). The web app writes nothing to the database; visits stay in the visitor's browser. Please don't enter personal information.
