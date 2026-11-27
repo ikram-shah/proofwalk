@@ -5,7 +5,6 @@ import Foundation
 /// Real Firebase AI Logic hybrid calls on iOS.
 /// Element call: HybridModel(primary: Apple's on-device model, secondary: cloud Gemini), a fresh session per call (a session keeps history).
 /// Cloud work (re-check with the photo, record check, card compile): cloud Gemini only, MaskedText only.
-/// API shapes to confirm against the installed firebase-ios-sdk on a Mac.
 final class FirebaseHybridProvider: InferenceProvider {
     let name = "FIREBASE"
     private let ai = FirebaseAI.firebaseAI(backend: .googleAI())

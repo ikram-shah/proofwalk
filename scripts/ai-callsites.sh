@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regenerates the "Where Firebase AI Logic is called" README section with file:line links, so line numbers stay true.
+# Regenerates the "Every Firebase AI Logic call site" README section with file:line links, so line numbers stay true.
 set -eu
 cd "$(git rev-parse --show-toplevel)"
 emit() { # file, pattern, label
@@ -15,7 +15,7 @@ echo "All inference goes through Firebase AI Logic. The evidence parser, thresho
 echo
 echo "**iOS** (firebase-ios-sdk 12.13.0+, FirebaseAILogic): the demo device"
 emit $I 'FirebaseAI\.firebaseAI\(backend' "FirebaseAI.firebaseAI(backend: .googleAI())"
-emit $I 'HybridModel\(primary' "HybridModel(primary: SystemLanguageModel.default, secondary: Gemini): the element call"
+emit $I 'generativeModelSession\(model: HybridModel\(primary' "HybridModel(primary: SystemLanguageModel.default, secondary: Gemini): the element call"
 emit $I 'session\.respond\(to: prompt' "respond(to:options:) with the on-device output cap (spec.json maxOutputTokens)"
 emit $I 'rawResponse\.modelVersion$' "which model answered, from rawResponse.modelVersion"
 emit $I 'SystemLanguageModel\.default\.availability' "on-device availability banner"
@@ -28,7 +28,7 @@ emit $W 'getAI\(cfg\.app' "getAI(app, { backend: new GoogleAIBackend() })"
 emit $W 'getGenerativeModel\(this\.ai' "getGenerativeModel(ai, { mode, inCloudParams, onDeviceParams })"
 emit $W 'model\.generateContent\(' "generateContent, retried on 429/500/503"
 emit $W 'InferenceSource\.ON_DEVICE' "which model answered, from response.inferenceSource"
-emit web/app/src/ai.ts 'initializeAppCheck' "App Check with reCAPTCHA Enterprise (Fraud Defense)"
+emit web/app/src/ai.ts 'initializeAppCheck\(app, \{ provider: new ReCaptcha' "App Check with reCAPTCHA Enterprise (Fraud Defense)"
 echo "<!-- AI:END -->"
 } > "$out"
 node -e '

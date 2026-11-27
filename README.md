@@ -2,6 +2,10 @@
 
 **Talk through the bridge. Leave with the report.** ProofWalk is a bridge inspection app for places with no signal, built on Firebase AI Logic hybrid inference. The inspector talks about each part, and the phone rates it on the spot, then asks for the one detail the rating still needs. When the bridge is done and signal is back, one cloud call reads the visit against past inspections and ranks the repairs for the district engineer to sign.
 
+**Try it in your browser:** [HOSTED-URL]/try (press **Run a sample bridge**, nothing to install). **Video:** [VIDEO-URL].
+
+**Measured:** on 196 held-out Poor or Severe notes, the phone offline misses 2 (99.0% caught); keyword rules miss 62. Details under [Evaluation](#evaluation).
+
 Entry for #BuildHybridAI. Apache-2.0.
 
 > **Disclaimer.** ProofWalk is a demo. Bridge names and places are used for illustration, and every inspection, rating and report is sample data that does not reflect any real structure's condition; it is not for engineering or safety decisions and is not affiliated with or endorsed by any agency.
@@ -10,8 +14,8 @@ Entry for #BuildHybridAI. Apache-2.0.
 
 The phone rates each part with `PREFER_ON_DEVICE` (Apple's on-device model on iPhone, Chrome's built-in model on the web), falling back to the cloud model only when there's signal and no usable on-device answer. Once per visit, with signal, one `ONLY_IN_CLOUD` call to Gemini 3.5 Flash-Lite writes the visit report.
 
-- iPhone, each part: [`FirebaseHybridProvider.swift` lines 42-52](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L42-L52) (`HybridModel` of `SystemLanguageModel` and Gemini, `.hybrid` options)
-- iPhone, the visit report in the cloud: [`FirebaseHybridProvider.swift` lines 61-64](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L61-L64)
+- iPhone, each part: [`FirebaseHybridProvider.swift` lines 41-51](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L41-L51) (`HybridModel` of `SystemLanguageModel` and Gemini, `.hybrid` options)
+- iPhone, the visit report in the cloud: [`FirebaseHybridProvider.swift` lines 60-63](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L60-L63)
 - Web, each part: [`web/core/src/providers/firebase.ts` lines 33-40](web/core/src/providers/firebase.ts#L33-L40) (`getGenerativeModel` with `mode`)
 - Which mode a rating uses, and the cloud only for an on-device refusal: [`web/core/src/engine.ts` lines 23-31](web/core/src/engine.ts#L23-L31)
 
@@ -106,18 +110,18 @@ Synthetic notes written from the public Caltrans Bridge Element Inspection Manua
 
 Every golden vector in `spec/golden` passes on TypeScript and Swift (`npm test`, `swift test` in `ios/ElementCore`). Local gate: `make ci`. Architecture: [docs/architecture.md](docs/architecture.md).
 
-## Where Firebase AI Logic is called
+## Every Firebase AI Logic call site
 
 <!-- AI:START -->
 All inference goes through Firebase AI Logic. The evidence parser, thresholds, guard, confidence, masking and record checks are deterministic code shared by the web app and the iPhone app. Keyboard dictation is the OS, not model inference.
 
 **iOS** (firebase-ios-sdk 12.13.0+, FirebaseAILogic): the demo device
-- [ios/ElementCall/Sources/FirebaseHybridProvider.swift:11](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L11): FirebaseAI.firebaseAI(backend: .googleAI())
-- [ios/ElementCall/Sources/FirebaseHybridProvider.swift:6](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L6): HybridModel(primary: SystemLanguageModel.default, secondary: Gemini): the element call
-- [ios/ElementCall/Sources/FirebaseHybridProvider.swift:49](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L49): respond(to:options:) with the on-device output cap (spec.json maxOutputTokens)
-- [ios/ElementCall/Sources/FirebaseHybridProvider.swift:54](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L54): which model answered, from rawResponse.modelVersion
-- [ios/ElementCall/Sources/FirebaseHybridProvider.swift:26](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L26): on-device availability banner
-- [ios/ElementCall/Sources/FirebaseHybridProvider.swift:64](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L64): cloud-only model for the visit report (one call per visit)
+- [ios/ElementCall/Sources/FirebaseHybridProvider.swift:10](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L10): FirebaseAI.firebaseAI(backend: .googleAI())
+- [ios/ElementCall/Sources/FirebaseHybridProvider.swift:45](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L45): HybridModel(primary: SystemLanguageModel.default, secondary: Gemini): the element call
+- [ios/ElementCall/Sources/FirebaseHybridProvider.swift:48](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L48): respond(to:options:) with the on-device output cap (spec.json maxOutputTokens)
+- [ios/ElementCall/Sources/FirebaseHybridProvider.swift:53](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L53): which model answered, from rawResponse.modelVersion
+- [ios/ElementCall/Sources/FirebaseHybridProvider.swift:25](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L25): on-device availability banner
+- [ios/ElementCall/Sources/FirebaseHybridProvider.swift:63](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L63): cloud-only model for the visit report (one call per visit)
 - [ios/ElementCall/Sources/FirebaseLive.swift:22](ios/ElementCall/Sources/FirebaseLive.swift#L22): App Check debug provider before FirebaseApp.configure()
 - [ios/ElementCall/Sources/FirebaseLive.swift:11](ios/ElementCall/Sources/FirebaseLive.swift#L11): App Attest (release)
 
@@ -126,7 +130,7 @@ All inference goes through Firebase AI Logic. The evidence parser, thresholds, g
 - [web/core/src/providers/firebase.ts:35](web/core/src/providers/firebase.ts#L35): getGenerativeModel(ai, { mode, inCloudParams, onDeviceParams })
 - [web/core/src/providers/firebase.ts:44](web/core/src/providers/firebase.ts#L44): generateContent, retried on 429/500/503
 - [web/core/src/providers/firebase.ts:56](web/core/src/providers/firebase.ts#L56): which model answered, from response.inferenceSource
-- [web/app/src/ai.ts:42](web/app/src/ai.ts#L42): App Check with reCAPTCHA Enterprise (Fraud Defense)
+- [web/app/src/ai.ts:52](web/app/src/ai.ts#L52): App Check with reCAPTCHA Enterprise (Fraud Defense)
 <!-- AI:END -->
 
 ## Limits, said plainly
