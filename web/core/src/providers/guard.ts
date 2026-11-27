@@ -46,6 +46,17 @@ export interface GuardOptions {
   /** Set to capture every real answer as a FixtureRecord (the recording script reads them). */
   onRecord?: (r: FixtureRecord) => void;
   promptVersion: string; routineModel: string; reviewModel: string;
+  /** Give up on a live answer after this long and fall back as if the model had failed (a blocked App Check script or a
+   *  stalled network must not leave the page waiting). Unset: no limit, which is what the eval runner wants. */
+  timeoutMs?: { call: number; cloud: number };
+}
+
+/** The live answer, or a rejection once ms have passed. The slow call is not cancelled; its late answer is ignored. */
+function within<T>(p: Promise<T>, ms: number | undefined): Promise<T> {
+  if (!ms) return p;
+  let t: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, no) => { t = setTimeout(() => no(new Error(`no answer in ${ms / 1000} s`)), ms); });
+  return Promise.race([p, late]).finally(() => clearTimeout(t));
 }
 
 /** Thrown when neither the model nor a saved answer can answer; the caller rates in code. */
@@ -65,7 +76,7 @@ export class GuardedProvider implements InferenceProvider {
     const fx = this.o.fixtures;
     const fallback = (why: string) => (fx?.has(input, cloud) ? saved() : Promise.reject(new ModelUnavailable(why)));
     if (spend && !this.o.budget.take()) return fallback("call limit for this browser");
-    try { const r = await live(); this.record(cloud ? this.o.reviewModel : this.o.routineModel, input, r); return r; }
+    try { const r = await within(live(), cloud ? this.o.timeoutMs?.cloud : this.o.timeoutMs?.call); this.record(cloud ? this.o.reviewModel : this.o.routineModel, input, r); return r; }
     catch (e) { return fallback(String((e as Error)?.message ?? e)); }
   }
   call(prompt: string, note: string, mode: InferenceMode): Promise<InferenceResult> {

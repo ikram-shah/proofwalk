@@ -91,6 +91,13 @@ describe("over the limit or out of quota: a saved real answer, else code; never 
     let err: unknown = null; try { await g.call("own-note", "n", "PREFER_ON_DEVICE"); } catch (e) { err = e; }
     expect(err instanceof ModelUnavailable).toBe(true);
   });
+  test("a live answer that never comes: after the time limit, the saved answer or ModelUnavailable", async () => {
+    const hang: InferenceProvider = { name: "FIREBASE", call: () => new Promise<InferenceResult>(() => {}), cloud: () => new Promise<InferenceResult>(() => {}) };
+    const g = new GuardedProvider(hang, { budget: new CallBudget(TRY_PAGE_BUDGET), fixtures, promptVersion: PV, routineModel: ROUTINE, reviewModel: REVIEW, timeoutMs: { call: 20, cloud: 20 } });
+    expect((await g.cloud("sample-visit" as MaskedText, "RECORD")).source).toBe("FIXTURE");
+    let err: unknown = null; try { await g.call("own-note", "n", "PREFER_ON_DEVICE"); } catch (e) { err = e; }
+    expect(err instanceof ModelUnavailable).toBe(true);
+  });
   test("recording: a live answer is saved under the key FixtureProvider looks up", async () => {
     const c = clock(); const { p } = fakeLive(); const out: FixtureRecord[] = [];
     const g = guard(p, new CallBudget(TRY_PAGE_BUDGET, memoryStore(), c.now), null, (r) => out.push(r));

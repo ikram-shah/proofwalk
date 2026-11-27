@@ -57,7 +57,9 @@ export function getProvider() {
       const live = new FirebaseHybridProvider({ app, routineModel: RC_DEFAULTS.model_routine, reviewModel: RC_DEFAULTS.model_review, maxOutputTokens: RC_DEFAULTS.max_output_tokens, allowOnDevice: env.VITE_HYBRID_ON_DEVICE === "true" });
       // Public page: a rate limit that stops scripted loops, and saved real answers when the limit or the daily quota is hit.
       const guarded = new GuardedProvider(live, { budget: new CallBudget(TRY_PAGE_BUDGET, budgetStore), fixtures: await loadFixtures(), onRecord: recorder(),
-        promptVersion: SPEC.promptVersion, routineModel: RC_DEFAULTS.model_routine, reviewModel: RC_DEFAULTS.model_review });
+        promptVersion: SPEC.promptVersion, routineModel: RC_DEFAULTS.model_routine, reviewModel: RC_DEFAULTS.model_review,
+        // A judge never waits on a stalled call: after this long the part is rated in code, or the report worked out in code, labelled so.
+        timeoutMs: { call: 20_000, cloud: 30_000 } });
       return {
         app,
         provider: guarded,
