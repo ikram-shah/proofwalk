@@ -45,6 +45,7 @@ export default function Eval() {
         <h2>All systems, same notes</h2>
         <EvalChart rows={ROWS.slice(0, 5)} metrics={[{ key: "exact", label: "Exact rating" }, { key: "severe", label: "Poor or Severe caught" }]} />
         <p className="cap">Bars: share right. Whiskers: 95% interval.</p>
+        <p className="cap" data-testid="eval-cost">What each step costs: keyword and code rules run on the phone with no model and send nothing; the phone's model also runs on the phone, with no signal and no per-call charge; Gemini needs signal and is a cloud call per note.</p>
       </section>
 
       <section>
@@ -71,7 +72,7 @@ export default function Eval() {
             </tr>))}</tbody>
         </table></div>
         <p className="cap">"+ code": the code layer reads numbers, units and negation and can raise the model's rating, never lower it. Ratings use today's code rules, which read inspector shorthand, on the stored model answers. Phone times are an iPhone 17 under load; cloud times include the network.</p>
-        <p className="cap asrun" data-testid="eval-asrun">As run on the iPhone, before the shorthand rule: {pct(phoneAsRun.exact.v)} exact, {pct(phoneAsRun.severe.v)} of Poor or Severe caught ({phoneAsRun.severe.n - phoneAsRun.severe.k} missed, against {phone.severe.n - phone.severe.k} now).</p>
+        <p className="cap asrun" data-testid="eval-asrun">Measured on an iPhone 17 in airplane mode, Nov 25 2026, before the shorthand rule: {pct(phoneAsRun.exact.v)} exact, {pct(phoneAsRun.severe.v)} of Poor or Severe caught ({phoneAsRun.severe.n - phoneAsRun.severe.k} missed, against {phone.severe.n - phone.severe.k} now).</p>
       </section>
 
       <section id="method">

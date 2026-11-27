@@ -2,7 +2,11 @@
 
 **Talk through the bridge. Leave with the report.** ProofWalk is a bridge inspection app for places with no signal, built on Firebase AI Logic hybrid inference. The inspector talks about each part, and the phone rates it on the spot, then asks for the one detail the rating still needs. When the bridge is done and signal is back, one cloud call reads the visit against past inspections and ranks the repairs for the district engineer to sign.
 
-**Try it in your browser:** [HOSTED-URL]/try (press **Run a sample bridge**, nothing to install). **Video:** [VIDEO-URL].
+**Judges: open [HOSTED-URL]/try, no account or key.** Any browser works. **Video:** [VIDEO-URL].
+
+1. Press **Run a sample bridge**. The phone rates four parts of Story Rd over Coyote Creek with no signal, then sends the visit, and one cloud call writes the report. The report says where each step ran, for example "4 rated on this phone · 1 cloud call".
+2. Open the district view and the Story Rd report: what got worse since 2024, the leaking joint over the cracking abutment, and the repairs in order.
+3. For the on-device model in your browser: desktop Chrome 139 or later, turn on `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`, restart, and run it again. The first time, Chrome downloads its model in the background (Settings on the phone shows the status). Until the model is ready, code rates the parts on the page and the label says so.
 
 **Measured:** on 196 held-out Poor or Severe notes, the phone offline misses 2 (99.0% caught); keyword rules miss 62. Details under [Evaluation](#evaluation).
 
@@ -24,13 +28,7 @@ The phone rates each part with `PREFER_ON_DEVICE` (Apple's on-device model on iP
 - **Alex, field inspector** (iPhone app): under the bridge with spotty or no signal. Talks through each part and leaves with every rating settled.
 - **Sam, district engineer** (web dashboard, `/district`): reviews and signs off each visit, sees what got worse, and decides which repairs get money first.
 
-`/try` lets a judge try Alex's flow in a browser.
-
-## For judges: two minutes
-
-1. Open [HOSTED-URL]/try and press **Run a sample bridge**. Any browser works; nothing to install or sign in to. The phone rates four parts of Story Rd over Coyote Creek with no signal, then sends the visit, and one cloud call writes the report. The report says where each step ran, for example "4 rated on this phone · 1 cloud call".
-2. Open the district view and the Story Rd report: what got worse since 2024, the leaking joint over the cracking abutment, and the repairs in order.
-3. For the on-device model in your browser: desktop Chrome 139 or later, turn on `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`, restart, and run it again. The first time, Chrome downloads its model in the background (Settings on the phone shows the status). Until the model is ready, code rates the parts on the page and the label says so.
+`/try` is Alex's flow in a browser; the steps are at the top.
 
 ```mermaid
 flowchart LR
@@ -71,7 +69,7 @@ npm -w web/app run build && npm -w web/app run preview   # http://localhost:4173
 Without Firebase config everything runs on the MOCK provider (rule-based, labelled on screen, never passed off as a model) or on recorded fixtures. With config, the label shows what answered, read from the SDK response.
 
 ### App Check debug tokens (one-time setup)
-Firebase AI Logic has App Check enforced, so dev builds send a registered debug token (free on Spark). Each platform uses one fixed token that lives in a gitignored file, so you register it once and never again (debug tokens don't expire):
+Firebase AI Logic is meant to run with App Check enforced, so dev builds send a registered debug token (free on Spark). Each platform uses one fixed token that lives in a gitignored file, so you register it once and never again (debug tokens don't expire):
 
 | Where | File (gitignored) | Used by |
 | --- | --- | --- |
@@ -89,7 +87,11 @@ The script keeps a token that is already in its file, so a token you registered 
 
 ## Evaluation
 
-Held-out test: 348 synthetic notes, 196 of them Poor or Severe. Poor or Severe parts missed: keyword rules 62 (68.4% caught); code rules alone 13 (93.4%); the phone offline, Apple's on-device model plus code, 2 (99.0% caught, 79.6% exact); Gemini 3.5 Flash-Lite plus code 0 (98.3% exact). Adding the phone's model to the code rules cuts misses about 6.5 times (13 to 2). The notes are synthetic, and the rows with the shorthand rule re-score stored answers with today's code, a change checked on the dev split rather than a fresh test. Numbers to quote and every caveat: [eval/results/v2/headline.md](eval/results/v2/headline.md). The web's `/eval` page leads with the same rows and keeps the phone as run, before the shorthand rule (96.4% caught, 76.4% exact), as a labelled note.
+Held-out test: 348 synthetic notes, 196 of them Poor or Severe. Poor or Severe parts missed: keyword rules 62 (68.4% caught); code rules alone 13 (93.4%); the phone offline, Apple's on-device model plus code, 2 (99.0% caught, 79.6% exact); Gemini 3.5 Flash-Lite plus code 0 (98.3% exact). Adding the phone's model to the code rules cuts misses about 6.5 times (13 to 2). The notes are synthetic, and the rows with the shorthand rule re-score stored answers with today's code, a change checked on the dev split rather than a fresh test. Numbers to quote and every caveat: [eval/results/v2/headline.md](eval/results/v2/headline.md). The web's `/eval` page leads with the same rows.
+
+**Measured on an iPhone:** an iPhone 17 in airplane mode, Nov 25 2026, Apple's on-device model through Firebase AI Logic (`ONLY_ON_DEVICE`) on every held-out note: 96.4% of Poor or Severe caught, 76.4% exact, before the shorthand rule. Raw rows from the phone: [eval/results/device/iphone17-v2-full.json](eval/results/device/iphone17-v2-full.json); scored: [eval/results/v2/apple-on-device-test.json](eval/results/v2/apple-on-device-test.json).
+
+**What each step costs:** keyword and code rules run on the phone with no model and send nothing; the phone's model also runs on the phone, with no signal and no per-call charge; Gemini needs signal and is a cloud call per note.
 
 The cloud task, the visit report, has its own eval: 96 synthetic visits with planted trends, links and repair order ([eval/visits/README.md](eval/visits/README.md), results in [eval/results/visit/TABLE.md](eval/results/visit/TABLE.md)).
 
@@ -136,6 +138,7 @@ All inference goes through Firebase AI Logic. The evidence parser, thresholds, g
 ## Limits, said plainly
 
 - Firebase AI Logic hybrid inference is experimental; SDK versions are pinned.
+- App Check is in the code (reCAPTCHA Enterprise on the web, App Attest in Release iPhone builds). The hosted /try with enforcement on is checked on submission day; until then, treat it as set up, not proven.
 - On iPhone the on-device model is text only, so the app works from the spoken note.
 - Several condition-state cells and bands are marked `verified: false` in the rule pack (2220, 2230, 2350, the 1110 lower edge). The app still applies them.
 - All bridges, structure numbers, inspections, ratings and notes in the demo data are invented; road and waterway names are real San Jose places used for illustration. Bridge owners are shown as City-, State- or County-owned, never as a named agency.
