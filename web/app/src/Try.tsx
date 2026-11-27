@@ -46,6 +46,14 @@ async function deviceModel(): Promise<"ready" | "downloading" | "none"> {
   const LM = (globalThis as { LanguageModel?: { availability(): Promise<string> } }).LanguageModel;
   try { if (!LM) return "none"; const a = await LM.availability(); return a === "available" ? "ready" : a === "downloadable" || a === "downloading" ? "downloading" : "none"; } catch { return "none"; }
 }
+/** Chrome downloads its model only after a page asks for a session from a click. The sample bridge runs with no signal and
+ *  never reaches the SDK, so ask once from the click, in the background: ratings never wait for the download. */
+let downloadAsked = false;
+function startModelDownload() {
+  const LM = (globalThis as { LanguageModel?: { availability(): Promise<string>; create(): Promise<{ destroy?(): void }> } }).LanguageModel;
+  if (!LIVE || !HYBRID || downloadAsked || !LM?.create) return; downloadAsked = true;
+  LM.availability().then((a) => (a === "downloadable" ? LM.create().then((x) => x.destroy?.()) : undefined)).catch(() => { downloadAsked = false; });
+}
 /** Rate one note. With No signal on, only the on-device model may answer; when the browser has none ready, code rates it on the phone. */
 async function rateNote(card: Card, note: string): Promise<Rated> {
   const offline = !getState().online;
@@ -136,7 +144,7 @@ export default function Try() {
   const sampleUsed = !!(sample && (myVisit(getState(), sample.id) || myCalls(getState(), sample.id).length));
   const startOver = () => { resetMine(); feed = []; feedSubs.forEach((f) => f()); seenReports.current.clear(); setStep(""); setPush(null); setTab("today"); };
   const runSample = async () => {
-    if (!sample || runningSample) return; setRunningSample(true);
+    if (!sample || runningSample) return; setRunningSample(true); startModelDownload();
     try {
       if (getState().online) setSignal(false);
       setTab("today"); setPush({ s: "bridge", sid: sample.id }); await tick();
@@ -368,7 +376,7 @@ function PartScreen({ sid, eid, back }: { sid: string; eid: string; back: () => 
   const firstMissing = p.priority.map((id) => missing.find((m) => m.id === id)).find(Boolean) ?? null;
 
   const rate = async () => {
-    talk.stop(); if (!note.trim() || busy) return; setBusy(true);
+    talk.stop(); if (!note.trim() || busy) return; setBusy(true); startModelDownload();
     const full = note; if (draft.trim()) { setSaid((x) => [...x, draft.trim()]); setDraft(""); }
     const out = await rateNote(card, full);
     setRated(out); setBusy(false); setPick(null);

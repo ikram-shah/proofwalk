@@ -24,9 +24,9 @@ The phone rates each part with `PREFER_ON_DEVICE` (Apple's on-device model on iP
 
 ## For judges: two minutes
 
-1. Open [HOSTED-URL]/try and press **Run a sample bridge**. The phone rates four parts of Story Rd over Coyote Creek with no signal, then sends the visit, and one cloud call writes the report. The report says where each step ran, for example "4 rated on this phone · 1 cloud call".
+1. Open [HOSTED-URL]/try and press **Run a sample bridge**. Any browser works; nothing to install or sign in to. The phone rates four parts of Story Rd over Coyote Creek with no signal, then sends the visit, and one cloud call writes the report. The report says where each step ran, for example "4 rated on this phone · 1 cloud call".
 2. Open the district view and the Story Rd report: what got worse since 2024, the leaking joint over the cracking abutment, and the repairs in order.
-3. For the on-device model in your browser: desktop Chrome 139 or later, turn on `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`, restart, and run it again. Without it, code rates the parts on the page and the label says so.
+3. For the on-device model in your browser: desktop Chrome 139 or later, turn on `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`, restart, and run it again. The first time, Chrome downloads its model in the background (Settings on the phone shows the status). Until the model is ready, code rates the parts on the page and the label says so.
 
 ```mermaid
 flowchart LR
