@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { normalizeNote, askOf, callElement, parseCall, parseVisit, checkVisit, partIdsToWords, quantityChip, todayText, visitHistory, draftVisit, compileCard, liveCall, runCall, MockProvider, FixtureProvider, fixtureKey, sha256, mask, trustedConstant, buildCallPrompt, SPEC, RC_DEFAULTS, PACKS, type InferenceProvider } from "../src";
+import { normalizeNote, askOf, callElement, parseCall, parseVisit, checkVisit, partIdsToWords, quantityChip, todayText, visitHistory, draftVisit, defectWord, compileCard, liveCall, runCall, MockProvider, FixtureProvider, fixtureKey, sha256, mask, trustedConstant, buildCallPrompt, SPEC, RC_DEFAULTS, PACKS, type InferenceProvider } from "../src";
 
 const deck = compileCard("bridge", { structureId: "33-0142", bridgeName: "County Rd 18", elementId: "12", totalQty: 4200, fractureCritical: false, last: { year: 2024, cs: 1, qty: 0, defect: null, note: "No cracking noted." }, overrides: [] });
 
@@ -120,6 +120,14 @@ describe("visit report and follow-up question", () => {
     expect(v.links[0]?.elements[0]).toBe("300");
     expect(v.repairs[0].elementId).toBe("300");
     expect(v.repairs[0].when).toBe("SOON");
+  });
+  test("a repair line names the defect the way the note does", () => {
+    expect(defectWord("Delamination, spall or patched area", "spalls at pier 2 cap, 18 sf")).toBe("spall");
+    expect(defectWord("Delamination, spall or patched area", "delam over 30 sf")).toBe("delamination");
+    expect(defectWord("Efflorescence or rust staining", "rust stains on girder 3")).toBe("rust staining");
+    expect(defectWord("Corrosion (steel)", "pack rust")).toBe("corrosion");
+    const v = draftVisit("bridge", [{ elementId: "234", cs: 2, q: 18, note: "spalls at pier 2 cap, 18 sf, no exposed rebar", defect: "1080" }], [], []);
+    expect(v.repairs[0].action).toBe("Fix the spall on the pier cap");
   });
 });
 

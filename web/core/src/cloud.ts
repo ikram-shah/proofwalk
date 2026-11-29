@@ -46,6 +46,13 @@ export function recordPayload(packName: string, b: BridgeSummary, calls: (FieldC
     TODAY: todayText(packName, calls),
   }));
 }
+/** The defect's word for a repair line. A name with alternatives ("Delamination, spall or patched area") gives the one the
+ * inspector's note uses, so a spall is never called a delamination; otherwise the first. Same as ios ElementCore Visit.defectWord. */
+export function defectWord(name: string, note: string): string {
+  const alts = name.split("(")[0].replace(/ or /g, ",").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
+  const n = note.toLowerCase();
+  return alts.find((a) => n.includes(a.slice(0, 4))) ?? alts[0] ?? "";
+}
 /** Today's rating per part, in words, as the final word for the visit report: "[12] Deck, reinforced concrete: Fair (CS2)". */
 export function todayText(packName: string, calls: { elementId: string; cs: number | null }[]): string {
   const p = pack(packName);
@@ -236,7 +243,7 @@ export function draftVisit(packName: string, calls: { elementId: string; cs: num
   const repairs: VisitRepair[] = calls.filter((c) => (c.cs ?? 0) >= 2)
     .map((c) => {
       const worse = changes.some((x) => x.elementId === c.elementId && x.dir === "WORSE");
-      const d = c.defect ? defectOf(p, c.defect)?.name.split(/[(,/]/)[0].trim().toLowerCase() : null;
+      const d = c.defect ? defectWord(defectOf(p, c.defect)?.name ?? "", c.note) || null : null;
       const isCause = links.length > 0 && links[0].elements[0] === c.elementId;
       // The cause of a link is fixed first, as urgently as the worst part it damages.
       const when: VisitRepair["when"] = isCause ? links[0].elements.reduce<VisitRepair["when"]>((w, id) => { const o = own(calls.find((x) => x.elementId === id)!); return RANK[o] < RANK[w] ? o : w; }, own(c)) : own(c);

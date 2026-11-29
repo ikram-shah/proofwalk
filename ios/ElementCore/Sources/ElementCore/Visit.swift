@@ -195,7 +195,13 @@ extension Cloud {
             if isCause, let l = links.first {
                 for id in l.elements { if let o = calls.first(where: { $0.elementId == id }).map(own), rank[o]! < rank[when]! { when = o } }
             }
-            let d = c.defect.flatMap { p.defect($0) }.map { $0.name.components(separatedBy: CharacterSet(charactersIn: "(,/"))[0].trimmingCharacters(in: .whitespaces).lowercased() }
+            // A name with alternatives ("Delamination, spall or patched area") gives the one the note uses. Same as web/core defectWord.
+            let d = c.defect.flatMap { p.defect($0) }.map { def -> String in
+                let alts = def.name.components(separatedBy: "(")[0].replacingOccurrences(of: " or ", with: ",").components(separatedBy: ",")
+                    .map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty }
+                let n = c.note.lowercased()
+                return alts.first { n.contains(String($0.prefix(4))) } ?? alts.first ?? ""
+            }
             let action = isCause && has(name(c.elementId), "joint") ? "Reseal the \(name(c.elementId).lowercased())"
                 : d.map { "Fix the \($0) on the \(name(c.elementId).lowercased())" } ?? "Repair the \(name(c.elementId).lowercased())"
             let why = "\(word(cs)) today\(worse ? ", getting worse" : "")\(isCause ? ", and it is the cause of damage below" : "")."

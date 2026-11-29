@@ -108,7 +108,7 @@ npm ci
 npm -w web/app run build && npm -w web/app run preview   # http://localhost:4173
 ```
 - `/try`: the phone flow in a browser (today's route, talk or type a note per part, follow-up question, rating, visit report), with an airplane-mode toggle.
-- `/district`: Sam's view, the district engineer, of the demo district (real San Jose place names, sample bridges and ratings): briefing, map, visit reports, sign-off, CSV.
+- `/district`: Sam's view, the district engineer, of the demo district (real San Jose place names, sample bridges and ratings): briefing, map, visit reports, sign-off, CSV. The CSV is one row per rated part: structure ID, element and defect numbers, condition state, quantity and unit, where it ran (phone or cloud, and the model) and whether it was signed. Per-element totals in condition states 1 to 4, the shape a bridge management system such as BrM loads, are not built yet.
 - iPhone app: `make ios` on a Mac. It runs `scripts/spec-sync.sh` before `xcodegen generate`.
 
 Without Firebase config everything runs on the MOCK provider (rule-based, labelled on screen, never passed off as a model) or on recorded fixtures. With config, the label shows what answered, read from the SDK response.
@@ -140,7 +140,7 @@ Held-out test: 348 synthetic notes, 196 of them Poor or Severe. Poor or Severe p
 
 The cloud task, the visit report, has its own eval: 96 synthetic visits with planted trends, links and repair order ([eval/visits/README.md](eval/visits/README.md), results in [eval/results/visit/TABLE.md](eval/results/visit/TABLE.md)). The report the app writes in code is scored there; the Gemini row is not run yet, so this README makes no accuracy claim for the cloud report.
 
-Synthetic notes written from the public Caltrans Bridge Element Inspection Manual cells, with a held-out test split, a dev split and a blind relabel; see [eval/notes/DATASHEET-v2.md](eval/notes/DATASHEET-v2.md). Current numbers: [eval/results/v2/TABLES.md](eval/results/v2/TABLES.md) (regenerate with `npm run reportv2 -w eval/runner`). The offline rows need no credentials: `make eval`.
+Synthetic notes written from the public Caltrans Bridge Element Inspection Manual cells, with a held-out test split, a dev split and a blind relabel; see [eval/notes/DATASHEET-v2.md](eval/notes/DATASHEET-v2.md). Current numbers: [eval/results/v2/TABLES.md](eval/results/v2/TABLES.md) (regenerate with `npm run reportv2 -w eval/runner`). The offline rows need no credentials: `make eval` reruns keyword and code rules on both splits and the code row of Eval V, then rebuilds TABLES.md; afterwards `git diff eval/results` shows only timestamps (checked Nov 29). The model rows need the cloud or the iPhone.
 
 ## Repository
 

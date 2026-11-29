@@ -1543,7 +1543,7 @@
     "repairs": [
      {
       "elementId": "38",
-      "action": "Fix the efflorescence or rust staining on the slab",
+      "action": "Fix the efflorescence on the slab",
       "why": "Fair today, getting worse.",
       "when": "SOON"
      }
@@ -1775,7 +1775,7 @@
      },
      {
       "elementId": "234",
-      "action": "Fix the delamination on the pier cap",
+      "action": "Fix the spall on the pier cap",
       "why": "Fair today.",
       "when": "PLAN"
      }
@@ -2137,7 +2137,7 @@
     "repairs": [
      {
       "elementId": "38",
-      "action": "Fix the efflorescence or rust staining on the slab",
+      "action": "Fix the efflorescence on the slab",
       "why": "Fair today.",
       "when": "PLAN"
      }
@@ -2831,7 +2831,7 @@
     "repairs": [
      {
       "elementId": "205",
-      "action": "Fix the delamination on the column",
+      "action": "Fix the spall on the column",
       "why": "Fair today.",
       "when": "PLAN"
      }
