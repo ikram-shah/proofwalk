@@ -37,7 +37,8 @@ Sources
 - Inspection interval: 23 CFR 650.311
 - Rating spread across 49 inspectors: FHWA reliability study (2001)
 - SNBI recoding deadline, March 15, 2028: FHWA memo (May 2022)
-- Lift truck cost: Roads & Bridges (May 2025)
+- Lift truck cost, $3,500 to $7,000 a day to rent: Roads & Bridges (May 2025), https://www.roadsbridges.com/equipment/article/55288018/the-benefits-of-a-ubi
+- Bridge repair backlog, over $400 billion: ARTBA 2025 Bridge Report ($467 billion, 2025 National Bridge Inventory), https://artbabridgereport.org/reports/2025-ARTBA-Bridge-Report.pdf
 - Rating rules: Caltrans Bridge Element Inspection Manual (2017)
 
 ProofWalk is a demo. Bridge names and places are used for illustration, and every inspection, rating and report is sample data that does not reflect any real structure's condition; it is not for engineering or safety decisions and is not affiliated with or endorsed by any agency.

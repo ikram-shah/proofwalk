@@ -2,7 +2,7 @@
 
 **Talk through the bridge. Leave with the report.** ProofWalk is a bridge inspection app for places with no signal, built on Firebase AI Logic hybrid inference. The inspector talks about each part, and the phone rates it on the spot, then asks for the one detail the rating still needs. When the bridge is done and signal is back, one cloud call reads the visit against past inspections and ranks the repairs for the district engineer to sign.
 
-Why it matters: ratings are often settled later at the desk, from photos and memory. If one needs a measurement nobody took, that is another access day, and an under-bridge truck with operator runs $3,500 to $7,000 a day (Roads & Bridges, May 2025). ProofWalk asks for that detail while the inspector is still at the part.
+Why it matters: ratings are often settled later at the desk, from photos and memory. If one needs a measurement nobody took, that is another access day, and when the part can only be reached from an under-bridge truck, renting one runs $3,500 to $7,000 a day ([Roads & Bridges, May 2025](https://www.roadsbridges.com/equipment/article/55288018/the-benefits-of-a-ubi)). Sources for every outside figure: [docs/SOURCES.md](docs/SOURCES.md). ProofWalk asks for that detail while the inspector is still at the part.
 
 **Judges: open [HOSTED-URL]/try, no account or key.** Any browser works. **Video:** [VIDEO-URL].
 
