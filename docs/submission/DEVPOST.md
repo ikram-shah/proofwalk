@@ -21,7 +21,7 @@ The judgment, the condition state of each element, is often made later at the of
 - **At the office (web):** the district view shows what changed and what to fix first, with a map. Nothing goes in the record until a person signs.
 
 ## Try it
-- **Web, no install:** [HOSTED-URL]/try. Press **Run a sample bridge**: the phone rates four parts of Story Rd over Coyote Creek with no signal, then sends the visit and one cloud call writes the report. The report says where each step ran ("4 rated on this phone · 1 cloud call").
+- **Web, no install:** https://proofwalk.web.app/try. Press **Run a sample bridge**: the phone rates four parts of Story Rd over Coyote Creek with no signal, then sends the visit and one cloud call writes the report. The report says where each step ran ("4 rated on this phone · 1 cloud call").
 - **On-device in Chrome:** desktop Chrome 139 or later with `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input` turned on rates the parts with Chrome's built-in Gemini Nano through Firebase AI Logic. Without it, code rates the parts on the page and the label says so.
 - **iPhone:** the app runs Apple's on-device model through the same Firebase AI Logic hybrid API (iPhone 15 Pro or later with Apple Intelligence on). Build steps are in the repo README.
 

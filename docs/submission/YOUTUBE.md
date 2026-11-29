@@ -12,7 +12,7 @@ Under a bridge deck there is usually no signal. ProofWalk lets a bridge inspecto
 
 Built for #BuildHybridAI on Firebase AI Logic hybrid inference: Apple's on-device model on iPhone, Chrome's built-in Gemini Nano on the web, Gemini Flash-Lite in the cloud.
 
-Try it in your browser: [HOSTED-URL]/try (press "Run a sample bridge")
+Try it in your browser: https://proofwalk.web.app/try (press "Run a sample bridge")
 Code (Apache-2.0): [REPO-URL]
 
 Chapters
