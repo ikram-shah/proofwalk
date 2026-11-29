@@ -26,7 +26,7 @@ The judgment, the condition state of each element, is often made later at the of
 - **iPhone:** the app runs Apple's on-device model through the same Firebase AI Logic hybrid API (iPhone 15 Pro or later with Apple Intelligence on). Build steps are in the repo README.
 
 ## How we built it
-- One JSON spec (rule packs, evidence parser, schemas, prompts, token budget) drives a TypeScript reference engine and a Swift port; 181 golden vectors pass identically on both.
+- One JSON spec (the bridge rule pack, evidence parser, schemas, prompts, token budget) drives a TypeScript reference engine and a Swift port; 185 golden vectors pass identically on both.
 - iPhone (SwiftUI): Firebase AI Logic `HybridModel(primary: SystemLanguageModel.default, secondary: Gemini)`, one call per part with a fresh session, output capped at 128 tokens; where each answer ran is read from the response and counted on the report. Offline state machine in a Swift package tested on Linux.
 - Web (React + Vite): `/try` phone flow in a browser and `/district` for the district engineer, Firebase JS SDK `getGenerativeModel` with hybrid modes, so desktop Chrome rates parts with its built-in Gemini Nano.
 - Firebase: Firestore (rules with emulator tests: only the district engineer's role signs, sign-offs are append-only), Remote Config (model names, output cap), App Check, Anonymous Auth. Spark plan only, no Storage bucket.

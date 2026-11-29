@@ -63,7 +63,7 @@ Where an answer ran comes from the response: `inferenceSource` on the web, the m
 | Code sets the floor from measured numbers: the model can raise a rating, not lower it | [`call.ts` lines 115-123](web/core/src/call.ts#L115-L123) |
 | One cloud call per visit writes the report | [`FirebaseHybridProvider.swift` lines 60-63](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L60-L63) |
 | Outside figures (lift-truck cost, repair backlog) have public sources | [docs/SOURCES.md](docs/SOURCES.md) |
-| Typecheck, 227 unit tests, the eval runner, Firestore rules tests and a browser smoke test run on every push | [.github/workflows/ci.yml](.github/workflows/ci.yml) |
+| Typecheck, 228 unit tests, the eval runner, Firestore rules tests and a browser smoke test run on every push | [.github/workflows/ci.yml](.github/workflows/ci.yml) |
 
 ## Who it's for
 
