@@ -4,7 +4,7 @@ set -u
 cd "$(git rev-parse --show-toplevel)"
 export PATH="${EC_TOOLS:-$HOME/.elementcall-tools}/bin:$PATH"
 results=(); fail=0
-run() { local name="$1"; shift; local log=".autopilot/ci-${name// /_}.log"; mkdir -p .autopilot
+run() { local name="$1"; shift; local log=".ci-logs/${name// /_}.log"; mkdir -p .ci-logs
   if "$@" >"$log" 2>&1; then results+=("PASS  $name"); else results+=("FAIL  $name  (see $log)"); fail=1; fi; }
 skip() { results+=("SKIP  $1  ($2)"); }
 

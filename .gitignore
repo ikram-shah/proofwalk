@@ -50,3 +50,6 @@ ui-debug.log
 *.iml
 .vscode/
 submission/web/video/
+
+# scripts/ci-local.sh logs
+.ci-logs/
