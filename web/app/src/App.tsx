@@ -40,7 +40,11 @@ export default function App() {
   const online = useStore((s) => s.online);
   const loaded = useStore((s) => s.bridges.length > 0);
   useEffect(() => { const f = () => setPath(location.pathname); addEventListener("popstate", f); return () => removeEventListener("popstate", f); }, []);
+  // Only the pages that show the district load it. The overview and the eval report never sign in or read Firestore,
+  // so a visitor who only reads them leaves no anonymous account, member record or reads behind.
+  const wantsData = ["try", "district", "report", "settings"].includes(route(path).page);
   useEffect(() => {
+    if (!wantsData) return;
     let done = false; setBoot({ s: "loading", slow: false });
     const slow = setTimeout(() => { if (!done) setBoot({ s: "loading", slow: true }); }, SLOW_MS);
     const giveUp = setTimeout(() => { if (!done) { done = true; setBoot({ s: "error", msg: "The district is taking too long to load." }); } }, GIVE_UP_MS);
@@ -48,7 +52,7 @@ export default function App() {
       .catch((e) => { console.error("ProofWalk: district data failed to load", e); if (!done) { done = true; setBoot({ s: "error", msg: "The district data could not be loaded." }); } })
       .finally(() => { clearTimeout(slow); clearTimeout(giveUp); });
     return () => { done = true; clearTimeout(slow); clearTimeout(giveUp); };
-  }, [attempt]);
+  }, [attempt, wantsData]);
   // Back in coverage: each finished visit gets its one report call.
   useEffect(() => { if (online && loaded) getProvider().then(({ provider }) => runVisitReports(provider)); }, [online, loaded]);
   const r = route(path);
