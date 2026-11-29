@@ -1,7 +1,7 @@
 import Foundation
 
 public enum Csv {
-    public static let columns = ["call_id", "structure_id", "element", "defect", "cs", "quantity", "unit", "location", "label", "recheck", "source", "model", "note", "certified"]
+    public static let columns = ["call_id", "structure_id", "rated_at", "element", "defect", "cs", "quantity", "unit", "location", "label", "recheck", "source", "model", "edited", "note", "certified"]
     /// RFC 4180 field; formula-leading values are prefixed with ' to block CSV injection.
     public static func field(_ v: String?) -> String {
         var s = v ?? ""

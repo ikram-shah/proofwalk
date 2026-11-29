@@ -41,7 +41,7 @@
     ]
    },
    "expected": {
-    "csv": "call_id,structure_id,element,defect,cs,quantity,unit,location,label,recheck,source,model,note,certified\r\nc1,33-0142,12,1130,2,40,sf,\"span 2, north joint\",READY,AGREE,ON_DEVICE,apple-foundation-models,\"map cracking, \"\"40 sf\"\"\",2026-11-23\r\nc2,'=cmd,107,1000,3,,ft,,CHECK,DISAGREE,MOCK,mock-rules-v2,\"line1\nline2\",\r\n"
+    "csv": "call_id,structure_id,rated_at,element,defect,cs,quantity,unit,location,label,recheck,source,model,edited,note,certified\r\nc1,33-0142,,12,1130,2,40,sf,\"span 2, north joint\",READY,AGREE,ON_DEVICE,apple-foundation-models,,\"map cracking, \"\"40 sf\"\"\",2026-11-23\r\nc2,'=cmd,,107,1000,3,,ft,,CHECK,DISAGREE,MOCK,mock-rules-v2,,\"line1\nline2\",\r\n"
    }
   }
  ]

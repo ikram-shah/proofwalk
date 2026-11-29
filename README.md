@@ -108,7 +108,7 @@ npm ci
 npm -w web/app run build && npm -w web/app run preview   # http://localhost:4173
 ```
 - `/try`: the phone flow in a browser (today's route, talk or type a note per part, follow-up question, rating, visit report), with an airplane-mode toggle.
-- `/district`: Sam's view, the district engineer, of the demo district (real San Jose place names, sample bridges and ratings): briefing, map, visit reports, sign-off, CSV. The CSV is one row per rated part: structure ID, element and defect numbers, condition state, quantity and unit, where it ran (phone or cloud, and the model) and whether it was signed. Per-element totals in condition states 1 to 4, the shape a bridge management system such as BrM loads, are not built yet.
+- `/district`: Sam's view, the district engineer, of the demo district (real San Jose place names, sample bridges and ratings): briefing, map, visit reports, sign-off, CSV. The CSV is one row per rated part: structure ID, when it was rated, element and defect numbers, condition state, quantity and unit, where it ran (phone or cloud, and the model), whether the inspector changed the rating, and the sign-off time (left blank for a part re-rated after the sign-off). Per-element totals in condition states 1 to 4, the shape a bridge management system such as BrM loads, are not built yet.
 - iPhone app: `make ios` on a Mac. It runs `scripts/spec-sync.sh` before `xcodegen generate`.
 
 Without Firebase config everything runs on the MOCK provider (rule-based, labelled on screen, never passed off as a model) or on recorded fixtures. With config, the label shows what answered, read from the SDK response.

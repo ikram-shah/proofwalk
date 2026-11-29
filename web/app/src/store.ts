@@ -155,7 +155,8 @@ export function notifyEngineer(sid: string) { notifiedAt[sid] = now(); setState(
 
 export function csvFor(s: State, sid: string): string {
   const so = s.signoffs.filter((c) => c.structureId === sid).pop();
-  const rows: CsvRow[] = latestCalls(s, sid).map((c) => ({ call_id: c.id, structure_id: sid, element: c.elementId, defect: c.defect ?? "", cs: String(c.cs ?? ""), quantity: c.q === null ? "" : String(c.q), unit: c.unit,
-    location: c.location ?? "", label: c.label, recheck: "", source: c.source, model: c.modelId, note: c.note, certified: so?.at ?? "" }));
+  // certified only for ratings made before the sign-off: a part re-rated after Sam signed is not covered by that signature.
+  const rows: CsvRow[] = latestCalls(s, sid).map((c) => ({ call_id: c.id, structure_id: sid, rated_at: c.createdAt, element: c.elementId, defect: c.defect ?? "", cs: String(c.cs ?? ""), quantity: c.q === null ? "" : String(c.q), unit: c.unit,
+    location: c.location ?? "", label: c.label, recheck: "", source: c.source, model: c.modelId, edited: c.edited ? "yes" : "no", note: c.note, certified: so && so.at >= c.createdAt ? so.at : "" }));
   return toCsv(rows);
 }
