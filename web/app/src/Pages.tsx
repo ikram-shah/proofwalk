@@ -27,8 +27,6 @@ export function Settings() {
             <h3><Icon n="gear" />Preferences</h3>
             <div className="srow"><span><b>Appearance</b><span>System follows your device.</span></span>
               <div className="seg" role="radiogroup" aria-label="Appearance">{(["system", "light", "dark"] as Theme[]).map((t) => <button key={t} role="radio" aria-checked={theme === t} aria-selected={theme === t} onClick={() => setTheme(t)} style={{ padding: "0 14px" }}>{t[0].toUpperCase() + t.slice(1)}</button>)}</div></div>
-            <div className="srow"><span><b>Units</b><span>Crack widths and areas in reports.</span></span>
-              <div className="seg" role="radiogroup" aria-label="Units">{(["us", "metric"] as const).map((u) => <button key={u} role="radio" aria-checked={p.units === u} aria-selected={p.units === u} onClick={() => setProfile({ units: u })} style={{ padding: "0 14px" }}>{u === "us" ? "US (in, ft)" : "Metric"}</button>)}</div></div>
           </div>
           <div className="panel" id="data">
             <h3><Icon n="sync" />Data</h3>

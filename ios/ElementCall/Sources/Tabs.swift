@@ -254,7 +254,6 @@ struct SettingsView: View {
     @EnvironmentObject var job: EvalJob
     @StateObject private var talk = Talk()
     @AppStorage("appearance") private var appearance = Appearance.system.rawValue
-    @AppStorage("units") private var units = "us"
     @AppStorage("signedIn") private var signedIn = true
     @State private var confirmReset = false
     @State private var confirmOut = false
@@ -285,11 +284,10 @@ struct SettingsView: View {
             } header: { Text("Demo") } footer: { Text("Sample bridges and ratings at real San Jose place names. \(m.districtSource).") }
             Section("Preferences") {
                 Picker(selection: $appearance) { ForEach(Appearance.allCases) { Text($0.label).tag($0.rawValue) } } label: { Label("Appearance", systemImage: "circle.lefthalf.filled") }
-                Picker(selection: $units) { Text("US (in, ft)").tag("us"); Text("Metric").tag("metric") } label: { Label("Units", systemImage: "ruler") }
             }
             Section {
                 LabeledContent { Text("\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0") (\(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"))") } label: { Label("Version", systemImage: "info.circle") }
-                Link(destination: URL(string: "https://github.com/ikram-shah/hybrid-ai")!) { Label("How it works", systemImage: "doc.text") }
+                Link(destination: URL(string: "https://proofwalk.web.app/eval")!) { Label("How it works", systemImage: "doc.text") }
                 Button { confirmOut = true } label: { Label("Sign out", systemImage: "rectangle.portrait.and.arrow.right") }
             } header: { Text("About") } footer: { Text(Legal.disclaimer).accessibilityIdentifier("disclaimer") }
         }
