@@ -109,7 +109,7 @@ function Today({ s, rs, hot, onPick }: { s: State; rs: Row[]; hot: string | null
     <section data-testid="briefing">
       {eng && <Decision s={s} it={eng} hot={hot === eng.r.bridge.id} onPick={onPick} />}
       <FixFirst rs={rs} hot={hot} onPick={onPick} />
-      {rest.length > 0 && <div className="lh">Ready for your sign-off<span>{rest.length}</span><span className="bh"><Icon n="cloud" />From visit reports</span></div>}
+      {rest.length > 0 && <div className="lh">{eng ? "Also ready for your sign-off" : "Ready for your sign-off"}<span>{rest.length}</span><span className="bh"><Icon n="cloud" />From visit reports</span></div>}
       {rest.map((x) => {
         const k = top.indexOf(x) + 1; const same = x.dir === "flat"; const id = x.r.bridge.id;
         return (

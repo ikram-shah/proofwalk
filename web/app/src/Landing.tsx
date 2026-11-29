@@ -40,7 +40,7 @@ export default function Landing() {
             <div>
               <span className="kick"><i className="dot" />Bridge inspection, voice first</span>
               <h1>Talk through the bridge. <em>Leave with the report.</em></h1>
-              <p>Alex, the field inspector, talks; the phone rates each part, even with spotty signal. Sam, the district engineer, gets the report, ranked, with nothing to retype.</p>
+              <p>Alex, the field inspector, talks; the phone rates each part, even with no signal. Sam, the district engineer, gets the report, ranked, with nothing to retype.</p>
               <div className="cta">
                 <a className="btn primary lg" href="/try" onClick={nav("/try")}><Icon n="mic" />Try it: rate a part</a>
                 <a className="btn line lg" href="/district" onClick={nav("/district")}><Icon n="map" />See the dashboard</a>
@@ -148,7 +148,7 @@ function Before() {
 }
 
 const STATIONS = [
-  { cls: "", icon: "mic", where: "Under the bridge", b: "The phone rates each part", p: "On-device model plus code. Asks for the one missing detail.", tag: <span className="badge brand"><Icon n="phone" />Works with spotty signal</span> },
+  { cls: "", icon: "mic", where: "Under the bridge", b: "The phone rates each part", p: "On-device model plus code. Asks for the one missing detail.", tag: <span className="badge brand"><Icon n="phone" />Works with no signal</span> },
   { cls: "cl", icon: "cloud", where: "Signal is back", b: "One cloud call per visit", p: "Gemini compares past inspections and ranks the repairs.", tag: <span className="badge cloud"><Icon n="cloud" />Gemini 3.5 Flash-Lite</span> },
   { cls: "mg", icon: "sign", where: "At the office", b: "Sam, the engineer, decides", p: "What changed, what to fix first. Sam signs.", tag: <span className="badge ok"><Icon n="shield" />Nothing unsigned</span> },
 ];

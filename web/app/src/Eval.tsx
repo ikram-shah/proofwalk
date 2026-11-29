@@ -33,10 +33,10 @@ export default function Eval() {
     <div className="doc evalpage" data-testid="eval-page">
       <div className="eyebrow">Eval report</div>
       <h1 className="h1">How well does it rate?</h1>
-      <p className="lede">{n} held-out notes. Each system rates every note; we count exact matches with the labelled condition.</p>
+      <p className="lede">{n} held-out synthetic notes, written from the public Caltrans element manual. Each system rates every note; we count exact matches with the labelled condition.</p>
 
       <div className="tiles" data-testid="eval-headline">
-        <div className="tile phone"><span className="tk"><Icon n="phone" />Phone, spotty signal</span><b>{pct(phone.exact.v)}</b><span>exact</span><span className="ts"><b>{pct(phone.severe.v)}</b> of Poor or Severe parts caught</span></div>
+        <div className="tile phone"><span className="tk"><Icon n="phone" />Phone, no signal (iPhone 17)</span><b>{pct(phone.exact.v)}</b><span>exact</span><span className="ts"><b>{pct(phone.severe.v)}</b> of Poor or Severe parts caught</span></div>
         <div className="tile cloud"><span className="tk"><Icon n="cloud" />Cloud, Gemini 3.5 Flash-Lite</span><b>{pct(cloud.exact.v)}</b><span>exact</span><span className="ts"><b>{pct(cloud.severe.v)}</b> of Poor or Severe parts caught</span></div>
         <div className="tile both"><span className="tk"><Icon n="sync" />Phone first, cloud fallback (simulated)</span><b>{pct(routed.exact.v)}</b><span>exact</span><span className="ts">Cloud used on <b>{routed.toCloud}</b> of {n} notes ({pct(routed.toCloud! / n, 0)})</span></div>
       </div>
@@ -54,7 +54,7 @@ export default function Eval() {
           <li><Icon n="up" /><span><b>The phone errs high, not low.</b> Too high on {pct(phone.over!, 0)} of notes, too low on {pct(phone.under!, 0)}. A Fair called Poor costs a second look; a Poor called Fair can miss a repair.</span></li>
           <li><Icon n="shield" /><span><b>It catches what matters.</b> {pct(phone.severe.v)} of Poor or Severe parts, against {pct(code.severe.v)} for code alone, and it asks for the missing detail on site.</span></li>
           <li><Icon n="check" /><span><b>"Ready" means ready.</b> When the phone marks a rating ready, it is right {ready.k} of {ready.n} times. Everything else asks the inspector to look.</span></li>
-          <li><Icon n="cloud" /><span><b>The cloud is more exact.</b> {pct(cloud.exact.v)} vs {pct(phone.exact.v)}. The phone keeps working with spotty signal; with signal, the cloud answers when the phone can't. The inspector confirms every rating.</span></li>
+          <li><Icon n="cloud" /><span><b>The cloud is more exact.</b> {pct(cloud.exact.v)} vs {pct(phone.exact.v)}. The phone keeps working with no signal; with signal, the cloud answers when the phone can't. The inspector confirms every rating.</span></li>
         </ul>
       </section>
 
