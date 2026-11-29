@@ -870,7 +870,7 @@ table.dt { border-collapse: collapse; width: 100%; font-size: 14px; line-height:
 .ph .nb .bk { width: 44px; height: 44px; border-radius: 22px; justify-content: center; color: var(--t1); background: color-mix(in srgb, var(--pcard) 80%, transparent); box-shadow: 0 0 0 .5px var(--line2), 0 2px 8px rgba(0, 0, 0, .06); backdrop-filter: blur(12px); }
 .ph .nb .bk .ico { font-size: 22px; stroke-width: 2.2; }
 .ph .nb .tt { font-size: 17px; font-weight: 700; }
-.ph .lt h2.one { font-size: 34px; line-height: 41px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ph .lt h2.one { font-size: 30px; line-height: 36px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } /* long bridge names wrap to 2 lines, not "Coyot…" */
 .ph .bhead { display: flex; align-items: center; gap: 12px; padding: 16px 18px; margin-top: 6px; }
 .ph .bhead .bt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .ph .bhead .bt b { font-size: 20px; line-height: 25px; font-weight: 650; }
