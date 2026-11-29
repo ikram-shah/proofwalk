@@ -766,9 +766,9 @@ table.dt { border-collapse: collapse; width: 100%; font-size: 14px; line-height:
 @media (min-width: 901px) {
   .try { height: calc(100vh - 56px); min-height: 0; overflow: hidden; padding-top: 20px; padding-bottom: 20px; }
   .side { height: 100%; min-height: 0; overflow-y: auto; scrollbar-width: thin; padding-right: 4px; }
-  .feed { flex: 1 0 140px; display: flex; flex-direction: column; min-height: 140px; } .feed ol { max-height: none; flex: 1; min-height: 0; }
+  .feed { flex: 1 0 240px; display: flex; flex-direction: column; min-height: 240px; } .feed ol { max-height: none; flex: 1; min-height: 0; } /* header + 3 full rows */
 }
-@media (max-height: 760px) and (min-width: 901px) { .side { gap: 12px; } .side h1 { font-size: 24px; line-height: 30px; } .step { padding: 7px 10px; } .step .sn { width: 28px; height: 28px; } }
+@media (max-height: 860px) and (min-width: 901px) { .side { gap: 12px; } .side h1 { font-size: 24px; line-height: 30px; } .step { padding: 7px 10px; } .step .sn { width: 28px; height: 28px; } .step > span > span { display: none; } }
 @media (max-width: 600px) { .srow { grid-template-columns: minmax(0, 1fr); } .srow input[type=text] { width: 100%; } }
 /* Notifications: two-line items, not the 36 px menu rows. */
 .menu:has(.notif) { width: 340px; max-width: calc(100vw - 24px); }
