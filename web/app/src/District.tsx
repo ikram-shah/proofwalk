@@ -77,7 +77,7 @@ function Mix({ rs, pick }: { rs: Row[]; pick: (cs: number) => void }) {
   const none = rs.length - c.reduce((a, b) => a + b, 0);
   return (
     <div className="mix" data-testid="mix">
-      <div className="mixbar" role="img" aria-label={`Worst part per bridge: ${c.map((n, i) => `${condWord(i + 1)} ${n}`).join(", ")}${none ? `, ${none} not rated this cycle` : ""}`}>
+      <div className="mixbar" role="group" aria-label={`Worst part per bridge: ${c.map((n, i) => `${condWord(i + 1)} ${n}`).join(", ")}${none ? `, ${none} not rated this cycle` : ""}`}>
         {c.map((n, i) => n ? <button key={i} className={"k" + (i + 1)} style={{ flexGrow: n / tot }} onClick={() => pick(i + 1)} aria-label={`Show ${n} ${condWord(i + 1)} bridges`} /> : null)}
       </div>
       <div className="mixkey">{c.map((n, i) => <button key={i} onClick={() => pick(i + 1)}><i className={"k" + (i + 1)} />{condWord(i + 1)} <b>{n}</b></button>)}{none > 0 && <span>Not yet <b>{none}</b></span>}</div>
@@ -219,7 +219,7 @@ function Sketch({ rs, rank, hot, onPick }: { rs: Row[]; rank: Map<string, number
   const route = rs.filter((r) => r.bridge.status === "today" && POINTS[r.bridge.id]).sort((a, b) => a.bridge.routeOrder - b.bridge.routeOrder);
   const tip = hot ? rs.find((r) => r.bridge.id === hot && POINTS[r.bridge.id]) : null;
   return <>
-    <svg ref={ref} className="map" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Sketch map of the district's bridges" data-testid="sketch-map">
+    <svg ref={ref} className="map" viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Sketch map of the district's bridges" data-testid="sketch-map">
       <path className="bay" d={d(BAY) + "Z"} />
       {ROADS.map((r) => <path key={r.name} className="road" d={d(r.path)} />)}
       {WATER.map((w, i) => <path key={i} className="river" d={d(w)} />)}
@@ -231,7 +231,7 @@ function Sketch({ rs, rank, hot, onPick }: { rs: Row[]; rank: Map<string, number
         const [x, y] = xy(POINTS[r.bridge.id]); const kk = rank.get(r.bridge.id);
         const stop = route.indexOf(r) + 1; const rad = kk ? 12 : stop && !r.worst ? 6 : 7;
         return (
-          <a key={r.bridge.id} href={`/district/${r.bridge.id}`} onClick={nav(`/district/${r.bridge.id}`)} onMouseEnter={() => onPick(r.bridge.id)} onMouseLeave={() => onPick(null)}
+          <a key={r.bridge.id} href={`/district/${r.bridge.id}`} aria-label={`${r.bridge.name}: open the report`} onClick={nav(`/district/${r.bridge.id}`)} onMouseEnter={() => onPick(r.bridge.id)} onMouseLeave={() => onPick(null)}
             className={"pin" + (r.worst ? " k" + r.worst : " k0") + (r.stage === "SIGNED" ? " done" : "") + (stop && !r.worst ? " stop" : "") + (hot === r.bridge.id ? " hot" : "")}>
             <circle className="dot" cx={x} cy={y} r={hot === r.bridge.id ? rad + 2 : rad} />
             {kk && <text x={x} y={y + 4}>{kk}</text>}

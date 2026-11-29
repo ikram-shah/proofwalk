@@ -19,7 +19,7 @@
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   color-scheme: dark;
-  --brand: #4c7cc4; --brand-ink: #fff; --brand-soft: #172a44; --steel: #9db4ca; --steel-soft: #182638; --concrete: #182636;
+  --brand: #4c7cc4; --brand-fill: #3f6db3; --brand-ink: #fff; --brand-soft: #172a44; --steel: #9db4ca; --steel-soft: #182638; --concrete: #182636;
   --good: #5fc595; --fair: #e2b14c; --poor: #f08a62; --sev: #ff7f7f;
   --good-bg: #12301f; --fair-bg: #33280f; --poor-bg: #3a2016; --sev-bg: #3d1a1d;
   --t1: #e8ecf1; --t2: #aeb9c8; --t3: #8f9cb0; --line: #24344a; --line2: #2f4260; --track: #2a3b54;
@@ -30,7 +30,7 @@
 } }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --brand: #4c7cc4; --brand-ink: #fff; --brand-soft: #172a44; --steel: #9db4ca; --steel-soft: #182638; --concrete: #182636;
+  --brand: #4c7cc4; --brand-fill: #3f6db3; --brand-ink: #fff; --brand-soft: #172a44; --steel: #9db4ca; --steel-soft: #182638; --concrete: #182636;
   --good: #5fc595; --fair: #e2b14c; --poor: #f08a62; --sev: #ff7f7f;
   --good-bg: #12301f; --fair-bg: #33280f; --poor-bg: #3a2016; --sev-bg: #3d1a1d;
   --t1: #e8ecf1; --t2: #aeb9c8; --t3: #8f9cb0; --line: #24344a; --line2: #2f4260; --track: #2a3b54;
@@ -81,8 +81,9 @@ ol, ul { padding: 0; list-style: none; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 10px; font-size: 15px; font-weight: 650; text-decoration: none; white-space: nowrap; background: var(--concrete); color: var(--t1); transition: background .15s, box-shadow .15s, transform .1s; }
 .btn:active { transform: translateY(1px); }
 .btn .ico { font-size: 18px; }
-.btn.primary { background: var(--brand); color: var(--brand-ink); }
-.btn.primary:hover { background: color-mix(in srgb, var(--brand) 88%, #000); }
+/* --brand-fill: a filled button's ground; in dark mode it is a shade under --brand so white text keeps 4.5:1 (WCAG AA). */
+.btn.primary { background: var(--brand-fill, var(--brand)); color: var(--brand-ink); }
+.btn.primary:hover { background: color-mix(in srgb, var(--brand-fill, var(--brand)) 88%, #000); }
 .btn.hv { background: var(--hv); color: var(--hv-ink); }
 .btn.line { background: var(--panel); box-shadow: inset 0 0 0 1px var(--line2); }
 .btn.line:hover, .btn.ghost:hover { background: var(--hover); }
