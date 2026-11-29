@@ -71,7 +71,7 @@ const done: Bridge[] = [
     { id: "331", totalQty: 160, past: good(), note: "no defects noted" } ] },
   { id: "33-0338", name: "Julian St over Caltrain", owner: "City-owned", routeOrder: 14, status: "synced", elements: [
     { id: "12", totalQty: 7400, past: [[2020, 2, 200, "1080", "Spalls span 2."], [2022, 3, 260, "1080", "Spalls with exposed rebar span 2."], [2024, 3, 340, "1080", "Spalls with exposed rebar spans 2-3."]], note: "spalls with exposed rebar spans 2 and 3, 420 sf, rebar section loss visible", cs: 4 },
-    { id: "234", totalQty: 220, past: [[2020, 1, 0, null, "Good."], [2022, 2, 8, "1080", "Small spall."], [2024, 2, 14, "1080", "Spalls at pier 2 cap."]], note: "spalls at pier 2 cap, 18 sf, no exposed rebar", cs: 2 },
+    { id: "234", totalQty: 220, past: [[2020, 1, 0, null, "Good."], [2022, 2, 8, "1080", "Small spall."], [2024, 2, 14, "1080", "Spalls at pier 2 cap."]], note: "spalls at pier 2 cap, 18 ft, no exposed rebar", cs: 2 },
     { id: "301", totalQty: 140, past: [[2020, 2, 40, "2350", "Debris."], [2022, 2, 80, "2350", "Debris, some leaking."], [2024, 3, 140, "2350", "Seal failed, leaking onto pier 2."]], note: "pourable seal failed full length, leaking onto pier 2 cap, 140 ft", cs: 3 } ] },
   { id: "33-0341", name: "Camden Ave over SR 85", owner: "State-owned", routeOrder: 15, status: "synced", elements: [
     { id: "12", totalQty: 6000, past: good(), note: "no defects noted, deck sounded" },

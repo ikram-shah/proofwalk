@@ -117,16 +117,18 @@ describe("visit report and follow-up question", () => {
     const v = draftVisit("bridge", calls, hist, []);
     expect(v.changes.find((c) => c.elementId === "12")?.dir).toBe("WORSE");
     expect(v.changes.find((c) => c.elementId === "12")?.text).toContain("Good in 2020");
+    expect(v.changes.find((c) => c.elementId === "12")?.text).toContain("Fair today (40 sf)");
+    expect(v.changes.find((c) => c.elementId === "300")?.text).toContain("Fair in 2022 (10 ft)");
     expect(v.links[0]?.elements[0]).toBe("300");
     expect(v.repairs[0].elementId).toBe("300");
     expect(v.repairs[0].when).toBe("SOON");
   });
   test("a repair line names the defect the way the note does", () => {
-    expect(defectWord("Delamination, spall or patched area", "spalls at pier 2 cap, 18 sf")).toBe("spall");
+    expect(defectWord("Delamination, spall or patched area", "spalls at pier 2 cap, 18 ft")).toBe("spall");
     expect(defectWord("Delamination, spall or patched area", "delam over 30 sf")).toBe("delamination");
     expect(defectWord("Efflorescence or rust staining", "rust stains on girder 3")).toBe("rust staining");
     expect(defectWord("Corrosion (steel)", "pack rust")).toBe("corrosion");
-    const v = draftVisit("bridge", [{ elementId: "234", cs: 2, q: 18, note: "spalls at pier 2 cap, 18 sf, no exposed rebar", defect: "1080" }], [], []);
+    const v = draftVisit("bridge", [{ elementId: "234", cs: 2, q: 18, note: "spalls at pier 2 cap, 18 ft, no exposed rebar", defect: "1080" }], [], []);
     expect(v.repairs[0].action).toBe("Fix the spall on the pier cap");
   });
 });

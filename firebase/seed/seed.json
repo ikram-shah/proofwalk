@@ -925,17 +925,17 @@
      {
       "elementId": "12",
       "dir": "WORSE",
-      "text": "Deck: Good in 2020, Fair in 2022, Fair in 2024, Fair today. More of it than in 2024. Widest crack: 0.016 in in 2024, 0.03 in today."
+      "text": "Deck: Good in 2020, Fair in 2022 (30 sf), Fair in 2024 (60 sf), Fair today (110 sf). More of it than in 2024. Widest crack: 0.016 in in 2024, 0.03 in today."
      },
      {
       "elementId": "300",
       "dir": "SAME",
-      "text": "Joint: Fair in 2020, Fair in 2022, Poor in 2024, Poor today."
+      "text": "Joint: Fair in 2020 (20 ft), Fair in 2022 (48 ft), Poor in 2024 (72 ft), Poor today (72 ft)."
      },
      {
       "elementId": "310",
       "dir": "WORSE",
-      "text": "Bearing: Good in 2020, Good in 2022, Fair in 2024, Fair today. More of it than in 2024."
+      "text": "Bearing: Good in 2020, Good in 2022, Fair in 2024 (2 each), Fair today (4 each). More of it than in 2024."
      }
     ],
     "links": [
@@ -1162,7 +1162,7 @@
      {
       "elementId": "215",
       "dir": "SAME",
-      "text": "Abutment: Fair in 2020, Fair in 2022, Fair in 2024, Fair today. Widest crack: hairline in 2020, hairline in 2022, hairline in 2024, 0.02 in today."
+      "text": "Abutment: Fair in 2020 (10 ft), Fair in 2022 (10 ft), Fair in 2024 (12 ft), Fair today (12 ft). Widest crack: hairline in 2020, hairline in 2022, hairline in 2024, 0.02 in today."
      }
     ],
     "links": [],
@@ -1363,12 +1363,12 @@
      {
       "elementId": "107",
       "dir": "SAME",
-      "text": "Girder: Fair in 2020, Fair in 2022, Poor in 2024, Poor today."
+      "text": "Girder: Fair in 2020 (10 ft), Fair in 2022 (30 ft), Poor in 2024 (12 ft), Poor today (12 ft)."
      },
      {
       "elementId": "311",
       "dir": "WORSE",
-      "text": "Bearing: Good in 2020, Fair in 2022, Fair in 2024, Fair today. More of it than in 2024."
+      "text": "Bearing: Good in 2020, Fair in 2022 (2 each), Fair in 2024 (4 each), Fair today (6 each). More of it than in 2024."
      },
      {
       "elementId": "12",
@@ -1530,7 +1530,7 @@
      {
       "elementId": "38",
       "dir": "WORSE",
-      "text": "Slab: Good in 2020, Good in 2022, Good in 2024, Fair today."
+      "text": "Slab: Good in 2020, Good in 2022, Good in 2024, Fair today (10 sf)."
      },
      {
       "elementId": "331",
@@ -1689,10 +1689,10 @@
    "structureId": "33-0338",
    "elementId": "234",
    "pack": "bridge",
-   "note": "spalls at pier 2 cap, 18 sf, no exposed rebar",
+   "note": "spalls at pier 2 cap, 18 ft, no exposed rebar",
    "defect": "1080",
    "cs": 2,
-   "q": null,
+   "q": 18,
    "unit": "ft",
    "location": "at pier 2",
    "attachments": [],
@@ -1737,17 +1737,17 @@
      {
       "elementId": "12",
       "dir": "WORSE",
-      "text": "Deck: Fair in 2020, Poor in 2022, Poor in 2024, Severe today."
+      "text": "Deck: Fair in 2020 (200 sf), Poor in 2022 (260 sf), Poor in 2024 (340 sf), Severe today (420 sf)."
      },
      {
       "elementId": "234",
-      "dir": "SAME",
-      "text": "Pier cap: Good in 2020, Fair in 2022, Fair in 2024, Fair today."
+      "dir": "WORSE",
+      "text": "Pier cap: Good in 2020, Fair in 2022 (8 ft), Fair in 2024 (14 ft), Fair today (18 ft). More of it than in 2024."
      },
      {
       "elementId": "301",
       "dir": "SAME",
-      "text": "Joint: Fair in 2020, Fair in 2022, Poor in 2024, Poor today."
+      "text": "Joint: Fair in 2020 (40 ft), Fair in 2022 (80 ft), Poor in 2024 (140 ft), Poor today (140 ft)."
      }
     ],
     "links": [
@@ -1776,11 +1776,11 @@
      {
       "elementId": "234",
       "action": "Fix the spall on the pier cap",
-      "why": "Fair today.",
-      "when": "PLAN"
+      "why": "Fair today, getting worse.",
+      "when": "SOON"
      }
     ],
-    "narrative": "3 parts rated. Worst: Severe. 1 getting worse since the last inspection."
+    "narrative": "3 parts rated. Worst: Severe. 2 getting worse since the last inspection."
    },
    "reportBy": {
     "source": "MOCK",
@@ -1971,7 +1971,7 @@
      {
       "elementId": "107",
       "dir": "WORSE",
-      "text": "Girder: Good in 2020, Good in 2022, Good in 2024, Fair today."
+      "text": "Girder: Good in 2020, Good in 2022, Good in 2024, Fair today (10 ft)."
      },
      {
       "elementId": "310",
@@ -2129,7 +2129,7 @@
      {
       "elementId": "38",
       "dir": "SAME",
-      "text": "Slab: Good in 2020, Fair in 2022, Fair in 2024, Fair today."
+      "text": "Slab: Good in 2020, Fair in 2022 (30 sf), Fair in 2024 (30 sf), Fair today (30 sf)."
      }
     ],
     "links": [],
@@ -2328,7 +2328,7 @@
      {
       "elementId": "107",
       "dir": "WORSE",
-      "text": "Girder: Good in 2020, Fair in 2022, Fair in 2024, Fair today. More of it than in 2024."
+      "text": "Girder: Good in 2020, Fair in 2022 (20 ft), Fair in 2024 (30 ft), Fair today (40 ft). More of it than in 2024."
      },
      {
       "elementId": "12",
@@ -2338,7 +2338,7 @@
      {
       "elementId": "300",
       "dir": "WORSE",
-      "text": "Joint: Good in 2020, Good in 2022, Good in 2024, Fair today."
+      "text": "Joint: Good in 2020, Good in 2022, Good in 2024, Fair today (60 ft)."
      }
     ],
     "links": [
@@ -2655,7 +2655,7 @@
      {
       "elementId": "12",
       "dir": "WORSE",
-      "text": "Deck: Good in 2020, Good in 2022, Fair in 2024, Fair today. More of it than in 2024."
+      "text": "Deck: Good in 2020, Good in 2022, Fair in 2024 (20 sf), Fair today (30 sf). More of it than in 2024."
      },
      {
       "elementId": "109",
@@ -2818,7 +2818,7 @@
      {
       "elementId": "205",
       "dir": "SAME",
-      "text": "Column: Fair in 2020, Fair in 2022, Fair in 2024, Fair today."
+      "text": "Column: Fair in 2020 (1 each), Fair in 2022 (1 each), Fair in 2024 (2 each), Fair today (2 each)."
      },
      {
       "elementId": "234",

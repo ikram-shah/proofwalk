@@ -158,7 +158,13 @@ extension Cloud {
             // Against the last inspection first; at the same condition, a quantity up by more than a fifth also counts as worse.
             let grew = c.q.map { last.qty > 0 && $0 > last.qty * 1.2 } ?? false
             let dir = cs > last.cs || (cs == last.cs && grew) ? "WORSE" : cs < last.cs ? "BETTER" : "SAME"
-            let path = (past.map { "\(word($0.cs)) in \(String($0.year))" } + ["\(word(cs)) today"]).joined(separator: ", ")
+            // A condition comes with how much of the part is in it ("Fair in 2022 (40 sf)"). Same as web/core draftVisit.
+            let unit = p.element(c.elementId)?.unit ?? ""
+            let amt: (Int, Double?) -> String = { k, q in
+                guard k >= 2, let q = q, q > 0 else { return "" }
+                return " (\(fmt(q)) \(unit))"
+            }
+            let path = (past.map { "\(word($0.cs)) in \(String($0.year))\(amt($0.cs, $0.qty))" } + ["\(word(cs)) today\(amt(cs, c.q))"]).joined(separator: ", ")
             let more = dir == "WORSE" && cs == last.cs ? " More of it than in \(String(last.year))." : ""
             changes.append(VisitChange(elementId: c.elementId, dir: dir, text: "\(name(c.elementId)): \(path).\(more)\(Cloud.crackTrend(past.map { ($0.year, $0.note) }, today: c.note))"))
         }

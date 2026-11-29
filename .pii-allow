@@ -8,3 +8,5 @@ example\.(com|org)
 33-0[0-9]{3} [A-Z][a-z]+ Rd
 "filename" : "[a-z-]+@[123]x\.png"
 ^[a-z-]+@[123]x\.png$
+users\.noreply\.github\.com
+git@github\.com:

@@ -222,7 +222,10 @@ export function draftVisit(packName: string, calls: { elementId: string; cs: num
     // Against the last inspection first; at the same condition, a quantity up by more than a fifth also counts as worse.
     const grew = c.q !== null && last.qty > 0 && c.q > last.qty * 1.2;
     const dir = c.cs > last.cs || (c.cs === last.cs && grew) ? "WORSE" : c.cs < last.cs ? "BETTER" : "SAME";
-    const path = [...past.map((h) => `${word(h.cs)} in ${h.year}`), `${word(c.cs)} today`].join(", ");
+    // Element-level practice: a condition comes with how much of the part is in it ("Fair in 2022 (40 sf)"). Good has no defect quantity.
+    const unit = elementOf(p, c.elementId)?.unit ?? "";
+    const amt = (cs: number, q: number | null) => (cs >= 2 && q !== null && q > 0 ? ` (${fmt(q)} ${unit})` : "");
+    const path = [...past.map((h) => `${word(h.cs)} in ${h.year}${amt(h.cs, h.qty)}`), `${word(c.cs)} today${amt(c.cs, c.q)}`].join(", ");
     const more = dir === "WORSE" && c.cs === last.cs ? ` More of it than in ${last.year}.` : "";
     changes.push({ elementId: c.elementId, dir, text: `${name(c.elementId)}: ${path}.${more}${crackTrend(past, c.note)}` });
   }
