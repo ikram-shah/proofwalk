@@ -27,6 +27,7 @@ The phone rates each part with `PREFER_ON_DEVICE` (Apple's on-device model on iP
 
 - **Alex, field inspector** (iPhone app): under the bridge with spotty or no signal. Talks through each part and leaves with every rating settled.
 - **Sam, district engineer** (web dashboard, `/district`): reviews and signs off each visit, sees what got worse, and decides which repairs get money first.
+- **A severe finding doesn't wait for signal.** When a part rates Severe, or the note says it warrants structural review, the phone tells Alex to call Sam before leaving the site, and asks "Have you told the district engineer?" until the note says so. The visit report sends later as usual.
 
 `/try` is Alex's flow in a browser; the steps are at the top.
 
@@ -87,9 +88,9 @@ The script keeps a token that is already in its file, so a token you registered 
 
 ## Evaluation
 
-Held-out test: 348 synthetic notes, 196 of them Poor or Severe. Poor or Severe parts missed: keyword rules 62 (68.4% caught); code rules alone 13 (93.4%); the phone offline, Apple's on-device model plus code, 2 (99.0% caught, 79.6% exact); Gemini 3.5 Flash-Lite plus code 0 (98.3% exact). Adding the phone's model to the code rules cuts misses about 6.5 times (13 to 2). The notes are synthetic, and the rows with the shorthand rule re-score stored answers with today's code, a change checked on the dev split rather than a fresh test. Numbers to quote and every caveat: [eval/results/v2/headline.md](eval/results/v2/headline.md). The web's `/eval` page leads with the same rows.
+Held-out test: 348 synthetic notes, 196 of them Poor or Severe. Poor or Severe parts missed: keyword rules 62 (68.4% caught); code rules alone 13 (93.4%); the phone offline, Apple's on-device model plus code, 2 (99.0% caught, 79.6% exact); Gemini 3.5 Flash-Lite plus code 0 (98.3% exact). Adding the phone's model to the code rules cuts misses about 6.5 times (13 to 2). It costs exact rating: code rules alone are 93.1% exact but rate 23 parts too low; with the phone's model, 5 are too low and 66 too high, and most of those 66 are flagged for the inspector to check. The notes are synthetic, and the rows with the shorthand rule re-score stored answers with today's code, a change checked on the dev split rather than a fresh test. Numbers to quote and every caveat: [eval/results/v2/headline.md](eval/results/v2/headline.md). The web's `/eval` page leads with the same rows.
 
-**Measured on an iPhone:** an iPhone 17 in airplane mode, Nov 25 2026, Apple's on-device model through Firebase AI Logic (`ONLY_ON_DEVICE`) on every held-out note: 96.4% of Poor or Severe caught, 76.4% exact, before the shorthand rule. Raw rows from the phone: [eval/results/device/iphone17-v2-full.json](eval/results/device/iphone17-v2-full.json); scored: [eval/results/v2/apple-on-device-test.json](eval/results/v2/apple-on-device-test.json).
+**Measured on an iPhone:** an iPhone 17 in airplane mode, Nov 25 2026, Apple's on-device model through Firebase AI Logic (`ONLY_ON_DEVICE`) on every held-out note: 96.4% of Poor or Severe caught, 76.4% exact, before the shorthand rule. Raw rows from the phone: [eval/results/device/iphone17-v2-full.json](eval/results/device/iphone17-v2-full.json); scored, frozen as of that run: [eval/results/device/scored-2026-11-25/apple-on-device-test.json](eval/results/device/scored-2026-11-25/apple-on-device-test.json).
 
 **What each step costs:** keyword and code rules run on the phone with no model and send nothing; the phone's model also runs on the phone, with no signal and no per-call charge; Gemini needs signal and is a cloud call per note.
 

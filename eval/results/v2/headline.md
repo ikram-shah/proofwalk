@@ -14,6 +14,13 @@ Held-out split: 348 synthetic notes (360 minus 12 marked ambiguous by the blind 
 
 95% Wilson intervals in brackets.
 
+Which way the errors go (held-out, 348 notes; from `rescore-test.json`, today's code, fully offline):
+- Code rules alone: 23 rated too low, 1 too high (93.1% exact). Every rating is left for the inspector to settle (NEEDS_CALL).
+- Phone offline (Apple's on-device model + code rules): 5 rated too low, 66 too high (79.6% exact). So the model lowers exact rating by 13.5 points and cuts the too-low ratings, the unsafe direction, from 23 to 5.
+- How the phone labels its 348 ratings: 39 READY (38 right), 235 CHECK (177 right), 74 NEEDS_CALL (62 right). Most over-ratings are shown to the inspector as CHECK or NEEDS_CALL; one READY rating is wrong.
+
+Phone latency (iPhone 17, Nov 25 run, 347 held-out notes answered on the device): median 2.1 s a part, p90 3.2 s. The first 180 calls had a median of 1.5 s; later calls were slower, likely heat or power mode. The video's "about two seconds a part" and "2.1 s" come from this line.
+
 Cloud refresh on 4af5fd5 (Nov 26, same prompt c2, cached answers reused, 3.1's last 7 Eval D calls made today):
 - Held-out: Gemini 3.5 Flash-Lite 98.3% [96-99] exact, 196/196 Poor or Severe, Eval D 80/80. Gemini 3.1 Flash-Lite 99.1% [97-100], 196/196, Eval D 79/80. 3.1 minus 3.5 = +0.9 points (95% CI -0.3 to 2.3), McNemar p = 0.38, so no measurable difference.
 - Dev (175 notes, now on c2 for both): 3.5 172/175 exact, 97/97 Poor or Severe, Eval D 40/40; 3.1 171/175, 97/97, Eval D 39/40.
