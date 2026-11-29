@@ -159,6 +159,9 @@ export default function Try() {
         const w = whereRan(rated.source, rated.latencyMs); ev(w.kind, `${nm}: ${condWord(rated.r.cs, sample.pack)}`, w.text);
         await wait(900);
       }
+      // Most judges' browsers have no on-device model yet: say plainly why code rated the parts, and what the iPhone does instead.
+      if (LIVE && !myCalls(getState(), sample.id).some((c) => c.source === "ON_DEVICE"))
+        ev("code", "No on-device model in this browser yet", "So code rated the parts. On the iPhone, Apple's on-device model rates them right here, with no signal.");
       finish(sample.id); setStep("Done with this bridge. No signal, so the visit waits on the phone."); await wait(1800);
       setTab("sync"); setPush(null); setSignal(true); setStep("Signal is back. One cloud call writes the visit report.");
       const { provider } = await getProvider(); await runVisitReports(provider);

@@ -8,7 +8,7 @@
 2. Open the district view and the Story Rd report: what got worse since 2024, the leaking joint over the cracking abutment, and the repairs in order.
 3. For the on-device model in your browser: desktop Chrome 139 or later, turn on `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`, restart, and run it again. The first time, Chrome downloads its model in the background (Settings on the phone shows the status). Until the model is ready, code rates the parts on the page and the label says so.
 
-**Measured:** on 196 held-out Poor or Severe notes, the phone offline misses 2 (99.0% caught); keyword rules miss 62. Details under [Evaluation](#evaluation).
+**Result:** on 196 held-out Poor or Severe notes (synthetic), the phone offline misses 2 (99.0% caught) with today's rules; keyword rules miss 62. Its first run on an iPhone 17 in airplane mode, before a shorthand rule checked on the dev split, missed 7. Details under [Evaluation](#evaluation).
 
 Entry for #BuildHybridAI. Apache-2.0.
 
