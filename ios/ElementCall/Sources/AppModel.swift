@@ -149,7 +149,7 @@ import UserNotifications
     /// "Still Good": the part was Good last time and nothing has changed. Saved as Good, whole quantity, no model call.
     func stillGood(sid: String, eid: String) {
         guard let b = state.bridge(sid), let e = b.elements.first(where: { $0.id == eid }), let unit = spec.packs[b.pack]?.element(eid)?.unit else { return }
-        state.add(CallRec(id: uuid7(), structureId: sid, elementId: eid, pack: b.pack, note: "Still good, no change since last time.", attachments: [], defect: nil, cs: 1, q: e.totalQty, unit: unit,
+        state.add(CallRec(id: uuid7(), structureId: sid, elementId: eid, pack: b.pack, note: "Looked at today: no defects seen, Good as last time.", attachments: [], defect: nil, cs: 1, q: e.totalQty, unit: unit,
                           location: nil, label: "READY", missing: [], source: "RULES", modelId: "code only", latencyMs: 0, edited: false, rev: 0, createdAt: nowIso(), uploaded: false, recheck: nil, photoFile: nil))
         save()
     }

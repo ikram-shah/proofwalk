@@ -72,10 +72,10 @@ function saveCall(sid: string, eid: string, card: Card, note: string, rated: Rat
 /** "Still Good": same as last time, no defect, rated in code. */
 function stillGood(b: Bridge, eid: string, totalQty: number) {
   const e = getPack(b.pack).elements.find((x) => x.id === eid)!;
-  const c: Call = { id: uid(), inspectionId: `web-${b.id}`, structureId: b.id, elementId: eid, pack: b.pack, note: "Still good, no change since last time.", defect: null, cs: 1, q: totalQty, unit: e.unit,
+  const c: Call = { id: uid(), inspectionId: `web-${b.id}`, structureId: b.id, elementId: eid, pack: b.pack, note: "Looked at today: no defects seen, Good as last time.", defect: null, cs: 1, q: totalQty, unit: e.unit,
     location: null, label: "READY", missing: [], source: "RULES", modelId: "code only", latencyMs: 0, edited: false, rev: 0, createdAt: now(), seeded: false };
   setState((st) => ({ ...st, calls: [...st.calls, c] }));
-  ev("phone", `${partName(b.pack, eid)}: Still Good`, "One tap, same as last time");
+  ev("phone", `${partName(b.pack, eid)}: Still Good`, "Looked at today, no defects seen");
 }
 function finish(sid: string) {
   finishVisit(sid); const b = getState().bridges.find((x) => x.id === sid)!;

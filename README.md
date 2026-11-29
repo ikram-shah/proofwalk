@@ -22,7 +22,30 @@ Entry for #BuildHybridAI. Apache-2.0.
 
 ## Where Firebase AI Logic hybrid is called
 
-The phone rates each part with `PREFER_ON_DEVICE` (Apple's on-device model on iPhone, Chrome's built-in model on the web), falling back to the cloud model only when there's signal and no usable on-device answer. Once per visit, with signal, one `ONLY_IN_CLOUD` call to Gemini 3.5 Flash-Lite writes the visit report.
+Each part is rated on the phone first, with Gemini as the fallback. Once per visit, with signal, one cloud-only call to Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`, set in Remote Config) writes the visit report. The two platforms name this differently in the SDK:
+
+**iPhone** (Firebase AI Logic for Apple 12.13+, Swift Package Manager): a `HybridModel` with Apple's on-device model as primary and Gemini as secondary. Trimmed from [`FirebaseHybridProvider.swift` lines 35-51](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L35-L51):
+
+```swift
+let cloud = ai.geminiModel(name: routineModel)          // gemini-3.5-flash-lite
+let session = ai.generativeModelSession(
+    model: HybridModel(primary: FirebaseAI.SystemLanguageModel.default, secondary: cloud))
+let r = try await session.respond(to: prompt, options: .hybrid(
+    gemini: GenerationConfig(temperature: 0.1, maxOutputTokens: 128, responseMIMEType: "application/json"),
+    foundationModels: FirebaseAI.GenerationOptions(temperature: 0.1, maximumResponseTokens: 128)))  // 128 at least
+```
+
+**Web** (Firebase JS SDK 13, `firebase/ai`): `InferenceMode.PREFER_ON_DEVICE` for each part (Chrome's built-in model when it's ready, else the cloud model) and `ONLY_IN_CLOUD` for the visit report. Trimmed from [`firebase.ts` lines 33-40](web/core/src/providers/firebase.ts#L33-L40):
+
+```ts
+getGenerativeModel(ai, {
+  mode: InferenceMode.PREFER_ON_DEVICE,            // ONLY_IN_CLOUD for the visit report
+  inCloudParams: { model: "gemini-3.5-flash-lite", generationConfig: { temperature: 0.1, responseMimeType: "application/json" } },
+  onDeviceParams: { promptOptions: { responseConstraint: ON_DEVICE_SCHEMA } },
+});
+```
+
+Where an answer ran comes from the response: `inferenceSource` on the web, the model version (`apple-foundation-models…` or a Gemini name) on iPhone. In ProofWalk, a part goes to the cloud only when the on-device model is unavailable or refuses the note; with no signal, code rates it.
 
 - iPhone, each part: [`FirebaseHybridProvider.swift` lines 41-51](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L41-L51) (`HybridModel` of `SystemLanguageModel` and Gemini, `.hybrid` options)
 - iPhone, the visit report in the cloud: [`FirebaseHybridProvider.swift` lines 60-63](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L60-L63)
@@ -67,6 +90,8 @@ flowchart LR
 The model can raise a rating but never lower it. With no signal, a note is never sent to the cloud: the phone's model or code answers.
 
 ## How it works
+
+Terms: a *part* is a bridge element in the AASHTO element system the Caltrans manual follows (deck, joint, bearing, girder and so on). *Good, Fair, Poor, Severe* are its condition states 1 to 4, and the rating is the worst state the note supports for the defect it names.
 
 | When | Where it runs | What happens |
 | --- | --- | --- |
