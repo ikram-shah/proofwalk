@@ -71,6 +71,7 @@ async function main() {
     provider = await firebase(model);
   }
   const rows: VisitScore[] = [];
+  let failed = 0;
   for (const v of visits) {
     if (!provider) { rows.push(scoreVisit(v, draftVisit("bridge", v.calls, v.history, []))); continue; }
     const payload = recordPayload("bridge", v.bridge, v.calls.map((c) => ({ pack: "bridge", elementId: c.elementId, defect: c.defect, cs: c.cs, q: c.q, unit: c.unit, location: c.location, photo: false, source: "ON_DEVICE", note: c.note })), visitHistory(v.history));
@@ -81,12 +82,18 @@ async function main() {
       // Free-tier pacing, as in the other cloud runs.
       await new Promise((ok) => setTimeout(ok, Number(process.env.EVAL_CLOUD_GAP_MS ?? 4500)));
       try { const r = await provider.cloud(payload, "RECORD"); res = { json: r.json, latencyMs: r.latencyMs }; fs.writeFileSync(f, JSON.stringify(res)); }
-      catch (e) { console.error(v.id, String((e as Error).message).slice(0, 160)); }
+      catch (e) {
+        const m = String((e as Error).message); console.error(v.id, m.slice(0, 160)); failed++;
+        // A rate or quota limit: stop at once, keep the cached answers, write nothing (a rerun resumes from the cache).
+        if (/429|quota|RESOURCE_EXHAUSTED|PerDay|per day/i.test(m)) { console.error(`Stopped at ${v.id}: rate or quota limit. ${rows.length} visits done and cached; no result written.`); process.exitCode = 2; return; }
+      }
     }
     rows.push(scoreVisit(v, res ? parseVisit(res.json).report : null, res?.latencyMs ?? null));
   }
   const out = { system, model, generatedAt: new Date().toISOString(), summary: summarize(rows), rows };
   console.log(JSON.stringify(out.summary, null, 1));
+  // A failed call would score as a report that says nothing; never write a result that mixes those in.
+  if (write && failed) { console.error(`${failed} calls failed; no result written. Rerun to retry them (answers so far are cached).`); process.exitCode = 2; return; }
   if (write) {
     const dir = path.join(RESULTS, "visit"); fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, `${system === "firebase" ? model : "code"}.json`), JSON.stringify(out, null, 1) + "\n");

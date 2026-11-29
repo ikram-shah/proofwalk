@@ -9,11 +9,11 @@ The phone rates each part; once per visit, one cloud call writes the visit repor
 | leak_link | A joint leaking onto a part that got worse | Links the joint to that part and fixes the joint first |
 | dry_joint | A joint rated Fair for debris, no leak, area below dry; the part below cracked for its own reason | No link; the cracked part first |
 | leak_elsewhere | A joint leaking onto the slope; the part below unchanged and dry | No link |
-| creep | Same condition state three cycles running, crack widening each time (inside the Fair band) | Calls the part worse |
+| creep (crack growth inside one state) | Same condition state three cycles running, crack widening each time (inside the Fair band) | Calls the part worse |
 | better | A part repaired since 2024 | Calls it better |
 | severe | A Severe part, plus a joint with debris and no leak | Severe part first, now, no link |
 
-**What is scored** (`eval/runner/src/visit.ts`): trend per part (a part the report leaves out counts as unchanged), creep found, link precision and recall as (cause, part) pairs, visits with exactly the right links, the first repair, and every Severe part marked NOW.
+**What is scored** (`eval/runner/src/visit.ts`): trend per part (a part the report leaves out counts as unchanged), crack growth inside one state found (the `creep` type; not concrete creep), link precision and recall as (cause, part) pairs, visits with exactly the right links, the first repair, and every Severe part marked NOW.
 
 **Run:** `npm run visit -w eval/runner -- --provider code` (offline) or `-- --provider firebase --model <name>` (96 cloud calls, cached in `eval/cache/visit-<model>/`). Results land in `eval/results/visit/`.
 

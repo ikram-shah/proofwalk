@@ -138,7 +138,7 @@ Held-out test: 348 synthetic notes, 196 of them Poor or Severe. Poor or Severe p
 
 **What each step costs:** keyword and code rules run on the phone with no model and send nothing; the phone's model also runs on the phone, with no signal and no per-call charge; Gemini needs signal and is a cloud call per note.
 
-The cloud task, the visit report, has its own eval: 96 synthetic visits with planted trends, links and repair order ([eval/visits/README.md](eval/visits/README.md), results in [eval/results/visit/TABLE.md](eval/results/visit/TABLE.md)).
+The cloud task, the visit report, has its own eval: 96 synthetic visits with planted trends, links and repair order ([eval/visits/README.md](eval/visits/README.md), results in [eval/results/visit/TABLE.md](eval/results/visit/TABLE.md)). The report the app writes in code is scored there; the Gemini row is not run yet, so this README makes no accuracy claim for the cloud report.
 
 Synthetic notes written from the public Caltrans Bridge Element Inspection Manual cells, with a held-out test split, a dev split and a blind relabel; see [eval/notes/DATASHEET-v2.md](eval/notes/DATASHEET-v2.md). Current numbers: [eval/results/v2/TABLES.md](eval/results/v2/TABLES.md) (regenerate with `npm run reportv2 -w eval/runner`). The offline rows need no credentials: `make eval`.
 
