@@ -4,13 +4,17 @@
 
 Why it matters: ratings are often settled later at the desk, from photos and memory. If one needs a measurement nobody took, that is another access day, and when the part can only be reached from an under-bridge truck, renting one runs $3,500 to $7,000 a day ([Roads & Bridges, May 2025](https://www.roadsbridges.com/equipment/article/55288018/the-benefits-of-a-ubi)). Sources for every outside figure: [docs/SOURCES.md](docs/SOURCES.md). ProofWalk asks for that detail while the inspector is still at the part.
 
-**Judges: open [HOSTED-URL]/try, no account or key.** Any browser works. **Video:** [VIDEO-URL].
+**Judges: open [HOSTED-URL]/try, no account or key.** Any browser works. **Video (2:33):** [VIDEO-URL].
 
 1. Press **Run a sample bridge**. The phone rates four parts of Story Rd over Coyote Creek with no signal, then sends the visit, and one cloud call writes the report. The report says where each step ran, for example "4 rated on this phone · 1 cloud call".
 2. Open the district view and the Story Rd report: what got worse since 2024, the leaking joint over the cracking abutment, and the repairs in order.
 3. For the on-device model in your browser: desktop Chrome 139 or later, turn on `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`, restart, and run it again. The first time, Chrome downloads its model in the background (Settings on the phone shows the status). Until the model is ready, code rates the parts on the page and the label says so.
 
 **Result:** on 196 held-out Poor or Severe notes (synthetic), the phone offline misses 2 (99.0% caught) with today's rules; keyword rules miss 62. Its first run on an iPhone 17 in airplane mode, before a shorthand rule checked on the dev split, missed 7. Details under [Evaluation](#evaluation).
+
+![The iPhone app with no signal: today's route, the one follow-up question, and the visit saved until signal returns](docs/screens/readme-iphone.jpg)
+
+*The iPhone app (simulator screenshots): today's route, the one follow-up question the rating needs, and the finished bridge waiting for signal.*
 
 Entry for #BuildHybridAI. Apache-2.0.
 
@@ -24,6 +28,19 @@ The phone rates each part with `PREFER_ON_DEVICE` (Apple's on-device model on iP
 - iPhone, the visit report in the cloud: [`FirebaseHybridProvider.swift` lines 60-63](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L60-L63)
 - Web, each part: [`web/core/src/providers/firebase.ts` lines 33-40](web/core/src/providers/firebase.ts#L33-L40) (`getGenerativeModel` with `mode`)
 - Which mode a rating uses, and the cloud only for an on-device refusal: [`web/core/src/engine.ts` lines 23-31](web/core/src/engine.ts#L23-L31)
+
+## Claims and where to check them
+
+| Claim | Check it here |
+| --- | --- |
+| Offline, the phone misses 2 of 196 Poor or Severe held-out notes; keyword rules miss 62 | [eval/results/v2/headline.md](eval/results/v2/headline.md) |
+| Measured on a real iPhone 17 in airplane mode, Nov 25: median 2.1 s a part | [headline.md](eval/results/v2/headline.md), raw scores in [eval/results/device/scored-2026-11-25/](eval/results/device/scored-2026-11-25/) |
+| "On this phone" or "cloud" on each answer comes from the SDK's response, not a guess | [`firebase.ts` lines 56-57](web/core/src/providers/firebase.ts#L56-L57), [`FirebaseHybridProvider.swift` line 53](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L53) |
+| A part's note goes to the cloud only when the phone's model refuses it; with no signal, code rates it | [`engine.ts` lines 23-31](web/core/src/engine.ts#L23-L31) |
+| Code sets the floor from measured numbers: the model can raise a rating, not lower it | [`call.ts` lines 115-123](web/core/src/call.ts#L115-L123) |
+| One cloud call per visit writes the report | [`FirebaseHybridProvider.swift` lines 60-63](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L60-L63) |
+| Outside figures (lift-truck cost, repair backlog) have public sources | [docs/SOURCES.md](docs/SOURCES.md) |
+| Typecheck, 227 unit tests, the eval runner, Firestore rules tests and a browser smoke test run on every push | [.github/workflows/ci.yml](.github/workflows/ci.yml) |
 
 ## Who it's for
 
