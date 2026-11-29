@@ -185,6 +185,6 @@ All inference goes through Firebase AI Logic. The evidence parser, thresholds, g
 - Firebase AI Logic hybrid inference is experimental; SDK versions are pinned.
 - App Check is in the code (reCAPTCHA Enterprise on the web, App Attest in Release iPhone builds). The hosted /try with enforcement on is checked on submission day; until then, treat it as set up, not proven.
 - On iPhone the on-device model is text only, so the app works from the spoken note.
-- Several condition-state cells and bands are marked `verified: false` in the rule pack (2220, 2230, 2350, the 1110 lower edge). The app still applies them.
+- Two condition-state cells are still marked `verified: false` in the rule pack: CS4 of 2220 (bearing alignment) and of 2230 (bearing bulging). The app still applies them. The 2230 band (15% of pad thickness), the 2350 debris cells and the 1110 crack-width edges were checked against the AASHTO defect tables in Hawaii DOT's BrM quick reference.
 - All bridges, structure numbers, inspections, ratings and notes in the demo data are invented; road and waterway names are real San Jose places used for illustration. Bridge owners are shown as City-, State- or County-owned, never as a named agency.
 - Privacy on `/try`: Notes typed or spoken on /try may be sent to Google (Gemini through Firebase AI Logic to rate them, Chrome's speech service to hear them). The web app writes nothing to the database; visits stay in the visitor's browser. Please don't enter personal information.

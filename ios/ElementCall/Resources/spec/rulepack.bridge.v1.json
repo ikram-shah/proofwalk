@@ -102,7 +102,7 @@
       "measure": [ { "kind": "width", "bands": [ { "cs": 1, "below": 0.004 }, { "cs": 2, "atMost": 0.009 }, { "cs": 3 } ] } ],
       "cues": [ { "phrase": "heavy map cracking", "cs": 3 }, { "phrase": "wide crack", "cs": 3 }, { "phrase": "wide cracks", "cs": 3 } ],
       "evidence": { "2": [4], "3": [4, 6], "4": [6, 8] },
-      "verified": false, "cite": "Caltrans BEIM 2017, defect 1110 (element 13): CS3 over 0.009 in confirmed; the 0.004 in CS1/CS2 edge is not confirmed"
+      "verified": true, "cite": "Caltrans BEIM 2017, defect 1110 (element 13); the 0.004 and 0.009 in edges confirmed in Hawaii DOT BrM Bridge Inspection Quick Reference Manual (AASHTO MBEI defect tables), p. 7"
     },
     {
       "id": "1120", "name": "Efflorescence or rust staining",
@@ -134,20 +134,20 @@
     {
       "id": "2220", "name": "Alignment (bearing)",
       "keywords": ["alignment", "misaligned", "out of alignment", "tipped", "tilted", "rotated", "walked", "out of plumb"],
-      "cells": { "1": "Alignment as expected for the temperature.", "2": "Tolerable misalignment for the temperature.", "3": "Approaching the bearing's alignment limits, no structural review needed.", "4": "Warrants structural review." },
+      "cells": { "1": "Alignment as expected for the temperature.", "2": "Tolerable lateral or vertical misalignment for the temperature.", "3": "Approaching the bearing's alignment limits, no structural review needed.", "4": "Warrants structural review." },
       "measure": [],
       "cues": [ { "phrase": "misaligned", "cs": 2 }, { "phrase": "out of alignment", "cs": 2 }, { "phrase": "approaching limits", "cs": 3 }, { "phrase": "near limit", "cs": 3 } ],
       "evidence": { "2": [6], "3": [6], "4": [6, 8] },
-      "verified": false, "cite": "Caltrans BEIM 2017, defect 2220: CS1 text confirmed; CS2/CS3 wording not confirmed"
+      "verified": false, "cite": "Caltrans BEIM 2017, defect 2220: CS1 to CS3 wording confirmed in Hawaii DOT BrM Bridge Inspection Quick Reference Manual (AASHTO MBEI defect tables), p. 13; CS4 not confirmed"
     },
     {
       "id": "2230", "name": "Bulging, splitting or tearing (elastomeric)",
       "keywords": ["bulging", "bulge", "bulges", "split", "splitting", "tear", "torn", "tearing"],
-      "cells": { "1": "None.", "2": "Bulging 10% or less of the pad thickness.", "3": "Bulging over 10%, or splitting or tearing.", "4": "Warrants structural review." },
-      "measure": [ { "kind": "pct", "bands": [ { "cs": 2, "atMost": 10 }, { "cs": 3 } ] } ],
+      "cells": { "1": "None.", "2": "Bulging less than 15% of the pad thickness.", "3": "Bulging 15% or more, splitting or tearing, or bearing surfaces not parallel.", "4": "Warrants structural review." },
+      "measure": [ { "kind": "pct", "bands": [ { "cs": 2, "below": 15 }, { "cs": 3 } ] } ],
       "cues": [ { "phrase": "bulging", "cs": 2 }, { "phrase": "split", "cs": 3 }, { "phrase": "splitting", "cs": 3 }, { "phrase": "torn", "cs": 3 }, { "phrase": "tearing", "cs": 3 } ],
       "evidence": { "2": [6], "3": [6], "4": [6, 8] },
-      "verified": false, "cite": "AASHTO MBEI defect 2230 as commonly published; the 10% band is not confirmed from a public source"
+      "verified": false, "cite": "AASHTO MBEI defect 2230: CS1 to CS3 and the 15% band confirmed in Hawaii DOT BrM Bridge Inspection Quick Reference Manual (AASHTO MBEI defect tables), p. 13; CS4 not confirmed"
     },
     {
       "id": "2310", "name": "Leakage (joint)",
@@ -161,11 +161,11 @@
     {
       "id": "2350", "name": "Debris impaction (joint)",
       "keywords": ["debris", "impacted", "impaction", "packed", "full of debris", "filled with debris"],
-      "cells": { "1": "No debris.", "2": "Partly filled with hard-packed material, still moves.", "3": "Completely filled; movement affected.", "4": "Warrants structural review." },
+      "cells": { "1": "None, or a shallow cover of loose debris that doesn't affect the joint.", "2": "Partly filled with hard-packed material, still moves freely.", "3": "Completely filled; affects joint movement.", "4": "Completely filled; prevents joint movement." },
       "measure": [],
       "cues": [ { "phrase": "partially filled", "cs": 2 }, { "phrase": "partly filled", "cs": 2 }, { "phrase": "completely filled", "cs": 3 }, { "phrase": "full of debris", "cs": 3 } ],
-      "evidence": { "2": [], "3": [6], "4": [6, 8] },
-      "verified": false, "cite": "AASHTO MBEI defect 2350 as commonly published; CS2/CS3 wording not confirmed from a public source"
+      "evidence": { "2": [], "3": [6], "4": [6] },
+      "verified": true, "cite": "AASHTO MBEI defect 2350: CS1 to CS4 confirmed in Hawaii DOT BrM Bridge Inspection Quick Reference Manual (AASHTO MBEI defect tables), p. 12"
     }
   ]
 }
