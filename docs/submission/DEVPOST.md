@@ -2,7 +2,7 @@
 
 **Tagline:** Talk through the bridge. Leave with the report.
 
-**Subheading (proposed, not final):** The phone rates each bridge part as the inspector talks, with no signal, and one cloud call per visit writes the report the district engineer signs.
+**Subheading:** The phone rates each bridge part as the inspector talks, with no signal, and one cloud call per visit writes the report the district engineer signs.
 
 ## Who it's for
 - **Alex, field inspector** (iPhone app): under the bridge, signal spotty or gone, hands busy. Leaves with every rating settled and nothing to retype.
@@ -11,7 +11,7 @@
 ## Inspiration
 Under a bridge deck there is usually no signal. An inspector on a rented lift looks at a cracked abutment, writes "cracks wider than last time" and moves on. Back at the office someone has to turn that into a rating, and if the rating needed the crack width, the lift has to come back.
 
-There are 624,193 bridges in the US National Bridge Inventory; 41,685 (6.7%) are rated poor (FHWA, Bridge Condition by Highway System 2025, as of June 15, 2025). Federal rules require each one to be inspected at intervals not to exceed 24 months (23 CFR 650.311), usually by someone standing under it, often with no signal. Put the same bridge in front of 49 inspectors from 25 states and their ratings spread over up to five values (FHWA reliability study, 2001). And by March 15, 2028, every bridge record has to be recoded to the new national standard (SNBI) and verified, with no temporary codes (FHWA memo, May 2022).
+There are 624,193 bridges in the US National Bridge Inventory; 41,685 (6.7%) are rated poor ([FHWA, Bridge Condition by Highway System 2025](https://www.fhwa.dot.gov/bridge/nbi/no10/condition25.cfm), as of June 15, 2025). Federal rules require each one to be inspected at intervals not to exceed 24 months ([23 CFR 650.311](https://www.law.cornell.edu/cfr/text/23/650.311)), usually by someone standing under it, often with no signal. Put the same bridges in front of 49 inspectors from 25 states and their condition ratings varied over a range of up to five different ratings ([FHWA reliability study, 2001](https://www.fhwa.dot.gov/publications/research/nde/pdfs/01020a.pdf)). And by March 15, 2028, every bridge record has to be recoded to the new national standard (SNBI) and verified, with no temporary codes ([FHWA memo, May 2022](https://www.fhwa.dot.gov/bridge/pubs/Memo-Implementation_Specifications_National_Bridge_Inventory_FINAL.pdf)).
 
 The judgment, the condition state of each element, is often made later at the office from photos and memory. If the call turns out to need a measurement nobody took (a Poor, or CS3, section-loss call needs remaining thickness, not an estimate), that is another access day, and when the part can only be reached from an under-bridge truck, renting one runs $3,500 to $7,000 a day ([Roads & Bridges, May 2025](https://www.roadsbridges.com/equipment/article/55288018/the-benefits-of-a-ubi)).
 
@@ -39,12 +39,12 @@ The judgment, the condition state of each element, is often made later at the of
 | The rules don't fit on the phone | The manual and SNBI run to hundreds of pages; the phone carries one compact card per part that fits the ~4,000-token on-device window. |
 | The whole bridge needs a wider view | Links between parts, past inspections and record checks need the full visit, so one cloud call per visit writes the report once the inspector has signal. |
 
-How it routes, in code: each part call uses `PREFER_ON_DEVICE`, and with no signal only the phone's model or code answers (a note is never sent to the cloud while the app is offline). The visit report uses `ONLY_IN_CLOUD`. The final rating is the highest of the model's rating, the measured value's band and the rule floor, so the model can raise a rating but never lower it.
+How it routes, in code: on iPhone each part goes to a `HybridModel` with Apple's on-device model as primary and Gemini as secondary; on the web each part call uses `InferenceMode.PREFER_ON_DEVICE`. With no signal only the phone's model or code answers (a note is never sent to the cloud while the app is offline). The visit report is one Gemini call: a plain cloud model on iPhone, `ONLY_IN_CLOUD` on the web. The final rating is the highest of the model's rating, the measured value's band and the rule floor, so the model can raise a rating but never lower it.
 
 ## Evaluation
 540 synthetic field notes written from the condition-state cells of the public Caltrans Bridge Element Inspection Manual (2017), half of them hard cases (shorthand, negation, mixed units, values near a threshold, two defects in one note). Each note is labelled with the cell it came from. A second, blind labeller agreed on every condition state; 17 notes it flagged as ambiguous are left out of the headline. Split: 175 dev notes, 348 held-out test notes. Numbers below are exact condition-state match with 95% intervals; the held-out rows are the ones in `eval/results/v2/headline.md`.
 
-Held-out test (348 notes, 196 of them Poor or Severe):
+Held-out test (348 notes, 196 of them Poor or Severe; the on-device row was run on an iPhone 17 in airplane mode on Nov 25):
 
 | System | Poor or Severe missed (of 196) | Poor or Severe caught | Exact rating | Missing detail caught |
 | --- | --- | --- | --- | --- |
@@ -53,6 +53,8 @@ Held-out test (348 notes, 196 of them Poor or Severe):
 | **On-device (iPhone 17) + code, offline** | **2** | **99.0% [96-100]** | **79.6% [75-83]** | 87.5% |
 | Gemini 3.5 Flash-Lite + code | 0 | 100% [98-100] | 98.3% [96-99] | 100% |
 | Gemini 3.1 Flash-Lite + code | 0 | 100% [98-100] | 99.1% [97-100] | 98.6% (73 of 80 scored) |
+
+Phone speed on the same run: median 2.1 s a part, p90 3.2 s (347 held-out notes answered on the device).
 
 These rows use the code with the shorthand rule: it teaches the code 21 inspector abbreviations ("pk rust", "exp rebar w/ SL", "struct review"), and the stored model answers are re-scored offline with it. The list came only from the dev notes; the held-out notes had been scored once before, so this is a design change checked on dev, not a fresh test. The prompt is unchanged, so the models' answers stay the same.
 
@@ -70,7 +72,7 @@ What it shows:
 
 Limits: the notes are synthetic, so they show whether a model applies the manual's cells to inspector-style wording, not how often real notes look like this. Labels come from the writer of the notes and a blind second labeller, both Claude sessions; Ikram spot-checked 30 notes and changed none, and he is not a certified inspector. Public NBI element data for Delaware (2023 vs 2025, 2,933 elements) shows the worst condition state changed between cycles for 11% of elements, so "Was Fair in 2024" is a meaningful flag.
 
-The cloud task has its own eval. Eval V is 96 synthetic visits with planted facts: a joint leaking onto a part that got worse, a dry joint over a part cracked for its own reason, a leak that lands on the slope, a crack that widens inside one condition state, a repaired part, a Severe part. The report the app writes in code when there is no model gets the trends right on 262 of 278 parts but finds none of the 16 widening cracks, and it can't tell a leak that lands on the slope from one that lands on the parts below, so 16 of its 32 links between parts are wrong. The cloud call is there for exactly this reading: Gemini 3.5 Flash-Lite, [CLOUD-V] (`eval/results/visit/TABLE.md`).
+The cloud task has its own eval. Eval V is 96 synthetic visits with planted facts: a joint leaking onto a part that got worse, a dry joint over a part cracked for its own reason, a leak that lands on the slope, a crack that widens inside one condition state, a repaired part, a Severe part. The report the app writes in code when there is no model gets the trends right on 262 of 278 parts but finds none of the 16 widening cracks, and it can't tell a leak that lands on the slope from one that lands on the parts below, so 16 of its 32 links between parts are wrong. The cloud call (Gemini 3.5 Flash-Lite) is there for exactly this reading; its row is in `eval/results/visit/TABLE.md`.
 
 ## Demo media
 - Web phone flow and district view, captured in demo mode (visit report worked out in code and labelled so): `submission/web/web-demo.mp4` (0:29) and 14 screenshots in `submission/web/`.
@@ -85,6 +87,6 @@ The cloud task has its own eval. Eval V is 96 synthetic visits with planted fact
 An SDK for the inspection apps states already run, so the per-part rating and the visit report check every record against SNBI ahead of the 2028 deadline.
 
 ## Built with
-Firebase AI Logic (hybrid), Gemini, Apple Foundation Models via Firebase, Firestore, Remote Config, App Check, SwiftUI, React, Vite, TypeScript.
+Firebase AI Logic (hybrid inference), Gemini 3.5 Flash-Lite, Apple Foundation Models (on-device, via Firebase AI Logic), Gemini Nano (Chrome built-in AI), Cloud Firestore, Firebase Remote Config, Firebase App Check, Firebase Authentication, Swift, SwiftUI, TypeScript, React, Vite.
 
 **Disclaimer.** ProofWalk is a demo. Bridge names and places are used for illustration, and every inspection, rating and report is sample data that does not reflect any real structure's condition; it is not for engineering or safety decisions and is not affiliated with or endorsed by any agency.
