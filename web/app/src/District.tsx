@@ -169,6 +169,8 @@ export function DistrictList() {
   const [view, setView] = useState<"today" | "all">("today");
   const [cond, setCond] = useState<number[]>([]);
   const [sketch, setSketch] = useState(() => new URLSearchParams(location.search).has("sketch"));
+  // The drawn sketch shows at once; the live map loads over it and fades in when its tiles are ready, so the map is never blank.
+  const [liveReady, setLiveReady] = useState(false);
   const b = briefing(s, rs);
   const rank = new Map(b.top.map((x, i) => [x.r.bridge.id, i + 1]));
   const today = new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
@@ -196,7 +198,8 @@ export function DistrictList() {
         <div className="dscroll">{view === "today" ? <Today s={s} rs={rs} hot={hot} onPick={setHot} /> : <All rs={rs} hot={hot} onPick={setHot} cond={cond} setCond={setCond} />}<SiteFooter /></div>
       </div>
       <div className="dmap">
-        {sketch ? <Sketch rs={rs} rank={rank} hot={hot} onPick={setHot} /> : <LiveMap rs={rs} rank={rank} hot={hot} onPick={setHot} onFail={() => setSketch(true)} />}
+        {(sketch || !liveReady) && <Sketch rs={rs} rank={rank} hot={hot} onPick={setHot} />}
+        {!sketch && <LiveMap rs={rs} rank={rank} hot={hot} onPick={setHot} onFail={() => setSketch(true)} onReady={() => setLiveReady(true)} />}
         <div className="mapbar"><span /><div className="legend" aria-label="Map key">{[1, 2, 3, 4].map((c) => <span key={c}><i className={"k" + c} />{condWord(c)}</span>)}<span><i className="rt" />Today's route</span></div></div>
       </div>
     </div>

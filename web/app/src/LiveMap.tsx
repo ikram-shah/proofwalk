@@ -39,7 +39,7 @@ function style(route: [number, number][]): StyleSpecification {
 }
 
 /** Returns false (once) if the live map can't load, so the caller can fall back to the sketch. */
-export function LiveMap({ rs, rank, hot, onPick, onFail }: { rs: Row[]; rank: Map<string, number>; hot: string | null; onPick: (id: string | null) => void; onFail: () => void }) {
+export function LiveMap({ rs, rank, hot, onPick, onFail, onReady }: { rs: Row[]; rank: Map<string, number>; hot: string | null; onPick: (id: string | null) => void; onFail: () => void; onReady?: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
   const pins = useRef(new Map<string, HTMLAnchorElement>());
@@ -65,7 +65,7 @@ export function LiveMap({ rs, rank, hot, onPick, onFail }: { rs: Row[]; rank: Ma
       } catch { clearTimeout(timer); onFail(); return; }
       map.current = m; m.touchZoomRotate.disableRotation();
       m.on("error", (e) => { if (!loaded.current && /source|style|tiles|Failed to fetch/i.test(String(e?.error?.message ?? ""))) { clearTimeout(timer); onFail(); } });
-      m.once("load", () => { clearTimeout(timer); loaded.current = true; setReady(true); });
+      m.once("load", () => { clearTimeout(timer); loaded.current = true; setReady(true); onReady?.(); });
       m.on("move", () => tick((t) => t + 1));
       for (const r of placed) {
         // MapLibre positions the outer element (its maplibregl-marker class and transform); the look lives on the inner dot.

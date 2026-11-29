@@ -9,9 +9,22 @@
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>ProofWalk</title>
+    <script>
+      // Same theme pick as src/main.tsx, before first paint, so the first screen never flashes the wrong colours.
+      (function () { try { var t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("pw-theme") || "light"; if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {} })();
+    </script>
+    <style>
+      /* First screen, from the first byte until the app draws: the mark and the name, no blank page. */
+      html, body { margin: 0; background: #f7f7f4; }
+      html[data-theme="dark"], html[data-theme="dark"] body { background: #0d1825; }
+      .bootsplash { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+        font: 700 20px/28px Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: #1b365d; }
+      html[data-theme="dark"] .bootsplash { color: #e8ecf1; }
+      .bootsplash img { width: 72px; height: 72px; border-radius: 18px; box-shadow: 0 8px 24px rgba(16, 20, 24, .18); }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="bootsplash" aria-label="ProofWalk is loading"><img src="/icon.svg" alt="" width="72" height="72" /><span>ProofWalk</span></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

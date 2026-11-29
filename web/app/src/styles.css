@@ -931,3 +931,8 @@ table.dt { border-collapse: collapse; width: 100%; font-size: 14px; line-height:
 @media (max-width: 720px) { .personas { grid-template-columns: 1fr; } }
 .dhead .who { color: var(--t2); font-size: 13px; line-height: 18px; margin-top: 2px; }
 .dscroll .legal { padding: 16px 0 8px; }
+
+/* The live map fades in over the sketch once its tiles are ready. */
+.lmap { transition: opacity .35s ease-out; }
+.lmap:not(.ready) { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .lmap { transition: none; } }
