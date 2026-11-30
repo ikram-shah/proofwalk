@@ -1,27 +1,27 @@
 {
-  "generatedAt": "2026-11-26T09:38:16.338Z",
+  "generatedAt": "2026-11-30T15:34:45.721Z",
   "split": "test",
   "note": "Today's code rules (with the shorthand rule) re-run offline on the stored model answers. Same notes and model answers as summary.json.",
   "apple-on-device": {
     "n": 348,
-    "k": 277,
+    "k": 273,
     "sevN": 196,
-    "sevK": 194,
-    "over": 0.1896551724137931,
-    "under": 0.014367816091954023,
+    "sevK": 191,
+    "over": 0.19540229885057472,
+    "under": 0.020114942528735632,
     "cloudNotes": 0,
     "labels": {
       "CHECK": {
-        "n": 235,
-        "k": 177
+        "n": 233,
+        "k": 176
       },
       "NEEDS_CALL": {
         "n": 74,
-        "k": 62
+        "k": 58
       },
       "READY": {
-        "n": 39,
-        "k": 38
+        "n": 41,
+        "k": 39
       }
     },
     "dN": 80,
@@ -37,16 +37,16 @@
     "cloudNotes": 74,
     "labels": {
       "CHECK": {
-        "n": 235,
-        "k": 177
+        "n": 233,
+        "k": 176
       },
       "CLOUD": {
         "n": 74,
         "k": 72
       },
       "READY": {
-        "n": 39,
-        "k": 38
+        "n": 41,
+        "k": 39
       }
     }
   },

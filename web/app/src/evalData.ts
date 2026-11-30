@@ -1,8 +1,9 @@
 // Every eval number on the web comes from here, and this reads the result files the eval runner writes. Nothing is typed by hand.
-// - eval/results/v2/rescore-test.json (`npm run rescore -w eval/runner -- --split test`): today's code rules, with the
-//   shorthand rule, re-run offline on the stored model answers. These are the headline rows, the same as headline.md.
-// - eval/results/v2/summary.json (`npm run reportv2 -w eval/runner`): the rows as run. Times, missing detail and the
-//   keyword baseline come from here, and the phone's as-run row is kept as a labelled note.
+// - eval/results/v2/summary.json (`npm run reportv2 -w eval/runner`): the rows as run. The phone row is the Nov 30 run on
+//   an iPhone 17 in airplane mode, as the phone rated it. Times, missing detail and the keyword baseline also come from here.
+// - eval/results/v2/rescore-test.json (`npm run rescore -w eval/runner -- --split test`): today's code rules re-run offline
+//   on the stored model answers. The code and cloud rows and the simulated phone + cloud row come from here; on the
+//   phone's Nov 30 answers it gives the same ratings the phone stored.
 // Intervals use the same Wilson formula as eval/runner/src/stats.ts.
 import summary from "../../../eval/results/v2/summary.json";
 import rescore from "../../../eval/results/v2/rescore-test.json";
@@ -49,14 +50,13 @@ export const EVAL = {
   devN: (dev.code as Sys).n,
   keyword: sys("keyword", "Keyword rules (baseline)", "Keyword rules", "code"),
   code: cur("code", "Code layer alone, no model", "Code alone", "code"),
-  phone: cur("apple-on-device", "iPhone 17 on-device model + code", "Phone", "phone"),
+  /** As run on the iPhone (Nov 30, airplane mode), as the phone rated it. */
+  phone: sys("apple-on-device", "iPhone 17 on-device model + code", "Phone", "phone"),
   routed: routed("gemini-3.5-flash-lite"),
   cloud: cur("gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite (cloud) + code", "Cloud", "cloud"),
   cloud31: cur("gemini-3.1-flash-lite", "Gemini 3.1 Flash-Lite (cloud) + code", "Cloud 3.1", "cloud"),
-  phoneLabels: now["apple-on-device"].labels!,
-  /** The phone exactly as it ran on the iPhone (Nov 25 build, before the shorthand rule). Shown as a note, not the headline. */
-  phoneAsRun: sys("apple-on-device", "iPhone 17 on-device model + code, as run", "Phone, as run", "phone"),
-  /** Held-out notes the phone's own model answered, as run (summary.json onDeviceOk); code rated the rest, which its safety filter refused. */
+  phoneLabels: (test["apple-on-device"] as Sys).labels!,
+  /** Held-out notes the phone's own model answered, as run (summary.json onDeviceOk); the rest its safety filter refused. */
   phoneAnswered: { k: (test["apple-on-device"] as Sys & { onDeviceOk: number }).onDeviceOk, n: (test["apple-on-device"] as Sys).n },
 };
 /** Rows in the order a reader compares them: baseline, code, the phone, phone with cloud fallback, the cloud. */
