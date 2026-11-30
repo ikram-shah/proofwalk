@@ -156,6 +156,7 @@ struct Banner: View {
 struct BridgesView: View {
     @EnvironmentObject var m: AppModel
     @State private var q = ""
+    @FocusState private var searchFocus: Bool
     var body: some View {
         let list = m.state.bridges.filter { q.isEmpty || ($0.name + $0.id + $0.owner).localizedCaseInsensitiveContains(q) }
         List {
@@ -182,6 +183,10 @@ struct BridgesView: View {
         }
         .listStyle(.insetGrouped)
         .searchable(text: $q, prompt: "Road or structure number")
+        .searchFocused($searchFocus)
+        // Search puts the keyboard away and keeps the results; scrolling the list does the same.
+        .onSubmit(of: .search) { searchFocus = false }
+        .scrollDismissesKeyboard(.immediately)
         .navigationTitle("Bridges")
         .navigationBarTitleDisplayMode(.inline)
         .brandToolbar()

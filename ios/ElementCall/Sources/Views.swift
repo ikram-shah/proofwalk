@@ -187,6 +187,8 @@ struct PartView: View {
     /// Who wrote the follow-up question: the on-device model ("a" in its answer) or code's plain fallback.
     @State private var questionByModel = false
     @FocusState private var typing: Bool
+    /// Bumped when the note should come into view: focus, or Answer reopening the composer.
+    @State private var showNote = 0
 
     var full: String { (said + [note]).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: " ") }
 
@@ -210,15 +212,25 @@ struct PartView: View {
                     .padding(.horizontal, DS.Space.l).padding(.top, DS.Space.xs).padding(.bottom, DS.Space.xl)
                     .animation(.smooth, value: said.count)
                     .animation(.smooth, value: phase)
+                    // A tap on empty space puts the keyboard away; taps on the note and buttons still land on them.
+                    .background { Color.clear.contentShape(Rectangle()).onTapGesture { typing = false } }
                 }
                 .onChange(of: phase) { _, p in if p == .rated { withAnimation { proxy.scrollTo("rated", anchor: .top) } } }
+                .onChange(of: typing) { _, t in if t { showNote += 1 } }
+                // Wait for the keyboard to finish rising, then bring the whole note above the mic bar.
+                .onChange(of: showNote) { _, _ in
+                    Task { try? await Task.sleep(for: .milliseconds(350)); withAnimation(.smooth) { proxy.scrollTo("note", anchor: .bottom) } }
+                }
             }
             .scrollDismissesKeyboard(.interactively)
             .background(Color(.systemGroupedBackground))
-            .safeAreaInset(edge: .bottom) { bottomBar(card, shown).padding(.horizontal, DS.Space.l).padding(.top, DS.Space.s).padding(.bottom, DS.Space.s).background(.bar) }
+            .safeAreaInset(edge: .bottom, spacing: DS.Space.l) { bottomBar(card, shown).padding(.horizontal, DS.Space.l).padding(.top, DS.Space.s).padding(.bottom, DS.Space.s).background(.bar) }
             .navigationTitle(nm)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { NetPill() }.sharedBackgroundVisibility(.hidden) }
+            // Done sits in the navigation bar while typing, as in Notes. A .keyboard toolbar draws a floating Done that, on
+            // iOS 26+, leaves the suggestion row out of the keyboard's height, so the mic bar ended up half under the keyboard.
+            .toolbar { if typing { ToolbarItem(placement: .topBarTrailing) { Button("Done") { typing = false }.fontWeight(.semibold).accessibilityIdentifier("keyboard-done") } } }
             .onDisappear { talk.stop() }
             // No speech on this phone (or no permission): say so above, and open the keyboard instead of a dead mic.
             .onAppear { AppleOnDeviceProvider.prewarm(); if !talk.available && phase == .talk && rated == nil { typing = true } }
@@ -271,7 +283,7 @@ struct PartView: View {
                     if needKey == "engineer_notified" {
                         Button("Yes, told them") { reopen("Engineer notified."); Task { await rateFromSaved() } }.buttonStyle(SecondaryButtonStyle())
                     }
-                    Button { reopen(); if talk.available { listen() } else { typing = true } } label: { Label("Answer", systemImage: "mic.fill") }
+                    Button { reopen(); if talk.available { listen(); showNote += 1 } else { typing = true } } label: { Label("Answer", systemImage: "mic.fill") }
                         .buttonStyle(PrimaryButtonStyle()).accessibilityIdentifier("answer")
                     Button("Skip") { withAnimation(.spring(response: 0.45, dampingFraction: 0.75)) { phase = .rated }; ratedTick += 1 }
                         .buttonStyle(SecondaryButtonStyle()).accessibilityIdentifier("skip")
@@ -309,6 +321,7 @@ struct PartView: View {
                 .onChange(of: typing) { _, t in if t { talk.stop() } }
         }
         .background(DS.card, in: RoundedRectangle(cornerRadius: DS.Radius.phone))
+        .id("note")
         let demos = m.state.bridge(sid)?.demoNotes.filter { $0.elementId == eid } ?? []
         if full.isEmpty {
             ForEach(demos, id: \.note) { d in

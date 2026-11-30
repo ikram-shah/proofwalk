@@ -41,7 +41,8 @@ final class InspectionWalkUITests: XCTestCase {
         el("bridge-33-0142").tap()
         let deck = el("part-12")
         XCTAssertTrue(deck.waitForExistence(timeout: 10)); pause(1); shot("bridge")
-        deck.tap()
+        // The part's name, not the row's middle: on an iPhone 17 the middle is the Still Good button.
+        deck.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)).tap()
 
         // The note leaves out the crack width, so the phone asks for it.
         let note = el("note")
@@ -98,6 +99,69 @@ final class InspectionWalkUITests: XCTestCase {
         XCTAssertTrue(el("phone-report").waitForExistence(timeout: 10)); pause(1); shot("report")
 
         app.tabBars.buttons["Bridges"].tap(); pause(1.5); shot("bridges")
+    }
+
+    /// The note on the Part screen with the keyboard up: it scrolls clear of the mic bar and the keyboard (on focus and
+    /// after Answer), Done and a tap on empty space put the keyboard away, and one tap brings it back.
+    func testPartNoteKeyboard() {
+        launch(["-resetDemo", "-skipOnboarding", "-offline"])
+        XCTAssertTrue(el("bridge-33-0142").waitForExistence(timeout: 15)); el("bridge-33-0142").tap()
+        // Tap the part's name: the row's middle is the Still Good button on narrower phones (iPhone 17).
+        XCTAssertTrue(el("part-12").waitForExistence(timeout: 10)); el("part-12").coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)).tap()
+        let note = el("note"), mic = el("mic")
+        XCTAssertTrue(note.waitForExistence(timeout: 10)); pause(0.5)
+        note.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "one tap opens the keyboard")
+        note.typeText("Unsealed map cracking in span 2 near the north joint, about 40 square feet.\nEfflorescence along the curb line.\nSpall at the drain.")
+        pause(1.2); shot("kb-part-typing")
+        assertClear(note, of: mic, "note while typing")
+
+        el("keyboard-done").tap(); pause(0.6)
+        XCTAssertFalse(app.keyboards.firstMatch.exists, "Done puts the keyboard away")
+        note.tap(); XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5)); pause(0.6)
+        // Empty space between the past-inspection card and the note.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: note.frame.minY - 6)).tap(); pause(0.6)
+        XCTAssertFalse(app.keyboards.firstMatch.exists, "a tap outside puts the keyboard away")
+
+        // Answer reopens the note (typed here: -noSpeech); it must come up clear of the bar too.
+        el("rate").tap()
+        let answer = el("answer")
+        if answer.waitForExistence(timeout: 90) {
+            answer.tap()
+            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "Answer opens the keyboard")
+            pause(0.8); shot("kb-part-answer")
+            assertClear(el("note"), of: mic, "note after Answer")
+        }
+    }
+
+    /// Bridges search: Search on the keyboard puts it away and keeps the results; scrolling does the same.
+    func testBridgesSearchKeyboard() {
+        launch(["-resetDemo", "-skipOnboarding", "-offline"])
+        XCTAssertTrue(el("next-part").waitForExistence(timeout: 15))
+        app.tabBars.buttons["Bridges"].tap()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10)); field.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "one tap opens the keyboard")
+        field.typeText("33-0"); pause(0.6); shot("kb-bridges-typing")
+        field.typeText("\n"); pause(0.6)
+        XCTAssertFalse(app.keyboards.firstMatch.exists, "Search puts the keyboard away")
+        XCTAssertEqual(field.value as? String, "33-0", "the query and results stay")
+        field.tap(); XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+        app.cells.firstMatch.swipeUp(); pause(0.6)
+        XCTAssertFalse(app.keyboards.firstMatch.exists, "scrolling puts the keyboard away")
+        shot("kb-bridges-done")
+    }
+
+    /// The note's bottom edge sits above the mic (which rides over the bar) and above the keyboard.
+    func assertClear(_ note: XCUIElement, of mic: XCUIElement, _ what: String) {
+        let kb = app.keyboards.firstMatch
+        let kbTop = kb.exists ? kb.frame.minY - 44 : .infinity  // the element leaves out the suggestion row
+        XCTAssertTrue(note.isHittable, "\(what): hittable")
+        if mic.exists { XCTAssertLessThanOrEqual(note.frame.maxY, mic.frame.minY + 1, "\(what): not under the mic bar") }
+        if kb.exists { XCTAssertLessThanOrEqual(note.frame.maxY, kbTop + 1, "\(what): not under the keyboard") }
+        // The bar rides on the keyboard: Rate is fully above it.
+        let rate = el("rate")
+        if kb.exists && rate.exists { XCTAssertLessThanOrEqual(rate.frame.maxY, kbTop + 1, "\(what): Rate not under the keyboard") }
     }
 
     /// First run: onboarding pages, then the one-tap demo sign-in, then the work list.
