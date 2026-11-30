@@ -7,7 +7,7 @@
 **Platforms (form field):** iOS and Web/Chrome. Select both: the iPhone app and the web app both run on Firebase AI Logic hybrid inference.
 
 ## At a glance
-- **The problem:** every US highway bridge has to be inspected at least every 24 months, usually by someone standing under it, often with no signal. If a rating turns out to need a measurement nobody took, that is another access day.
+- **The problem:** every US highway bridge has to be inspected at least every 24 months, usually by someone standing under it, often with no signal. If a rating turns out to need a measurement nobody took, that is another access day. And nearly half of US bridges (49.1%) are rated Fair, the stage where repairs still cost less than once they are Poor (ASCE 2025 Report Card).
 - **Runs on:** the iPhone app for the field inspector (Apple's on-device model) and the web app for the district engineer, with the same inspection flow at `/try` (Chrome's built-in Gemini Nano where it's turned on; otherwise code rates the parts and the label says so). One Firebase AI Logic SDK on both.
 - **What runs where:** every part is rated on the phone, offline, and the phone asks for the one missing detail while the inspector is still at the part. One cloud Gemini call per visit reads it against past inspections and ranks the repairs.
 - **Where you can see the split:** each rated part says where it ran ("On-device model · 2.1 s · offline" on iPhone, "Rated on this phone · 2.1 s" at `/try`), a status pill reads "Offline · on-device" until signal returns and then "Sending", and the report counts it: "4 rated on this phone · 1 cloud call". The labels come from the SDK's response, not from a guess.
@@ -26,10 +26,25 @@ There are 624,193 bridges in the US National Bridge Inventory; 41,685 (6.7%) are
 
 The judgment, the condition state of each element, is often made later at the office from photos and memory. If the call turns out to need a measurement nobody took (a Poor, or CS3, section-loss call needs remaining thickness, not an estimate), that is another access day, and when the part can only be reached from an under-bridge truck, renting one runs $3,500 to $7,000 a day ([Roads & Bridges, May 2025](https://www.roadsbridges.com/equipment/article/55288018/the-benefits-of-a-ubi)).
 
+When the Fern Hollow Bridge in Pittsburgh collapsed in January 2022, the National Transportation Safety Board found both gaps at once. Inspectors over more than 15 years had failed to "accurately quantify remaining material", and the city had not acted on "repeated maintenance and repair recommendations" in inspection reports from 2005 to 2021 ([NTSB, HWY22MH003, Feb 2024](https://www.ntsb.gov/investigations/Documents/Pittsburgh%20Board%20Meeting%20Summary%20%28ABSTRACT%29.pdf)). ProofWalk works on those two steps: it asks for the measurement while the inspector is still at the part, and it puts the trend and the ranked repairs in front of the engineer who signs. Nearly half of US bridges (49.1%) are now rated Fair, more than are rated Good, and a Fair bridge can be preserved for less than a Poor one ([ASCE 2025 Report Card, Bridges](https://infrastructurereportcard.org/cat-item/bridges-infrastructure/)), so seeing "Was Good, now Fair" early is where the money goes furthest.
+
 ## What it does
 - **At each part (on-device):** the inspector talks about the part as they would write it on paper. Code reads the numbers, units, locations and negation; the on-device model (Apple's, via Firebase AI Logic `HybridModel`) returns a short answer: defect, condition state, quantity and what is missing. Code applies the rule pack's thresholds, so the model can raise a rating but never lower it. If the rating still needs one detail, such as crack width or remaining thickness, the phone asks one follow-up question while the inspector is still at the part. The part's card (condition-state cells, the evidence each state needs, last cycle's rating) is built in code on the phone, so it all works in airplane mode, and a change shows plainly: "Was Fair in 2024".
 - **Once per visit (cloud):** when the inspector finishes the bridge and has signal, one cloud Gemini call reads the visit against past inspections and writes the visit report: what changed, links between parts (a leaking joint over a worse bearing), record checks (quantities that don't add up, changes without evidence, SNBI items left blank) and a ranked repair list. Without a model the same report is worked out in code and labelled so.
 - **At the office (web):** the district view shows what changed and what to fix first, with a map. Nothing goes in the record until a person signs.
+
+## What works with no signal
+| Step | Under the deck, no signal | Needs signal |
+| --- | --- | --- |
+| Speak the note | iPhone speech runs on the device where the phone supports it; otherwise type | |
+| Read numbers, units, locations and negation | Code on the phone | |
+| Rate the part | Apple's on-device model; if it can't answer, code rates it and the label says so | |
+| Ask the one missing detail | On the phone, while the inspector is at the part | |
+| Part card and last cycle's rating ("Was Fair in 2024") | Built in code on the phone | |
+| A Severe part | The phone tells the inspector to call the district engineer before leaving | |
+| Save the visit | Saved on the phone; it sends itself when signal returns | |
+| Visit report: trends, links between parts, ranked repairs | | One cloud Gemini call per visit (without a model, worked out in code and labelled so) |
+| Review and sign-off | | District engineer on the web |
 
 ## Try it
 - **Web, no install:** https://proofwalk.web.app/try. Press **Run a sample bridge**: the phone rates four parts of Story Rd over Coyote Creek with no signal, then sends the visit and one cloud call writes the report. The report says where each step ran ("4 rated on this phone · 1 cloud call").
@@ -42,7 +57,7 @@ The judgment, the condition state of each element, is often made later at the of
 - Web (React + Vite): `/try` phone flow in a browser and `/district` for the district engineer, Firebase JS SDK `getGenerativeModel` with hybrid modes, so desktop Chrome rates parts with its built-in Gemini Nano.
 - Firebase: Firestore (rules with emulator tests: only the district engineer's role signs, sign-offs are append-only), Remote Config (model names, output cap), App Check, Anonymous Auth. Spark plan only, no Storage bucket.
 
-## Why hybrid
+## How it uses Firebase AI Logic, and why hybrid
 | Reason | Why it needs both |
 | --- | --- |
 | No signal under the deck | The rating has to happen on the phone, because there is often no network where the inspector stands. |
@@ -51,6 +66,18 @@ The judgment, the condition state of each element, is often made later at the of
 | The whole bridge needs a wider view | Links between parts, past inspections and record checks need the full visit, so one cloud call per visit writes the report once the inspector has signal. |
 
 How it routes, in code: on iPhone each part goes to a `HybridModel` with Apple's on-device model as primary and Gemini as secondary; on the web each part call uses `InferenceMode.PREFER_ON_DEVICE`. With no signal only the phone's model or code answers (a note is never sent to the cloud while the app is offline). The visit report is one Gemini call: a plain cloud model on iPhone, `ONLY_IN_CLOUD` on the web. The final rating is the highest of the model's rating, the measured value's band and the rule floor, so the model can raise a rating but never lower it.
+
+## What we verified, and what we haven't
+Verified:
+- **On a real iPhone 17 in airplane mode (Nov 25):** Apple's on-device model answered 347 of the 348 held-out notes through Firebase AI Logic, median 2.1 s a part. The table below is that run.
+- **Two engines, one spec:** the TypeScript and Swift engines pass the same golden vectors in `spec/golden`.
+- **Firestore rules:** emulator tests show only the district engineer's role can sign and sign-offs can't be edited.
+- **Every push:** typecheck, unit tests, the eval runner, the rules tests and a browser smoke test run in CI.
+
+Not yet:
+- Chrome's built-in Gemini Nano on the hosted `/try` (without it, code rates the parts and the label says so).
+- The cloud row of the visit-report eval (harness ready, not run).
+- Real field notes, and review of the labels by a certified inspector.
 
 ## Evaluation
 540 synthetic field notes written from the condition-state cells of the public Caltrans Bridge Element Inspection Manual (2017), half of them hard cases (shorthand, negation, mixed units, values near a threshold, two defects in one note). Each note is labelled with the cell it came from. A second, blind labeller agreed on every condition state; 17 notes it flagged as ambiguous are left out of the headline. Split: 175 dev notes, 348 held-out test notes. Numbers below are exact condition-state match with 95% intervals; the held-out rows are the ones in `eval/results/v2/headline.md`.
@@ -86,6 +113,16 @@ Limits: the notes are synthetic, so they show whether a model applies the manual
 The cloud task has its own eval. Eval V is 96 synthetic visits with planted facts: a joint leaking onto a part that got worse, a dry joint over a part cracked for its own reason, a leak that lands on the slope, a crack that widens inside one condition state, a repaired part, a Severe part. The report the app writes in code when there is no model gets the trends right on 262 of 278 parts but finds none of the 16 widening cracks, and it can't tell a leak that lands on the slope from one that lands on the parts below, so 16 of its 32 links between parts are wrong. The cloud call (Gemini 3.5 Flash-Lite) is there for exactly this reading. Its row on this eval is not run yet, so we make no accuracy claim for the cloud report; the harness and how to run it are in `eval/results/visit/TABLE.md`.
 
 ## Demo media
+**Devpost gallery, in this order (one caption each; use Monday's real-iPhone and web retakes where they exist, otherwise the files below):**
+1. iPhone, airplane mode, the part note with the follow-up question. *No signal: the phone asks for the crack width while the inspector is still there.*
+2. iPhone, the rated part with "Was Good in 2024" and where it ran. *Rated on the phone in about two seconds; the inspector decides.*
+3. iPhone, the finished bridge waiting for signal. *Nothing has left the phone yet.*
+4. Web, the visit report with links between parts and ranked repairs. *One cloud call per visit: what changed, why, what to fix first.*
+5. Web, `/district` with the map. *The district engineer sees what got worse across the district.*
+6. Web, sign-off. *Nothing goes in the record until a person signs.*
+7. Web, `/eval`. *Held-out test: Poor or Severe parts missed, keyword rules to phone to cloud.*
+8. Web, `/try` with the live feed. *Try the whole visit in a browser; each step says where it ran.*
+
 - Web phone flow and district view, captured in demo mode (visit report worked out in code and labelled so): `submission/web/web-demo.mp4` (0:29) and 14 screenshots in `submission/web/`.
 - iPhone app in the simulator: `submission/ios/screens/` (screenshots) and `submission/ios/walkthrough.mp4`.
 
