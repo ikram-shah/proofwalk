@@ -319,9 +319,9 @@ export function BridgeReport({ id }: { id: string }) {
           <div className="meta"><span><Icon n="bridge" />{b.id}</span><span><Icon n="person" />{b.owner}</span>{r.visit && <span><Icon n="cal" />Inspected {day(r.visit.doneAt)}</span>}<span><Icon n="clock" />{STAGE_LABEL[r.stage]}</span></div>
         </div>
         <div className="rstat">
-          <div><span>Worst part</span><CondChip cs={r.worst} packName={b.pack} size="lg" /></div>
-          <div><span>Parts rated</span><b className="num">{r.calls.length}<span className="quiet" style={{ fontSize: 13 }}> / {b.elements.length}</span></b></div>
-          <div><span>Getting worse</span><b className="num" style={{ color: worseN ? "var(--poor)" : undefined }}>{worseN}</b></div>
+          <div><span className="k">Worst part</span><span className="v"><CondChip cs={r.worst} packName={b.pack} /></span></div>
+          <div><span className="k">Parts rated</span><span className="v"><b className="num">{r.calls.length}<span className="quiet" style={{ fontSize: 13 }}> / {b.elements.length}</span></b></span></div>
+          <div><span className="k">Getting worse</span><span className="v"><b className="num" style={{ color: worseN ? "var(--poor)" : undefined }}>{worseN}</b></span></div>
         </div>
       </div>
       {r.stage === "FIELD" && <div className="banner"><Icon n="phone" />In the field: {r.calls.length} of {b.elements.length} parts rated. The report appears here when the inspector finishes this bridge.</div>}
