@@ -1053,7 +1053,7 @@ table.dt { border-collapse: collapse; width: 100%; font-size: 13px; line-height:
 .lp-proof .sub[data-testid="lp-miss"] { margin-top: 12px; }
 /* Hero: both surfaces. The browser window (engineer) sits back right; the iPhone (inspector) overlaps its lower left by a third. */
 @media (min-width: 901px) { .lp-top { align-items: start; padding-top: 40px; } .lp-hero { padding-top: 24px; } }
-.hero-vis { position: relative; width: 640px; height: 560px; flex: none; }
+.hero-vis { position: relative; width: 640px; height: 600px; flex: none; }
 .hero-vis figure { margin: 0; }
 .hero-vis figcaption { font-size: 12px; line-height: 16px; color: var(--t3); margin-top: 8px; }
 .hv-web { position: absolute; right: 0; top: 0; width: 500px; text-align: right; }
