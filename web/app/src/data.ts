@@ -1,7 +1,7 @@
 // Load district data: live Firestore (district engineer view, role manager in the rules) when configured, else the bundled seed. Writes nothing in seed mode.
 import type { FirebaseApp } from "firebase/app";
 import { LIVE, getProvider } from "./ai";
-import { fromSeed, setState, type State } from "./store";
+import { fromSeed, getState, setState, type State } from "./store";
 import { POINTS } from "./places";
 
 /** The bundled demo district. Fails loudly on a missing or malformed file instead of rendering an empty district. */
@@ -28,31 +28,52 @@ function placeAll(docs: Record<string, unknown>) {
 const within = <T,>(p: Promise<T>, ms: number, what: string) => Promise.race([p, new Promise<never>((_, no) => setTimeout(() => no(new Error(`${what} took longer than ${ms / 1000} s`)), ms))]);
 const LIVE_MS = 12000;
 
-/** One load at a time: a second caller (React StrictMode, a quick Retry) shares it; after a failure the next call starts fresh. */
+/** One load at a time: a second caller (React StrictMode, a quick Retry) shares it; after a failure the next call starts fresh.
+ *  full = false (the phone at /try): resolves as soon as the phone's bridges are in; the dashboard archive joins in the background.
+ *  full = true (dashboard, bridge report): resolves once the archive is in too. Neither waits on Firestore: the bundled district
+ *  shows first, and the live district replaces it when it arrives, unless the person has already rated, sent or signed something. */
 let inflight: Promise<void> | null = null;
-export function loadDistrict(): Promise<void> {
+let archiveP: Promise<void> | null = null;
+export function loadDistrict(full = true): Promise<void> {
   inflight ??= load().finally(() => { inflight = null; });
-  return inflight;
+  return full ? inflight.then(() => archiveP ?? undefined) : inflight;
 }
 let loaded = false;
 async function load(): Promise<void> {
   if (loaded) return;
-  const [base, archive] = await Promise.all([within(loadSeed(), 15000, "the demo district"), loadArchive()]);
-  placeAll(archive);
-  const seed = { orgId: base.orgId, docs: { ...archive, ...base.docs } };
-  if (!LIVE) { setState(() => fromSeed(seed)); loaded = true; return; }
-  const run = { late: false };
-  try { await within(loadLive(base, archive, run), LIVE_MS, "loading the live district"); }
-  catch (e) {
-    run.late = true; // a live read that finishes after this must not replace what the person is already doing
-    // Live data failed or stalled (App Check, sign-in, rules, network): show the bundled demo district and say so in the top bar.
-    console.warn("ProofWalk: live district unavailable, showing the bundled demo district:", (e as Error).message);
-    setState(() => ({ ...fromSeed(seed), source: `seed (live load failed: ${(e as Error).message})` }));
-  }
+  const archive = loadArchive();
+  const base = await within(loadSeed(), 15000, "the demo district");
+  setState(() => ({ ...fromSeed(base), source: LIVE ? "seed (live loading)" : "seed" }));
   loaded = true;
+  archiveP = archive.then((docs) => {
+    placeAll(docs);
+    // Add the archive bridges to what is on screen, without touching anything the person has done since.
+    const extra = fromSeed({ orgId: base.orgId, docs });
+    setState((s) => {
+      const have = new Set(s.bridges.map((b) => b.id));
+      const add = new Set(extra.bridges.filter((b) => !have.has(b.id)).map((b) => b.id));
+      const mine = <T extends { structureId: string }>(xs: T[]) => xs.filter((x) => add.has(x.structureId));
+      return { ...s, bridges: [...s.bridges, ...extra.bridges.filter((b) => add.has(b.id))].sort((a, b) => a.routeOrder - b.routeOrder),
+        history: [...s.history, ...mine(extra.history)], visits: [...s.visits, ...mine(extra.visits)], calls: [...s.calls, ...mine(extra.calls)], signoffs: [...s.signoffs, ...mine(extra.signoffs)] };
+    });
+    if (LIVE) void refreshLive(base, docs);
+  });
+}
+/** The live district, in the background. It replaces the bundled one only while nothing has been rated, sent or signed here. */
+async function refreshLive(base: { orgId: string; docs: Record<string, unknown> }, archive: Record<string, unknown>) {
+  const shown = getState();
+  try {
+    const s = await within(loadLive(base, archive), LIVE_MS, "loading the live district");
+    const now = getState();
+    if (now.calls === shown.calls && now.visits === shown.visits && now.signoffs === shown.signoffs && now.notified === shown.notified) setState(() => ({ ...s, online: now.online, source: "live Firestore" }));
+    else console.warn("ProofWalk: live district arrived after you started; keeping the bundled demo district for this session.");
+  } catch (e) {
+    console.warn("ProofWalk: live district unavailable, showing the bundled demo district:", (e as Error).message);
+    setState((s) => ({ ...s, source: `seed (live load failed: ${(e as Error).message})` }));
+  }
 }
 
-async function loadLive(seed: { orgId: string; docs: Record<string, unknown> }, archiveDocs: Record<string, unknown>, run: { late: boolean }): Promise<void> {
+async function loadLive(seed: { orgId: string; docs: Record<string, unknown> }, archiveDocs: Record<string, unknown>): Promise<State> {
   {
     const { app } = await getProvider();
     const { getAuth, signInAnonymously } = await import("firebase/auth");
@@ -76,6 +97,6 @@ async function loadLive(seed: { orgId: string; docs: Record<string, unknown> }, 
     await Promise.all(inspections.docs.map(async (i) => add(await getDocs(collection(db, `${i.ref.path}/calls`)))));
     // The web-only archive bridges are not in Firestore; they join the live district, which wins on any shared path.
     const s: State = fromSeed({ orgId: org, docs: { ...archiveDocs, ...Object.fromEntries(Object.entries(docs).filter(([p]) => p.startsWith(`orgs/${org}/`))) } });
-    if (!run.late) setState(() => ({ ...s, source: "live Firestore" }));
+    return s;
   }
 }

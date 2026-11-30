@@ -952,3 +952,36 @@ table.dt { border-collapse: collapse; width: 100%; font-size: 13px; line-height:
   .rcard2 li { grid-template-columns: 24px minmax(0, 1fr) 48px; } .rcard2 li .cchip { display: none; }
   .lp-hero h1 { font-size: 24px; line-height: 32px; }
 }
+/* The problem, in three lines, before "What runs where". */
+.lp-prob { padding: 40px 0; }
+.prob { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.prob li { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; line-height: 24px; color: var(--t2); }
+.prob li .ico { font-size: 18px; margin-top: 3px; color: var(--steel); flex: none; }
+.stats span.nw { display: inline; white-space: nowrap; color: var(--t3); }
+/* /evals: three numbers, the confusion matrix, the method behind an expander. */
+.enums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
+.enums b { display: block; font-size: 32px; line-height: 40px; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.enums span { display: block; font-size: 13px; line-height: 18px; color: var(--t2); }
+.cmx { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; margin-top: 16px; }
+.cmx-y { writing-mode: vertical-rl; transform: rotate(180deg); justify-self: center; align-self: end; font-size: 12px; color: var(--t3); padding-bottom: 24px; }
+.cmx-x { font-size: 12px; color: var(--t3); text-align: center; margin-bottom: 8px; padding-left: 110px; }
+.cmx table { border-collapse: separate; border-spacing: 4px; width: 100%; font-variant-numeric: tabular-nums; }
+.cmx th { font-size: 12px; font-weight: 500; color: var(--t3); padding: 4px; text-align: center; white-space: nowrap; }
+.cmx tbody th { text-align: left; width: 104px; } .cmx tbody th small { display: block; font-size: 11px; color: var(--t3); margin-top: 2px; padding-left: 2px; }
+.cmx td { height: 48px; min-width: 52px; text-align: center; font-size: 15px; font-weight: 600; border-radius: 6px; color: var(--t1);
+  background: color-mix(in srgb, var(--c) calc(var(--a) * 70% + 4%), var(--panel)); }
+.cmx td.hit { --c: var(--brand); } .cmx td.over { --c: var(--fair); } .cmx td.under { --c: var(--sev); } .cmx td.none { --c: var(--steel); }
+.cmx td .z { color: var(--t3); font-weight: 400; }
+.how { margin-top: 32px; border-top: 1px solid var(--line); padding-top: 16px; }
+.how summary { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--link); list-style: none; }
+.how summary::-webkit-details-marker { display: none; }
+.how summary .ico { transition: transform 150ms; } .how[open] summary .ico { transform: rotate(90deg); }
+.how .method { margin-top: 16px; } .how h3 { font-size: 14px; font-weight: 600; margin: 24px 0 8px; }
+@media (max-width: 600px) { .enums { grid-template-columns: minmax(0, 1fr); gap: 12px; } .enums b { font-size: 24px; line-height: 32px; } .cmx-x { padding-left: 0; } .cmx td { min-width: 36px; height: 40px; } .cmx tbody th { width: auto; } }
+/* Dashboard filters: the status and date menus sit on the chips' grid, same height and shape, sharing the row's width. */
+.filters .fsels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; flex: 1 1 220px; min-width: 0; }
+.filters .fsel { height: 24px; border-radius: 12px; line-height: 24px; padding: 0 24px 0 10px; min-width: 0; width: 100%; -webkit-appearance: none; appearance: none; cursor: pointer;
+  background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5l3 3 3-3' fill='none' stroke='%23888' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 8px center; }
+/* "Where each step ran": the last row keeps its full padding, with room below it when the list scrolls to the end. */
+.feed ol { padding-bottom: 4px; }
+.feed li:last-child { padding-bottom: 12px; }

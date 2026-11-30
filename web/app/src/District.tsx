@@ -142,8 +142,8 @@ function All({ rs, hot, onPick, cond, setCond }: { rs: Row[]; hot: string | null
     <section data-testid="list">
       <div className="filters" aria-label="Filters">
         {[4, 3, 2, 1].map((k) => <button key={k} className={"fchip k" + k} aria-pressed={cond.includes(k)} onClick={() => setCond(cond.includes(k) ? cond.filter((x) => x !== k) : [...cond, k])}><i />{condWord(k)}</button>)}
-        <select className="fsel" value={stage} onChange={(e) => setStage(e.target.value as Stage | "")} aria-label="Status"><option value="">Any status</option>{(Object.keys(STAGE_LABEL) as Stage[]).map((k) => <option key={k} value={k}>{STAGE_LABEL[k]}</option>)}</select>
-        <select className="fsel" value={when} onChange={(e) => setWhen(Number(e.target.value))} aria-label="Inspected"><option value={0}>Any date</option><option value={7}>Last 7 days</option><option value={30}>Last 30 days</option></select>
+        <span className="fsels"><select className="fsel" value={stage} onChange={(e) => setStage(e.target.value as Stage | "")} aria-label="Status"><option value="">Any status</option>{(Object.keys(STAGE_LABEL) as Stage[]).map((k) => <option key={k} value={k}>{STAGE_LABEL[k]}</option>)}</select>
+        <select className="fsel" value={when} onChange={(e) => setWhen(Number(e.target.value))} aria-label="Inspected"><option value={0}>Any date</option><option value={7}>Last 7 days</option><option value={30}>Last 30 days</option></select></span>
       </div>
       <table className="tbl">
         <thead><tr>{th("name", "Bridge")}{th("cond", "Condition")}{th("stage", "Status")}</tr></thead>

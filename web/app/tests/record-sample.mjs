@@ -25,6 +25,10 @@ try {
   // The provider label is no longer shown on /try (iPhone-frame redesign); the Today screen carries data-live instead.
   const live = await page.getByTestId("today").getAttribute("data-live");
   if (live !== "1") throw new Error("this is not the live build (no Firebase AI Logic label): build with web/app/.env.local, not the mock build");
+  // The page shows the bundled district first and swaps in live Firestore when it arrives: wait for that before checking Story Rd.
+  await page.locator('[data-testid="today"]:not([data-src="seed (live loading)"])').waitFor({ timeout: 30000 });
+  const src = await page.getByTestId("today").getAttribute("data-src");
+  if (src !== "live Firestore") throw new Error(`the live district did not load (${src}); check App Check and Firestore, then run again`);
   if (await page.getByTestId("sample-run").isDisabled()) throw new Error("Run a sample bridge is off: Story Rd already has a visit in live Firestore. Reload the demo district first (seed --replace), then record");
   await page.getByTestId("sample-run").click();
   await page.getByTestId("phone-report").waitFor();

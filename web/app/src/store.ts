@@ -105,12 +105,18 @@ export function finishVisit(sid: string) {
 }
 
 /** One cloud call per finished visit: trends across past inspections, links between parts, record check, ranked repairs. */
-let reportRunning = false;
-export async function runVisitReports(provider: InferenceProvider) {
-  if (reportRunning || !getState().online) return; reportRunning = true;
-  try {
+/** A second caller while a run is going (signal back plus the sample's own send) waits for that same run: one call per visit. */
+let reportRun: Promise<void> | null = null;
+export function runVisitReports(provider: InferenceProvider): Promise<void> {
+  if (!getState().online) return Promise.resolve();
+  reportRun ??= sendVisits(provider).finally(() => { reportRun = null; });
+  return reportRun;
+}
+async function sendVisits(provider: InferenceProvider) {
+  {
     // Only visits finished in this browser: a live visit from someone else's phone is theirs to report.
     for (const v of getState().visits.filter((x) => !x.report && !x.seeded)) {
+      if (!getState().online) break; // signal dropped: the rest stay saved on the phone
       const s = getState(); const b = s.bridges.find((x) => x.id === v.structureId)!;
       const calls = myCalls(s, b.id).length ? myCalls(s, b.id) : latestCalls(s, b.id);
       const hist = s.history.filter((h) => h.structureId === b.id).map((h) => ({ elementId: h.elementId, year: h.year, cs: h.cs, qty: h.qty, defect: h.defect, note: h.note }));
@@ -136,9 +142,11 @@ export async function runVisitReports(provider: InferenceProvider) {
           report = draftVisit(b.pack, calls, hist, issues); by = { source: "RULES", modelId: "worked out in code (the cloud model was unavailable)", at: now() };
         }
       }
-      if (report) setState((st) => ({ ...st, visits: st.visits.map((x) => (x === v ? { ...x, report, reportBy: by } : x)) }));
+      // Signal dropped while the call was out: the visit stays saved on the phone and sends when signal returns.
+      if (!getState().online) break;
+      if (report) setState((st) => ({ ...st, visits: st.visits.map((x) => (x.inspectionId === v.inspectionId ? { ...x, report, reportBy: by } : x)) }));
     }
-  } finally { reportRunning = false; }
+  }
 }
 
 export function signOff(sid: string) { setState((st) => ({ ...st, signoffs: [...st.signoffs, { structureId: sid, at: now(), calls: latestCalls(st, sid).length, by: "you" }] })); }

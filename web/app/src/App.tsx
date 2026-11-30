@@ -3,16 +3,27 @@ import Landing from "./Landing";
 import { TopBar } from "./Shell";
 import { AppBanner } from "./Banner";
 // The app routes load on demand, so the overview and the eval report open fast.
-const Try = lazy(() => import("./Try"));
-const DistrictList = lazy(() => import("./District").then((m) => ({ default: m.DistrictList })));
-const BridgeReport = lazy(() => import("./District").then((m) => ({ default: m.BridgeReport })));
+// Each chunk, once loaded, is kept here and rendered directly: a lazy() component that suspends on first paint makes
+// React hold the page back for up to 300 ms (its Suspense reveal throttle), even when the code arrived long before.
+const mods: { Try?: typeof import("./Try"); District?: typeof import("./District"); Eval?: typeof import("./Eval") } = {};
+const tryChunk = () => import("./Try").then((m) => (mods.Try = m));
+const districtChunk = () => import("./District").then((m) => (mods.District = m));
+const evalChunk = () => import("./Eval").then((m) => (mods.Eval = m));
+const chunkFor = (p: Route["page"]) => (p === "try" ? tryChunk() : p === "district" || p === "report" ? districtChunk() : p === "eval" ? evalChunk() : null);
+const Try = lazy(tryChunk);
+const DistrictList = lazy(() => districtChunk().then((m) => ({ default: m.DistrictList })));
+const BridgeReport = lazy(() => districtChunk().then((m) => ({ default: m.BridgeReport })));
 const Settings = lazy(() => import("./Pages").then((m) => ({ default: m.Settings })));
-import Eval from "./Eval"; // small, and the overview already uses its chart
+const Eval = lazy(evalChunk); // the evals page carries its own matrix data
 import { loadDistrict } from "./data";
 import { getProvider } from "./ai";
 import { runVisitReports, useStore } from "./store";
 import { Icon, Mark, SiteFooter, Skel, Toasts } from "./ui";
 
+// First load: fetch the page's code and the district data side by side instead of one after the other.
+void chunkFor(route(location.pathname).page);
+
+const hasChunk = (p: Route["page"]) => (p === "try" ? !!mods.Try : p === "district" || p === "report" ? !!mods.District : p === "eval" ? !!mods.Eval : true);
 export function go(path: string) { history.pushState(null, "", path); window.dispatchEvent(new PopStateEvent("popstate")); scrollTo(0, 0); }
 export const nav = (to: string) => (e: MouseEvent) => { if (e.metaKey || e.ctrlKey || e.button === 1) return; e.preventDefault(); go(to); };
 export const districtName = (org: string) => org.replace(/^district-/i, "District ") + " · San Jose";
@@ -23,11 +34,11 @@ export function route(path: string): Route {
   if (/^\/try\/?$/.test(path)) return { page: "try" };
   const m = path.match(/^\/(?:district|review)(?:\/([^/]+))?\/?$/);
   if (m) return m[1] ? { page: "report", id: decodeURIComponent(m[1]) } : { page: "district" };
-  if (/^\/(eval|about)\/?$/.test(path)) return { page: "eval" };
+  if (/^\/(evals|eval|results|about)\/?$/.test(path)) return { page: "eval" };
   if (/^\/settings\/?$/.test(path)) return { page: "settings" };
   return { page: "notfound" };
 }
-const TITLES: Record<Route["page"], string> = { landing: "ProofWalk · Rate every bridge part by voice", try: "Try it · ProofWalk", district: "District dashboard · ProofWalk", report: "Bridge report · ProofWalk", eval: "Eval report · ProofWalk", settings: "Settings · ProofWalk", notfound: "Page not found · ProofWalk" };
+const TITLES: Record<Route["page"], string> = { landing: "ProofWalk · Rate every bridge part by voice", try: "Try it · ProofWalk", district: "District dashboard · ProofWalk", report: "Bridge report · ProofWalk", eval: "Evals · ProofWalk", settings: "Settings · ProofWalk", notfound: "Page not found · ProofWalk" };
 
 // Loading the district: a branded skeleton, a time limit, and a clear error with Retry. It never hangs silently.
 type Boot = { s: "loading"; slow: boolean } | { s: "ready" } | { s: "error"; msg: string };
@@ -48,25 +59,27 @@ export default function App() {
     let done = false; setBoot({ s: "loading", slow: false });
     const slow = setTimeout(() => { if (!done) setBoot({ s: "loading", slow: true }); }, SLOW_MS);
     const giveUp = setTimeout(() => { if (!done) { done = true; setBoot({ s: "error", msg: "The district is taking too long to load." }); } }, GIVE_UP_MS);
-    loadDistrict().then(() => { if (!done) { done = true; setBoot({ s: "ready" }); } })
+    loadDistrict(route(path).page !== "try").then(() => { if (!done) { done = true; setBoot({ s: "ready" }); } })
       .catch((e) => { console.error("ProofWalk: district data failed to load", e); if (!done) { done = true; setBoot({ s: "error", msg: "The district data could not be loaded." }); } })
       .finally(() => { clearTimeout(slow); clearTimeout(giveUp); });
     return () => { done = true; clearTimeout(slow); clearTimeout(giveUp); };
-  }, [attempt, wantsData]);
+  }, [attempt, wantsData, path]);
   // Back in coverage: each finished visit gets its one report call.
   useEffect(() => { if (online && loaded) getProvider().then(({ provider }) => runVisitReports(provider)); }, [online, loaded]);
   const r = route(path);
+  const [, chunkIn] = useState(0);
+  useEffect(() => { if (!hasChunk(r.page)) chunkFor(r.page)?.then(() => chunkIn((x) => x + 1)); }, [r.page]);
   useEffect(() => { document.title = TITLES[r.page]; }, [r.page]);
-  // Old links to /about land on the eval report.
-  useEffect(() => { if (/^\/about/.test(path)) history.replaceState(null, "", "/eval" + location.hash); }, [path]);
+  // Old links (/eval, /results, /about) land on /evals.
+  useEffect(() => { if (/^\/(eval|results|about)\/?$/.test(path)) history.replaceState(null, "", "/evals" + location.hash); }, [path]);
   if (r.page === "landing") return <><TopBar page="landing" /><Landing /><Toasts /></>;
-  if (r.page === "eval") return <><TopBar page="eval" /><Suspense fallback={<BootSkeleton page="eval" slow={false} />}><Eval /></Suspense><SiteFooter /><Toasts /></>;
+  if (r.page === "eval") return <><TopBar page="eval" />{mods.Eval ? <mods.Eval.default /> : <Suspense fallback={<BootSkeleton page="eval" slow={false} />}><Eval /></Suspense>}<SiteFooter /><Toasts /></>;
   const needsData = r.page === "try" || r.page === "district" || r.page === "report";
   let body;
-  if (needsData && !loaded) body = boot.s === "error" ? <BootError msg={boot.msg} retry={() => setAttempt((a) => a + 1)} /> : <BootSkeleton page={r.page} slow={boot.s === "loading" && boot.slow} />;
-  else if (r.page === "try") body = <Try />;
-  else if (r.page === "district") body = <DistrictList />;
-  else if (r.page === "report") body = <BridgeReport id={r.id!} />;
+  if (needsData && (!loaded || !hasChunk(r.page))) body = boot.s === "error" ? <BootError msg={boot.msg} retry={() => setAttempt((a) => a + 1)} /> : <BootSkeleton page={r.page} slow={boot.s === "loading" && boot.slow} />;
+  else if (r.page === "try") body = mods.Try ? <mods.Try.default /> : <Try />;
+  else if (r.page === "district") body = mods.District ? <mods.District.DistrictList /> : <DistrictList />;
+  else if (r.page === "report") body = mods.District ? <mods.District.BridgeReport id={r.id!} /> : <BridgeReport id={r.id!} />;
   else if (r.page === "settings") body = <Settings />;
   else body = <NotFound />;
   // The dashboard and /try carry the disclaimer inside their own panels (both fill the window); every other page ends with it.
@@ -75,7 +88,7 @@ export default function App() {
 }
 
 function BootSkeleton({ page, slow }: { page: Route["page"]; slow: boolean }) {
-  const msg = page === "try" ? "Getting the inspector's phone ready" : page === "eval" ? "Loading the eval report" : page === "settings" ? "Loading settings" : "Loading the district";
+  const msg = page === "try" ? "Getting the inspector's phone ready" : page === "eval" ? "Loading the evals" : page === "settings" ? "Loading settings" : "Loading the district";
   if (page === "district") return (
     <div className="dash-skel" data-testid="loading" aria-busy="true" aria-label={msg}>
       <div><Skel w={180} h={24} /><Skel w={120} h={14} /><div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 8 }}>{[0, 1, 2, 3].map((i) => <Skel key={i} h={52} r={10} />)}</div>

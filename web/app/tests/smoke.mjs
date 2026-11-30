@@ -26,10 +26,12 @@ try {
   {
     const r = JSON.parse(readFileSync(new URL("../../../eval/results/v2/rescore-test.json", import.meta.url), "utf8"))["apple-on-device"];
     const p50 = JSON.parse(readFileSync(new URL("../../../eval/results/v2/summary.json", import.meta.url), "utf8")).splits.test["apple-on-device"].p50;
-    check((await page.getByTestId("lp-caught").innerText()) === `${r.sevK} of ${r.sevN}`, `landing: ${r.sevK} of ${r.sevN} Poor/Severe caught, from rescore-test.json`);
+    check((await page.getByTestId("lp-caught").innerText()) === `${Math.round((r.sevK / r.sevN) * 100)}%` && (await page.getByTestId("lp-caught-n").innerText()) === `(${r.sevK} of ${r.sevN})`, `landing: ${r.sevK} of ${r.sevN} Poor/Severe flagged offline, from rescore-test.json`);
+    check(/reads the visit and past inspections/.test(await page.getByTestId("lp-reason").innerText()), "landing: the cloud stat is its reasoning role");
+    check((await page.getByTestId("lp-problem").innerText()).includes("Alex"), "landing: the problem section names Alex");
     check((await page.getByTestId("lp-p50").innerText()) === `${(p50 / 1000).toFixed(1)} s`, "landing: median seconds from summary.json");
     const words = (await page.locator("main").innerText()).split(/\s+/).filter(Boolean).length + (await page.locator("header.top nav").innerText()).split(/\s+/).filter(Boolean).length;
-    check(words < 250, `landing copy under 250 words (${words})`);
+    check(words < 290, `landing copy under 290 words (${words}); 250 before the problem section (Nov 30)`);
   }
   await snap("landing", true);
 
@@ -37,14 +39,25 @@ try {
   const asRun = JSON.parse(readFileSync(new URL("../../../eval/results/v2/summary.json", import.meta.url), "utf8")).splits.test;
   const sum = JSON.parse(readFileSync(new URL("../../../eval/results/v2/rescore-test.json", import.meta.url), "utf8"));
   const pc = (k, n) => `${((k / n) * 100).toFixed(1)}%`;
-  await page.goto(BASE + "/about"); await page.getByTestId("eval-page").waitFor();
-  check(new URL(page.url()).pathname === "/eval", "/about redirects to /eval");
+  for (const old of ["/about", "/eval", "/results"]) {
+    await page.goto(BASE + old); await page.getByTestId("eval-page").waitFor();
+    check(new URL(page.url()).pathname === "/evals", `${old} redirects to /evals`);
+  }
+  check((await page.locator("header.top nav").innerText()).includes("Evals") && !(await page.locator("header.top nav").innerText()).includes("Results"), "nav says Evals");
   const head = await page.getByTestId("eval-headline").innerText();
   const dev = sum["apple-on-device"], cl = sum["gemini-3.5-flash-lite"], pf = sum["phoneFirst_gemini-3.5-flash-lite"];
-  for (const [label, v] of [["phone exact", pc(dev.k, dev.n)], ["phone Poor/Severe", pc(dev.sevK, dev.sevN)], ["cloud exact", pc(cl.k, cl.n)], ["phone first + cloud", pc(pf.k, pf.n)]])
+  for (const [label, v] of [["phone exact", pc(dev.k, dev.n)], ["phone Poor/Severe", pc(dev.sevK, dev.sevN)]])
     check(head.includes(v), `eval headline: ${label} ${v} from rescore-test.json`);
-  check((await page.getByTestId("eval-table").innerText()).includes(pc(sum.code.k, sum.code.n)), "eval table: code layer row from rescore-test.json");
-  check((await page.getByTestId("eval-asrun").innerText()).includes(pc(asRun["apple-on-device"].sevK, asRun["apple-on-device"].sevN)), "eval: the as-run phone row is a labelled note");
+  const table = await page.getByTestId("eval-table").textContent();
+  for (const [label, v] of [["code layer", pc(sum.code.k, sum.code.n)], ["cloud exact", pc(cl.k, cl.n)], ["phone first + cloud", pc(pf.k, pf.n)]])
+    check(table.includes(v), `eval table: ${label} ${v} from rescore-test.json`);
+  {
+    const A = JSON.parse(readFileSync(new URL("../../../eval/results/v2/apple-on-device-test.json", import.meta.url), "utf8")).A.filter((a) => !a.ambiguous);
+    const cells = await page.getByTestId("eval-matrix").locator("tbody td").allInnerTexts();
+    const want = [1, 2, 3, 4].flatMap((g) => [1, 2, 3, 4, null].map((p) => String(A.filter((a) => a.gold === g && (a.pred ?? null) === p).length)));
+    check(cells.length === 20 && cells.every((c, i) => c === want[i]), "eval matrix: all four ratings, every cell from apple-on-device-test.json");
+  }
+  check((await page.getByTestId("eval-asrun").textContent()).includes(pc(asRun["apple-on-device"].sevK, asRun["apple-on-device"].sevN)), "eval: the as-run phone row is a labelled note");
   check(dev.n === 348 && (await page.getByTestId("eval-page").innerText()).includes("synthetic"), "eval: 348 held-out notes, labelled synthetic");
   await snap("eval", true);
 
@@ -141,6 +154,32 @@ try {
   check((await p2.getByTestId("phone-report").innerText()).includes("Reseal the joint"), "sample bridge: the joint over the abutment is fixed first");
   await p2.getByTestId("sample-reset").click();
   check(await p2.getByTestId("sample-run").isEnabled(), "start over: the sample bridge can run again");
+  // Signal switch during the sample run: switching it off queues the visit; switching it on sends it once; the words follow the switch.
+  const sw = p2.getByRole("switch", { name: "No signal" });
+  const reports = async () => (await p2.getByTestId("feed").innerText()).split("Visit report for Story Rd").length - 1;
+  await p2.getByTestId("sample-run").click();
+  await p2.getByTestId("sample-step").filter({ hasText: "“" }).waitFor(); // rating a part, signal off
+  check(await sw.isChecked(), "sample run: signal is off while the phone rates");
+  await sw.uncheck({ force: true }); await sw.check({ force: true }); // on, then off again, mid-run: the person has the switch now
+  await p2.getByTestId("sample-reset").waitFor();
+  await p2.waitForTimeout(2500);
+  check(await sw.isChecked(), "sample run: the sample never flips signal back on after the person switched it off");
+  check((await p2.getByTestId("sample-step").innerText()).includes("sends when signal returns") && (await reports()) === 0, "signal off mid-run: the visit is saved on the phone, no report sent");
+  check((await p2.getByTestId("net").innerText()).toLowerCase().includes("no signal"), "phone pill agrees: no signal");
+  await sw.uncheck({ force: true });
+  await p2.getByTestId("feed").getByText("Visit report for Story Rd").first().waitFor();
+  await p2.waitForTimeout(500);
+  check((await reports()) === 1, "signal on: the queued visit sends once");
+  await p2.getByTestId("sample-reset").click();
+  // Signal switched on mid-run: the visit sends as soon as it is finished, once, and the words never say "No signal".
+  await p2.getByTestId("sample-run").click();
+  await p2.getByTestId("sample-step").filter({ hasText: "“" }).waitFor();
+  await sw.uncheck({ force: true });
+  await p2.getByTestId("phone-report").waitFor();
+  await p2.waitForTimeout(500);
+  check(!(await sw.isChecked()) && (await reports()) === 1, "signal on mid-run: one report, switch still on");
+  const stepNow = await p2.getByTestId("sample-step").count() ? await p2.getByTestId("sample-step").innerText() : "";
+  check(!/no signal/i.test(stepNow), "signal on mid-run: the sample line never says No signal");
   await p2.close();
   if (SHOTS) { // dark mode captures
     await page.setViewportSize({ width: 1280, height: 900 });

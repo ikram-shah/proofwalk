@@ -83,6 +83,10 @@ function finish(sid: string) {
   if (getState().online) { ev("cloud", `Sending ${b.name}`, "One cloud call writes the visit report"); sendAfter(); }
   else ev("wait", `${b.name} saved on the phone`, "Sends with its report when signal returns");
 }
+// The sample run's words for the visit, always matching the signal switch (the line under the button reads the switch live).
+const WAITING = "Done with this bridge. No signal, so the visit waits on the phone.";
+const QUEUED = "Saved on the phone. It sends when signal returns.";
+const SENDING = "Signal is on. One cloud call writes the visit report.";
 const wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 const tick = () => new Promise((ok) => requestAnimationFrame(() => ok(null)));
 
@@ -94,6 +98,7 @@ export default function Try() {
   const [engine, setEngine] = useState<{ kind: Ev["kind"]; text: string } | null>(null);
   const [step, setStep] = useState("");
   const [runningSample, setRunningSample] = useState(false);
+  const touched = useRef(false); // the person flipped the signal switch during the sample run: from then on the switch decides
   const [phToast, setPhToast] = useState<string | null>(null);
   const scale = usePhoneScale();
   const items = useFeed();
@@ -116,6 +121,7 @@ export default function Try() {
       const cloud = v.reportBy?.source === "IN_CLOUD" || v.reportBy?.source === "FIXTURE";
       ev(cloud ? "cloud" : "code", `Visit report for ${b?.name ?? v.structureId}`, cloud ? "1 cloud call for the whole visit" : "Drafted without the cloud in this demo");
       ev("person", "On the dashboard, ready to sign", "Nothing enters the record until a person signs");
+      setStep((x) => (x === QUEUED || x === WAITING || x === SENDING ? "" : x));
       setPhToast(`${b?.name ?? "Visit"} sent. Report ready.`); setTimeout(() => setPhToast(null), 2600);
     }
   }, [visits]);
@@ -131,6 +137,7 @@ export default function Try() {
     return b && e ? { sid: b.id, eid: e.id } : null;
   })();
   const setSignal = (on: boolean) => {
+    if (getState().online === on) return;
     const n = getState().visits.filter((v) => !v.seeded && !v.report).length;
     setState((s) => ({ ...s, online: on }));
     ev(on ? "cloud" : "wait", on ? "Signal is back" : "No signal", on ? (n ? `${n === 1 ? "1 visit sends" : `${n} visits send`} now` : "Nothing waiting to send") : "Ratings keep working; visits wait on the phone");
@@ -145,7 +152,7 @@ export default function Try() {
   const sampleUsed = !!(sample && (myVisit(getState(), sample.id) || myCalls(getState(), sample.id).length));
   const startOver = () => { resetMine(); feed = []; feedSubs.forEach((f) => f()); seenReports.current.clear(); setStep(""); setPush(null); setTab("today"); };
   const runSample = async () => {
-    if (!sample || runningSample) return; setRunningSample(true); startModelDownload();
+    if (!sample || runningSample) return; setRunningSample(true); touched.current = false; startModelDownload();
     try {
       if (getState().online) setSignal(false);
       setTab("today"); setPush({ s: "bridge", sid: sample.id }); await tick();
@@ -163,11 +170,17 @@ export default function Try() {
       // Most judges' browsers have no on-device model yet: say plainly why code rated the parts, and what the iPhone does instead.
       if (LIVE && !myCalls(getState(), sample.id).some((c) => c.source === "ON_DEVICE"))
         ev("code", "No on-device model in this browser yet", "So code rated the parts. On the iPhone, Apple's on-device model rates them right here, with no signal.");
-      finish(sample.id); setStep("Done with this bridge. No signal, so the visit waits on the phone."); await wait(1800);
-      setTab("sync"); setPush(null); setSignal(true); setStep("Signal is back. One cloud call writes the visit report.");
+      // The visit sends only with signal. The sample turns signal back on itself, unless the person took the switch.
+      finish(sample.id);
+      if (!getState().online) {
+        setStep(WAITING); await wait(1800);
+        if (!touched.current) { setTab("sync"); setPush(null); setSignal(true); }
+      }
+      if (!getState().online) { setStep(QUEUED); return; }
+      setStep(SENDING);
       const { provider } = await getProvider(); await runVisitReports(provider);
       if (myVisit(getState(), sample.id)?.report) { setPush({ s: "report", sid: sample.id }); setStep(""); }
-      else setStep("The visit report didn't come back. It tries again the next time signal is on.");
+      else setStep(getState().online ? "The visit report didn't come back. It tries again the next time signal is on." : QUEUED);
     } finally { setRunningSample(false); }
   };
 
@@ -218,13 +231,13 @@ export default function Try() {
         </ol>
         <div className="ctl">
           <label className="sw" title="Like airplane mode: ratings still work, the visit waits to send">
-            <input type="checkbox" role="switch" aria-label="No signal" checked={!online} onChange={(e) => setSignal(!e.target.checked)} /><i />No signal
+            <input type="checkbox" role="switch" aria-label="No signal" checked={!online} onChange={(e) => { if (runningSample) touched.current = true; setSignal(!e.target.checked); }} /><i />No signal
           </label>
           {sampleUsed && !runningSample
             ? <button className="btn line" onClick={startOver} data-testid="sample-reset"><Icon n="sync" />Start over</button>
             : <button className="btn primary" onClick={runSample} disabled={!sample || runningSample} data-testid="sample-run"><Icon n="play" />{runningSample ? "Running…" : "Run a sample bridge"}</button>}
         </div>
-        {step && <p className="quiet" aria-live="polite" data-testid="sample-step" style={{ fontSize: 13, marginTop: -4 }}>{step}</p>}
+        {step && <p className="quiet" aria-live="polite" data-testid="sample-step" style={{ fontSize: 13, marginTop: -4 }}>{online && (step === WAITING || step === QUEUED) ? SENDING : !online && step === SENDING ? QUEUED : step}</p>}
         {justIn && <a className="landed" href={`/district/${justIn.id}`} onClick={nav(`/district/${justIn.id}`)} data-testid="landed"><Icon n="check" />Report in for {justIn.name}. Sign it on the dashboard<Icon n="chev" /></a>}
         <div className="feed" data-testid="feed">
           <div className="fh">Where each step ran<a className="btn ghost sm" href="/district" onClick={nav("/district")}>Open the dashboard<Icon n="ext" /></a></div>
@@ -259,7 +272,7 @@ function TodayScreen({ route, open, next, talkNext }: { route: Bridge[]; open: (
   const nb = next ? s.bridges.find((b) => b.id === next.sid) : null;
   return <>
     <div className="brandrow"><Logo size={26} /><Net /></div>
-    <div className="cnt" data-testid="today" data-live={LIVE ? "1" : "0"}>
+    <div className="cnt" data-testid="today" data-live={LIVE ? "1" : "0"} data-src={s.source}>
       <div className="lt"><h2>Today</h2></div>
       <div className="quiet" style={{ fontSize: 15, marginTop: -4 }}>{dateStr}</div>
       <div className="hero" style={{ marginTop: 12 }}>
@@ -566,7 +579,7 @@ function SettingsScreen() {
       <div className="grp">
         {row("phone", "Model", <span className={"val" + (dm === "ready" ? " okv" : "")}>{status}</span>)}
         {row("shield", "Ratings run", "On this phone first")}
-        <a className="row set" href="/eval" onClick={nav("/eval")}><Icon n="gauge" className="si" /><span className="m"><b>On-device check</b></span><span className="val">Results</span><Icon n="chev" className="chev" /></a>
+        <a className="row set" href="/evals" onClick={nav("/evals")}><Icon n="gauge" className="si" /><span className="m"><b>On-device check</b></span><span className="val">Evals</span><Icon n="chev" className="chev" /></a>
       </div>
       <p className="foot">On the iPhone, Apple's on-device model rates every note, even with no signal. This browser {dm === "ready" ? "has Chrome's built-in model ready." : "rates in the cloud or in code, and says which."}</p>
       <div className="sec s"><span>Preferences</span></div>
