@@ -98,9 +98,10 @@ export function CondBar({ cs }: { cs: number | null | undefined }) {
 export function Cond({ cs, packName = "bridge" }: { cs: number | null | undefined; packName?: string }) {
   return <span className="cond"><span className={"cw" + (cs ? " k" + cs : "")}>{condWord(cs, packName)}</span><CondBar cs={cs} /></span>;
 }
-/** Condition chip: tinted pill with a dot and the word. Colour carries urgency; the word carries meaning. */
-export function CondChip({ cs, packName = "bridge", size }: { cs: number | null | undefined; packName?: string; size?: "sm" | "lg" }) {
-  return <span className={"cchip" + (cs ? " k" + cs : " k0") + (size ? " " + size : "")}><i />{condWord(cs, packName)}</span>;
+/** Condition chip: tinted pill with a dot and the word. Colour carries urgency; the word carries meaning.
+ *  One size everywhere (22px, 8px padding, 8px dot), so a word sits the same on every page. */
+export function CondChip({ cs, packName = "bridge" }: { cs: number | null | undefined; packName?: string }) {
+  return <span className={"cchip" + (cs ? " k" + cs : " k0")}><i />{condWord(cs, packName)}</span>;
 }
 
 /** Parts done out of the bridge's total. A full ring turns green with a check. */

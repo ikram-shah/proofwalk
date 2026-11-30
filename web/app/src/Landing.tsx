@@ -107,7 +107,7 @@ function ReportCard() {
       <div className="rc-h"><b>Julian St over Caltrain</b><span className="cchip k4"><i />Severe</span></div>
       <div className="rc-l">Ranked repairs</div>
       <ol>{REPAIRS.map((r, k) => (
-        <li key={k}><span className="n">{k + 1}</span><b>{r.t}</b><span className={"cchip sm k" + r.cs}><i />{r.w}</span><span className={"tag " + (r.when === "First" ? "now" : "soon")}>{r.when}</span></li>
+        <li key={k}><span className="n">{k + 1}</span><b>{r.t}</b><span className={"cchip k" + r.cs}><i />{r.w}</span><span className={"tag " + (r.when === "First" ? "now" : "soon")}>{r.when}</span></li>
       ))}</ol>
       <div className="rc-f"><span>Sample report</span><span className="btn primary sm" aria-hidden="true"><Icon n="sign" />Sign off</span></div>
     </div>

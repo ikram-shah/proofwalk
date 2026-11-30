@@ -104,7 +104,7 @@ function Search({ s }: { s: State }) {
       {open && q.trim() && <div className="res" role="listbox">
         {hits.length === 0 ? <div className="none">No bridge matches “{q}”.</div> : hits.map((r, k) => (
           <a key={r.bridge.id} role="option" aria-selected={k === i} className={k === i ? "on" : ""} href={`/district/${r.bridge.id}`} onMouseDown={(e) => { e.preventDefault(); pick(r.bridge.id); }}>
-            <b>{r.bridge.name}</b><span className="id">{r.bridge.id}</span><CondChip cs={r.worst} size="sm" /></a>))}
+            <b>{r.bridge.name}</b><span className="id">{r.bridge.id}</span><CondChip cs={r.worst} /></a>))}
       </div>}
     </div>
   );

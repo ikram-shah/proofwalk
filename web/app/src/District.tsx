@@ -118,7 +118,7 @@ function Today({ s, rs, hot, onPick }: { s: State; rs: Row[]; hot: string | null
             <span className="bt"><b>{x.r.bridge.name}</b>
               <span>{fresh(x.r) && <span className="new">Just in</span>}<Icon n={same ? "flat" : "up"} className={same ? "" : "up"} /><span className={"tx" + (x.first ? " first" : "")}>{x.first ? `First: ${x.first.replace(/^./, (ch) => ch.toLowerCase())}` : x.why}</span></span></span>
             <span className="end">
-              <CondChip cs={x.r.worst} packName={x.r.bridge.pack} size="sm" />
+              <CondChip cs={x.r.worst} packName={x.r.bridge.pack} />
               {same ? <button className="btn line sm" onClick={(e) => { e.preventDefault(); e.stopPropagation(); signOff(id); toast(`${x.r.bridge.name} signed off`, { tone: "ok" }); }} data-testid={`quick-sign-${id}`}>Sign</button> : <Icon n="chev" />}
             </span>
           </a>
@@ -151,7 +151,7 @@ function All({ rs, hot, onPick, cond, setCond }: { rs: Row[]; hot: string | null
           {list.map((r) => (
             <tr key={r.bridge.id} className={hot === r.bridge.id ? "hot" : ""} onClick={() => go(`/district/${r.bridge.id}`)} onMouseEnter={() => onPick(r.bridge.id)} onMouseLeave={() => onPick(null)} data-testid={`row-${r.bridge.id}`}>
               <td><a href={`/district/${r.bridge.id}`} onClick={nav(`/district/${r.bridge.id}`)} style={{ textDecoration: "none" }}><b>{r.bridge.name}</b></a><span className="id">{r.bridge.id}</span></td>
-              <td><CondChip cs={r.worst} packName={r.bridge.pack} size="sm" /></td>
+              <td><CondChip cs={r.worst} packName={r.bridge.pack} /></td>
               <td className="st">{STAGE_LABEL[r.stage]}{r.visit ? <><br /><span className="id">{day(r.visit.doneAt)}</span></> : null}</td>
             </tr>
           ))}
