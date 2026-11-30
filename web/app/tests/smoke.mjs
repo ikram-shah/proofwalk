@@ -22,7 +22,15 @@ try {
   const errors = []; page.on("pageerror", (e) => errors.push(String(e)));
   await page.goto(BASE + "/");
   check((await page.getByText("Live demo").count()) === 0, "mock build, not live data");
-  check(await page.getByRole("heading", { name: "Talk through the bridge. Leave with the report." }).isVisible(), "landing renders");
+  check(await page.getByRole("heading", { name: "Rate every bridge part by voice. Even offline." }).isVisible(), "landing renders");
+  {
+    const r = JSON.parse(readFileSync(new URL("../../../eval/results/v2/rescore-test.json", import.meta.url), "utf8"))["apple-on-device"];
+    const p50 = JSON.parse(readFileSync(new URL("../../../eval/results/v2/summary.json", import.meta.url), "utf8")).splits.test["apple-on-device"].p50;
+    check((await page.getByTestId("lp-caught").innerText()) === `${r.sevK} of ${r.sevN}`, `landing: ${r.sevK} of ${r.sevN} Poor/Severe caught, from rescore-test.json`);
+    check((await page.getByTestId("lp-p50").innerText()) === `${(p50 / 1000).toFixed(1)} s`, "landing: median seconds from summary.json");
+    const words = (await page.locator("main").innerText()).split(/\s+/).filter(Boolean).length + (await page.locator(".lnav").innerText()).split(/\s+/).filter(Boolean).length;
+    check(words < 250, `landing copy under 250 words (${words})`);
+  }
   await snap("landing", true);
 
   // Eval report: every headline number matches the eval runner's result file, and /about lands here.

@@ -27,7 +27,7 @@ export function route(path: string): Route {
   if (/^\/settings\/?$/.test(path)) return { page: "settings" };
   return { page: "notfound" };
 }
-const TITLES: Record<Route["page"], string> = { landing: "ProofWalk · Talk through the bridge", try: "Try it · ProofWalk", district: "District dashboard · ProofWalk", report: "Bridge report · ProofWalk", eval: "Eval report · ProofWalk", settings: "Settings · ProofWalk", notfound: "Page not found · ProofWalk" };
+const TITLES: Record<Route["page"], string> = { landing: "ProofWalk · Rate every bridge part by voice", try: "Try it · ProofWalk", district: "District dashboard · ProofWalk", report: "Bridge report · ProofWalk", eval: "Eval report · ProofWalk", settings: "Settings · ProofWalk", notfound: "Page not found · ProofWalk" };
 
 // Loading the district: a branded skeleton, a time limit, and a clear error with Retry. It never hangs silently.
 type Boot = { s: "loading"; slow: boolean } | { s: "ready" } | { s: "error"; msg: string };
