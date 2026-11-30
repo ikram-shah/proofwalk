@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { normalizeNote, askOf, callElement, parseCall, parseVisit, checkVisit, partIdsToWords, quantityChip, todayText, visitHistory, draftVisit, defectWord, compileCard, liveCall, runCall, MockProvider, FixtureProvider, fixtureKey, sha256, mask, trustedConstant, buildCallPrompt, SPEC, RC_DEFAULTS, PACKS, type InferenceProvider } from "../src";
+import { normalizeNote, askOf, callElement, parseCall, parseVisit, checkVisit, partIdsToWords, quantityChip, codeChangeLine, todayText, visitHistory, draftVisit, defectWord, compileCard, liveCall, runCall, MockProvider, FixtureProvider, fixtureKey, sha256, mask, trustedConstant, buildCallPrompt, SPEC, RC_DEFAULTS, PACKS, type InferenceProvider } from "../src";
 
 const deck = compileCard("bridge", { structureId: "33-0142", bridgeName: "County Rd 18", elementId: "12", totalQty: 4200, fractureCritical: false, last: { year: 2024, cs: 1, qty: 0, defect: null, note: "No cracking noted." }, overrides: [] });
 
@@ -239,5 +239,29 @@ describe("quantity chip", () => {
     const note = "unsealed map cracking span 2 near north joint, widest 0.02 in";
     const r = callElement(card, note, parseCall('{"d":"1130","cs":2,"q":2,"m":[]}').call);
     expect(quantityChip(r, note)).toBeNull();
+  });
+});
+
+describe("code-change line (/try and iPhone say when code moved the model's rating)", () => {
+  const w = (cs: number) => ["", "Good", "Fair", "Poor", "Severe"][cs];
+  test("raised by a measurement", () => {
+    const r = { modelCs: 2, cs: 3, raised: true, lowered: false, measured: { cs: 3, why: "crack width 0.06 in → CS3" }, cue: null };
+    expect(codeChangeLine(r, w)).toBe("Model said Fair; raised to Poor by code · crack width 0.06 in");
+  });
+  test("lowered asks to check", () => {
+    const r = { modelCs: 4, cs: 2, raised: false, lowered: true, measured: { cs: 2, why: "spall 0.5 in deep" }, cue: null };
+    expect(codeChangeLine(r, w)).toBe("Model said Severe; the measurement says Fair · spall 0.5 in deep. Check it.");
+  });
+  test("nothing when the model's rating stood or no model answered", () => {
+    expect(codeChangeLine({ modelCs: 3, cs: 3, raised: false, lowered: false, measured: null, cue: null }, w)).toBeNull();
+    expect(codeChangeLine({ modelCs: null, cs: 3, raised: true, lowered: false, measured: null, cue: null }, w)).toBeNull();
+  });
+  test("real calls through callElement: raised and lowered", () => {
+    const card = compileCard("bridge", { structureId: "T", bridgeName: "T", elementId: "215", totalQty: 240, fractureCritical: false, last: null, overrides: [] });
+    const up = callElement(card, "shrinkage cracks, 0.2 in wide, 12 ft", { d: "1130", cs: 1, q: null, m: [] });
+    expect(up.raised).toBe(true);
+    expect(codeChangeLine(up, w)).toMatch(/^Model said Good; raised to (Fair|Poor|Severe) by code/);
+    const down = callElement(card, "shrinkage cracks, abut 2 near wingwall, 0.2 mm wide, 12 ft", { d: "1130", cs: 3, q: null, m: [] });
+    expect(codeChangeLine(down, w)).toMatch(/^Model said Poor; the measurement says Good.*Check it\.$/);
   });
 });

@@ -116,8 +116,10 @@ final class InspectionWalkUITests: XCTestCase {
         pause(1.2); shot("kb-part-typing")
         assertClear(note, of: mic, "note while typing")
 
+        XCTAssertFalse(mic.exists, "compact bar while typing: no big mic")
         el("keyboard-done").tap(); pause(0.6)
         XCTAssertFalse(app.keyboards.firstMatch.exists, "Done puts the keyboard away")
+        XCTAssertTrue(mic.waitForExistence(timeout: 2), "the mic is back once the keyboard is away")
         note.tap(); XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5)); pause(0.6)
         // Empty space between the past-inspection card and the note.
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: note.frame.minY - 6)).tap(); pause(0.6)

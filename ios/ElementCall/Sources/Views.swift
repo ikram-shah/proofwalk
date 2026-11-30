@@ -419,7 +419,9 @@ struct PartView: View {
                     else { VStack(alignment: .leading, spacing: 1) { Text("Type").font(.subheadline.weight(.semibold)); Text("then Rate").font(.caption).foregroundStyle(DS.t2) } }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                mic(card)
+                // While typing the bar is compact (label and Rate): the keyboard has its own dictation key, and the
+                // big mic comes back when the keyboard goes away.
+                if !typing { mic(card).transition(.scale.combined(with: .opacity)) }
                 Button(busy ? "Rating…" : "Rate") { Task { await rate(card) } }
                     .font(.body.weight(.semibold)).padding(.horizontal, DS.Space.l).frame(height: 44)
                     .foregroundStyle(full.isEmpty ? DS.t3 : .white).background(full.isEmpty ? DS.concrete : DS.navy, in: Capsule())

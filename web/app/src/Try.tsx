@@ -1,7 +1,7 @@
 // /try: the inspector's iPhone in the browser, scaled to fit the window, on the same core and the same shell as the app
 // (Today, Bridges, Sync, Settings). Beside it, the steps and a live feed of what ran on this device and what ran in the cloud.
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { liveCall, runCall, parseCall, callElement, askOf, maxOf, quantityChip, pack as getPack, type Card, type CallResult, type VisitReport } from "@elementcall/core";
+import { liveCall, runCall, parseCall, callElement, askOf, maxOf, quantityChip, codeChangeLine, pack as getPack, type Card, type CallResult, type VisitReport } from "@elementcall/core";
 import { getProvider, LIVE, HYBRID } from "./ai";
 import { nav } from "./App";
 
@@ -428,6 +428,7 @@ function PartScreen({ sid, eid, back }: { sid: string; eid: string; back: () => 
           {last && cs ? <div className={"was" + (cs > last.cs ? " up" : "")} data-testid="was"><Icon n={cs > last.cs ? "up" : cs < last.cs ? "better" : "flat"} />{cs === last.cs ? `Same as ${last.year}` : `Was ${condWord(last.cs, b.pack)} in ${last.year}`}</div> : null}
           <div className="chips" data-testid="read">{chipsOf(nm, shown, note).map((c) => <span key={c}>{c}</span>)}</div>
           {(() => { const w = whereRan(rated.source, rated.latencyMs); return <span className={"where" + (w.kind === "cloud" ? " cloud" : w.kind === "code" ? " code" : "")} data-testid="read-by"><Icon n={w.kind === "cloud" ? "cloud" : "phone"} />{w.text}</span>; })()}
+          {(() => { const line = codeChangeLine(shown, (k) => condWord(k, b.pack), (t) => plain(t, b.pack)); return line ? <div className="codechk" data-testid="code-check">{line}</div> : null; })()}
         </div>
         {shown.critical && <div className="crit"><Icon n="alert" />Call Sam, the district engineer, before you leave the site.</div>}
         {missing.length > 0 && <div className="missing"><b>Saved without:</b> {missing.map((m) => m.label.toLowerCase()).join(", ")}. The report shows it as missing.</div>}

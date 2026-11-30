@@ -30,7 +30,8 @@ Components use tokens only. Do not hard-code sizes.
   The phone's hardware bezel is an illustration and keeps its device curve.
   Pills (full radius) are for badges and chips only.
 - **Borders:** 1px hairlines in the line colour (`--line`). Do not use 2px borders or double borders.
-- **Selected and focus states:** a 1px brand border plus an inset ring (`box-shadow: inset 0 0 0 1px var(--brand)`).
+- **Selected states:** a 1px brand border plus an inset ring (`box-shadow: inset 0 0 0 1px var(--brand)`).
+  **Keyboard focus** is a 2px inset ring (`--focus`), the minimum WCAG 2.2 focus appearance asks for; inset, so a scroll container never clips it.
   Never use an outer ring or outline, because a scroll or overflow container can clip it.
   The /try step cards use this, and every scrolling list must too.
   Global `:focus-visible` uses an inset ring.
