@@ -227,10 +227,13 @@ struct PartView: View {
             .safeAreaInset(edge: .bottom, spacing: DS.Space.l) { bottomBar(card, shown).padding(.horizontal, DS.Space.l).padding(.top, DS.Space.s).padding(.bottom, DS.Space.s).background(.bar) }
             .navigationTitle(nm)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { NetPill() }.sharedBackgroundVisibility(.hidden) }
-            // Done sits in the navigation bar while typing, as in Notes. A .keyboard toolbar draws a floating Done that, on
-            // iOS 26+, leaves the suggestion row out of the keyboard's height, so the mic bar ended up half under the keyboard.
-            .toolbar { if typing { ToolbarItem(placement: .topBarTrailing) { Button("Done") { typing = false }.fontWeight(.semibold).accessibilityIdentifier("keyboard-done") } } }
+            // While typing, Done takes the network pill's place (as in Notes): with both, iOS dropped a long part name from
+            // the title. A .keyboard toolbar isn't used: on iOS 26+ its floating Done leaves the suggestion row out of the
+            // keyboard height, so the mic/Rate bar sat half under the keyboard.
+            .toolbar {
+                if typing { ToolbarItem(placement: .topBarTrailing) { Button("Done") { typing = false }.fontWeight(.semibold).accessibilityIdentifier("keyboard-done") } }
+                else { ToolbarItem(placement: .topBarTrailing) { NetPill() }.sharedBackgroundVisibility(.hidden) }
+            }
             .onDisappear { talk.stop() }
             // No speech on this phone (or no permission): say so above, and open the keyboard instead of a dead mic.
             .onAppear { AppleOnDeviceProvider.prewarm(); if !talk.available && phase == .talk && rated == nil { typing = true } }
@@ -259,12 +262,16 @@ struct PartView: View {
         }
         .font(.subheadline).padding(DS.Space.m).frame(maxWidth: .infinity, alignment: .leading)
         .background(DS.card, in: RoundedRectangle(cornerRadius: DS.Radius.phone))
+        // Text, not empty space: a tap here also puts the keyboard away (the background gesture sits behind it).
+        .contentShape(Rectangle()).onTapGesture { typing = false }
+        .accessibilityIdentifier("last-time")
     }
 
     func bubble(_ t: String) -> some View {
         HStack { Spacer(minLength: 40)
             Text(t).font(.body).foregroundStyle(.white).padding(.horizontal, DS.Space.m).padding(.vertical, DS.Space.s)
                 .background(DS.navy, in: UnevenRoundedRectangle(topLeadingRadius: 20, bottomLeadingRadius: 20, bottomTrailingRadius: 6, topTrailingRadius: 20)) }
+            .contentShape(Rectangle()).onTapGesture { typing = false }
             .transition(.move(edge: .trailing).combined(with: .opacity))
     }
 

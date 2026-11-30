@@ -124,6 +124,10 @@ final class InspectionWalkUITests: XCTestCase {
         // Empty space between the past-inspection card and the note.
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: note.frame.minY - 6)).tap(); pause(0.6)
         XCTAssertFalse(app.keyboards.firstMatch.exists, "a tap outside puts the keyboard away")
+        // A tap on text (the "Last time" card), not only on empty space, does the same.
+        note.tap(); XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5)); pause(0.6)
+        el("last-time").firstMatch.tap(); pause(0.6)
+        XCTAssertFalse(app.keyboards.firstMatch.exists, "a tap on the Last time card puts the keyboard away")
 
         // Answer reopens the note (typed here: -noSpeech); it must come up clear of the bar too.
         el("rate").tap()
@@ -134,6 +138,29 @@ final class InspectionWalkUITests: XCTestCase {
             pause(0.8); shot("kb-part-answer")
             assertClear(el("note"), of: mic, "note after Answer")
         }
+    }
+
+    /// The part with the longest name, typing: the part name stays in the title, Done takes the network pill's place,
+    /// and the pill comes back when the keyboard goes away.
+    func testLongPartNameWhileTyping() {
+        launch(["-resetDemo", "-skipOnboarding", "-offline"])
+        XCTAssertTrue(el("bridge-33-0142").waitForExistence(timeout: 15)); el("bridge-33-0142").tap()
+        XCTAssertTrue(el("part-12").waitForExistence(timeout: 10)); pause(0.5)
+        app.swipeUp(); pause(0.5)
+        let parts = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'part-'")).allElementsBoundByIndex.filter { $0.isHittable }
+        guard let longest = parts.max(by: { $0.label.count < $1.label.count }) else { return XCTFail("no parts") }
+        longest.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)).tap()
+        let note = el("note"); XCTAssertTrue(note.waitForExistence(timeout: 10)); note.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5)); pause(1)
+        shot("kb-long-name")
+        let done = el("keyboard-done")
+        XCTAssertTrue(done.isHittable, "Done is tappable")
+        XCTAssertFalse(el("net").exists, "Done takes the network pill's place while typing")
+        let title = app.navigationBars.firstMatch.staticTexts.firstMatch
+        XCTAssertTrue(title.exists && !title.label.isEmpty, "the part name stays in the title while typing")
+        if title.exists { XCTAssertFalse(title.frame.intersects(done.frame), "the title doesn't run under Done") }
+        done.tap(); pause(0.6)
+        XCTAssertTrue(el("net").waitForExistence(timeout: 2), "the network pill is back once the keyboard is away")
     }
 
     /// Bridges search: Search on the keyboard puts it away and keeps the results; scrolling does the same.

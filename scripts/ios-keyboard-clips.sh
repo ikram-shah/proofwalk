@@ -15,7 +15,7 @@ xcrun simctl shutdown "$SIM" 2>/dev/null || true
 xcrun simctl boot "$SIM" 2>/dev/null || true
 xcrun simctl bootstatus "$SIM" >/dev/null 2>&1
 fail=0
-for t in ${TESTS:-testPartNoteKeyboard testBridgesSearchKeyboard}; do
+for t in ${TESTS:-testPartNoteKeyboard testLongPartNameWhileTyping testBridgesSearchKeyboard}; do
   xcrun simctl io "$SIM" recordVideo --codec=h264 --force "$OUT/$t.mp4" >/dev/null 2>&1 & rec=$!
   sleep 2
   TEST_RUNNER_SHOT_DIR="$OUT" xcodebuild test -project ios/ElementCall.xcodeproj -scheme ElementCall \
