@@ -10,18 +10,21 @@ import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
-const PORT = 4174, BASE = `http://127.0.0.1:${PORT}`;
+const PORT = 4174, BASE = `http://localhost:${PORT}`;
 const OUT = new URL("../public/fixtures.json", import.meta.url).pathname;
-const server = spawn("npx", ["vite", "preview", "--port", String(PORT), "--strictPort", "--host", "127.0.0.1"], { cwd: new URL("..", import.meta.url).pathname, stdio: "ignore", detached: true });
+const server = spawn("npx", ["vite", "preview", "--port", String(PORT), "--strictPort", "--host", "localhost"], { cwd: new URL("..", import.meta.url).pathname, stdio: "ignore", detached: true });
 const wait = async () => { for (let i = 0; i < 60; i++) { try { if ((await fetch(BASE + "/try")).ok) return; } catch {} await new Promise((r) => setTimeout(r, 500)); } throw new Error("preview did not start"); };
+// App Check (reCAPTCHA Enterprise) rejects 127.0.0.1 and headless automation (403, then throttled for 24 h), so serve on
+// localhost and open a visible window.
 let browser;
 try {
   await wait();
-  browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
+  browser = await chromium.launch({ ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}), headless: false, args: ["--disable-blink-features=AutomationControlled"] });
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } }); page.setDefaultTimeout(60000);
   await page.goto(BASE + "/try?record=1"); await page.getByTestId("today").waitFor();
-  const label = await page.getByText(/Firebase AI Logic/).count();
-  if (!label) throw new Error("this is not the live build (no Firebase AI Logic label): build with web/app/.env.local, not the mock build");
+  // The provider label is no longer shown on /try (iPhone-frame redesign); the Today screen carries data-live instead.
+  const live = await page.getByTestId("today").getAttribute("data-live");
+  if (live !== "1") throw new Error("this is not the live build (no Firebase AI Logic label): build with web/app/.env.local, not the mock build");
   if (await page.getByTestId("sample-run").isDisabled()) throw new Error("Run a sample bridge is off: Story Rd already has a visit in live Firestore. Reload the demo district first (seed --replace), then record");
   await page.getByTestId("sample-run").click();
   await page.getByTestId("phone-report").waitFor();

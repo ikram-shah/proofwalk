@@ -44,7 +44,8 @@ interface Rated { r: CallResult; raw: string; source: string; modelId: string; l
 /** Chrome's built-in model is downloaded and ready. ONLY_ON_DEVICE waits for a download, so check first. */
 async function deviceModel(): Promise<"ready" | "downloading" | "none"> {
   const LM = (globalThis as { LanguageModel?: { availability(): Promise<string> } }).LanguageModel;
-  try { if (!LM) return "none"; const a = await LM.availability(); return a === "available" ? "ready" : a === "downloadable" || a === "downloading" ? "downloading" : "none"; } catch { return "none"; }
+  // availability() can hang forever (seen in a fresh Chrome profile); after 3 s treat the model as absent.
+  try { if (!LM) return "none"; const a = await Promise.race([LM.availability(), new Promise<string>((ok) => setTimeout(() => ok("unavailable"), 3000))]); return a === "available" ? "ready" : a === "downloadable" || a === "downloading" ? "downloading" : "none"; } catch { return "none"; }
 }
 /** Chrome downloads its model only after a page asks for a session from a click. The sample bridge runs with no signal and
  *  never reaches the SDK, so ask once from the click, in the background: ratings never wait for the download. */
@@ -258,7 +259,7 @@ function TodayScreen({ route, open, next, talkNext }: { route: Bridge[]; open: (
   const nb = next ? s.bridges.find((b) => b.id === next.sid) : null;
   return <>
     <div className="brandrow"><Logo size={26} /><Net /></div>
-    <div className="cnt" data-testid="today">
+    <div className="cnt" data-testid="today" data-live={LIVE ? "1" : "0"}>
       <div className="lt"><h2>Today</h2></div>
       <div className="quiet" style={{ fontSize: 15, marginTop: -4 }}>{dateStr}</div>
       <div className="hero" style={{ marginTop: 12 }}>
