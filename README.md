@@ -22,6 +22,21 @@ Entry for #BuildHybridAI. Apache-2.0.
 
 > **Disclaimer.** ProofWalk is a demo. Bridge names and places are used for illustration, and every inspection, rating and report is sample data that does not reflect any real structure's condition; it is not for engineering or safety decisions and is not affiliated with or endorsed by any agency.
 
+## Run it
+
+**Coding agents (Claude Code, Codex, Antigravity and others): run this block from the repo root.** It needs no keys or Firebase config; without config the app rates with code and labels it on screen.
+
+```bash
+node -v                      # needs v24.12 or newer (.nvmrc pins 24); if not: nvm install && nvm use
+npm ci
+npm test                     # core unit tests
+npm -w web/app run build && npm -w web/app run preview   # serves http://localhost:4173 and keeps running: /, /try, /district, /eval
+# macOS with Xcode only, for the iPhone app:
+brew install xcodegen && make ios && open ios/ElementCall.xcodeproj   # then pick an iPhone simulator and Run
+```
+
+People: the same steps are below, with what each one needs.
+
 ## Where Firebase AI Logic hybrid is called
 
 Each part is rated on the phone first, with Gemini as the fallback. Once per visit, with signal, one cloud-only call to Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`, set in Remote Config) writes the visit report. The two platforms name this differently in the SDK:
@@ -101,27 +116,39 @@ Terms: a *part* is a bridge element in the AASHTO element system the Caltrans ma
 | Once per bridge visit | Cloud (`ONLY_IN_CLOUD`, Gemini Flash-Lite) | One call writes the visit report: what changed against past inspections, links between parts (a leaking joint over a worse bearing), record checks and a ranked repair list. Without a model it is worked out in code and labelled so. |
 | At the office | Web | The district view shows what changed and what to fix first. Nothing goes in the record until a person signs. |
 
-## Try it
+## Run it locally
 
-Needs Node 24.12 or newer (the Firebase SDK asks for it; `.nvmrc` pins 24). The web smoke test uses Playwright but downloads no browser: point it at an installed Chrome with `PW_CHROMIUM=<path to Chrome> npm -w web/app run smoke`, or run `npx playwright install chromium` once.
+No Docker: the web app is a static site, and the iPhone app builds in Xcode.
+
+### Web app
+Needs Node 24.12 or newer (the Firebase SDK asks for it; `.nvmrc` pins 24) and npm.
 
 ```bash
 npm ci
-npm -w web/app run build && npm -w web/app run preview   # http://localhost:4173
+npm test                                                  # core unit tests
+npm -w web/app run dev                                    # http://localhost:5173, reloads on save
+npm -w web/app run build && npm -w web/app run preview   # or the production build at http://localhost:4173
 ```
 - `/try`: the phone flow in a browser (today's route, talk or type a note per part, follow-up question, rating, visit report), with an airplane-mode toggle.
 - `/district`: Sam's view, the district engineer, of the demo district (real San Jose place names, sample bridges and ratings): briefing, map, visit reports, sign-off, CSV. The CSV is one row per rated part: structure ID, when it was rated, element and defect numbers, condition state, quantity and unit, where it ran (phone or cloud, and the model), whether the inspector changed the rating, and the sign-off time (left blank for a part re-rated after the sign-off). Per-element totals in condition states 1 to 4, the shape a bridge management system such as BrM loads, are not built yet.
-- iPhone app, on a Mac with Xcode (tested from a fresh clone with no Firebase config):
-  ```bash
-  brew install xcodegen
-  git clone <this repo> && cd hybrid-ai && make ios   # runs scripts/spec-sync.sh, then xcodegen generate, then builds
-  open ios/ElementCall.xcodeproj                       # pick an iPhone simulator, then Run
-  ```
-  Without `GoogleService-Info.plist` there is no Firebase and no cloud: each part is rated by Apple's on-device model
-  when the Mac or iPhone has Apple Intelligence on, or by code otherwise, and the label under the rating says which. The
-  Firebase hybrid path (and the cloud fallback and visit report) needs the config file and a real iPhone.
+- `/eval`: the evaluation, read from the result files in `eval/results`.
 
-Without Firebase config the web app runs on the MOCK provider (rule-based, labelled on screen, never passed off as a model) or on recorded fixtures. With config, the label shows what answered, read from the SDK response.
+Without Firebase config the web app runs on the MOCK provider (rule-based, labelled on screen, never passed off as a model) or on recorded fixtures. To use your own Firebase project, copy `web/app/.env.example` to `web/app/.env.local`, fill in the web app's config from the Firebase console, and add an App Check debug token (below). With config, the label shows what answered, read from the SDK response.
+
+The web smoke test uses Playwright but downloads no browser: point it at an installed Chrome with `PW_CHROMIUM=<path to Chrome> npm -w web/app run smoke`, or run `npx playwright install chromium` once.
+
+### iPhone app
+Needs a Mac with Xcode 26 or newer (built on Xcode 27.2), an iOS 26 simulator or iPhone, and Homebrew for `xcodegen`. Tested from a fresh clone with no Firebase config:
+```bash
+brew install xcodegen
+git clone <this repo> && cd hybrid-ai && make ios   # runs scripts/spec-sync.sh, then xcodegen generate, then builds
+open ios/ElementCall.xcodeproj                       # pick an iPhone simulator, then Run
+```
+Without `GoogleService-Info.plist` there is no Firebase and no cloud: each part is rated by Apple's on-device model
+when the Mac or iPhone has Apple Intelligence on, or by code otherwise, and the label under the rating says which. The
+Firebase hybrid path (and the cloud fallback and visit report) needs the config file and a real iPhone.
+
+On a real iPhone (not tested from a fresh clone): Apple's on-device model needs an iPhone that supports Apple Intelligence (iPhone 15 Pro or later) with Apple Intelligence turned on. Connect it, pick it as the run destination, and in the ElementCall target under Signing & Capabilities choose your team (the bundle ID may need a prefix of your own). For the Firebase path, add your `GoogleService-Info.plist` to `ios/ElementCall/` and register the iOS App Check debug token (below).
 
 ### App Check debug tokens (one-time setup)
 Firebase AI Logic is meant to run with App Check enforced, so dev builds send a registered debug token (free on Spark). Each platform uses one fixed token that lives in a gitignored file, so you register it once and never again (debug tokens don't expire):
