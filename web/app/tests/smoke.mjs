@@ -23,42 +23,53 @@ try {
   await page.goto(BASE + "/");
   check((await page.getByText("Live demo").count()) === 0, "mock build, not live data");
   check(await page.getByRole("heading", { name: "Rate every bridge part by voice. Even offline." }).isVisible(), "landing renders");
+  // Every eval number on the overview and /evals comes from the eval runner's result files, and the docs say the same words.
+  const asRun = JSON.parse(readFileSync(new URL("../../../eval/results/v2/summary.json", import.meta.url), "utf8")).splits.test;
+  const sum = JSON.parse(readFileSync(new URL("../../../eval/results/v2/rescore-test.json", import.meta.url), "utf8"));
+  const A = JSON.parse(readFileSync(new URL("../../../eval/results/v2/apple-on-device-test.json", import.meta.url), "utf8")).A.filter((a) => !a.ambiguous);
+  const ph = asRun["apple-on-device"];
+  const miss = { keyword: asRun.keyword.sevN - asRun.keyword.sevK, code: sum.code.sevN - sum.code.sevK, phone: ph.sevN - ph.sevK, cloud: sum["gemini-3.5-flash-lite"].sevN - sum["gemini-3.5-flash-lite"].sevK };
+  const lead = `Offline, the phone caught ${ph.sevK} of ${ph.sevN} Poor or Severe parts, ${(ph.p50 / 1000).toFixed(1)} s a part, on iPhone 17 in Airplane mode.`;
+  const missed = A.filter((a) => a.gold >= 3 && (a.pred ?? 0) < 3);
+  const fair = missed.filter((a) => a.pred === 2).length, unrated = missed.filter((a) => a.pred == null).length;
+  let lpMiss = "";
+  const ladderOk = async () => { for (const [k, v] of Object.entries(miss)) if ((await page.getByTestId(`ladder-${k}`).locator(".ln").innerText()) !== String(v)) return false; return true; };
   {
-    const r = JSON.parse(readFileSync(new URL("../../../eval/results/v2/rescore-test.json", import.meta.url), "utf8"))["apple-on-device"];
-    const p50 = JSON.parse(readFileSync(new URL("../../../eval/results/v2/summary.json", import.meta.url), "utf8")).splits.test["apple-on-device"].p50;
-    check((await page.getByTestId("lp-caught").innerText()) === `${Math.round((r.sevK / r.sevN) * 100)}%` && (await page.getByTestId("lp-caught-n").innerText()) === `(${r.sevK} of ${r.sevN})`, `landing: ${r.sevK} of ${r.sevN} Poor/Severe flagged offline, from rescore-test.json`);
-    check(/reads the visit and past inspections/.test(await page.getByTestId("lp-reason").innerText()), "landing: the cloud stat is its reasoning role");
-    check((await page.getByTestId("lp-problem").innerText()).includes("Alex"), "landing: the problem section names Alex");
-    check((await page.getByTestId("lp-p50").innerText()) === `${(p50 / 1000).toFixed(1)} s`, "landing: median seconds from summary.json");
+    check((await page.getByTestId("lp-lead").innerText()) === lead, `landing: "${lead}" from summary.json`);
+    check(await ladderOk(), `landing ladder: ${Object.values(miss).join(" / ")} missed, from the result files`);
+    const ml = lpMiss = await page.getByTestId("lp-miss").innerText();
+    check(missed.every((a) => a.pred !== 1) && ml.includes(`${fair} still flagged as worn, ${unrated} handed back to the inspector`), "landing: the misses, none marked Good, from apple-on-device-test.json");
+    check((await page.getByTestId("lp-problem").innerText()).includes("signal"), "landing: the problem section");
+    check((await page.getByTestId("lp-how").innerText()).includes("Firebase AI Logic"), "landing: two lanes, labelled Firebase AI Logic");
+    check(await page.locator(".hero-ph img").evaluate((i) => i.complete && i.naturalWidth > 0), "landing: the real iPhone still loads");
     const words = (await page.locator("main").innerText()).split(/\s+/).filter(Boolean).length + (await page.locator("header.top nav").innerText()).split(/\s+/).filter(Boolean).length;
-    check(words < 290, `landing copy under 290 words (${words}); 250 before the problem section (Nov 30)`);
+    check(words < 290, `landing copy under 290 words (${words})`);
+    for (const doc of ["README.md", "docs/submission/DEVPOST.md", "docs/submission/YOUTUBE.md"]) {
+      const t = readFileSync(new URL(`../../../${doc}`, import.meta.url), "utf8");
+      check(t.includes(lead) && t.includes(ml) && t.includes(`keyword search ${miss.keyword}, rules alone ${miss.code}, rules + phone model ${miss.phone}, rules + Gemini ${miss.cloud}`), `${doc}: the same three lines as the pages`);
+    }
   }
   await snap("landing", true);
 
-  // Eval report: every headline number matches the eval runner's result file, and /about lands here.
-  const asRun = JSON.parse(readFileSync(new URL("../../../eval/results/v2/summary.json", import.meta.url), "utf8")).splits.test;
-  const sum = JSON.parse(readFileSync(new URL("../../../eval/results/v2/rescore-test.json", import.meta.url), "utf8"));
-  const pc = (k, n) => `${((k / n) * 100).toFixed(1)}%`;
   for (const old of ["/about", "/eval", "/results"]) {
     await page.goto(BASE + old); await page.getByTestId("eval-page").waitFor();
     check(new URL(page.url()).pathname === "/evals", `${old} redirects to /evals`);
   }
   check((await page.locator("header.top nav").innerText()).includes("Evals") && !(await page.locator("header.top nav").innerText()).includes("Results"), "nav says Evals");
-  const head = await page.getByTestId("eval-headline").innerText();
-  const dev = sum["apple-on-device"], cl = sum["gemini-3.5-flash-lite"], pf = sum["phoneFirst_gemini-3.5-flash-lite"];
-  for (const [label, v] of [["phone exact", pc(dev.k, dev.n)], ["phone Poor/Severe", pc(dev.sevK, dev.sevN)]])
-    check(head.includes(v), `eval headline: ${label} ${v} from rescore-test.json`);
-  const table = await page.getByTestId("eval-table").textContent();
-  for (const [label, v] of [["code layer", pc(sum.code.k, sum.code.n)], ["cloud exact", pc(cl.k, cl.n)], ["phone first + cloud", pc(pf.k, pf.n)]])
-    check(table.includes(v), `eval table: ${label} ${v} from rescore-test.json`);
+  check((await page.getByTestId("eval-headline").innerText()) === `Yes. ${lead}`, "evals: the answer line, from summary.json");
+  check(await ladderOk(), "evals ladder: from the result files");
+  check((await page.getByTestId("miss-line").innerText()) === lpMiss, "evals: the misses line matches the overview word for word");
   {
-    const A = JSON.parse(readFileSync(new URL("../../../eval/results/v2/apple-on-device-test.json", import.meta.url), "utf8")).A.filter((a) => !a.ambiguous);
-    const cells = await page.getByTestId("eval-matrix").locator("tbody td").allInnerTexts();
+    const cells = await page.getByTestId("eval-matrix").locator("tbody td").allTextContents();
     const want = [1, 2, 3, 4].flatMap((g) => [1, 2, 3, 4, null].map((p) => String(A.filter((a) => a.gold === g && (a.pred ?? null) === p).length)));
-    check(cells.length === 20 && cells.every((c, i) => c === want[i]), "eval matrix: all four ratings, every cell from apple-on-device-test.json");
+    check(cells.length === 20 && cells.every((c, i) => c === want[i]), "evals matrix (collapsed): every cell from apple-on-device-test.json");
+    const exact = A.filter((a) => a.pred === a.gold).length, high = A.filter((a) => a.pred != null && a.pred > a.gold).length, low = A.filter((a) => a.pred != null && a.pred < a.gold).length, none = A.filter((a) => a.pred == null).length;
+    const eb = async (k) => (await page.getByTestId(`err-${k}`).locator("b").innerText());
+    check((await eb("exact")) === String(exact) && (await eb("high")) === String(high) && (await eb("low")) === String(low) && (await eb("none")) === String(none), `evals: which way it errs, ${exact}/${high}/${low}/${none} from apple-on-device-test.json`);
   }
-  check((await page.getByTestId("eval-asrun").textContent()).includes(pc(asRun["apple-on-device"].sevK, asRun["apple-on-device"].sevN)), "eval: the as-run phone row is a labelled note");
-  check(dev.n === 348 && (await page.getByTestId("eval-page").innerText()).includes("synthetic"), "eval: 348 held-out notes, labelled synthetic");
+  check(sum["apple-on-device"].n === 348 && (await page.getByTestId("eval-method").textContent()).includes("348 held-out synthetic notes"), "evals: 348 held-out notes, labelled synthetic");
+  check((await page.locator(".evalpage > section").count()) === 2 && (await page.locator(".evalpage details").count()) === 2, "evals: two sections and two expanders, nothing else");
+  await snap("eval", true);
   await snap("eval", true);
 
   // Phone, no signal: deck on Story Rd.
