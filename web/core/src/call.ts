@@ -288,10 +288,6 @@ export function callElement(card: Card, note: string, model: ModelCall | null, a
   };
 }
 
-/**
- * The quantity chip after a rating ("40 sf"), or null when it should not show. A quantity the model gave while the note's own
- * quantity is still missing is not shown: "span 2" or "pier 3" is a label, not 2 sf. Same rule on the iPhone (Call.swift).
- */
 /** The one line that says code moved the model's rating (same words as the iPhone's codeChange). Null when the model's
  *  rating stood. `word` turns a level into the pack's word; `plain` turns rule text into plain words. */
 export function codeChangeLine(r: Pick<CallResult, "modelCs" | "cs" | "raised" | "lowered" | "measured" | "cue">,
@@ -303,6 +299,10 @@ export function codeChangeLine(r: Pick<CallResult, "modelCs" | "cs" | "raised" |
                   : `Model said ${word(r.modelCs)}; the measurement says ${word(r.cs)}${because}. Check it.`;
 }
 
+/**
+ * The quantity chip after a rating ("40 sf"), or null when it should not show. A quantity the model gave while the note's own
+ * quantity is still missing is not shown: "span 2" or "pier 3" is a label, not 2 sf. Same rule on the iPhone (Call.swift).
+ */
 export function quantityChip(r: Pick<CallResult, "q" | "qSource" | "unit" | "checklist">, note: string): string | null {
   if (r.q === null) return null;
   if (r.qSource === "model") {
