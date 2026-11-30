@@ -18,7 +18,7 @@ export function Settings() {
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div className="panel" id="profile">
             <h3><Icon n="person" />Profile</h3>
-            <div className="srow"><span style={{ display: "flex", gap: 14, alignItems: "center" }}><span className="avatar lg">{initials(name || "?")}</span><span><b>{p.name}</b><span>{p.role} · {p.district}</span></span></span></div>
+            <div className="srow"><span style={{ display: "flex", gap: 12, alignItems: "center" }}><span className="avatar lg">{initials(name || "?")}</span><span><b>{p.name}</b><span>{p.role} · {p.district}</span></span></span></div>
             <div className="srow"><label htmlFor="pn"><b>Name</b><span>Shown on sign-offs in this browser.</span></label><input id="pn" type="text" value={name} onChange={(e) => setName(e.target.value)} /></div>
             <div className="srow"><label htmlFor="pr"><b>Role</b></label><input id="pr" type="text" value={role} onChange={(e) => setRole(e.target.value)} /></div>
             <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 8 }}><button className="btn primary" disabled={name === p.name && role === p.role} onClick={() => { setProfile({ name: name.trim() || p.name, role: role.trim() || p.role }); toast("Profile saved", { tone: "ok" }); }}>Save changes</button></div>
@@ -26,7 +26,7 @@ export function Settings() {
           <div className="panel" id="prefs">
             <h3><Icon n="gear" />Preferences</h3>
             <div className="srow"><span><b>Appearance</b><span>System follows your device.</span></span>
-              <div className="seg" role="radiogroup" aria-label="Appearance">{(["system", "light", "dark"] as Theme[]).map((t) => <button key={t} role="radio" aria-checked={theme === t} aria-selected={theme === t} onClick={() => setTheme(t)} style={{ padding: "0 14px" }}>{t[0].toUpperCase() + t.slice(1)}</button>)}</div></div>
+              <div className="seg" role="radiogroup" aria-label="Appearance">{(["system", "light", "dark"] as Theme[]).map((t) => <button key={t} role="radio" aria-checked={theme === t} aria-selected={theme === t} onClick={() => setTheme(t)} style={{ padding: "0 12px" }}>{t[0].toUpperCase() + t.slice(1)}</button>)}</div></div>
           </div>
           <div className="panel" id="data">
             <h3><Icon n="sync" />Data</h3>

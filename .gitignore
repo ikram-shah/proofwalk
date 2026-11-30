@@ -53,3 +53,6 @@ submission/web/video/
 
 # scripts/ci-local.sh logs
 .ci-logs/
+
+# design pass before/after screenshots (local only)
+design-pass/

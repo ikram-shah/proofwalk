@@ -90,7 +90,7 @@ export default function Landing() {
         <div className="lwrap">
           <div className="ctaband">
             <div><h2>See it in two minutes.</h2><p>Rate a sample bridge, then sign its report.</p></div>
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               <a className="btn hv lg" href="/try" onClick={nav("/try")}><Icon n="mic" />Try it</a>
               <a className="btn line lg" href="/district" onClick={nav("/district")}>Dashboard</a>
               <a className="btn line lg" href="/eval" onClick={nav("/eval")}>Eval report</a>

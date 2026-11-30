@@ -208,7 +208,7 @@ export default function Try() {
       <aside className="side">
         <h1>Try it</h1>
         <p className="lead">You're Alex, a field inspector. Rate a bridge on Alex's phone, then sign its report on the dashboard as Sam, the district engineer.</p>
-        {engine && <span className={"badge " + (engine.kind === "phone" ? "brand" : engine.kind === "cloud" ? "cloud" : "")} style={{ alignSelf: "flex-start", height: 28, fontSize: 13 }} data-testid="engine"><Icon n={engine.kind === "cloud" ? "cloud" : "phone"} />{engine.text}</span>}
+        {engine && <span className={"badge " + (engine.kind === "phone" ? "brand" : engine.kind === "cloud" ? "cloud" : "")} style={{ alignSelf: "flex-start" }} data-testid="engine"><Icon n={engine.kind === "cloud" ? "cloud" : "phone"} />{engine.text}</span>}
         <ol className="steps">
           {[["nosig", "Turn off signal", "Ratings keep working."], ["mic", "Talk or type about a part", "It asks for what's missing."], ["sync", "Finish, then turn signal on", "One cloud call writes the report."], ["sign", "Sign it on the dashboard", "Nothing enters the record unsigned."]].map(([ic, b, s], k) => (
             <li key={k} className={"step" + (stepAt === k ? " on" : stepAt > k ? " done" : "")}><span className="sn"><Icon n={stepAt > k ? "check" : ic} /></span><span><b>{b}</b><span>{s}</span></span></li>))}
@@ -221,7 +221,7 @@ export default function Try() {
             ? <button className="btn line" onClick={startOver} data-testid="sample-reset"><Icon n="sync" />Start over</button>
             : <button className="btn primary" onClick={runSample} disabled={!sample || runningSample} data-testid="sample-run"><Icon n="play" />{runningSample ? "Running…" : "Run a sample bridge"}</button>}
         </div>
-        {step && <p className="quiet" aria-live="polite" data-testid="sample-step" style={{ fontSize: 14, marginTop: -4 }}>{step}</p>}
+        {step && <p className="quiet" aria-live="polite" data-testid="sample-step" style={{ fontSize: 13, marginTop: -4 }}>{step}</p>}
         {justIn && <a className="landed" href={`/district/${justIn.id}`} onClick={nav(`/district/${justIn.id}`)} data-testid="landed"><Icon n="check" />Report in for {justIn.name}. Sign it on the dashboard<Icon n="chev" /></a>}
         <div className="feed" data-testid="feed">
           <div className="fh">Where each step ran<a className="btn ghost sm" href="/district" onClick={nav("/district")}>Open the dashboard<Icon n="ext" /></a></div>
@@ -259,7 +259,7 @@ function TodayScreen({ route, open, next, talkNext }: { route: Bridge[]; open: (
     <div className="cnt" data-testid="today">
       <div className="lt"><h2>Today</h2></div>
       <div className="quiet" style={{ fontSize: 15, marginTop: -4 }}>{dateStr}</div>
-      <div className="hero" style={{ marginTop: 14 }}>
+      <div className="hero" style={{ marginTop: 12 }}>
         <div className="k">Today's route</div>
         <div className="big">{route.length} bridges · {done} of {total} parts</div>
         <div className="meter">{route.map((b) => <i key={b.id} className={myVisit(s, b.id) ? "on" : ""} />)}</div>
@@ -341,7 +341,7 @@ function BridgeScreen({ sid, back, backLabel, open, done }: { sid: string; back:
           );
         })}
       </div>
-      {calls.length < b.elements.length && calls.length > 0 && !v && <p className="quiet" style={{ fontSize: 13, textAlign: "center", marginTop: 10 }}>Parts you skip are listed as not inspected.</p>}
+      {calls.length < b.elements.length && calls.length > 0 && !v && <p className="quiet" style={{ fontSize: 13, textAlign: "center", marginTop: 8 }}>Parts you skip are listed as not inspected.</p>}
     </div>
     <div className="bbar">
       {v ? <div className={"saved" + (v.report ? " ok" : "")} aria-live="polite"><Icon n={v.report ? "check" : "phone"} />{v.report ? "Sent" : getState().online ? "Saved on this phone. Sending now." : "Saved on this phone. Sends when signal returns."}</div>
@@ -411,7 +411,7 @@ function PartScreen({ sid, eid, back }: { sid: string; eid: string; back: () => 
         {said.map((t, i) => <div key={i} className="bubble">{t}</div>)}
         {question && phase !== "rated" && rated && <>
           <div className="bubble ai" data-testid="ask"><span className="who"><Icon n={rated.source === "IN_CLOUD" ? "cloud" : "phone"} />One more detail</span>{question}</div>
-          {phase === "ask" && <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+          {phase === "ask" && <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
             <button className="pbtn" style={{ flex: 1, height: 44 }} onClick={answer} data-testid="answer"><Icon n="mic" />Answer</button>
             <button className="pbtn sec2" style={{ flex: 1, height: 44 }} onClick={skip} data-testid="skip">Skip</button></div>}
         </>}
@@ -591,7 +591,7 @@ function ReportScreen({ sid, back }: { sid: string; back: () => void }) {
   return <>
     <div className="nb"><Back to="Sync" go={back} /><span className="tt" /><span className="end"><button className="bk" aria-label="Copy the report" onClick={() => share(b.name, rep ?? null)}><Icon n="share" /></button></span></div>
     <div className="cnt" data-testid="phone-report">
-      <div className="lt"><h2 style={{ fontSize: 28, lineHeight: "34px" }}>{b.name}</h2></div>
+      <div className="lt"><h2 className="one">{b.name}</h2></div>
       <div className="id">{b.id}</div>
       {rep && <div className="ledger" data-testid="ledger"><Icon n="phone" />{ledgerText(ledger(myCalls(s, sid), v?.reportBy))}</div>}
       {copied && <div className="copied" role="status"><Icon n="check" />Copied</div>}

@@ -78,7 +78,7 @@ function BootSkeleton({ page, slow }: { page: Route["page"]; slow: boolean }) {
   const msg = page === "try" ? "Getting the inspector's phone ready" : page === "eval" ? "Loading the eval report" : page === "settings" ? "Loading settings" : "Loading the district";
   if (page === "district") return (
     <div className="dash-skel" data-testid="loading" aria-busy="true" aria-label={msg}>
-      <div><Skel w={180} h={24} /><Skel w={120} h={14} /><div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 6 }}>{[0, 1, 2, 3].map((i) => <Skel key={i} h={52} r={10} />)}</div>
+      <div><Skel w={180} h={24} /><Skel w={120} h={14} /><div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 8 }}>{[0, 1, 2, 3].map((i) => <Skel key={i} h={52} r={10} />)}</div>
         <Skel h={150} r={14} />{[0, 1, 2, 3, 4].map((i) => <Skel key={i} h={40} r={10} />)}</div>
       <div><div className="boot"><div className="box"><Mark size={48} /><b>{msg}…</b>{slow && <p>Still working. The map and reports are on their way.</p>}<div className="bar"><i /></div></div></div></div>
     </div>

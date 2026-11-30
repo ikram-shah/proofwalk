@@ -320,7 +320,7 @@ export function BridgeReport({ id }: { id: string }) {
         </div>
         <div className="rstat">
           <div><span>Worst part</span><CondChip cs={r.worst} packName={b.pack} size="lg" /></div>
-          <div><span>Parts rated</span><b className="num">{r.calls.length}<span className="quiet" style={{ fontSize: 15 }}> / {b.elements.length}</span></b></div>
+          <div><span>Parts rated</span><b className="num">{r.calls.length}<span className="quiet" style={{ fontSize: 13 }}> / {b.elements.length}</span></b></div>
           <div><span>Getting worse</span><b className="num" style={{ color: worseN ? "var(--poor)" : undefined }}>{worseN}</b></div>
         </div>
       </div>
