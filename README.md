@@ -1,6 +1,8 @@
-# ProofWalk
+# ProofWalk: AI-native bridge inspection
 
-**Talk through the bridge. Leave with the report.** ProofWalk is a bridge inspection app for places with no signal, built on Firebase AI Logic hybrid inference. The inspector talks about each part, and the phone rates it on the spot, then asks for the one detail the rating still needs. When the bridge is done and signal is back, one cloud call reads the visit against past inspections and ranks the repairs for the district engineer to sign.
+**ProofWalk: AI-native bridge inspection.** Every bridge part rated where it stands. Every repair ranked before it costs more.
+
+An on-device model rates each part as the inspector talks, even where signal is spotty, and Gemini reasons across the whole visit and past inspections to rank the repairs the district engineer funds first. Built on Firebase AI Logic hybrid inference: the phone also asks for the one detail a rating still needs, and the visit report runs once signal is back.
 
 **Runs on:** an iPhone app for the field inspector (Apple's on-device model) and a web app for the district engineer, with the same inspection flow in the browser at `/try` (Chrome's built-in Gemini Nano where it's turned on, step 3 below; otherwise code rates the parts and the label says so). Both use one Firebase AI Logic SDK.
 
@@ -8,13 +10,13 @@ Why it matters: ratings are often settled later at the desk, from photos and mem
 
 **Judges: open https://proofwalk.web.app/try, no account or key.** Any browser works. **Video (2:33):** [VIDEO-URL].
 
-1. Press **Run a sample bridge**. The phone rates four parts of Story Rd over Coyote Creek with no signal, then sends the visit, and one cloud call writes the report. The report says where each step ran, for example "4 rated on this phone · 1 cloud call".
+1. Press **Run a sample bridge**. The phone rates four parts of Story Rd over Coyote Creek with spotty or no signal, then sends the visit, and one cloud call writes the report. The report says where each step ran, for example "4 rated on this phone · 1 cloud call".
 2. Open the district view and the Story Rd report: what got worse since 2024, the leaking joint over the cracking abutment, and the repairs in order.
 3. For the on-device model in your browser: desktop Chrome 139 or later, turn on `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`, restart, and run it again. The first time, Chrome downloads its model in the background (Settings on the phone shows the status). Until the model is ready, code rates the parts on the page and the label says so.
 
 **Result:** Offline, the phone caught 191 of 196 Poor or Severe parts, 1.6 s a part, on iPhone 17 in Airplane mode. Poor or Severe parts missed, of 196 (fewer is better): keyword search 62, rules alone 13, rules + phone model 5, rules + Gemini 0 but it needs signal. None of the other five was marked Good: 3 still flagged as worn, 2 handed back to the inspector instead of guessed. When it's unsure, the inspector decides. Held-out synthetic notes; details under [Evaluation](#evaluation).
 
-![The iPhone app with no signal: today's route, the one follow-up question, and the visit saved until signal returns](docs/screens/readme-iphone.jpg)
+![The iPhone app with spotty or no signal: today's route, the one follow-up question, and the visit saved until signal returns](docs/screens/readme-iphone.jpg)
 
 *The iPhone app (simulator screenshots): today's route, the one follow-up question the rating needs, and the finished bridge waiting for signal.*
 
@@ -62,7 +64,7 @@ getGenerativeModel(ai, {
 });
 ```
 
-Where an answer ran comes from the response: `inferenceSource` on the web, the model version (`apple-foundation-models…` or a Gemini name) on iPhone. In ProofWalk, a part goes to the cloud only when the on-device model is unavailable or refuses the note; with no signal, code rates it.
+Where an answer ran comes from the response: `inferenceSource` on the web, the model version (`apple-foundation-models…` or a Gemini name) on iPhone. In ProofWalk, a part goes to the cloud only when the on-device model is unavailable or refuses the note; with spotty or no signal, code rates it.
 
 - iPhone, each part: [`FirebaseHybridProvider.swift` lines 41-51](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L41-L51) (`HybridModel` of `SystemLanguageModel` and Gemini, `.hybrid` options)
 - iPhone, the visit report in the cloud: [`FirebaseHybridProvider.swift` lines 60-63](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L60-L63)
@@ -74,9 +76,9 @@ Where an answer ran comes from the response: `inferenceSource` on the web, the m
 | Claim | Check it here |
 | --- | --- |
 | Offline on a real iPhone 17, the phone misses 5 of 196 Poor or Severe held-out notes; keyword rules miss 62 | [eval/results/v2/headline.md](eval/results/v2/headline.md) |
-| Measured on a real iPhone 17 in airplane mode, Nov 30: median 1.6 s a part | [headline.md](eval/results/v2/headline.md), raw rows in [eval/results/device/iphone17-v2.json](eval/results/device/iphone17-v2.json) |
+| Measured on a real iPhone 17 in Airplane mode, Nov 30: median 1.6 s a part | [headline.md](eval/results/v2/headline.md), raw rows in [eval/results/device/iphone17-v2.json](eval/results/device/iphone17-v2.json) |
 | "On this phone" or "cloud" on each answer comes from the SDK's response, not a guess | [`firebase.ts` lines 56-57](web/core/src/providers/firebase.ts#L56-L57), [`FirebaseHybridProvider.swift` line 53](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L53) |
-| A part's note goes to the cloud only when the phone's model refuses it; with no signal, code rates it | [`engine.ts` lines 23-31](web/core/src/engine.ts#L23-L31) |
+| A part's note goes to the cloud only when the phone's model refuses it; with spotty or no signal, code rates it | [`engine.ts` lines 23-31](web/core/src/engine.ts#L23-L31) |
 | Code sets the floor from measured numbers: the model can raise a rating, not lower it | [`call.ts` lines 115-123](web/core/src/call.ts#L115-L123) |
 | One cloud call per visit writes the report | [`FirebaseHybridProvider.swift` lines 60-63](ios/ElementCall/Sources/FirebaseHybridProvider.swift#L60-L63) |
 | Outside figures (lift-truck cost, repair backlog) have public sources | [docs/SOURCES.md](docs/SOURCES.md) |
@@ -92,7 +94,7 @@ Where an answer ran comes from the response: `inferenceSource` on the web, the m
 
 ```mermaid
 flowchart LR
-  subgraph Phone["Under the bridge, often no signal"]
+  subgraph Phone["Under the bridge, spotty or no signal"]
     N[Spoken note] --> C[Code reads numbers, units, negation]
     N --> M["On-device model<br/>PREFER_ON_DEVICE"]
     C --> G["Rating = highest of model, measured band, rule floor"]
@@ -104,7 +106,7 @@ flowchart LR
   V --> S[District engineer signs off on the web]
 ```
 
-The model can raise a rating but never lower it. With no signal, a note is never sent to the cloud: the phone's model or code answers.
+The model can raise a rating but never lower it. With spotty or no signal, a note is never sent to the cloud: the phone's model or code answers.
 
 ## How it works
 
@@ -112,7 +114,7 @@ Terms: a *part* is a bridge element in the AASHTO element system the Caltrans ma
 
 | When | Where it runs | What happens |
 | --- | --- | --- |
-| At each part | Phone (`PREFER_ON_DEVICE`; Apple's on-device model on iPhone) | The spoken note is read by code (numbers, units, negation) and by the on-device model, which returns a short answer (defect, condition, quantity, what is missing) and at most one follow-up question. Code applies the rule pack's thresholds: the model can raise a rating, never lower it. Works in airplane mode. |
+| At each part | Phone (`PREFER_ON_DEVICE`; Apple's on-device model on iPhone) | The spoken note is read by code (numbers, units, negation) and by the on-device model, which returns a short answer (defect, condition, quantity, what is missing) and at most one follow-up question. Code applies the rule pack's thresholds: the model can raise a rating, never lower it. Works in Airplane mode. |
 | Once per bridge visit | Cloud (`ONLY_IN_CLOUD`, Gemini Flash-Lite) | One call writes the visit report: what changed against past inspections, links between parts (a leaking joint over a worse bearing), record checks and a ranked repair list. Without a model it is worked out in code and labelled so. |
 | At the office | Web | The district view shows what changed and what to fix first. Nothing goes in the record until a person signs. |
 
@@ -173,9 +175,9 @@ Offline, the phone caught 191 of 196 Poor or Severe parts, 1.6 s a part, on iPho
 
 Held-out test: 348 synthetic notes, 196 of them Poor or Severe. Exact rating: the phone 78.4%, Gemini 3.5 Flash-Lite plus code 98.3%. Adding the phone's model to the code rules cuts misses from 13 to 5. It costs exact rating: code rules alone are 93.1% exact but rate 23 parts too low; with the phone's model, 5 are too low and 68 too high, and most of those 68 are flagged for the inspector to check. The notes are synthetic. The shorthand rule in today's code came from the dev notes after the held-out notes had been scored once (Nov 25, 7 missed), so it is a design change checked on dev, then run on the phone, not a fresh test. Numbers to quote and every caveat: [eval/results/v2/headline.md](eval/results/v2/headline.md). The web's `/evals` page leads with the same three lines.
 
-**Measured on an iPhone:** an iPhone 17 in airplane mode, Nov 30 2026, Apple's on-device model through Firebase AI Logic (`ONLY_ON_DEVICE`) on every held-out note, with the ratings the phone stored. It answered 336 of the 348; its safety filter refused 12, which the phone rated with code or left for the inspector, as the app does. Median 1.6 s a part. 3 of the 5 misses are such refusals (V355, V404, V535; the model answered all three on Nov 25); the other 2 (V227, V517) the model rated Fair. Raw rows from the phone: [eval/results/device/iphone17-v2.json](eval/results/device/iphone17-v2.json). The Nov 25 run, before the shorthand rule, missed 7: [eval/results/device/scored-2026-11-25/apple-on-device-test.json](eval/results/device/scored-2026-11-25/apple-on-device-test.json).
+**Measured on an iPhone:** an iPhone 17 in Airplane mode, Nov 30 2026, Apple's on-device model through Firebase AI Logic (`ONLY_ON_DEVICE`) on every held-out note, with the ratings the phone stored. It answered 336 of the 348; its safety filter refused 12, which the phone rated with code or left for the inspector, as the app does. Median 1.6 s a part. 3 of the 5 misses are such refusals (V355, V404, V535; the model answered all three on Nov 25); the other 2 (V227, V517) the model rated Fair. Raw rows from the phone: [eval/results/device/iphone17-v2.json](eval/results/device/iphone17-v2.json). The Nov 25 run, before the shorthand rule, missed 7: [eval/results/device/scored-2026-11-25/apple-on-device-test.json](eval/results/device/scored-2026-11-25/apple-on-device-test.json).
 
-**What each step costs:** keyword and code rules run on the phone with no model and send nothing; the phone's model also runs on the phone, with no signal and no per-call charge; Gemini needs signal and is a cloud call per note.
+**What each step costs:** keyword and code rules run on the phone with no model and send nothing; the phone's model also runs on the phone, with spotty or no signal; Gemini needs signal and is a cloud call per note.
 
 The cloud task, the visit report, has its own eval: 96 synthetic visits with planted trends, links and repair order ([eval/visits/README.md](eval/visits/README.md), results in [eval/results/visit/TABLE.md](eval/results/visit/TABLE.md)). The report the app writes in code is scored there; the Gemini row is not run yet, so this README makes no accuracy claim for the cloud report.
 

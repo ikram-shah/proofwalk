@@ -3,12 +3,14 @@
 Fill the bracketed placeholders after the final runs. Chapters are timed to the scene starts of the 2:33 final cut (Nov 29); if the uploaded file has a countdown or a different edit, shift them to match (YouTube needs the first at 0:00, at least three chapters, each at least 10 seconds long).
 
 ## Title (pick one, under 100 characters)
-1. **Bridge inspectors often have no signal. This phone rates each part offline. #BuildHybridAI** (recommended: it opens on the situation, like the description and the video)
-2. ProofWalk: every bridge part rated on the phone, one cloud call for the report | #BuildHybridAI
+1. **ProofWalk: AI-native bridge inspection | #BuildHybridAI** (recommended: the same title as the site, the README and Devpost)
+2. Every bridge part rated where it stands. Every repair ranked before it costs more. #BuildHybridAI
 
 ## Description
 ```
-Under a bridge deck there is usually no signal. ProofWalk lets a bridge inspector talk through each part: the phone rates it on the spot with its own model, asks for the one detail the rating still needs, and works in airplane mode. When the bridge is done and signal is back, one Gemini call reads the visit against past inspections, links problems between parts and ranks the repairs for Sam, the district engineer, to sign.
+ProofWalk: AI-native bridge inspection. Every bridge part rated where it stands. Every repair ranked before it costs more.
+
+An on-device model rates each part as the inspector talks, even where signal is spotty, and Gemini reasons across the whole visit and past inspections to rank the repairs the district engineer funds first. The phone also asks for the one detail a rating still needs, and works in Airplane mode.
 
 Built for #BuildHybridAI on Firebase AI Logic hybrid inference: Apple's on-device model on iPhone, Chrome's built-in Gemini Nano on the web, Gemini Flash-Lite in the cloud.
 
@@ -16,7 +18,7 @@ Try it in your browser: https://proofwalk.web.app/try (press "Run a sample bridg
 Code (Apache-2.0): [REPO-URL]
 
 Chapters
-0:00 Under the bridge, no signal
+0:00 Under the bridge, spotty or no signal
 0:09 One visit feeds every step
 0:22 Today: typed up later
 0:32 Airplane mode on: the phone rates each part
@@ -27,7 +29,7 @@ Chapters
 2:17 What changes
 
 How it splits
-- On the phone (iPhone: HybridModel with Apple's model first; web: PREFER_ON_DEVICE; with no signal, only the phone's model or code answers): the part, the defect, how much, the condition, and one follow-up question.
+- On the phone (iPhone: HybridModel with Apple's model first; web: PREFER_ON_DEVICE; with spotty or no signal, only the phone's model or code answers): the part, the defect, how much, the condition, and one follow-up question.
 - In the cloud (one Gemini 3.5 Flash-Lite call per visit): trends across past inspections, links between parts, record checks, ranked repairs.
 - Code has the last word on thresholds: the model can raise a rating, never lower it.
 
