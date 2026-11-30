@@ -101,6 +101,82 @@ final class InspectionWalkUITests: XCTestCase {
         app.tabBars.buttons["Bridges"].tap(); pause(1.5); shot("bridges")
     }
 
+    // MARK: Real device, real airplane mode (no -offline: the pill reads the phone's network; no -resetDemo: the phone
+    // keeps its saved state). Run with -destination id=<phone UDID>. Screenshots are XCTAttachments (keepAlways).
+
+    /// Step 1 check: the app on the phone says offline from the real network state, not the -offline switch.
+    func testDeviceOfflineCheck() {
+        launch(["-skipOnboarding"])
+        let net = el("net")
+        XCTAssertTrue(net.waitForExistence(timeout: 20)); pause(1.5)
+        shot("device-today-net")
+        let a = XCTAttachment(string: "net pill: \(net.label)"); a.name = "net-label"; a.lifetime = .keepAlways; add(a)
+        XCTAssertTrue(net.label.hasPrefix("Offline"), "the phone should be offline (airplane mode); pill reads \(net.label)")
+    }
+
+    /// Demo footage on the phone, paced for video (~1.5 s between actions): Today, Lincoln Ave over Caltrain, the Deck
+    /// typed (no hold-to-talk), Rate, the follow-up question, Answer, the rated card (hero-deck), Save.
+    func testDeviceAirplaneWalk() {
+        let gap = 1.5
+        continueAfterFailure = false  // Online (no airplane mode) or a missing bridge: stop before any tap.
+        launch(["-skipOnboarding"])
+        let bridge = el("bridge-33-0177")
+        XCTAssertTrue(bridge.waitForExistence(timeout: 20))
+        let net = el("net"); XCTAssertTrue(net.waitForExistence(timeout: 5))
+        // iOS only launches a freshly installed test runner online (it verifies the developer certificate), so the run
+        // starts online and waits up to 300 s for the phone to go to airplane mode (Wi-Fi off) before anything is shot.
+        print("WAITING FOR AIRPLANE MODE (pill reads \(net.label))")
+        let offBy = Date().addingTimeInterval(300)
+        while !net.label.hasPrefix("Offline") && Date() < offBy { pause(1) }
+        pause(1); shot("device-today-net")
+        let pill = XCTAttachment(string: "net pill: \(net.label)"); pill.name = "net-label"; pill.lifetime = .keepAlways; add(pill)
+        XCTAssertTrue(net.label.hasPrefix("Offline"), "airplane mode: pill reads \(net.label)")
+        print("STARTING IN 10 s, press record")
+        pause(10)
+        shot("today-offline"); pause(gap)
+        if !bridge.isHittable { app.swipeUp(); pause(gap) }
+        bridge.tap()
+
+        let deck = el("part-12")
+        XCTAssertTrue(deck.waitForExistence(timeout: 10)); pause(gap)
+        let before = XCTAttachment(string: el("rated-count").label); before.name = "rated-count-before"; before.lifetime = .keepAlways; add(before)
+        shot("lincoln-ave"); pause(gap)
+        deck.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)).tap()
+
+        // No crack width in the note, so the phone asks for it.
+        let note = el("note")
+        XCTAssertTrue(note.waitForExistence(timeout: 10)); pause(gap); shot("deck-part")
+        note.tap(); pause(gap)
+        note.typeText("Unsealed map cracking in span 2 near the north joint, about 40 square feet.")
+        pause(gap); shot("deck-note-typed")
+        el("rate").tap(); pause(0.6); shot("deck-rating")
+
+        let answer = el("answer")
+        if answer.waitForExistence(timeout: 120) {
+            pause(gap); shot("deck-follow-up"); pause(gap)
+            answer.tap()
+            let editor = el("note"); XCTAssertTrue(editor.waitForExistence(timeout: 5))
+            if !app.keyboards.firstMatch.waitForExistence(timeout: 3) { editor.tap() }
+            pause(gap)
+            editor.typeText("Widest crack is 0.02 inches.")
+            pause(gap); shot("deck-answer-typed")
+            el("rate").tap(); pause(0.6)
+            if el("skip").waitForExistence(timeout: 60) { pause(gap); el("skip").tap() }
+        } else {
+            XCTFail("no follow-up question within 120 s")
+        }
+        let save = el("save")
+        XCTAssertTrue(save.waitForExistence(timeout: 120)); pause(gap)
+        shot("hero-deck"); pause(gap)
+        save.tap()
+
+        let count = el("rated-count")
+        XCTAssertTrue(count.waitForExistence(timeout: 10)); pause(gap)
+        shot("lincoln-ave-saved")
+        let after = XCTAttachment(string: count.label); after.name = "rated-count-after"; after.lifetime = .keepAlways; add(after)
+        pause(gap)
+    }
+
     /// The note on the Part screen with the keyboard up: it scrolls clear of the mic bar and the keyboard (on focus and
     /// after Answer), Done and a tap on empty space put the keyboard away, and one tap brings it back.
     func testPartNoteKeyboard() {
