@@ -913,14 +913,27 @@ table.dt { border-collapse: collapse; width: 100%; font-size: 13px; line-height:
 .where2 ul { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .where2 li { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 20px; color: var(--t2); }
 .where2 li .ico { font-size: 16px; margin-top: 2px; color: var(--good); }
-/* For the engineer: one large, readable crop of the report. */
+/* For the engineer: a drawn report card, not a screenshot. */
+.lp-eng { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 48px; align-items: center; }
 .lp-eng h2 { margin-top: 8px; }
-.engshot { margin: 24px 0 0; max-width: 760px; }
-.engshot img { display: block; width: 100%; height: auto; border-radius: var(--r-card); }
-.engshot figcaption { margin-top: 8px; font-size: 13px; line-height: 18px; color: var(--t2); }
+.lp-eng .more { display: inline-flex; align-items: center; gap: 4px; margin-top: 16px; font-size: 13px; font-weight: 500; color: var(--link); text-decoration: none; }
+.lp-eng .more:hover { text-decoration: underline; }
+.rcard2 { border: 1px solid var(--line2); border-radius: var(--r-card); background: var(--panel); overflow: hidden; }
+.rc-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.rc-h b { font-size: 14px; line-height: 20px; font-weight: 600; }
+.rc-l { padding: 12px 16px 4px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--t3); }
+.rcard2 li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto 48px; gap: 12px; align-items: center; min-height: 40px; padding: 8px 16px; }
+.rcard2 li + li { border-top: 1px solid var(--line); }
+.rcard2 .n { width: 24px; height: 24px; border-radius: var(--r-ctl); display: grid; place-items: center; background: var(--concrete); color: var(--t2); font-size: 12px; font-weight: 600; }
+.rcard2 li b { font-size: 14px; line-height: 20px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rcard2 .tag { justify-content: center; }
+.rc-f { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); background: var(--panel2); }
+.rc-f > span:first-child { font-size: 12px; color: var(--t3); }
+.rc-f .btn { pointer-events: none; }
 .lfoot nav span { color: var(--t3); }
 @media (max-width: 1100px) { .hero-ph { --s: .62; } }
 @media (max-width: 900px) {
+  .lp-eng { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .lp-top { grid-template-columns: minmax(0, 1fr); justify-items: center; padding-top: 24px; gap: 32px; }
   .lp-copy { max-width: none; width: 100%; }
   .hero-ph { --s: .62; order: 0; }
@@ -935,5 +948,6 @@ table.dt { border-collapse: collapse; width: 100%; font-size: 13px; line-height:
   .scope { display: none; }
   .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .stats b { font-size: 20px; line-height: 28px; }
   .where2 { grid-template-columns: minmax(0, 1fr); }
+  .rcard2 li { grid-template-columns: 24px minmax(0, 1fr) 48px; } .rcard2 li .cchip { display: none; }
   .lp-hero h1 { font-size: 24px; line-height: 32px; }
 }

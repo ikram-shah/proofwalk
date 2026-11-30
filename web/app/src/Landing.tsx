@@ -57,9 +57,12 @@ export default function Landing() {
 
         <section className="lsec">
           <div className="lwrap lp-eng">
-            <div className="eyebrow">For the bridge engineer</div>
-            <h2>Read the ranked repairs. Sign.</h2>
-            <EngineerShot />
+            <div>
+              <div className="eyebrow">For the bridge engineer</div>
+              <h2>Read the ranked repairs. Sign.</h2>
+              <a className="more" href="/district/33-0338" onClick={nav("/district/33-0338")}>Open a sample report<Icon n="chev" /></a>
+            </div>
+            <ReportCard />
           </div>
         </section>
 
@@ -91,13 +94,22 @@ function HeroPhone() {
   );
 }
 
-/** The bridge report as the engineer sees it: ranked repairs and the sign-off bar (a crop of /district/33-0338, sample data). */
-function EngineerShot() {
-  useTheme(); const m = isDark() ? "dark" : "light";
+/** The engineer's view, drawn for the page (not a screenshot): the visit's ranked repairs and the one action, Sign off.
+ *  Sample content from the demo report for Julian St over Caltrain (33-0338), labelled as a sample. */
+const REPAIRS = [
+  { t: "Fix the exposed rebar on the deck", cs: 4, w: "Severe", when: "First" },
+  { t: "Reseal the joint", cs: 3, w: "Poor", when: "Next" },
+  { t: "Fix the spall on the pier cap", cs: 2, w: "Fair", when: "Next" },
+];
+function ReportCard() {
   return (
-    <figure className="engshot">
-      <img src={`/img/report-${m}.jpg`} width={1018} height={584} alt="A bridge report: three repairs ranked most urgent first, with Send to repair queue and Sign off" />
-      <figcaption>Each visit arrives ranked. Nothing enters the record unsigned.</figcaption>
-    </figure>
+    <div className="rcard2" aria-label="Sample report: three repairs ranked most urgent first, and Sign off" role="img">
+      <div className="rc-h"><b>Julian St over Caltrain</b><span className="cchip k4"><i />Severe</span></div>
+      <div className="rc-l">Ranked repairs</div>
+      <ol>{REPAIRS.map((r, k) => (
+        <li key={k}><span className="n">{k + 1}</span><b>{r.t}</b><span className={"cchip sm k" + r.cs}><i />{r.w}</span><span className={"tag " + (r.when === "First" ? "now" : "soon")}>{r.when}</span></li>
+      ))}</ol>
+      <div className="rc-f"><span>Sample report</span><span className="btn primary sm" aria-hidden="true"><Icon n="sign" />Sign off</span></div>
+    </div>
   );
 }
