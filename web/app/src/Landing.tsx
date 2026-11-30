@@ -20,9 +20,8 @@ export default function Landing() {
       <main className="lp">
         <div className="lwrap lp-top">
           <section className="lp-hero" aria-labelledby="lp-h1">
-            <div className="eyebrow">AI-native bridge inspection</div>
-            <h1 id="lp-h1">Every bridge part rated where it stands. Every repair ranked before it costs more.</h1>
-            <p>An on-device model rates each part as the inspector talks, even where signal is spotty, and Gemini reasons across the whole visit and past inspections to rank the repairs the district engineer funds first.</p>
+            <h1 id="lp-h1">AI-native bridge inspection</h1>
+            <p>Inspectors speak what they see at each part of the bridge. The phone rates it and asks for missing details, even with weak signal. Gemini spots trends across years and ranks the repairs.</p>
             <div className="cta">
               <a className="btn primary lg" href="/try" onClick={nav("/try")}><Icon n="mic" />Try it</a>
               <a className="btn line lg" href="/evals" onClick={nav("/evals")}><Icon n="chart" />See the evals</a>

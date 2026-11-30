@@ -2,9 +2,7 @@
 
 **Title:** ProofWalk: AI-native bridge inspection
 
-**Tagline:** Every bridge part rated where it stands. Every repair ranked before it costs more.
-
-**Subheading:** An on-device model rates each part as the inspector talks, even where signal is spotty, and Gemini reasons across the whole visit and past inspections to rank the repairs the district engineer funds first.
+**Tagline:** Inspectors speak what they see at each part of the bridge. The phone rates it and asks for missing details, even with weak signal. Gemini spots trends across years and ranks the repairs.
 
 **Platforms (form field):** iOS and Web/Chrome. Select both: the iPhone app and the web app both run on Firebase AI Logic hybrid inference.
 

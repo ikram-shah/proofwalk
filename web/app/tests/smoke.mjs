@@ -22,7 +22,7 @@ try {
   const errors = []; page.on("pageerror", (e) => errors.push(String(e)));
   await page.goto(BASE + "/");
   check((await page.getByText("Live demo").count()) === 0, "mock build, not live data");
-  check(await page.getByRole("heading", { name: "Every bridge part rated where it stands. Every repair ranked before it costs more." }).isVisible() && (await page.title()) === "ProofWalk: AI-native bridge inspection", "landing renders: tagline H1 and title");
+  check(await page.getByRole("heading", { name: "AI-native bridge inspection" }).isVisible() && (await page.title()) === "ProofWalk: AI-native bridge inspection", "landing renders: tagline H1 and title");
   // Every eval number on the overview and /evals comes from the eval runner's result files, and the docs say the same words.
   const asRun = JSON.parse(readFileSync(new URL("../../../eval/results/v2/summary.json", import.meta.url), "utf8")).splits.test;
   const sum = JSON.parse(readFileSync(new URL("../../../eval/results/v2/rescore-test.json", import.meta.url), "utf8"));

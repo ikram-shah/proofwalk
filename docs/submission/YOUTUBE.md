@@ -2,15 +2,14 @@
 
 Fill the bracketed placeholders after the final runs. Chapters are timed to the scene starts of the 2:33 final cut (Nov 29); if the uploaded file has a countdown or a different edit, shift them to match (YouTube needs the first at 0:00, at least three chapters, each at least 10 seconds long).
 
-## Title (pick one, under 100 characters)
+## Title (under 100 characters)
 1. **ProofWalk: AI-native bridge inspection | #BuildHybridAI** (recommended: the same title as the site, the README and Devpost)
-2. Every bridge part rated where it stands. Every repair ranked before it costs more. #BuildHybridAI
 
 ## Description
 ```
-ProofWalk: AI-native bridge inspection. Every bridge part rated where it stands. Every repair ranked before it costs more.
+ProofWalk: AI-native bridge inspection. Inspectors speak what they see at each part of the bridge. The phone rates it and asks for missing details, even with weak signal. Gemini spots trends across years and ranks the repairs.
 
-An on-device model rates each part as the inspector talks, even where signal is spotty, and Gemini reasons across the whole visit and past inspections to rank the repairs the district engineer funds first. The phone also asks for the one detail a rating still needs, and works in Airplane mode.
+It works in Airplane mode.
 
 Built for #BuildHybridAI on Firebase AI Logic hybrid inference: Apple's on-device model on iPhone, Chrome's built-in Gemini Nano on the web, Gemini Flash-Lite in the cloud.
 
