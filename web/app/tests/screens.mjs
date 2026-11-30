@@ -26,7 +26,7 @@ try {
     const go = async (path, id) => { await page.goto(BASE + path); if (id) await page.getByTestId(id).waitFor(); };
 
     await go("/"); await shot("01-overview");
-    await go("/eval", "eval-page"); await shot("02-eval-report");
+    await go("/evals", "eval-page"); await shot("02-eval-report");
     await go("/district", "district"); await page.waitForTimeout(2500); await shot("03-dashboard", sz === "phone");
     await page.getByTestId("all-bridges").click(); await shot("04-dashboard-all-bridges", sz === "phone");
     await go("/district/33-0338", "report"); await shot("05-bridge-report");

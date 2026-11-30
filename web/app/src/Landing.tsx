@@ -1,12 +1,12 @@
 // The overview: what, who and why in five seconds. Hero with one phone, three steps, three numbers from the eval result
-// file (src/evalData.ts, never typed), then what runs where, the engineer's report, and the disclaimer. Roles, not names.
-// Copy budget: under 250 words on the page (docs/design/GUIDELINES.md).
+// file (src/evalData.ts, never typed), then the problem, what runs where, the engineer's report, and the disclaimer. Roles, not names.
+// Copy budget: under 290 words on the page (250 in docs/design/GUIDELINES.md, raised Nov 30 for the problem section).
 import { nav } from "./App";
 import { EVAL } from "./evalData";
 import { DISCLAIMER, Icon, Logo, isDark, useTheme } from "./ui";
 
 /** The public repository; a placeholder until it exists (HUMAN_TODO). */
-const REPO_URL = "";
+export const REPO_URL: string = "";
 /** The hero still (web/app/public/img/hero-phone-{light,dark}.jpg) is a full iPhone screenshot. Until the real airplane-mode
  *  still is dropped in, the frame crops below the status bar so nothing on it contradicts "even offline". */
 const HERO_STATUS_BAR = false;
@@ -19,12 +19,12 @@ export default function Landing() {
         <div className="lwrap lp-top">
           <div className="lp-copy">
             <section className="lp-hero" aria-labelledby="lp-h1">
-              <div className="eyebrow">For state and city bridge inspection teams</div>
+              <div className="eyebrow">AI-native field inspection for state and city bridge teams</div>
               <h1 id="lp-h1">Rate every bridge part by voice. Even offline.</h1>
-              <p>The inspector talks. The phone rates each part on the device. One cloud call writes the report an engineer signs.</p>
+              <p>The inspector talks. The phone rates each part offline. One Gemini call ranks the repairs to sign.</p>
               <div className="cta">
                 <a className="btn primary lg" href="/try" onClick={nav("/try")}><Icon n="mic" />Try it in your browser</a>
-                <a className="btn line lg" href="/eval" onClick={nav("/eval")}><Icon n="chart" />See the results</a>
+                <a className="btn line lg" href="/evals" onClick={nav("/evals")}><Icon n="chart" />See the evals</a>
               </div>
             </section>
             <section id="how" aria-label="How it works">
@@ -36,20 +36,31 @@ export default function Landing() {
               <div className="scope" aria-hidden="true"><span>On the phone, offline</span><span className="cl">Cloud, once per visit</span></div>
             </section>
             <section className="stats" aria-label="Results" data-testid="lp-stats">
-              <div><b className="num" data-testid="lp-caught">{phone.severe.k} of {phone.severe.n}</b><span>Poor or Severe parts caught offline</span></div>
+              <div><b className="num" data-testid="lp-caught">{Math.round((phone.severe.k / phone.severe.n) * 100)}%</b><span>of Poor or Severe parts flagged offline <span className="nw" data-testid="lp-caught-n">({phone.severe.k} of {phone.severe.n})</span></span></div>
               <div><b className="num" data-testid="lp-p50">{((phone.p50 ?? 0) / 1000).toFixed(1)} s</b><span>Median per part on iPhone 17</span></div>
-              <div><b className="num">1</b><span>Cloud call per visit</span></div>
-              <a className="more" href="/eval" onClick={nav("/eval")}>How we measured<Icon n="chev" /></a>
+              <div data-testid="lp-reason"><b className="num">1 call</b><span>Gemini reads the visit and past inspections, ranks repairs</span></div>
+              <a className="more" href="/evals" onClick={nav("/evals")}>How we measured<Icon n="chev" /></a>
             </section>
           </div>
           <HeroPhone />
         </div>
 
+        <section className="lsec lp-prob" aria-labelledby="lp-prob" data-testid="lp-problem">
+          <div className="lwrap">
+            <h2 id="lp-prob">Alex, a state bridge inspector</h2>
+            <ul className="prob">
+              <li><Icon n="nosig" />No signal under the deck.</li>
+              <li><Icon n="file" />Notes typed up later, at the office.</li>
+              <li><Icon n="sign" />Sam, the engineer, ranks repairs by hand from them.</li>
+            </ul>
+          </div>
+        </section>
+
         <section className="lsec alt">
           <div className="lwrap">
             <h2>What runs where</h2>
             <div className="where2">
-              <div><h3><Icon n="phone" />On the phone, every part</h3><ul><li><Icon n="check" />Hears the note, pulls measurements</li><li><Icon n="check" />Asks for what's missing</li><li><Icon n="check" />Rates the part</li></ul></div>
+              <div><h3><Icon n="phone" />On the phone, every part</h3><ul><li><Icon n="check" />Pulls measurements from the note</li><li><Icon n="check" />Asks for what's missing</li><li><Icon n="check" />Rates the part</li></ul></div>
               <div className="cl"><h3><Icon n="cloud" />In the cloud, once per visit</h3><ul><li><Icon n="check" />Trends against past inspections</li><li><Icon n="check" />Links between parts</li><li><Icon n="check" />Repairs ranked, most urgent first</li></ul></div>
             </div>
           </div>
@@ -68,9 +79,9 @@ export default function Landing() {
 
         <div className="lwrap">
           <footer className="lfoot">
-            <div className="fr"><Logo size={24} /><nav><a href="/try" onClick={nav("/try")}>Try it</a><a href="/eval" onClick={nav("/eval")}>Results</a>{REPO_URL ? <a href={REPO_URL}>Source code</a> : <span data-testid="repo-placeholder">Source code (link soon)</span>}</nav></div>
+            <div className="fr"><Logo size={24} /><nav><a href="/try" onClick={nav("/try")}>Try it</a><a href="/evals" onClick={nav("/evals")}>Evals</a>{REPO_URL ? <a href={REPO_URL}>Source code</a> : <span data-testid="repo-placeholder">Source code (link soon)</span>}</nav></div>
             <p data-testid="disclaimer">{DISCLAIMER}</p>
-            <p>Built with Firebase AI Logic (hybrid).</p>
+            <p>Built with Firebase AI Logic hybrid inference: on-device first, cloud for reasoning.</p>
           </footer>
         </div>
       </main>

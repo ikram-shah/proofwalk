@@ -29,7 +29,7 @@ const seenKey = "pw-seen";
 const readSeen = (): string[] => { try { return JSON.parse(localStorage.getItem(seenKey) ?? "[]"); } catch { return []; } };
 
 export function TopBar({ page }: { page: string }) {
-  const site = page === "landing" || page === "eval"; // overview and results: no search, data badge, notifications or account
+  const site = page === "landing" || page === "eval"; // overview and evals: no search, data badge, notifications or account
   const source = useStore((s) => s.source);
   const s = useStore((x) => x);
   const p = useProfile();
@@ -51,7 +51,7 @@ export function TopBar({ page }: { page: string }) {
         {tab("/try", "Try it", "mic", page === "try")}
         {tab("/district", "Engineer view", "map", page === "district" || page === "report")}
         <span className="navsep" aria-hidden="true" />
-        {tab("/eval", "Results", "chart", page === "eval")}
+        {tab("/evals", "Evals", "chart", page === "eval")}
       </nav>
       <span className="sp" />
       {site ? <ThemeToggle /> : <>
