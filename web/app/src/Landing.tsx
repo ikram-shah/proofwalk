@@ -8,7 +8,7 @@ import { EVAL } from "./evalData";
 import { DISCLAIMER, Icon, Logo } from "./ui";
 
 /** The public repository; a placeholder until it exists (HUMAN_TODO). */
-export const REPO_URL: string = "";
+export const REPO_URL: string = "https://github.com/ikram-shah/proofwalk";
 /** The 3-minute video. Empty until it is published; the hero shows "Watch the 3-min video" once it is set. */
 export const VIDEO_URL: string = "";
 
