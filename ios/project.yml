@@ -34,9 +34,15 @@ targets:
       - path: ElementCall/Resources/fixtures.json
         buildPhase: resources
         optional: true
-      - path: ElementCall/GoogleService-Info.plist
-        buildPhase: resources
-        optional: true
+    # Firebase config is gitignored. Copied by a script only when it's there, so a fresh clone builds and runs on code
+    # and Apple's on-device model (no Firebase); an `optional` resource still failed the build with the file missing.
+    postCompileScripts:
+      - name: Copy GoogleService-Info.plist if present
+        basedOnDependencyAnalysis: false
+        script: |
+          src="${SRCROOT}/ElementCall/GoogleService-Info.plist"
+          dst="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleService-Info.plist"
+          if [ -f "$src" ]; then cp "$src" "$dst"; echo "Firebase config copied"; else rm -f "$dst"; echo "No GoogleService-Info.plist: building without Firebase"; fi
     dependencies:
       - package: ElementCore
       - package: Firebase
@@ -79,6 +85,7 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_STYLE: Automatic
+        ENABLE_USER_SCRIPT_SANDBOXING: NO  # the config-copy script reads a file it can't declare (it may be absent)
       configs:
         Debug:
           CODE_SIGN_ENTITLEMENTS: ElementCall/ElementCall.entitlements
