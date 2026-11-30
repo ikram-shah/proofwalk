@@ -1,0 +1,77 @@
+<!doctype html>
+<!-- Devpost thumbnail, 1500x1000 (rendered at 2x). Built to read at ~300px wide: every line of text is >= 110px tall here
+     (22px at 300px wide). Tokens and type from web/app/src/styles.css (docs/design/GUIDELINES.md), light mode.
+     Render: see docs/submission/thumbnail/render.mjs. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>ProofWalk thumbnail</title>
+<style>
+  :root {
+    --brand: #1b365d; --sev: #a72b2b; --sev-bg: #f7e3e3; --t1: #1b2430; --t2: #4f5866; --t3: #636b77;
+    --line: #e3e4e0; --bg: #f7f7f4; --panel: #fff; --phbg: #f2f2f7; --ti: #c9ccd1; --ti-edge: #9a9ea5;
+    --sans: system-ui, -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --ios: -apple-system, "SF Pro Text", system-ui, sans-serif;
+    --M: 72px; /* even outer margin */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1500px; height: 1000px; overflow: hidden; background: var(--bg); color: var(--t1); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  .wrap { position: absolute; inset: var(--M); display: flex; align-items: center; justify-content: center; gap: 110px; }
+
+  /* iPhone 17: 402x874 pt screen; Dynamic Island 126x37 pt, 11 pt down, all as shares of the screen. */
+  .phcol { flex: none; display: grid; place-items: center; height: 100%; }
+  .ph { --h: 838px; height: var(--h); width: calc(var(--h) * 402 / 874); border-radius: calc(var(--h) * 55 / 874); background: var(--phbg); position: relative; overflow: hidden;
+    box-shadow: 0 0 0 14px #0b0b0c, 0 0 0 17px var(--ti), 0 0 0 18px var(--ti-edge), 0 28px 60px -24px rgba(20, 30, 45, .35); font-family: var(--ios); }
+  .isl { position: absolute; top: calc(11 / 874 * 100%); left: 50%; transform: translateX(-50%); width: calc(126 / 402 * 100%); height: calc(37 / 874 * 100%); border-radius: 999px; background: #000; }
+  .sbar { position: absolute; top: calc(11 / 874 * 100%); height: calc(37 / 874 * 100%); left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 9% 0 13%; font: 600 25px/1 var(--ios); }
+  .sbar .r { display: flex; align-items: center; gap: 8px; } .sbar .r svg { width: 26px; height: 26px; }
+  .bat { width: 36px; height: 18px; border-radius: 6px; box-shadow: inset 0 0 0 2px var(--t1); padding: 4px; } .bat i { display: block; height: 100%; width: 80%; border-radius: 2px; background: var(--t1); }
+  .scr { position: absolute; top: calc(66 / 874 * 100%); left: 0; right: 0; bottom: 40px; padding: 0 20px; display: flex; flex-direction: column; gap: 26px; }
+  .badge { align-self: stretch; justify-content: center; display: inline-flex; align-items: center; gap: 10px; height: 66px; padding: 0 16px; border-radius: 33px; background: var(--t1); color: #fff; font: 700 32px/1 var(--ios); letter-spacing: -.01em; margin-top: 14px; }
+  .badge svg { width: 30px; height: 30px; }
+  .card { margin: auto 0; background: var(--panel); border-radius: 30px; padding: 34px 26px 28px; display: flex; flex-direction: column; gap: 24px; }
+  .part { font: 700 68px/1.1 var(--ios); letter-spacing: -.01em; }
+  .note { font: 500 46px/1.22 var(--ios); color: var(--t1); }
+  .chip { display: flex; justify-content: center; align-items: center; padding: 26px 0 30px; border-radius: 26px; background: var(--sev-bg); color: var(--sev); font: 800 88px/1 var(--ios); letter-spacing: -.02em; }
+  .bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; } .bars i { height: 16px; border-radius: 8px; background: var(--sev); }
+
+  /* Right: the pitch, left-aligned, vertically centred. */
+  .copy { flex: none; display: flex; flex-direction: column; gap: 40px; }
+  .wm { display: flex; align-items: center; gap: 22px; font: 700 64px/1 var(--sans); color: var(--brand); letter-spacing: -.01em; }
+  .wm svg { width: 76px; height: 76px; }
+  .lines { display: flex; flex-direction: column; gap: 40px; }
+  .ln { font: 500 92px/1.2 var(--sans); letter-spacing: -.02em; color: var(--t1); }
+  .ln b { display: block; font-weight: 800; color: var(--brand); }
+  .sub { font: 600 48px/1.2 var(--sans); color: var(--t2); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="phcol">
+    <div class="ph">
+      <div class="isl"></div>
+      <div class="sbar"><span>9:41</span><span class="r">
+        <svg viewBox="0 0 24 24" fill="#1b2430"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
+        <span class="bat"><i></i></span></span></div>
+      <div class="scr">
+        <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M3 20h.01M8 20v-4M13 20v-8M18 20V8M3 3l18 18"/></svg>Offline · on-device</span>
+        <div class="card">
+          <div class="part">Deck</div>
+          <div class="note">“Spalls with exposed rebar, 420 sq ft”</div>
+          <div class="bars"><i></i><i></i><i></i><i></i></div>
+          <span class="chip">Severe</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="copy">
+    <div class="wm"><svg viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="230" fill="#FFCC00"/><g transform="translate(0 -62)" fill="none" stroke="#1B365D" stroke-linecap="round" stroke-linejoin="round"><path d="M232 650 C 352 300, 672 300, 792 650" stroke-width="72"/><path d="M392 454V650M512 418V650M632 454V650" stroke-width="44"/><path d="M160 650H864" stroke-width="72"/><path d="M300 650V800M724 650V800" stroke-width="72"/></g></svg>ProofWalk</div>
+    <div class="lines">
+      <div class="ln"><b>On the phone:</b>rates each part</div>
+      <div class="ln"><b>Gemini:</b>ranks the repairs</div>
+    </div>
+    <div class="sub">AI-native bridge inspection</div>
+  </div>
+</div>
+</body>
+</html>

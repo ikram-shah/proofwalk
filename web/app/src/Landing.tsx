@@ -21,7 +21,7 @@ export default function Landing() {
         <div className="lwrap lp-top">
           <section className="lp-hero" aria-labelledby="lp-h1">
             <h1 id="lp-h1">AI-native bridge inspection</h1>
-            <p>Inspectors speak what they see at each part of the bridge. The phone rates it and asks for missing details, even with weak signal. Gemini spots trends across years and ranks the repairs.</p>
+            <p>Bridge damage rated on the phone as the inspector speaks, even with weak signal. Gemini then spots trends across years and ranks the repairs to fund first.</p>
             <div className="cta">
               <a className="btn primary lg" href="/try" onClick={nav("/try")}><Icon n="mic" />Try it</a>
               <a className="btn line lg" href="/evals" onClick={nav("/evals")}><Icon n="chart" />See the evals</a>

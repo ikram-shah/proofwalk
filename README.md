@@ -1,6 +1,6 @@
 # ProofWalk: AI-native bridge inspection
 
-**ProofWalk: AI-native bridge inspection.** Inspectors speak what they see at each part of the bridge. The phone rates it and asks for missing details, even with weak signal. Gemini spots trends across years and ranks the repairs.
+**ProofWalk: AI-native bridge inspection.** Bridge damage rated on the phone as the inspector speaks, even with weak signal. Gemini then spots trends across years and ranks the repairs to fund first.
 
 Built on Firebase AI Logic hybrid inference: the phone rates on the device, and the visit report runs once signal is back.
 
