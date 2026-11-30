@@ -39,6 +39,8 @@ function score(run: any, { excludeAmbiguous = true, field = "pred" } = {}) {
     invalid: invalid.length, unusable: unusable.length,
     dN: D.length, dK: D.filter((d: any) => d.flagged.includes(d.removed)).length, flagsPerNote: D.length ? D.reduce((s: number, d: any) => s + d.flagged.length, 0) / D.length : null,
     byType,
+    // Device runs only: notes the phone's own model answered (the rest its safety filter refused and code rated). /eval shows it.
+    ...(run.system === "device" ? { onDeviceOk: A.filter((r: any) => r.source === "ON_DEVICE" && r.status === "OK").length } : {}),
   };
 }
 const confusion = (run: any, field = "pred") => {

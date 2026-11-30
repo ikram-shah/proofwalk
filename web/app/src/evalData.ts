@@ -56,6 +56,8 @@ export const EVAL = {
   phoneLabels: now["apple-on-device"].labels!,
   /** The phone exactly as it ran on the iPhone (Nov 25 build, before the shorthand rule). Shown as a note, not the headline. */
   phoneAsRun: sys("apple-on-device", "iPhone 17 on-device model + code, as run", "Phone, as run", "phone"),
+  /** Held-out notes the phone's own model answered, as run (summary.json onDeviceOk); code rated the rest, which its safety filter refused. */
+  phoneAnswered: { k: (test["apple-on-device"] as Sys & { onDeviceOk: number }).onDeviceOk, n: (test["apple-on-device"] as Sys).n },
 };
 /** Rows in the order a reader compares them: baseline, code, the phone, phone with cloud fallback, the cloud. */
 export const ROWS: Row[] = [EVAL.keyword, EVAL.code, EVAL.phone, EVAL.routed, EVAL.cloud, EVAL.cloud31];

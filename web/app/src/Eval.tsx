@@ -72,7 +72,7 @@ export default function Eval() {
             </tr>))}</tbody>
         </table></div>
         <p className="cap">"+ code": the code layer reads numbers, units and negation and can raise the model's rating, never lower it. Ratings use today's code rules, which read inspector shorthand, on the stored model answers. Phone times are an iPhone 17 under load; cloud times include the network.</p>
-        <p className="cap asrun" data-testid="eval-asrun">Measured on an iPhone 17 in airplane mode, Nov 25 2026, before the shorthand rule: {pct(phoneAsRun.exact.v)} exact, {pct(phoneAsRun.severe.v)} of Poor or Severe caught ({phoneAsRun.severe.n - phoneAsRun.severe.k} missed, against {phone.severe.n - phone.severe.k} now).</p>
+        <p className="cap asrun" data-testid="eval-asrun">Measured on an iPhone 17 in airplane mode, Nov 25 2026, before the shorthand rule: {pct(phoneAsRun.exact.v)} exact, {pct(phoneAsRun.severe.v)} of Poor or Severe caught ({phoneAsRun.severe.n - phoneAsRun.severe.k} missed, against {phone.severe.n - phone.severe.k} now).{typeof EVAL.phoneAnswered.k === "number" && <> Apple's model answered {EVAL.phoneAnswered.k} of {EVAL.phoneAnswered.n} held-out notes on the phone; code rated the {EVAL.phoneAnswered.n - EVAL.phoneAnswered.k} its safety filter refused.</>}</p>
       </section>
 
       <section id="method">
