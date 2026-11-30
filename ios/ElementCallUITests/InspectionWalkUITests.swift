@@ -119,7 +119,8 @@ final class InspectionWalkUITests: XCTestCase {
     func testDeviceAirplaneWalk() {
         let gap = 1.5
         continueAfterFailure = false  // Online (no airplane mode) or a missing bridge: stop before any tap.
-        launch(["-skipOnboarding"])
+        // -resetDemo: the phone's saved ratings are dropped at launch, so Lincoln Ave starts at 0 of 8.
+        launch(["-resetDemo", "-skipOnboarding"])
         let bridge = el("bridge-33-0177")
         XCTAssertTrue(bridge.waitForExistence(timeout: 20))
         let net = el("net"); XCTAssertTrue(net.waitForExistence(timeout: 5))
@@ -139,35 +140,52 @@ final class InspectionWalkUITests: XCTestCase {
 
         let deck = el("part-12")
         XCTAssertTrue(deck.waitForExistence(timeout: 10)); pause(gap)
-        let before = XCTAttachment(string: el("rated-count").label); before.name = "rated-count-before"; before.lifetime = .keepAlways; add(before)
-        shot("lincoln-ave"); pause(gap)
+        let countBefore = el("rated-count").label
+        let before = XCTAttachment(string: countBefore); before.name = "rated-count-before"; before.lifetime = .keepAlways; add(before)
+        shot("lincoln-ave")
+        // The phone was reset (Settings, Start again): Lincoln Ave must start at 0 of 8, or nothing is tapped.
+        XCTAssertTrue(countBefore.hasPrefix("0 of 8"), "Lincoln Ave should start at 0 of 8; reads \(countBefore)")
+        pause(gap)
         deck.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)).tap()
 
-        // No crack width in the note, so the phone asks for it.
+        // A spall with its size and quantity but no location: location is the one gap, so the phone asks for it.
         let note = el("note")
         XCTAssertTrue(note.waitForExistence(timeout: 10)); pause(gap); shot("deck-part")
         note.tap(); pause(gap)
-        note.typeText("Unsealed map cracking in span 2 near the north joint, about 40 square feet.")
+        note.typeText("Spall about 1 inch deep and 6 inches across, about 2 square feet, rebar visible.")
         pause(gap); shot("deck-note-typed")
         el("rate").tap(); pause(0.6); shot("deck-rating")
 
-        let answer = el("answer")
-        if answer.waitForExistence(timeout: 120) {
-            pause(gap); shot("deck-follow-up"); pause(gap)
+        // Answer the question the model actually shows (no scripted answer); an unclear one stops the run.
+        let answer = el("answer"), save = el("save")
+        var asked = 0
+        while asked < 3 {
+            let deadline = Date().addingTimeInterval(120)
+            while !answer.exists && !save.exists && Date() < deadline { pause(0.5) }
+            guard answer.exists else { break }
+            asked += 1
+            let q = app.staticTexts.allElementsBoundByIndex.map(\.label).last { $0.hasSuffix("?") } ?? ""
+            let qa = XCTAttachment(string: q); qa.name = "follow-up-\(asked)"; qa.lifetime = .keepAlways; add(qa)
+            pause(gap); shot(asked == 1 ? "deck-follow-up" : "deck-follow-up-\(asked)")
+            guard let reply = Self.reply(to: q) else { return XCTFail("unclear follow-up question, stopping: \"\(q)\"") }
+            pause(gap)
             answer.tap()
             let editor = el("note"); XCTAssertTrue(editor.waitForExistence(timeout: 5))
             if !app.keyboards.firstMatch.waitForExistence(timeout: 3) { editor.tap() }
             pause(gap)
-            editor.typeText("Widest crack is 0.02 inches.")
-            pause(gap); shot("deck-answer-typed")
+            editor.typeText(reply)
+            pause(gap); shot(asked == 1 ? "deck-answer-typed" : "deck-answer-typed-\(asked)")
             el("rate").tap(); pause(0.6)
-            if el("skip").waitForExistence(timeout: 60) { pause(gap); el("skip").tap() }
-        } else {
-            XCTFail("no follow-up question within 120 s")
         }
-        let save = el("save")
+        XCTAssertGreaterThan(asked, 0, "no follow-up question")
         XCTAssertTrue(save.waitForExistence(timeout: 120)); pause(gap)
-        shot("hero-deck"); pause(gap)
+
+        // The rated card: all its text for the record; no "Saved without" line, or nothing is saved.
+        let card = el("rated").descendants(matching: .staticText).allElementsBoundByIndex.map(\.label).joined(separator: "\n")
+        let ca = XCTAttachment(string: card); ca.name = "rated-card"; ca.lifetime = .keepAlways; add(ca)
+        shot("hero-deck")
+        XCTAssertFalse(card.contains("Saved without"), "the rated card still has a Saved without line")
+        pause(gap)
         save.tap()
 
         let count = el("rated-count")
@@ -175,6 +193,18 @@ final class InspectionWalkUITests: XCTestCase {
         shot("lincoln-ave-saved")
         let after = XCTAttachment(string: count.label); after.name = "rated-count-after"; after.lifetime = .keepAlways; add(after)
         pause(gap)
+    }
+
+    /// The answer to the follow-up the model shows, from the spall's facts (span 2 north joint near the east curb,
+    /// 1 inch deep, 6 inches across, about 2 square feet); nil when the question asks for something else.
+    static func reply(to question: String) -> String? {
+        let q = question.lowercased()
+        func has(_ w: [String]) -> Bool { w.contains { q.contains($0) } }
+        if has(["where", "location", "which span", "locate", "which joint"]) { return "Span 2, north joint, near the east curb." }
+        if has(["depth", "deep", "diameter", "across", "how big", "size"]) { return "About 1 inch deep, 6 inches across." }
+        if has(["width", "wide", "length", "long"]) { return "About 6 inches across." }
+        if has(["area", "square", "quantity", "how much", "extent"]) { return "About 2 square feet." }
+        return nil
     }
 
     /// The note on the Part screen with the keyboard up: it scrolls clear of the mic bar and the keyboard (on focus and
