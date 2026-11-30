@@ -111,9 +111,17 @@ npm -w web/app run build && npm -w web/app run preview   # http://localhost:4173
 ```
 - `/try`: the phone flow in a browser (today's route, talk or type a note per part, follow-up question, rating, visit report), with an airplane-mode toggle.
 - `/district`: Sam's view, the district engineer, of the demo district (real San Jose place names, sample bridges and ratings): briefing, map, visit reports, sign-off, CSV. The CSV is one row per rated part: structure ID, when it was rated, element and defect numbers, condition state, quantity and unit, where it ran (phone or cloud, and the model), whether the inspector changed the rating, and the sign-off time (left blank for a part re-rated after the sign-off). Per-element totals in condition states 1 to 4, the shape a bridge management system such as BrM loads, are not built yet.
-- iPhone app: `make ios` on a Mac. It runs `scripts/spec-sync.sh` before `xcodegen generate`.
+- iPhone app, on a Mac with Xcode (tested from a fresh clone with no Firebase config):
+  ```bash
+  brew install xcodegen
+  git clone <this repo> && cd hybrid-ai && make ios   # runs scripts/spec-sync.sh, then xcodegen generate, then builds
+  open ios/ElementCall.xcodeproj                       # pick an iPhone simulator, then Run
+  ```
+  Without `GoogleService-Info.plist` there is no Firebase and no cloud: each part is rated by Apple's on-device model
+  when the Mac or iPhone has Apple Intelligence on, or by code otherwise, and the label under the rating says which. The
+  Firebase hybrid path (and the cloud fallback and visit report) needs the config file and a real iPhone.
 
-Without Firebase config everything runs on the MOCK provider (rule-based, labelled on screen, never passed off as a model) or on recorded fixtures. With config, the label shows what answered, read from the SDK response.
+Without Firebase config the web app runs on the MOCK provider (rule-based, labelled on screen, never passed off as a model) or on recorded fixtures. With config, the label shows what answered, read from the SDK response.
 
 ### App Check debug tokens (one-time setup)
 Firebase AI Logic is meant to run with App Check enforced, so dev builds send a registered debug token (free on Spark). Each platform uses one fixed token that lives in a gitignored file, so you register it once and never again (debug tokens don't expire):
