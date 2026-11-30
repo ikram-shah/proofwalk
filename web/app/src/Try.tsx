@@ -188,9 +188,11 @@ export default function Try() {
   const W = 417 * scale, H = 876 * scale;
   return (
     <div className="try">
-      <div className="phwrap" style={{ width: W, height: H }}>
+      <div className="phwrap" style={{ width: W, height: H, ["--s" as string]: scale }}>
+        <i className="hw l act" aria-hidden="true" /><i className="hw l vu" aria-hidden="true" /><i className="hw l vd" aria-hidden="true" /><i className="hw r pw" aria-hidden="true" />
         <div className="ph" data-testid="phone" style={{ transform: `scale(${scale})`, top: 12 * scale, left: 12 * scale }}>
           <div className="isl" />
+          <div className="home" aria-hidden="true" />
           <div className="sbar" aria-hidden="true"><span>9:41</span><span className="r"><Icon n={online ? "sig" : "nosig"} />{online && <Icon n="wifi" />}<span className="bat"><i /></span></span></div>
           {phToast && <div className="toast2" role="status"><Icon n="check" />{phToast}</div>}
           <div className="scr">{body}</div>
