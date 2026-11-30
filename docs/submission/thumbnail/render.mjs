@@ -24,6 +24,7 @@ const report = await p.evaluate(() => {
   if (chip.scrollWidth > chip.clientWidth || chip.getBoundingClientRect().right > card.getBoundingClientRect().right) bad.push("chip overflows the card");
   const h3 = document.querySelector(".rc h3"); if (h3 && h3.scrollWidth > h3.clientWidth) bad.push("repairs header overflows");
   for (const w of document.querySelectorAll(".rc .w")) { if (w.scrollWidth > w.clientWidth || w.getBoundingClientRect().right > document.querySelector(".rc").getBoundingClientRect().right - 20) bad.push("reason overflows: " + w.textContent); if (parseFloat(getComputedStyle(w).lineHeight) < 55) bad.push("reason line under 11px at 300px"); }
+  for (const e of document.querySelectorAll(".ln")) if (e.scrollWidth > e.clientWidth) bad.push("headline overflows: " + e.textContent);
   return { bad, lineHeights: lh, margins: { left: Math.round(box.l), right: Math.round(innerWidth - box.r), top: Math.round(box.t), bottom: Math.round(innerHeight - box.b) } };
 });
 console.log(JSON.stringify(report));
