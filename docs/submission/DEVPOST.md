@@ -92,7 +92,7 @@ Held-out test (348 notes, 196 of them Poor or Severe; the on-device row was run 
 | Gemini 3.5 Flash-Lite + code | 0 | 100% [98-100] | 98.3% [96-99] | 100% |
 | Gemini 3.1 Flash-Lite + code | 0 | 100% [98-100] | 99.1% [97-100] | 98.6% (73 of 80 scored) |
 
-Phone speed on the same run: median 2.1 s a part, p90 3.2 s (347 held-out notes answered on the device).
+Phone speed on the same run: median 2.1 s a part, p90 3.2 s (over the 347 test notes the phone's model answered, the 12 ambiguous ones included; 335 of the 348 held-out).
 
 These rows use the code with the shorthand rule: it teaches the code 21 inspector abbreviations ("pk rust", "exp rebar w/ SL", "struct review"), and the stored model answers are re-scored offline with it. The list came only from the dev notes; the held-out notes had been scored once before, so this is a design change checked on dev, not a fresh test. The prompt is unchanged, so the models' answers stay the same.
 
