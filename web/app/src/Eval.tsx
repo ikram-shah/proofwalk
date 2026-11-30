@@ -62,7 +62,8 @@ export default function Eval() {
   const runDay = new Date(MATRIX.generatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   return (
     <div className="doc evalpage" data-testid="eval-page">
-      <h1 className="h1">Can the phone catch the dangerous parts with no signal?</h1>
+      <div className="eyebrow">ProofWalk: AI-native bridge inspection</div>
+      <h1 className="h1">Can the phone catch the dangerous parts with spotty or no signal?</h1>
       <p className="lede ans" data-testid="eval-headline">Yes. {leadLine()}</p>
 
       <section aria-labelledby="ev-ladder">

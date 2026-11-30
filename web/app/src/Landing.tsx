@@ -20,23 +20,23 @@ export default function Landing() {
       <main className="lp">
         <div className="lwrap lp-top">
           <section className="lp-hero" aria-labelledby="lp-h1">
-            <div className="eyebrow">AI-native field inspection for public bridge teams</div>
-            <h1 id="lp-h1">Rate every bridge part by voice. Even offline.</h1>
-            <p>The phone rates each part on the device with no signal; one Gemini reasoning call reads the whole visit and past inspections to rank the repairs an engineer signs.</p>
+            <div className="eyebrow">AI-native bridge inspection</div>
+            <h1 id="lp-h1">Every bridge part rated where it stands. Every repair ranked before it costs more.</h1>
+            <p>An on-device model rates each part as the inspector talks, even where signal is spotty, and Gemini reasons across the whole visit and past inspections to rank the repairs the district engineer funds first.</p>
             <div className="cta">
               <a className="btn primary lg" href="/try" onClick={nav("/try")}><Icon n="mic" />Try it</a>
               <a className="btn line lg" href="/evals" onClick={nav("/evals")}><Icon n="chart" />See the evals</a>
               {VIDEO_URL && <a className="btn ghost lg" href={VIDEO_URL} data-testid="lp-video"><Icon n="play" />Watch the 3-min video</a>}
             </div>
           </section>
-          <HeroPhone />
+          <HeroVisual />
         </div>
 
         <section className="lsec lp-prob" aria-labelledby="lp-prob" data-testid="lp-problem">
           <div className="lwrap">
             <h2 id="lp-prob">Why is this hard today?</h2>
             <ul className="prob">
-              <li><span className="pi"><Icon n="nosig" /></span>No or spotty signal under bridges</li>
+              <li><span className="pi"><Icon n="nosig" /></span>Spotty or no signal under bridges</li>
               <li><span className="pi"><Icon n="file" /></span>Notes typed up later, details lost</li>
               <li><span className="pi"><Icon n="sign" /></span>Engineers rank repairs by hand across hundreds of bridges</li>
             </ul>
@@ -49,11 +49,11 @@ export default function Landing() {
             <div className="lanes">
               <div className="lane">
                 <div className="lh"><b><Icon n="phone" />On the phone, offline</b><span className="fai">Firebase AI Logic · on-device: Apple's model on iPhone, Gemini Nano in Chrome</span></div>
-                <ol><li>Speak a note</li><li>Phone model rates the part in ~{secs} s</li><li>Asks one follow-up if a detail's missing</li></ol>
+                <ol><li>Speak a note</li><li>Rates the part in ~{secs} s</li><li>Asks for a missing detail</li></ol>
               </div>
               <div className="lane cl">
                 <div className="lh"><b><Icon n="cloud" />In the cloud, once per visit</b><span className="fai">Firebase AI Logic · cloud: Gemini</span></div>
-                <ol><li>Gemini reads the visit and past inspections</li><li>Ranked repair report</li><li>Engineer signs</li></ol>
+                <ol><li>Reads the visit and past inspections</li><li>Ranked repair report</li><li>Engineer signs</li></ol>
               </div>
             </div>
           </div>
@@ -67,7 +67,7 @@ export default function Landing() {
               <a className="more" href="/evals" onClick={nav("/evals")}>See the evals<Icon n="chev" /></a>
             </div>
             <div>
-              <p className="lcap">Missed, of {phone.severe.n}. Fewer is better.</p>
+              <p className="lcap">Missed, of {phone.severe.n}</p>
               <Ladder compact />
               <p className="sub" data-testid="lp-miss">{missLine()}</p>
             </div>
@@ -82,6 +82,26 @@ export default function Landing() {
           </footer>
         </div>
       </main>
+    </div>
+  );
+}
+
+/** Both surfaces: the engineer's report in a browser window (a 1440px light-mode capture of /district/33-0338, sample data,
+ *  web/app/public/img/hero-web.jpg) with the inspector's iPhone in front of its lower left. Phones and narrow windows: the phone only. */
+function HeroVisual() {
+  return (
+    <div className="hero-vis" data-testid="hero-vis">
+      <figure className="hv-web">
+        <div className="bw" aria-hidden="true">
+          <div className="bw-bar"><i /><i /><i /><span className="url">proofwalk.web.app/district</span></div>
+          <img src="/img/hero-web.jpg" width={1600} height={1000} alt="" />
+        </div>
+        <figcaption>District engineer, on the web</figcaption>
+      </figure>
+      <figure className="hv-ph">
+        <HeroPhone />
+        <figcaption>Inspector, on the phone, offline</figcaption>
+      </figure>
     </div>
   );
 }

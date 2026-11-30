@@ -22,7 +22,7 @@ try {
   const errors = []; page.on("pageerror", (e) => errors.push(String(e)));
   await page.goto(BASE + "/");
   check((await page.getByText("Live demo").count()) === 0, "mock build, not live data");
-  check(await page.getByRole("heading", { name: "Rate every bridge part by voice. Even offline." }).isVisible(), "landing renders");
+  check(await page.getByRole("heading", { name: "Every bridge part rated where it stands. Every repair ranked before it costs more." }).isVisible() && (await page.title()) === "ProofWalk: AI-native bridge inspection", "landing renders: tagline H1 and title");
   // Every eval number on the overview and /evals comes from the eval runner's result files, and the docs say the same words.
   const asRun = JSON.parse(readFileSync(new URL("../../../eval/results/v2/summary.json", import.meta.url), "utf8")).splits.test;
   const sum = JSON.parse(readFileSync(new URL("../../../eval/results/v2/rescore-test.json", import.meta.url), "utf8"));
@@ -43,7 +43,7 @@ try {
     check((await page.getByTestId("lp-how").innerText()).includes("Firebase AI Logic"), "landing: two lanes, labelled Firebase AI Logic");
     check(await page.locator(".hero-ph img").evaluate((i) => i.complete && i.naturalWidth > 0), "landing: the real iPhone still loads");
     const words = (await page.locator("main").innerText()).split(/\s+/).filter(Boolean).length + (await page.locator("header.top nav").innerText()).split(/\s+/).filter(Boolean).length;
-    check(words < 290, `landing copy under 290 words (${words})`);
+    check(words < 300, `landing copy under 300 words (${words}); 290 before the Nov 30 tagline, subheading and hero captions`);
     for (const doc of ["README.md", "docs/submission/DEVPOST.md", "docs/submission/YOUTUBE.md"]) {
       const t = readFileSync(new URL(`../../../${doc}`, import.meta.url), "utf8");
       check(t.includes(lead) && t.includes(ml) && t.includes(`keyword search ${miss.keyword}, rules alone ${miss.code}, rules + phone model ${miss.phone}, rules + Gemini ${miss.cloud}`), `${doc}: the same three lines as the pages`);

@@ -169,7 +169,7 @@ export default function Try() {
       }
       // Most judges' browsers have no on-device model yet: say plainly why code rated the parts, and what the iPhone does instead.
       if (LIVE && !myCalls(getState(), sample.id).some((c) => c.source === "ON_DEVICE"))
-        ev("code", "No on-device model in this browser yet", "So code rated the parts. On the iPhone, Apple's on-device model rates them right here, with no signal.");
+        ev("code", "No on-device model in this browser yet", "So code rated the parts. On the iPhone, Apple's on-device model rates them right here, with spotty or no signal.");
       // The visit sends only with signal. The sample turns signal back on itself, unless the person took the switch.
       finish(sample.id);
       if (!getState().online) {
@@ -230,7 +230,7 @@ export default function Try() {
             <li key={k} className={"step" + (stepAt === k ? " on" : stepAt > k ? " done" : "")}><span className="sn"><Icon n={stepAt > k ? "check" : ic} /></span><span><b>{b}</b><span>{s}</span></span></li>))}
         </ol>
         <div className="ctl">
-          <label className="sw" title="Like airplane mode: ratings still work, the visit waits to send">
+          <label className="sw" title="Like Airplane mode: ratings still work, the visit waits to send">
             <input type="checkbox" role="switch" aria-label="No signal" checked={!online} onChange={(e) => { if (runningSample) touched.current = true; setSignal(!e.target.checked); }} /><i />No signal
           </label>
           {sampleUsed && !runningSample
@@ -491,7 +491,7 @@ function fallbackAsk(key: string, part: string): string {
 export type MicBlock = "unsupported" | "offline" | "blocked" | "nomic" | null;
 export const MIC_NOTE: Record<Exclude<MicBlock, null>, string> = {
   unsupported: "This browser has no speech input. Type instead.",
-  offline: "No connection, so this browser can't hear you. Type instead. The iPhone app hears you with no signal.",
+  offline: "No connection, so this browser can't hear you. Type instead. The iPhone app hears you with spotty or no signal.",
   blocked: "The microphone is blocked. Type instead, or allow it from the address bar.",
   nomic: "No microphone found. Type instead.",
 };
@@ -581,7 +581,7 @@ function SettingsScreen() {
         {row("shield", "Ratings run", "On this phone first")}
         <a className="row set" href="/evals" onClick={nav("/evals")}><Icon n="gauge" className="si" /><span className="m"><b>On-device check</b></span><span className="val">Evals</span><Icon n="chev" className="chev" /></a>
       </div>
-      <p className="foot">On the iPhone, Apple's on-device model rates every note, even with no signal. This browser {dm === "ready" ? "has Chrome's built-in model ready." : "rates in the cloud or in code, and says which."}</p>
+      <p className="foot">On the iPhone, Apple's on-device model rates every note, even with spotty or no signal. This browser {dm === "ready" ? "has Chrome's built-in model ready." : "rates in the cloud or in code, and says which."}</p>
       <div className="sec s"><span>Preferences</span></div>
       <div className="grp">
         {row("contrast", "Appearance", <label className="pop"><select aria-label="Appearance" value={theme} onChange={(e) => setTheme(e.target.value as Theme)}>{(["system", "light", "dark"] as Theme[]).map((t) => <option key={t} value={t}>{t[0].toUpperCase() + t.slice(1)}</option>)}</select><Icon n="updown" /></label>)}

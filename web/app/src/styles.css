@@ -1051,3 +1051,23 @@ table.dt { border-collapse: collapse; width: 100%; font-size: 13px; line-height:
 .lp-proof .lead { font-size: 16px; line-height: 24px; color: var(--t1); margin-top: 8px; }
 .lp-proof .lcap { font-size: 12px; color: var(--t3); margin-bottom: 8px; }
 .lp-proof .sub[data-testid="lp-miss"] { margin-top: 12px; }
+/* Hero: both surfaces. The browser window (engineer) sits back right; the iPhone (inspector) overlaps its lower left by a third. */
+@media (min-width: 901px) { .lp-top { align-items: start; padding-top: 40px; } .lp-hero { padding-top: 24px; } }
+.hero-vis { position: relative; width: 640px; height: 560px; flex: none; }
+.hero-vis figure { margin: 0; }
+.hero-vis figcaption { font-size: 12px; line-height: 16px; color: var(--t3); margin-top: 8px; }
+.hv-web { position: absolute; right: 0; top: 0; width: 500px; text-align: right; }
+.bw { border-radius: 10px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 12px 32px -12px rgba(20,30,45,.28); }
+.bw-bar { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; background: #f3f3f1; border-bottom: 1px solid #e3e4e0; }
+.bw-bar i { width: 9px; height: 9px; border-radius: 50%; background: #d6d7d3; flex: none; }
+.bw-bar .url { flex: 1; margin: 0 40px 0 16px; height: 18px; border-radius: 9px; background: #fff; color: #636b77; font: 500 11px/18px var(--sans, system-ui); text-align: center; letter-spacing: .01em; }
+.bw img { display: block; width: 100%; height: auto; }
+.hv-ph { position: absolute; left: 0; top: 120px; }
+.hv-ph .hero-ph { --s: .5; }
+.hv-ph figcaption { text-align: center; }
+@media (max-width: 1100px) { .hero-vis { width: 560px; height: 500px; } .hv-web { width: 430px; } .hv-ph .hero-ph { --s: .44; } }
+@media (max-width: 900px) {
+  .hero-vis { width: auto; height: auto; order: -1; }
+  .hv-web { display: none; }
+  .hv-ph { position: static; } .hv-ph .hero-ph { --s: .56; }
+}
