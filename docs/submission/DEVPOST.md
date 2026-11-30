@@ -12,7 +12,7 @@
 - **What runs where:** every part is rated on the phone, offline, and the phone asks for the one missing detail while the inspector is still at the part. One cloud Gemini call per visit reads it against past inspections and ranks the repairs.
 - **Where you can see the split:** each rated part says where it ran ("On-device model · 2.1 s · offline" on iPhone, "Rated on this phone · 2.1 s" at `/try`), a status pill reads "Offline · on-device" until signal returns and then "Sending", and the report counts it: "4 rated on this phone · 1 cloud call". The labels come from the SDK's response, not from a guess.
 - **Measured:** on a real iPhone 17 in airplane mode, every one of the 348 held-out notes was rated on the phone: Apple's on-device model answered 335, median 2.1 s a part, and code rated the 13 its safety filter refused. On the 196 held-out Poor or Severe notes (synthetic), the phone offline misses 2 (99.0% caught) with today's rules; keyword rules miss 62. That first iPhone run, before a shorthand rule checked on the dev split, missed 7. Details under Evaluation.
-- **Who decides:** code sets a floor from measured numbers, so the model can raise a rating but never lower it, and the inspector confirms every rating. Nothing goes in the record until the district engineer signs.
+- **Who decides:** code sets a floor from measured numbers, so the model can raise a rating but never lower it, and the card says when code moved it ("Model said Fair; raised to Poor by code"). The inspector confirms every rating. Nothing goes in the record until the district engineer signs.
 - **Try it:** https://proofwalk.web.app/try, no account. Press **Run a sample bridge**.
 
 ## Who it's for
@@ -49,7 +49,7 @@ When the Fern Hollow Bridge in Pittsburgh collapsed in January 2022, the Nationa
 ## Try it
 - **Web, no install:** https://proofwalk.web.app/try. Press **Run a sample bridge**: the phone rates four parts of Story Rd over Coyote Creek with no signal, then sends the visit and one cloud call writes the report. The report says where each step ran ("4 rated on this phone · 1 cloud call").
 - **On-device in Chrome:** desktop Chrome 139 or later with `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input` turned on rates the parts with Chrome's built-in Gemini Nano through Firebase AI Logic. Without it, code rates the parts on the page and the label says so.
-- **iPhone:** the app runs Apple's on-device model through the same Firebase AI Logic hybrid API (iPhone 15 Pro or later with Apple Intelligence on). Build steps are in the repo README.
+- **iPhone:** the app runs Apple's on-device model through the same Firebase AI Logic hybrid API (iPhone 15 Pro or later with Apple Intelligence on). On a Mac with Xcode it builds from a fresh clone in three steps, with no Firebase config; they're in the repo README.
 
 ## How we built it
 - One JSON spec (the bridge rule pack, evidence parser, schemas, prompts, token budget) drives a TypeScript reference engine and a Swift port; 185 golden vectors pass identically on both.
