@@ -35,7 +35,7 @@ export function Settings() {
           </div>
           <div className="panel" id="about">
             <h3><Icon n="info" />About</h3>
-            <div className="srow"><span><b>ProofWalk</b><span>Version 1.0.0 · web</span></span><a className="btn ghost sm" href="/eval" onClick={nav("/eval")}>Eval report<Icon n="chev" /></a></div>
+            <div className="srow"><span><b>ProofWalk</b><span>Version 1.0.0 · web</span></span><a className="btn ghost sm" href="/eval" onClick={nav("/eval")}>Results<Icon n="chev" /></a></div>
             <div className="srow"><span><b>Sign out</b><span>Demo only: there are no real accounts.</span></span><button className="btn line sm" onClick={() => { go("/"); toast("Signed out of the demo.", { icon: "out" }); }}><Icon n="out" />Sign out</button></div>
           </div>
         </div>

@@ -615,14 +615,6 @@ button.kpi[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--brand); }
 
 /* ===== Landing ===== */
 .site { background: var(--bg); }
-.lnav { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 max(24px, calc((100vw - 1160px) / 2)); background: var(--bg); border-bottom: 1px solid transparent; transition: border-color var(--ease); }
-.lnav.scrolled { border-bottom-color: var(--line); }
-.lnav .logo { text-decoration: none; margin-right: 24px; }
-.lnav nav { display: flex; gap: 4px; }
-.lnav nav a { padding: 4px 8px; border-radius: var(--r-ctl); text-decoration: none; font-size: 13px; font-weight: 500; color: var(--t2); }
-.lnav nav a:hover { color: var(--t1); background: var(--hover); }
-.lnav nav a[aria-current=page] { color: var(--link); background: var(--brand-soft); }
-.lnav .sp { flex: 1; }
 .lwrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
 .lsec { padding: 64px 0; }
 .lsec.alt { background: var(--panel); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
@@ -681,7 +673,7 @@ table.dt { border-collapse: collapse; width: 100%; font-size: 13px; line-height:
   .dside { border-right: 0; }
   .dscroll { overflow: visible; }
   .rgrid, .split3, .settings { grid-template-columns: minmax(0, 1fr); }
-  .lnav nav a { padding: 8px; font-size: 13px; } .lnav .logo .lw { display: none; } .lnav .logo { margin-right: 4px; }
+ 
   .try { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 16px; gap: 24px; }
   .side { width: 100%; max-width: 520px; order: -1; } /* phones and narrow windows: the steps and Run button come first */
   .settings nav { position: static; flex-direction: row; overflow-x: auto; }
@@ -692,7 +684,6 @@ table.dt { border-collapse: collapse; width: 100%; font-size: 13px; line-height:
   .lsec { padding: 48px 0; } .lsec h2 { font-size: 20px; line-height: 28px; }
   .page { padding: 16px 16px 48px; } .doc { padding: 24px 16px 48px; }
   .lwrap { padding: 0 16px; }
-  .lnav { padding: 0 12px; gap: 4px; } .lnav .btn.primary { display: none; } .lnav nav a { padding: 8px 8px; }
   .kpis { grid-template-columns: repeat(2, 1fr); }
   .signbar { bottom: 8px; }
 }

@@ -308,7 +308,7 @@ export function BridgeReport({ id }: { id: string }) {
   const by = r.visit?.reportBy;
   const csv = "data:text/csv;charset=utf-8," + encodeURIComponent(csvFor(s, id));
   const cloudOk = by && by.source !== "MOCK" && by.source !== "RULES";
-  const doSign = () => { signOff(id); setAsk(false); toast(`${b.name} signed off. It's in the record.`, { tone: "ok", icon: "sign", action: { label: "Dashboard", run: () => go("/district") } }); };
+  const doSign = () => { signOff(id); setAsk(false); toast(`${b.name} signed off. It's in the record.`, { tone: "ok", icon: "sign", action: { label: "Engineer view", run: () => go("/district") } }); };
   const worseN = rep?.changes.filter((c) => c.dir === "WORSE").length ?? 0;
   return (
     <div className="page" data-testid="report">

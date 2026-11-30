@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { go, nav } from "./App";
 import { rows, useStore, type State } from "./store";
-import { CondChip, Icon, Logo, Menu, setTheme, toast, useTheme, type Theme } from "./ui";
+import { CondChip, Icon, Logo, Menu, ThemeToggle, setTheme, toast, useTheme, type Theme } from "./ui";
 
 // The demo district engineer's profile (this browser only; there are no real accounts in the demo).
 export interface Profile { name: string; role: string; district: string; units: "us" | "metric" }
@@ -29,6 +29,7 @@ const seenKey = "pw-seen";
 const readSeen = (): string[] => { try { return JSON.parse(localStorage.getItem(seenKey) ?? "[]"); } catch { return []; } };
 
 export function TopBar({ page }: { page: string }) {
+  const site = page === "landing" || page === "eval"; // overview and results: no search, data badge, notifications or account
   const source = useStore((s) => s.source);
   const s = useStore((x) => x);
   const p = useProfile();
@@ -43,15 +44,17 @@ export function TopBar({ page }: { page: string }) {
   return (
     <header className="top">
       <a className="logo" href="/" onClick={nav("/")} aria-label="ProofWalk overview"><Logo size={28} /></a>
-      <nav aria-label="App">
-        {tab("/", "Overview", "home", false)}
+      {/* The one site nav, the same on every page. */}
+      <nav aria-label="Site">
+        {tab("/", "Overview", "home", page === "landing")}
         <span className="navsep" aria-hidden="true" />
-        {tab("/district", "Dashboard", "map", page === "district" || page === "report")}
         {tab("/try", "Try it", "mic", page === "try")}
+        {tab("/district", "Engineer view", "map", page === "district" || page === "report")}
         <span className="navsep" aria-hidden="true" />
-        {tab("/eval", "Eval report", "chart", page === "eval")}
+        {tab("/eval", "Results", "chart", page === "eval")}
       </nav>
       <span className="sp" />
+      {site ? <ThemeToggle /> : <>
       {loaded && <Search s={s} />}
       <span className={"databadge" + (live ? "" : " demo")} title={live ? "Reading the demo district from Firestore. Every bridge, rating and report is sample data." : "Demo district: real place names, sample bridges and ratings"}><i className="dot" /><span className="lbl">{live ? "Live demo" : "Sample data"}</span></span>
       <Menu label={`Notifications${unread ? `, ${unread} new` : ""}`} button={<span className="iconbtn" onClick={markRead}><Icon n="bell" />{unread > 0 && <span className="count">{unread}</span>}</span>}>
@@ -75,6 +78,7 @@ export function TopBar({ page }: { page: string }) {
           <button role="menuitem" onClick={() => { close(); go("/"); toast("Signed out of the demo. Open the app to come back.", { icon: "out" }); }}><Icon n="out" />Sign out</button>
         </>}
       </Menu>
+      </>}
     </header>
   );
 }

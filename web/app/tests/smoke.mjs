@@ -28,7 +28,7 @@ try {
     const p50 = JSON.parse(readFileSync(new URL("../../../eval/results/v2/summary.json", import.meta.url), "utf8")).splits.test["apple-on-device"].p50;
     check((await page.getByTestId("lp-caught").innerText()) === `${r.sevK} of ${r.sevN}`, `landing: ${r.sevK} of ${r.sevN} Poor/Severe caught, from rescore-test.json`);
     check((await page.getByTestId("lp-p50").innerText()) === `${(p50 / 1000).toFixed(1)} s`, "landing: median seconds from summary.json");
-    const words = (await page.locator("main").innerText()).split(/\s+/).filter(Boolean).length + (await page.locator(".lnav").innerText()).split(/\s+/).filter(Boolean).length;
+    const words = (await page.locator("main").innerText()).split(/\s+/).filter(Boolean).length + (await page.locator("header.top nav").innerText()).split(/\s+/).filter(Boolean).length;
     check(words < 250, `landing copy under 250 words (${words})`);
   }
   await snap("landing", true);

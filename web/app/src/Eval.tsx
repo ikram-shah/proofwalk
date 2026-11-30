@@ -31,7 +31,7 @@ export default function Eval() {
   const ready = EVAL.phoneLabels.READY;
   return (
     <div className="doc evalpage" data-testid="eval-page">
-      <div className="eyebrow">Eval report</div>
+      <div className="eyebrow">Results</div>
       <h1 className="h1">How well does it rate?</h1>
       <p className="lede">{n} held-out synthetic notes, written from the public Caltrans element manual. Each system rates every note; we count exact matches with the labelled condition.</p>
 

@@ -11,26 +11,10 @@ const REPO_URL = "";
  *  still is dropped in, the frame crops below the status bar so nothing on it contradicts "even offline". */
 const HERO_STATUS_BAR = false;
 
-export function SiteNav({ page }: { page: "landing" | "eval" }) {
-  return (
-    <header className="lnav">
-      <a className="logo" href="/" onClick={nav("/")} aria-label="ProofWalk overview"><Logo size={30} /></a>
-      <nav aria-label="Site">
-        <a href="/" onClick={nav("/")} aria-current={page === "landing" ? "page" : undefined}>Overview</a>
-        <a href="/eval" onClick={nav("/eval")} aria-current={page === "eval" ? "page" : undefined}>Results</a>
-        <a href="/district" onClick={nav("/district")}>Engineer view</a>
-      </nav>
-      <span className="sp" />
-      <a className="btn primary sm" href="/try" onClick={nav("/try")} data-testid="open-app">Try it</a>
-    </header>
-  );
-}
-
 export default function Landing() {
   const { phone } = EVAL;
   return (
     <div className="site">
-      <SiteNav page="landing" />
       <main className="lp">
         <div className="lwrap lp-top">
           <div className="lp-copy">

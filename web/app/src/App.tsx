@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type MouseEvent } from "react";
-import Landing, { SiteNav } from "./Landing";
+import Landing from "./Landing";
 import { TopBar } from "./Shell";
 import { AppBanner } from "./Banner";
 // The app routes load on demand, so the overview and the eval report open fast.
@@ -59,8 +59,8 @@ export default function App() {
   useEffect(() => { document.title = TITLES[r.page]; }, [r.page]);
   // Old links to /about land on the eval report.
   useEffect(() => { if (/^\/about/.test(path)) history.replaceState(null, "", "/eval" + location.hash); }, [path]);
-  if (r.page === "landing") return <><Landing /><Toasts /></>;
-  if (r.page === "eval") return <><SiteNav page="eval" /><Suspense fallback={<BootSkeleton page="eval" slow={false} />}><Eval /></Suspense><SiteFooter /><Toasts /></>;
+  if (r.page === "landing") return <><TopBar page="landing" /><Landing /><Toasts /></>;
+  if (r.page === "eval") return <><TopBar page="eval" /><Suspense fallback={<BootSkeleton page="eval" slow={false} />}><Eval /></Suspense><SiteFooter /><Toasts /></>;
   const needsData = r.page === "try" || r.page === "district" || r.page === "report";
   let body;
   if (needsData && !loaded) body = boot.s === "error" ? <BootError msg={boot.msg} retry={() => setAttempt((a) => a + 1)} /> : <BootSkeleton page={r.page} slow={boot.s === "loading" && boot.slow} />;
