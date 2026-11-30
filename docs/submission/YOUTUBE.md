@@ -31,7 +31,7 @@ How it splits
 - In the cloud (one Gemini 3.5 Flash-Lite call per visit): trends across past inspections, links between parts, record checks, ranked repairs.
 - Code has the last word on thresholds: the model can raise a rating, never lower it.
 
-Results (held-out test, 348 synthetic notes from the public Caltrans element manual, 196 of them Poor or Severe): the phone (iPhone 17, airplane mode, Nov 30) caught 97.4% of Poor or Severe parts, got 78.4% exact and took a median 1.6 s a part. Poor or Severe parts missed: keyword rules 62, code alone 13, the phone 5, Gemini 3.5 Flash-Lite with code 0 (98.3% exact). 3 of the phone's 5 misses are notes Apple's safety filter refused, which the phone left for the inspector. Details and limits: [REPO-URL]/blob/main/eval/results/v2/headline.md
+Results: Offline, the phone caught 191 of 196 Poor or Severe parts, 1.6 s a part, on iPhone 17 in Airplane mode. Poor or Severe parts missed, of 196 (fewer is better): keyword search 62, rules alone 13, rules + phone model 5, rules + Gemini 0 but it needs signal. None of the other five was marked Good: 3 still flagged as worn, 2 handed back to the inspector instead of guessed. When it's unsure, the inspector decides. (Held-out test: 348 synthetic notes from the public Caltrans element manual.) Details and limits: [REPO-URL]/blob/main/eval/results/v2/headline.md
 
 Sources
 - Bridge count: FHWA, Bridge Condition by Highway System 2025 (as of June 15, 2025), https://www.fhwa.dot.gov/bridge/nbi/no10/condition25.cfm

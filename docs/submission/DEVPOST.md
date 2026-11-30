@@ -11,7 +11,7 @@
 - **Runs on:** the iPhone app for the field inspector (Apple's on-device model) and the web app for the district engineer, with the same inspection flow at `/try` (Chrome's built-in Gemini Nano where it's turned on; otherwise code rates the parts and the label says so). One Firebase AI Logic SDK on both.
 - **What runs where:** every part is rated on the phone, offline, and the phone asks for the one missing detail while the inspector is still at the part. One cloud Gemini call per visit reads it against past inspections and ranks the repairs.
 - **Where you can see the split:** each rated part says where it ran ("On-device model · 1.6 s · offline" on iPhone, "Rated on this phone · 1.6 s" at `/try`), a status pill reads "Offline · on-device" until signal returns and then "Sending", and the report counts it: "4 rated on this phone · 1 cloud call". The labels come from the SDK's response, not from a guess.
-- **Measured:** on a real iPhone 17 in airplane mode (Nov 30), every one of the 348 held-out notes was rated on the phone: Apple's on-device model answered 336, median 1.6 s a part; its safety filter refused 12, which the phone rated with code or left for the inspector. On the 196 held-out Poor or Severe notes (synthetic), the phone caught 191 (97.4%); keyword rules miss 62. 3 of its 5 misses are notes the safety filter refused. Details under Evaluation.
+- **Measured:** on a real iPhone 17 in airplane mode (Nov 30), every one of the 348 held-out notes was rated on the phone: Apple's on-device model answered 336, median 1.6 s a part; its safety filter refused 12, which the phone rated with code or left for the inspector. Offline, the phone caught 191 of 196 Poor or Severe parts, 1.6 s a part, on iPhone 17 in Airplane mode. Poor or Severe parts missed, of 196 (fewer is better): keyword search 62, rules alone 13, rules + phone model 5, rules + Gemini 0 but it needs signal. None of the other five was marked Good: 3 still flagged as worn, 2 handed back to the inspector instead of guessed. When it's unsure, the inspector decides. Held-out synthetic notes; details under Evaluation.
 - **Who decides:** code sets a floor from measured numbers, so the model can raise a rating but never lower it, and the card says when code moved it ("Model said Fair; raised to Poor by code"). The inspector confirms every rating. Nothing goes in the record until the district engineer signs.
 - **Try it:** https://proofwalk.web.app/try, no account. Press **Run a sample bridge**.
 
@@ -101,8 +101,10 @@ Before the shorthand rule: phone 96.4% caught and 76.4% exact (7 missed, Nov 25 
 The 175 dev notes tuned the prompts and rules, so they are never the headline; their rows are in `eval/results/v2/TABLES.md`.
 
 What it shows:
-- On the held-out notes the cloud model with code missed no Poor or Severe part. The phone, fully offline, missed 5, code alone 13 and keyword rules 62.
-- Adding the phone's model to the code rules cuts misses from 13 to 5. Three of the five are notes Apple's safety filter refused on this run (it answered all three on Nov 25); the phone marks them for the inspector to settle, and with signal the app sends a refused note to the cloud, which on these answers would leave 2 missed (simulated). The other two are "patch cracked and unsound" (word order) and `spld … 1.5" dp` (shorthand that only appears in the held-out notes, left out so the test stays untuned).
+- Offline, the phone caught 191 of 196 Poor or Severe parts, 1.6 s a part, on iPhone 17 in Airplane mode.
+- Poor or Severe parts missed, of 196 (fewer is better): keyword search 62, rules alone 13, rules + phone model 5, rules + Gemini 0 but it needs signal.
+- None of the other five was marked Good: 3 still flagged as worn, 2 handed back to the inspector instead of guessed. When it's unsure, the inspector decides.
+- Adding the phone's model to the code rules cuts misses from 13 to 5. Three of the five are notes Apple's safety filter refused on this run (it answered all three on Nov 25); the phone marks them for the inspector to settle. The other two are "patch cracked and unsound" (word order) and `spld … 1.5" dp` (shorthand that only appears in the held-out notes, left out so the test stays untuned).
 - On the phone the model alone is much weaker (54.6% exact on held-out, against 95.1% for Gemini 3.5 Flash-Lite) and mostly rates too high, so the phone's exact rating (78.4%) is below code alone (93.1%). It errs high: a Fair called Poor costs a second look, a Poor called Fair can miss a repair.
 - When the phone marks a rating ready it is right 39 of 41 times. Everything else asks the inspector to look.
 - Gemini 3.1 and 3.5 Flash-Lite are close on the held-out notes (99.1% and 98.3% exact); 3.5 Flash-Lite is the cloud model because its latency is steadier (p95 6.5 s against 48.7 s on the held-out run, 4.4 s against 36 s on the Nov 26 dev run); the medians swap between runs.
@@ -120,7 +122,7 @@ The cloud task has its own eval. Eval V is 96 synthetic visits with planted fact
 4. Web, the visit report with links between parts and ranked repairs. *One cloud call per visit: what changed, why, what to fix first.*
 5. Web, `/district` with the map. *The district engineer sees what got worse across the district.*
 6. Web, sign-off. *Nothing goes in the record until a person signs.*
-7. Web, `/eval`. *Held-out test: Poor or Severe parts missed, keyword rules to phone to cloud.*
+7. Web, `/evals`. *Held-out test: Poor or Severe parts missed, keyword rules to phone to cloud.*
 8. Web, `/try` with the live feed. *Try the whole visit in a browser; each step says where it ran.*
 
 - Web phone flow and district view, captured in demo mode (visit report worked out in code and labelled so): `submission/web/web-demo.mp4` (0:29) and 14 screenshots in `submission/web/`.
