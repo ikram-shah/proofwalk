@@ -14,7 +14,7 @@ const report = await p.evaluate(() => {
   const M = 72, bad = [];
   for (const e of document.querySelectorAll(".ph, .copy, .copy *, .card *")) {
     const r = e.getBoundingClientRect(); if (!r.width) continue;
-    if (r.left < M - 20 || r.top < M - 20 || r.right > innerWidth - M + 20 || r.bottom > innerHeight - M + 20) bad.push(`edge: ${e.className || e.tagName}`);
+    if (r.left < M || r.top < M || r.right > innerWidth - M || r.bottom > innerHeight - M) bad.push(`edge: ${e.className || e.tagName}`);
     if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "inline") bad.push(`overflow: ${e.className || e.tagName}`);
   }
   const lh = [...document.querySelectorAll(".ln")].map((e) => parseFloat(getComputedStyle(e).lineHeight));
@@ -23,6 +23,7 @@ const report = await p.evaluate(() => {
   const chip = document.querySelector(".chip"), card = document.querySelector(".card");
   if (chip.scrollWidth > chip.clientWidth || chip.getBoundingClientRect().right > card.getBoundingClientRect().right) bad.push("chip overflows the card");
   const h3 = document.querySelector(".rc h3"); if (h3 && h3.scrollWidth > h3.clientWidth) bad.push("repairs header overflows");
+  for (const w of document.querySelectorAll(".rc .w")) { if (w.scrollWidth > w.clientWidth || w.getBoundingClientRect().right > document.querySelector(".rc").getBoundingClientRect().right - 20) bad.push("reason overflows: " + w.textContent); if (parseFloat(getComputedStyle(w).lineHeight) < 55) bad.push("reason line under 11px at 300px"); }
   return { bad, lineHeights: lh, margins: { left: Math.round(box.l), right: Math.round(innerWidth - box.r), top: Math.round(box.t), bottom: Math.round(innerHeight - box.b) } };
 });
 console.log(JSON.stringify(report));
