@@ -94,7 +94,7 @@ function HeroVisual() {
       <figure className="hv-web">
         <div className="bw" aria-hidden="true">
           <div className="bw-bar"><i /><i /><i /><span className="url">proofwalk.web.app/district</span></div>
-          <img src="/img/hero-web.jpg" width={1600} height={1209} alt="" />
+          <img src="/img/hero-web.jpg" width={1600} height={1210} alt="" />
         </div>
         <figcaption>District engineer, on the web</figcaption>
       </figure>

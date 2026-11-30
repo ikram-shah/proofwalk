@@ -438,8 +438,10 @@ button.kpi[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--brand); }
 .ph { width: 393px; height: 852px; background: var(--phbg, #fff); color: var(--t1); border-radius: 55px; box-shadow: 0 0 0 9px #0b0b0c, 0 0 0 11.5px var(--ti), 0 0 0 12px var(--ti-edge); overflow: hidden; display: flex; flex-direction: column; font-family: var(--ios); font-size: 17px; line-height: 22px; --pbg: #f2f2ef; --pcard: #fff; --phbg: #f2f2ef; }
 :root[data-theme="dark"] .ph { --pbg: #000; --pcard: #13202f; --phbg: #000; --ti: #5d6168; --ti-edge: #3a3d42; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ph { --pbg: #000; --pcard: #13202f; --phbg: #000; --ti: #5d6168; --ti-edge: #3a3d42; } }
-.ph .isl { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 124px; height: 36px; border-radius: 18px; background: #000; z-index: 30; }
-.ph .sbar { height: 54px; flex: none; display: flex; justify-content: space-between; align-items: center; padding: 8px 32px 0 48px; font-size: 15px; font-weight: 600; position: relative; z-index: 20; }
+/* iPhone 17 Dynamic Island: 126x37 pt, 11 pt from the top, on a 402x874 pt screen; as shares of the screen, so it scales with the frame. */
+.ph .isl { position: absolute; top: calc(11 / 874 * 100%); left: 50%; transform: translateX(-50%); width: calc(126 / 402 * 100%); height: calc(37 / 874 * 100%); border-radius: 999px; background: #000; z-index: 30; }
+/* Status bar: time and icons centred on the island's centre line (11 + 37/2 pt from the top), clear of the island on both sides. */
+.ph .sbar { height: calc((11 + 37 / 2) / 874 * 852px * 2); flex: none; display: flex; justify-content: space-between; align-items: center; padding: 0 30px 0 44px; font-size: 15px; font-weight: 600; position: relative; z-index: 20; }
 .ph .sbar .r { display: flex; gap: 8px; align-items: center; } .ph .sbar .ico { font-size: 16px; }
 .ph .sbar .bat { width: 24px; height: 12px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px currentColor; padding: 4px; opacity: .9; } .ph .sbar .bat i { display: block; height: 100%; width: 75%; border-radius: 1.5px; background: currentColor; }
 .ph .scr { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
@@ -1053,10 +1055,11 @@ table.dt { border-collapse: collapse; width: 100%; font-size: 13px; line-height:
 .lp-proof .sub[data-testid="lp-miss"] { margin-top: 12px; }
 /* Hero: both surfaces. The browser window (engineer) sits back right; the iPhone (inspector) overlaps its lower left by a third. */
 @media (min-width: 901px) { .lp-top { align-items: start; padding-top: 40px; } .lp-hero { padding-top: 24px; } }
-.hero-vis { position: relative; width: 640px; height: 600px; flex: none; }
+/* The phone's right edge overlaps only the browser's empty left page margin (10% of its width, left of the breadcrumb), by 36px. */
+.hero-vis { --phw: calc(417px * .5); --bww: 500px; position: relative; width: calc(var(--phw) - 36px + var(--bww)); height: 600px; flex: none; }
 .hero-vis figure { margin: 0; }
 .hero-vis figcaption { font-size: 12px; line-height: 16px; color: var(--t3); margin-top: 8px; }
-.hv-web { position: absolute; right: 0; top: 0; width: 500px; text-align: right; }
+.hv-web { position: absolute; right: 0; top: 0; width: var(--bww); text-align: right; }
 .bw { border-radius: 10px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 12px 32px -12px rgba(20,30,45,.28); }
 .bw-bar { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; background: #f3f3f1; border-bottom: 1px solid #e3e4e0; }
 .bw-bar i { width: 9px; height: 9px; border-radius: 50%; background: #d6d7d3; flex: none; }
@@ -1065,9 +1068,9 @@ table.dt { border-collapse: collapse; width: 100%; font-size: 13px; line-height:
 .hv-ph { position: absolute; left: 0; top: 120px; }
 .hv-ph .hero-ph { --s: .5; }
 .hv-ph figcaption { text-align: center; }
-@media (max-width: 1100px) { .hero-vis { width: 560px; height: 500px; } .hv-web { width: 430px; } .hv-ph .hero-ph { --s: .44; } }
+@media (max-width: 1100px) { .hero-vis { --phw: calc(417px * .44); --bww: 400px; height: 520px; } .hv-ph .hero-ph { --s: .44; } }
 @media (max-width: 900px) {
-  .hero-vis { width: auto; height: auto; order: -1; }
+  .hero-vis { width: auto; height: auto; order: -1; justify-self: center; }
   .hv-web { display: none; }
   .hv-ph { position: static; } .hv-ph .hero-ph { --s: .56; }
 }
