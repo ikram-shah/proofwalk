@@ -7,11 +7,11 @@
 **Platforms (form field):** iOS and Web/Chrome. Select both: the iPhone app and the web app both run on Firebase AI Logic hybrid inference.
 
 ## At a glance
-- **The problem:** every US highway bridge has to be inspected at least every 24 months, usually by someone standing under it, often with no signal. If a rating turns out to need a measurement nobody took, that is another access day. And nearly half of US bridges (49.1%) are rated Fair, the stage where repairs still cost less than once they are Poor (ASCE 2025 Report Card).
+- **The problem:** every US highway bridge has to be inspected at least every 24 months, often from under the deck with no signal. If a rating turns out to need a measurement nobody took, that is another access day. Nearly half of US bridges (49.1%) are rated Fair, while repairs still cost less than at Poor (ASCE 2025 Report Card).
 - **Runs on:** the iPhone app for the field inspector (Apple's on-device model) and the web app for the district engineer, with the same inspection flow at `/try` (Chrome's built-in Gemini Nano where it's turned on; otherwise code rates the parts and the label says so). One Firebase AI Logic SDK on both.
 - **What runs where:** every part is rated on the phone, offline, and the phone asks for the one missing detail while the inspector is still at the part. One cloud Gemini call per visit reads it against past inspections and ranks the repairs.
 - **Where you can see the split:** each rated part says where it ran ("On-device model · 2.1 s · offline" on iPhone, "Rated on this phone · 2.1 s" at `/try`), a status pill reads "Offline · on-device" until signal returns and then "Sending", and the report counts it: "4 rated on this phone · 1 cloud call". The labels come from the SDK's response, not from a guess.
-- **Measured:** on 196 held-out Poor or Severe notes (synthetic), the phone offline misses 2 (99.0% caught) with today's rules; keyword rules miss 62. Its first run on an iPhone 17 in airplane mode, before a shorthand rule checked on the dev split, missed 7. Details under Evaluation.
+- **Measured:** on a real iPhone 17 in airplane mode, Apple's on-device model answered 347 of 348 held-out notes, median 2.1 s a part. On the 196 held-out Poor or Severe notes (synthetic), the phone offline misses 2 (99.0% caught) with today's rules; keyword rules miss 62. That first iPhone run, before a shorthand rule checked on the dev split, missed 7. Details under Evaluation.
 - **Who decides:** code sets a floor from measured numbers, so the model can raise a rating but never lower it, and the inspector confirms every rating. Nothing goes in the record until the district engineer signs.
 - **Try it:** https://proofwalk.web.app/try, no account. Press **Run a sample bridge**.
 
