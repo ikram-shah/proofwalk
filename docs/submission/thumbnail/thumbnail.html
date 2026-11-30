@@ -26,23 +26,30 @@
   .sbar { position: absolute; top: calc(11 / 874 * 100%); height: calc(37 / 874 * 100%); left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 9% 0 13%; font: 600 25px/1 var(--ios); }
   .sbar .r { display: flex; align-items: center; gap: 8px; } .sbar .r svg { width: 26px; height: 26px; }
   .bat { width: 36px; height: 18px; border-radius: 6px; box-shadow: inset 0 0 0 2px var(--t1); padding: 4px; } .bat i { display: block; height: 100%; width: 80%; border-radius: 2px; background: var(--t1); }
-  .scr { position: absolute; top: calc(66 / 874 * 100%); left: 0; right: 0; bottom: 40px; padding: 0 20px; display: flex; flex-direction: column; gap: 26px; }
+  .scr { position: absolute; top: calc(66 / 874 * 100%); left: 0; right: 0; bottom: 0; padding: 0 20px; display: flex; flex-direction: column; }
   .badge { align-self: stretch; justify-content: center; display: inline-flex; align-items: center; gap: 10px; height: 66px; padding: 0 16px; border-radius: 33px; background: var(--t1); color: #fff; font: 700 32px/1 var(--ios); letter-spacing: -.01em; margin-top: 14px; }
   .badge svg { width: 30px; height: 30px; }
-  .card { margin: auto 0; background: var(--panel); border-radius: 30px; padding: 34px 26px 28px; display: flex; flex-direction: column; gap: 24px; }
+  .card { margin: auto 0; /* centred in the space below the badge */ background: var(--panel); border-radius: 30px; padding: 34px 26px 28px; display: flex; flex-direction: column; gap: 24px; }
   .part { font: 700 68px/1.1 var(--ios); letter-spacing: -.01em; }
   .note { font: 500 46px/1.22 var(--ios); color: var(--t1); }
   .chip { display: flex; justify-content: center; align-items: center; padding: 26px 0 30px; border-radius: 26px; background: var(--sev-bg); color: var(--sev); font: 800 88px/1 var(--ios); letter-spacing: -.02em; }
   .bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; } .bars i { height: 16px; border-radius: 8px; background: var(--sev); }
 
   /* Right: the pitch, left-aligned, vertically centred. */
-  .copy { flex: none; display: flex; flex-direction: column; gap: 40px; }
-  .wm { display: flex; align-items: center; gap: 22px; font: 700 64px/1 var(--sans); color: var(--brand); letter-spacing: -.01em; }
-  .wm svg { width: 76px; height: 76px; }
-  .lines { display: flex; flex-direction: column; gap: 40px; }
-  .ln { font: 500 92px/1.2 var(--sans); letter-spacing: -.02em; color: var(--t1); }
+  .copy { flex: none; display: flex; flex-direction: column; gap: 26px; }
+  .wm { display: flex; align-items: center; gap: 20px; font: 700 50px/1 var(--sans); color: var(--brand); letter-spacing: -.01em; }
+  .wm svg { width: 58px; height: 58px; }
+  .lines { display: flex; flex-direction: column; gap: 18px; }
+  .ln { font: 500 68px/1.12 var(--sans); letter-spacing: -.02em; color: var(--t1); }
   .ln b { display: block; font-weight: 800; color: var(--brand); }
-  .sub { font: 600 48px/1.2 var(--sans); color: var(--t2); }
+  /* Repairs card, the app's card style: white, rounded, hairline border. Every line box >= 70px (14px at 300px wide). */
+  .rc { align-self: stretch; background: var(--panel); border: 2px solid var(--line); border-radius: 26px; padding: 14px 28px 10px; }
+  .rc h3 { white-space: nowrap; font: 700 42px/70px var(--sans); color: var(--t1); letter-spacing: -.01em; }
+  .rc ol { list-style: none; } .rc li { display: grid; grid-template-columns: 58px 1fr auto; align-items: center; gap: 22px; height: 80px; border-top: 2px solid var(--line); }
+  .rc .n { width: 58px; height: 58px; border-radius: 14px; background: #f2f2ef; display: grid; place-items: center; font: 700 40px/1 var(--sans); color: var(--t2); }
+  .rc .p { font: 600 54px/70px var(--sans); letter-spacing: -.01em; }
+  .rc .t { font: 700 40px/1 var(--sans); padding: 13px 22px 15px; border-radius: 14px; }
+  .rc .t.first { background: var(--sev-bg); color: var(--sev); } .rc .t.next { background: #f5ecd9; color: #8a6312; }
 </style>
 </head>
 <body>
@@ -70,7 +77,14 @@
       <div class="ln"><b>On the phone:</b>rates each part</div>
       <div class="ln"><b>Gemini:</b>ranks the repairs</div>
     </div>
-    <div class="sub">AI-native bridge inspection</div>
+    <div class="rc" aria-label="Repairs, most urgent first">
+      <h3>Repairs, most urgent first</h3>
+      <ol>
+        <li><span class="n">1</span><span class="p">Deck</span><span class="t first">First</span></li>
+        <li><span class="n">2</span><span class="p">Joint</span><span class="t next">Next</span></li>
+        <li><span class="n">3</span><span class="p">Pier cap</span><span class="t next">Next</span></li>
+      </ol>
+    </div>
   </div>
 </div>
 </body>
