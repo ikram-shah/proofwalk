@@ -40,9 +40,9 @@ struct OnboardingView: View {
     @State private var notifAsked = false
     var body: some View {
         VStack(spacing: 0) {
-            HStack { Image("Mark").resizable().frame(width: 28, height: 28).clipShape(RoundedRectangle(cornerRadius: 7)); Text("ProofWalk").font(.headline); Spacer()
+            HStack { Image("Mark").resizable().frame(width: 28, height: 28).clipShape(RoundedRectangle(cornerRadius: DS.Radius.card)); Text("ProofWalk").font(.headline); Spacer()
                 if page < 2 { Button("Skip") { done() }.foregroundStyle(DS.t2).accessibilityIdentifier("onboard-skip") } }
-                .padding(.horizontal, 24).padding(.top, 8)
+                .padding(.horizontal, DS.Space.xl).padding(.top, DS.Space.s)
             TabView(selection: $page) {
                 pageView(symbol: "waveform.and.mic", tint: DS.navy, title: "Talk, don't type",
                          body: "Say what you see. The phone rates each part and asks for anything missing.").tag(0)
@@ -53,7 +53,7 @@ struct OnboardingView: View {
             }
             .tabViewStyle(.page(indexDisplayMode: .always))
             .indexViewStyle(.page(backgroundDisplayMode: .always))
-            VStack(spacing: 10) {
+            VStack(spacing: DS.Space.s) {
                 if page == 1 {
                     Button { askMic() } label: { Label(micAsked ? "Microphone on" : "Allow microphone", systemImage: micAsked ? "checkmark" : "mic.fill") }
                         .buttonStyle(PrimaryButtonStyle()).accessibilityIdentifier("allow-mic")
@@ -67,23 +67,23 @@ struct OnboardingView: View {
                 Text(Legal.firstLaunch).font(.caption).foregroundStyle(DS.t2).multilineTextAlignment(.center)
                     .accessibilityIdentifier("disclaimer-onboarding")
             }
-            .padding(.horizontal, 24).padding(.bottom, 16)
+            .padding(.horizontal, DS.Space.xl).padding(.bottom, DS.Space.l)
         }
         .background(DS.bg)
         .sensoryFeedback(.selection, trigger: page)
     }
     func pageView(symbol: String, tint: Color, title: String, body: String) -> some View {
-        VStack(spacing: 20) {
+        VStack(spacing: DS.Space.l) {
             Spacer()
             ZStack {
-                RoundedRectangle(cornerRadius: 36).fill(tint.opacity(0.12)).frame(width: 148, height: 148)
-                Image(systemName: symbol).font(.system(size: 64, weight: .semibold)).foregroundStyle(tint).symbolEffect(.bounce, value: page)
+                RoundedRectangle(cornerRadius: DS.Radius.phone).fill(tint.opacity(0.12)).frame(width: 148, height: 148)
+                Image(systemName: symbol).font(.largeTitle.weight(.semibold)).foregroundStyle(tint).symbolEffect(.bounce, value: page)
             }
             Text(title).font(.largeTitle.bold()).multilineTextAlignment(.center)
-            Text(body).font(.body).foregroundStyle(DS.t2).multilineTextAlignment(.center).padding(.horizontal, 8)
+            Text(body).font(.body).foregroundStyle(DS.t2).multilineTextAlignment(.center).padding(.horizontal, DS.Space.s)
             Spacer(); Spacer()
         }
-        .padding(.horizontal, 28)
+        .padding(.horizontal, DS.Space.xl)
     }
     func askMic() {
         if ProcessInfo.processInfo.arguments.contains("-noSpeech") { micAsked = true; return }
@@ -109,28 +109,28 @@ struct SignInView: View {
     var body: some View {
         ZStack {
             Color("BrandNavy").ignoresSafeArea()
-            VStack(spacing: 18) {
+            VStack(spacing: DS.Space.l) {
                 Spacer()
-                Image("LaunchLogo").resizable().frame(width: 96, height: 96).shadow(color: .black.opacity(0.3), radius: 16, y: 8)
+                Image("LaunchLogo").resizable().frame(width: 96, height: 96)
                 Text("ProofWalk").font(.largeTitle.bold()).foregroundStyle(.white)
                 Text("Bridge inspection by voice").font(.headline).foregroundStyle(.white.opacity(0.75))
                 Spacer()
-                VStack(spacing: 12) {
-                    HStack(spacing: 12) {
+                VStack(spacing: DS.Space.m) {
+                    HStack(spacing: DS.Space.m) {
                         Text("AO").font(.headline).frame(width: 44, height: 44).background(DS.hv, in: Circle()).foregroundStyle(DS.hvInk)
                         VStack(alignment: .leading, spacing: 2) { Text("Alex Ortiz").font(.headline); Text("Field inspector · District 4").font(.subheadline).foregroundStyle(.white.opacity(0.7)) }
                         Spacer()
                     }
-                    .foregroundStyle(.white).padding(14).background(.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 16))
+                    .foregroundStyle(.white).padding(DS.Space.m).background(.white.opacity(0.1), in: RoundedRectangle(cornerRadius: DS.Radius.phone))
                     Button { busy = true; done() } label: {
                         Text("Sign in")
-                            .font(.body.weight(.bold)).frame(maxWidth: .infinity, minHeight: 54)
-                            .foregroundStyle(DS.hvInk).background(DS.hv, in: RoundedRectangle(cornerRadius: 16))
+                            .font(.body.weight(.semibold)).frame(maxWidth: .infinity, minHeight: DS.tap)
+                            .foregroundStyle(DS.hvInk).background(DS.hv, in: RoundedRectangle(cornerRadius: DS.Radius.phone))
                     }
                     .accessibilityIdentifier("sign-in")
                     Text("Demo account · " + Legal.firstLaunch).font(.footnote).foregroundStyle(.white.opacity(0.6)).multilineTextAlignment(.center)
                 }
-                .padding(.horizontal, 24).padding(.bottom, 24)
+                .padding(.horizontal, DS.Space.xl).padding(.bottom, DS.Space.xl)
             }
         }
         .preferredColorScheme(.dark)
@@ -189,7 +189,7 @@ struct BrandToolbar: ViewModifier {
     func body(content: Content) -> some View {
         content.toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                HStack(spacing: 8) { Image("Mark").resizable().frame(width: 26, height: 26).clipShape(RoundedRectangle(cornerRadius: 6)); Text("ProofWalk").font(.subheadline.weight(.bold)).lineLimit(1) }
+                HStack(spacing: DS.Space.s) { Image("Mark").resizable().frame(width: 26, height: 26).clipShape(RoundedRectangle(cornerRadius: DS.Radius.control)); Text("ProofWalk").font(.subheadline.weight(.bold)).lineLimit(1) }
                     .fixedSize()
                     .accessibilityElement(children: .combine).accessibilityLabel("ProofWalk")
             }
@@ -206,14 +206,14 @@ struct NetPill: View {
     var body: some View {
         let n = m.waitingCount
         let sending = m.online && (n > 0 || m.syncing)
-        HStack(spacing: 5) {
+        HStack(spacing: DS.Space.xs) {
             if !m.online { Image(systemName: "antenna.radiowaves.left.and.right.slash") }
             else if sending { ProgressView().controlSize(.mini) }
             else { Image(systemName: "wifi") }
             Text(!m.online ? "Offline · on-device" : sending ? "Sending" : "Online")
         }
         .font(.footnote.weight(.semibold))
-        .padding(.horizontal, 10).padding(.vertical, 6)
+        .padding(.horizontal, DS.Space.s).padding(.vertical, DS.Space.s)
         .foregroundStyle(m.online ? DS.good : DS.bg)
         .background(m.online ? DS.goodBg : DS.t1, in: Capsule())
         .fixedSize()
@@ -231,10 +231,11 @@ struct ToastView: View {
         if let t = m.toast {
             Label(t, systemImage: "checkmark.circle.fill")
                 .font(.subheadline.weight(.semibold)).foregroundStyle(DS.t1)
-                .padding(.horizontal, 16).padding(.vertical, 12)
-                .background(.regularMaterial, in: Capsule())
-                .shadow(color: .black.opacity(0.15), radius: 12, y: 6)
-                .padding(.top, 6)
+                .padding(.horizontal, DS.Space.l).padding(.vertical, DS.Space.m)
+                .background(DS.card, in: Capsule())
+                .overlay(Capsule().strokeBorder(DS.sep, lineWidth: 1))
+                .shadow(color: .black.opacity(0.12), radius: 8, y: 4)
+                .padding(.top, DS.Space.s)
                 .transition(.move(edge: .top).combined(with: .opacity))
                 .accessibilityIdentifier("toast")
                 .task(id: t) { try? await Task.sleep(for: .seconds(3)); withAnimation(.smooth) { m.toast = nil } }

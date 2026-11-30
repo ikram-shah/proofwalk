@@ -11,14 +11,14 @@ struct TodayView: View {
         let done = route.reduce(0) { $0 + (m.state.visit($1.id) != nil ? $1.elements.count : m.state.latestCalls($1.id).count) }
         let finished = route.filter { m.state.visit($0.id) != nil }.count
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: DS.Space.m) {
                 if !m.ready {
-                    ForEach(0..<4, id: \.self) { _ in RoundedRectangle(cornerRadius: 18).fill(DS.card).frame(height: 96) }
+                    ForEach(0..<4, id: \.self) { _ in RoundedRectangle(cornerRadius: DS.Radius.phone).fill(DS.card).frame(height: 96) }
                         .redacted(reason: .placeholder).accessibilityLabel("Loading today's route")
                 } else if route.isEmpty {
                     ContentUnavailableView("No bridges today", systemImage: "calendar", description: Text("Your route shows here once it's scheduled."))
                 } else {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: DS.Space.s) {
                         HStack(alignment: .firstTextBaseline) {
                             Text("\(finished) of \(route.count) bridges").font(.headline).foregroundStyle(DS.t1)
                             Spacer()
@@ -27,13 +27,13 @@ struct TodayView: View {
                         ProgressView(value: Double(done), total: Double(max(total, 1))).tint(finished == route.count ? DS.good : DS.navy)
                             .accessibilityLabel("\(done) of \(total) parts rated")
                     }
-                    .padding(.horizontal, 4).accessibilityElement(children: .combine).accessibilityIdentifier("progress")
+                    .padding(.horizontal, DS.Space.xs).accessibilityElement(children: .combine).accessibilityIdentifier("progress")
                     NextButton()
                     ForEach(route) { b in BridgeCard(b: b) }
                 }
-                if let msg = m.message { Banner(text: msg, icon: "exclamationmark.triangle.fill", tint: DS.fair).padding(.top, 4) }
+                if let msg = m.message { Banner(text: msg, icon: "exclamationmark.triangle.fill", tint: DS.fair).padding(.top, DS.Space.xs) }
             }
-            .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 24)
+            .padding(.horizontal, DS.Space.l).padding(.top, DS.Space.xs).padding(.bottom, DS.Space.xl)
         }
         .background(Color(.systemGroupedBackground))
         .refreshable { await m.sync() }
@@ -51,16 +51,16 @@ struct NextButton: View {
     var body: some View {
         let next = m.nextPart
         Button { if let n = next { nav.openPart(n.0, n.1) } } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: DS.Space.s) {
                 Image(systemName: next == nil ? "checkmark" : "mic.fill").font(.body.weight(.bold))
                 if let n = next {
                     Text("Next: ").fontWeight(.bold) + Text("\(m.partName(n.0, n.1)) · \(m.shortName(n.0))").fontWeight(.semibold)
                 } else { Text("Route done").fontWeight(.bold) }
             }
             .font(.body).lineLimit(1).minimumScaleFactor(0.8)
-            .frame(maxWidth: .infinity, minHeight: 54).padding(.horizontal, 12)
+            .frame(maxWidth: .infinity, minHeight: DS.tap).padding(.horizontal, DS.Space.m)
             .foregroundStyle(next == nil ? DS.good : DS.hvInk)
-            .background(next == nil ? DS.goodBg : DS.hv, in: RoundedRectangle(cornerRadius: 16))
+            .background(next == nil ? DS.goodBg : DS.hv, in: RoundedRectangle(cornerRadius: DS.Radius.phone))
         }
         .disabled(next == nil)
         .accessibilityIdentifier("next-part")
@@ -74,7 +74,7 @@ struct BridgeCard: View {
         let calls = m.state.latestCalls(b.id); let v = m.state.visit(b.id)
         let last = m.state.history.filter { $0.structureId == b.id }.map(\.year).max()
         NavigationLink(value: Dest.bridge(b.id)) {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: DS.Space.s) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(b.name).font(.headline).foregroundStyle(DS.t1).multilineTextAlignment(.leading)
                     Spacer(minLength: 8)
@@ -87,8 +87,8 @@ struct BridgeCard: View {
                         .font(.footnote).foregroundStyle(DS.t2)
                 }
             }
-            .padding(16).background(DS.card, in: RoundedRectangle(cornerRadius: 18))
-            .contentShape(RoundedRectangle(cornerRadius: 18))
+            .padding(DS.Space.l).background(DS.card, in: RoundedRectangle(cornerRadius: DS.Radius.phone))
+            .contentShape(RoundedRectangle(cornerRadius: DS.Radius.phone))
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("bridge-\(b.id)")
@@ -101,7 +101,7 @@ struct PartStrip: View {
     let sid: String
     var body: some View {
         let b = m.state.bridge(sid); let calls = m.state.latestCalls(sid)
-        HStack(spacing: 3) {
+        HStack(spacing: DS.Space.xs) {
             ForEach(b?.elements ?? [], id: \.id) { e in
                 if let cs = calls.first(where: { $0.elementId == e.id })?.cs { Capsule().fill(DS.cs(cs)).frame(height: 6) }
                 else if let l = m.pastCycles(sid, e.id).last { Capsule().fill(DS.cs(l.cs).opacity(0.28)).frame(height: 6) }
@@ -117,7 +117,7 @@ struct ReportStateLabel: View {
     let state: AppModel.ReportState
     var body: some View {
         let (text, icon, tint) = ReportStateLabel.parts(state)
-        HStack(spacing: 6) {
+        HStack(spacing: DS.Space.s) {
             if state == .checking { ProgressView().controlSize(.mini) } else { Image(systemName: icon) }
             Text(text)
         }
@@ -146,8 +146,8 @@ struct Banner: View {
     let tint: Color
     var body: some View {
         Label { Text(text).foregroundStyle(DS.t1) } icon: { Image(systemName: icon).foregroundStyle(tint) }
-            .font(.footnote).padding(12).frame(maxWidth: .infinity, alignment: .leading)
-            .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+            .font(.footnote).padding(DS.Space.m).frame(maxWidth: .infinity, alignment: .leading)
+            .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: DS.Radius.phone))
     }
 }
 
@@ -166,9 +166,9 @@ struct BridgesView: View {
                     ForEach(list) { b in
                         let w = m.worst(b.id)
                         NavigationLink(value: Dest.bridge(b.id)) {
-                            HStack(spacing: 12) {
-                                Image(systemName: "road.lanes").font(.body.weight(.semibold)).frame(width: 36, height: 36)
-                                    .foregroundStyle(DS.cs(w)).background(DS.cs(w).opacity(0.14), in: RoundedRectangle(cornerRadius: 9))
+                            HStack(spacing: DS.Space.m) {
+                                Image(systemName: "road.lanes").font(.subheadline.weight(.semibold)).frame(width: 28, height: 28)
+                                    .foregroundStyle(DS.cs(w)).background(DS.cs(w).opacity(0.14), in: RoundedRectangle(cornerRadius: DS.Radius.card))
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(b.name).font(.body.weight(.semibold))
                                     Text("\(b.id) · \(m.word(w, b.id))" + (b.status == "today" ? " · today" : "")).font(.subheadline).foregroundStyle(DS.t2)
@@ -197,9 +197,9 @@ struct SyncView: View {
         let loose = m.state.calls.filter { c in !mine.contains { $0.structureId == c.structureId } }.count
         List {
             Section {
-                HStack(spacing: 12) {
-                    Image(systemName: m.online ? "wifi" : "antenna.radiowaves.left.and.right.slash").font(.title3).frame(width: 40, height: 40)
-                        .foregroundStyle(m.online ? DS.good : DS.t1).background(m.online ? DS.goodBg : DS.concrete, in: RoundedRectangle(cornerRadius: 10))
+                HStack(spacing: DS.Space.m) {
+                    Image(systemName: m.online ? "wifi" : "antenna.radiowaves.left.and.right.slash").font(.body).frame(width: 28, height: 28)
+                        .foregroundStyle(m.online ? DS.good : DS.t1).background(m.online ? DS.goodBg : DS.concrete, in: RoundedRectangle(cornerRadius: DS.Radius.control))
                     VStack(alignment: .leading, spacing: 2) {
                         Text(m.online ? "Online" : "Offline · on-device").font(.headline)
                         Text(m.online ? (waiting.isEmpty ? "All sent" + (m.lastSync.map { " · \($0.formatted(date: .omitted, time: .shortened))" } ?? "") : "Sending") : "Ratings keep working. Visits send later.")
@@ -215,7 +215,7 @@ struct SyncView: View {
             Section("On this phone") {
                 if waiting.isEmpty && loose == 0 { Label("Nothing waiting", systemImage: "checkmark.circle").foregroundStyle(DS.t2) }
                 ForEach(waiting, id: \.structureId) { v in
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: DS.Space.xs) {
                         Text(m.state.bridge(v.structureId)?.name ?? v.structureId).font(.body.weight(.semibold)).foregroundStyle(DS.t1)
                         ReportStateLabel(state: m.reportState(v.structureId)).font(.subheadline)
                         if case .failed(let why) = m.reportState(v.structureId) { Text(why).font(.footnote).foregroundStyle(DS.t2).lineLimit(2) }
@@ -230,7 +230,7 @@ struct SyncView: View {
                 if sent.isEmpty { Text("Finished bridges show here.").foregroundStyle(DS.t2) }
                 ForEach(sent, id: \.structureId) { v in
                     NavigationLink(value: Dest.report(v.structureId)) {
-                        VStack(alignment: .leading, spacing: 4) {
+                        VStack(alignment: .leading, spacing: DS.Space.xs) {
                             Text(m.state.bridge(v.structureId)?.name ?? v.structureId).font(.body.weight(.semibold)).foregroundStyle(DS.t1)
                             ReportStateLabel(state: m.reportState(v.structureId)).font(.subheadline)
                         }
@@ -260,11 +260,11 @@ struct SettingsView: View {
     var body: some View {
         List {
             Section {
-                HStack(spacing: 14) {
-                    Text("AO").font(.title3.weight(.bold)).frame(width: 56, height: 56).background(DS.hv, in: Circle()).foregroundStyle(DS.hvInk)
+                HStack(spacing: DS.Space.m) {
+                    Text("AO").font(.title3.weight(.semibold)).frame(width: 56, height: 56).background(DS.hv, in: Circle()).foregroundStyle(DS.hvInk)
                     VStack(alignment: .leading, spacing: 2) { Text("Alex Ortiz").font(.title3.weight(.semibold)); Text("Field inspector · District 4").font(.subheadline).foregroundStyle(DS.t2) }
                 }
-                .padding(.vertical, 4)
+                .padding(.vertical, DS.Space.xs)
             }
             Section {
                 LabeledContent { Text(OnDevice.status.text).foregroundStyle(OnDevice.status.ready ? DS.good : DS.t2).fontWeight(.semibold) } label: { Label("On-device model", systemImage: "iphone.gen3") }

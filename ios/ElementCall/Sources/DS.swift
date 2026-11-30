@@ -35,6 +35,17 @@ enum DS {
     /// Older views (the on-device eval sheet) tint with this.
     static let ink = navy
 
+    /// Spacing on the 4pt grid (docs/design/GUIDELINES.md); same values as the web --sp-* tokens.
+    enum Space {
+        static let xs: CGFloat = 4, s: CGFloat = 8, m: CGFloat = 12, l: CGFloat = 16, xl: CGFloat = 24, xxl: CGFloat = 32, xxxl: CGFloat = 48
+    }
+    /// Radii; same values as the web --r-* tokens. Phone surfaces (this app) use `phone` for cards and big buttons.
+    enum Radius {
+        static let control: CGFloat = 6, card: CGFloat = 8, phone: CGFloat = 12
+    }
+    /// Minimum tap target and the one button height.
+    static let tap: CGFloat = 44
+
     static func cs(_ level: Int?) -> Color {
         switch level { case 1: return good; case 2: return fair; case 3: return poor; case 4: return sev; default: return track }
     }
@@ -58,7 +69,7 @@ struct CondBar: View {
             }
         }
         .frame(width: width)
-        .animation(.spring(response: 0.4, dampingFraction: 0.7), value: cs)
+        .animation(.easeOut(duration: 0.15), value: cs)
         .accessibilityHidden(true)
     }
 }
@@ -69,7 +80,7 @@ struct CondLabel: View {
     let word: String
     var large = false
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: DS.Space.s) {
             CondBar(cs: cs, width: large ? 88 : 64)
             Text(word).font(large ? .title2.weight(.semibold) : .subheadline.weight(.semibold)).foregroundStyle(DS.cs(cs))
         }
@@ -108,13 +119,13 @@ struct CloudCard<Content: View>: View {
     var systemImage = "cloud"
     @ViewBuilder var content: Content
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: DS.Space.s) {
             Label(title, systemImage: systemImage).font(.footnote.weight(.semibold)).foregroundStyle(DS.steel)
             content
         }
-        .padding(16)
+        .padding(DS.Space.m)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(DS.steelLine, style: StrokeStyle(lineWidth: 1.2, dash: [5, 4])))
+        .overlay(RoundedRectangle(cornerRadius: DS.Radius.phone).strokeBorder(DS.steelLine, style: StrokeStyle(lineWidth: 1, dash: [5, 4])))
     }
 }
 
@@ -123,11 +134,11 @@ struct Panel<Content: View>: View {
     var tint: Color? = nil
     @ViewBuilder var content: Content
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) { content }
-            .padding(16)
+        VStack(alignment: .leading, spacing: DS.Space.s) { content }
+            .padding(DS.Space.m)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(tint ?? DS.card, in: RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(DS.sep, lineWidth: tint == nil ? 0.5 : 0))
+            .background(tint ?? DS.card, in: RoundedRectangle(cornerRadius: DS.Radius.phone))
+            .overlay(RoundedRectangle(cornerRadius: DS.Radius.phone).strokeBorder(DS.sep, lineWidth: tint == nil ? 1 : 0))
     }
 }
 
@@ -135,8 +146,8 @@ struct Panel<Content: View>: View {
 struct StillNeeded: View {
     var body: some View {
         Text("Still needed").font(.caption.weight(.semibold))
-            .padding(.horizontal, 6).padding(.vertical, 2)
-            .foregroundStyle(DS.hvInk).background(DS.hv, in: RoundedRectangle(cornerRadius: 4))
+            .padding(.horizontal, DS.Space.s).padding(.vertical, 2)
+            .foregroundStyle(DS.hvInk).background(DS.hv, in: RoundedRectangle(cornerRadius: DS.Radius.control))
     }
 }
 
@@ -145,7 +156,7 @@ struct WhenTag: View {
     let when: String
     var body: some View {
         let (text, fg, bg): (String, Color, Color) = when == "NOW" ? ("First", DS.sev, DS.sevBg) : when == "SOON" ? ("Next", DS.soon, DS.soonBg) : ("Later", DS.t2, DS.concrete)
-        Text(text).font(.caption.weight(.semibold)).padding(.horizontal, 8).padding(.vertical, 2)
+        Text(text).font(.caption.weight(.semibold)).padding(.horizontal, DS.Space.s).padding(.vertical, 2)
             .foregroundStyle(fg).background(bg, in: Capsule())
     }
 }
@@ -156,9 +167,9 @@ struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.body.weight(.semibold))
-            .frame(maxWidth: .infinity, minHeight: 50)
+            .frame(maxWidth: .infinity, minHeight: DS.tap)
             .foregroundStyle(.white)
-            .background(DS.navy.opacity(enabled ? (configuration.isPressed ? 0.85 : 1) : 0.4), in: RoundedRectangle(cornerRadius: 14))
+            .background(DS.navy.opacity(enabled ? (configuration.isPressed ? 0.85 : 1) : 0.4), in: RoundedRectangle(cornerRadius: DS.Radius.phone))
     }
 }
 
@@ -167,9 +178,9 @@ struct SecondaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.body.weight(.semibold))
-            .frame(maxWidth: .infinity, minHeight: 50)
+            .frame(maxWidth: .infinity, minHeight: DS.tap)
             .foregroundStyle(DS.link)
-            .background(DS.concrete.opacity(configuration.isPressed ? 0.7 : 1), in: RoundedRectangle(cornerRadius: 14))
+            .background(DS.concrete.opacity(configuration.isPressed ? 0.7 : 1), in: RoundedRectangle(cornerRadius: DS.Radius.phone))
     }
 }
 
@@ -188,7 +199,7 @@ func partSymbol(_ name: String) -> String {
 
 /// Chips that wrap onto the next line when they run out of room.
 struct Flow: Layout {
-    var spacing: CGFloat = 6
+    var spacing: CGFloat = DS.Space.s
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         rows(proposal.width ?? .infinity, subviews).last.map { CGSize(width: proposal.width ?? $0.maxX, height: $0.y + $0.h) } ?? .zero
     }
